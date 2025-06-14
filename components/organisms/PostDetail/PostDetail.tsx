@@ -143,30 +143,7 @@ export default function PostDetail({
               </View>
               
               
-              {images.length > 0 && (
-                <View style={styles.carouselContainer}>
-                  <PostCarousel images={images} />
-                </View>
-              )}
-                            <Text style={styles.postContent}>{post.content}</Text>
-              
-              {post.location && (
-                <View style={styles.locationContainer}>
-                  <MapPin size={16} color={COLORS.primary[500]} />
-                  <Text style={styles.locationText}>{post.location}</Text>
-                </View>
-              )}
-              
-              {post.tags && post.tags.length > 0 && (
-                <View style={styles.tagsContainer}>
-                  {post.tags.map((tag, index) => (
-                    <View key={index} style={styles.tagItem}>
-                      <Text style={styles.tagText}>#{tag}</Text>
-                    </View>
-                  ))}
-                </View>
-              )}
-
+im t
               <View style={styles.postActions}>
                 <TouchableOpacity 
                   style={styles.postAction}
