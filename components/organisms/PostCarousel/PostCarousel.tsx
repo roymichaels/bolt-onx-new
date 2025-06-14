@@ -17,7 +17,7 @@ interface PostCarouselProps {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_WIDTH = Math.min(600, width - 32); // 32 is for padding
+const MAX_WIDTH = Math.min(540, width - 32); // 32 is for padding
 const IMAGE_SIZE = MAX_WIDTH;
 
 export default function PostCarousel({ images, onImagePress }: PostCarouselProps) {
@@ -132,25 +132,26 @@ export default function PostCarousel({ images, onImagePress }: PostCarouselProps
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    height: IMAGE_SIZE,
+    aspectRatio: 1, // Square aspect ratio
     marginBottom: SPACING.md,
     position: 'relative',
+    borderRadius: BORDER_RADIUS.md,
+    overflow: 'hidden',
   },
   scrollView: {
     width: '100%',
     height: '100%',
   },
   scrollContent: {
-    height: IMAGE_SIZE,
+    height: '100%',
   },
   imageContainer: {
     width: MAX_WIDTH,
-    height: IMAGE_SIZE,
+    height: '100%',
   },
   image: {
     width: '100%',
     height: '100%',
-    borderRadius: BORDER_RADIUS.md,
   },
   navButton: {
     position: 'absolute',

@@ -11,7 +11,8 @@ import {
   ActivityIndicator,
   Modal,
   Alert,
-  FlatList
+  FlatList,
+  Dimensions
 } from 'react-native';
 import { 
   Image as ImageIcon, 
@@ -60,6 +61,9 @@ interface CreatePostModalProps {
   editMode?: boolean;
   postToEdit?: Post | null;
 }
+
+const { width } = Dimensions.get('window');
+const MAX_WIDTH = Math.min(600, width * 0.9);
 
 export default function CreatePostModal({ 
   visible, 
@@ -640,14 +644,14 @@ export default function CreatePostModal({
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   modalContent: {
-    width: '90%',
-    maxWidth: 600,
-    maxHeight: '80%',
+    width: '95%',
+    maxWidth: MAX_WIDTH,
+    maxHeight: '90%',
     backgroundColor: COLORS.white,
     borderRadius: BORDER_RADIUS.lg,
     overflow: 'hidden',
@@ -703,7 +707,7 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.xs,
   },
   scrollContent: {
-    maxHeight: 400,
+    maxHeight: 500,
     padding: SPACING.md,
   },
   input: {
@@ -765,7 +769,7 @@ const styles = StyleSheet.create({
   imageWrapper: {
     position: 'relative',
     width: '100%',
-    height: 300,
+    aspectRatio: 1, // Square aspect ratio
     borderRadius: BORDER_RADIUS.md,
     overflow: 'hidden',
     marginBottom: SPACING.sm,

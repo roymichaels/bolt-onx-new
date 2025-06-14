@@ -34,7 +34,7 @@ interface Post {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_POST_WIDTH = Math.min(600, width - 32); // 32 is for padding
+const MAX_POST_WIDTH = Math.min(540, width - 32); // 32 is for padding
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
@@ -935,8 +935,6 @@ const styles = StyleSheet.create({
   },
   postCard: {
     backgroundColor: COLORS.neutral[100],
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     width: '90%',
@@ -944,6 +942,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
+    ...SHADOWS.sm,
   },
   postHeader: {
     flexDirection: 'row',
@@ -960,8 +959,8 @@ const styles = StyleSheet.create({
   },
   postUserName: {
     fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: COLORS.neutral[600],
   },
   postUserHandle: {
@@ -994,6 +993,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
+    ...SHADOWS.md,
   },
   postOptionsItem: {
     flexDirection: 'row',

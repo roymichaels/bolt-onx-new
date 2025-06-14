@@ -5,7 +5,8 @@ import {
   StyleSheet, 
   TouchableOpacity, 
   Modal,
-  ScrollView
+  ScrollView,
+  Dimensions
 } from 'react-native';
 import { Heart, MessageSquare, Repeat2, Bookmark, X, MapPin, MoveVertical as MoreVertical, CreditCard as Edit2, Trash2 } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
@@ -40,6 +41,9 @@ interface PostDetailProps {
   onDelete?: (postId: string) => void;
   isBookmarked: boolean;
 }
+
+const { width } = Dimensions.get('window');
+const MAX_WIDTH = Math.min(600, width * 0.9);
 
 export default function PostDetail({ 
   post, 
@@ -115,6 +119,7 @@ export default function PostDetail({
                         onPress={() => {
                           setShowOptions(false);
                           onEdit?.(post);
+                          onClose();
                         }}
                       >
                         <Edit2 size={16} color={COLORS.primary[500]} />
@@ -157,7 +162,9 @@ export default function PostDetail({
               )}
               
               {images.length > 0 && (
-                <PostCarousel images={images} />
+                <View style={styles.carouselContainer}>
+                  <PostCarousel images={images} />
+                </View>
               )}
               
               <View style={styles.postActions}>
@@ -214,13 +221,13 @@ export default function PostDetail({
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   modalContent: {
-    width: '90%',
-    maxWidth: 600,
+    width: '95%',
+    maxWidth: MAX_WIDTH,
     maxHeight: '90%',
     backgroundColor: COLORS.neutral[50],
     borderRadius: BORDER_RADIUS.lg,
@@ -271,8 +278,8 @@ const styles = StyleSheet.create({
   },
   postUserName: {
     fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: COLORS.neutral[600],
   },
   postUserHandle: {
@@ -320,11 +327,15 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.sm,
   },
   postContent: {
-    fontSize: FONT_SIZES.md,
+    fontSize: FONT_SIZES.lg, // Larger text for blog-like format
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
     marginBottom: SPACING.md,
-    lineHeight: 22,
+    lineHeight: 28, // Increased line height for readability
+  },
+  carouselContainer: {
+    width: '100%',
+    marginVertical: SPACING.md,
   },
   locationContainer: {
     flexDirection: 'row',
