@@ -1,23 +1,26 @@
-import Gun from 'gun/gun';
+import Gun from 'gun';
 import 'gun/sea';
+import { Platform } from 'react-native';
 
-// Use community relay peers for all environments to avoid localhost connection issues
-const peers = [
-  // Community relay peers
-  'https://gun-manhattan.herokuapp.com/gun',
-  'https://relay.129.153.59.37.nip.io/gun',
-  'https://relay.peer.ooo/gun',
-  'https://peer.wallie.io/gun',
-  'www-dweb-gun.dev.archive.org/gun',
-];
+// Initialize Gun with appropriate peer based on platform
+const gunPeers = Platform.OS === 'web' 
+  ? ['https://gun-manhattan.herokuapp.com/gun'] 
+  : ['http://gun-manhattan.herokuapp.com/gun'];
 
-const gun = Gun({
-  peers,
+// Create Gun instance with peers
+export const gun = Gun({
+  peers: gunPeers,
+  localStorage: false, // Don't use localStorage on web
+  radisk: false, // Don't use RadiskDB
 });
 
-// Attach gun to window for testing purposes in development
-if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
-  (window as any).gun = gun;
+// Export SEA separately to ensure it's loaded
+export const sea = Gun.SEA;
+
+// Ensure SEA is loaded before exporting
+if (!sea) {
+  console.error('Gun SEA module not loaded properly');
 }
 
-export { gun };
+// Export a helper to check if SEA is ready
+export const isSEAReady = () => !!sea;
