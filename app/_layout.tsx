@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useFrameworkReady } from '@/hooks/useFrameworkReady'import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native'
