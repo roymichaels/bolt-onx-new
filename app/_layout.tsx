@@ -16,7 +16,6 @@ import { AuthService } from '@/services/auth';
 import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/OfflineIndicator';
 import { View } from 'react-native';
 import { COLORS } from '@/utils/constants';
-import TopBar from '@/components/ui/TopBar';
 
 // Import debug tools in development
 if (__DEV__) {

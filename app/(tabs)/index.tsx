@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveHorizontal as MoreHorizontal, Trash2 } from 'lucide-react-native';
+import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2, MoveHorizontal as MoreHorizontal } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
@@ -17,7 +17,6 @@ import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
-import TopBar from '@/components/ui/TopBar';
 
 interface Post {
   id: string;
@@ -494,6 +493,59 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.headerContent}>
+          <Text style={styles.headerTitle}>UNDERGROUND</Text>
+          <Text style={styles.headerSubtitle}>Welcome back, {currentUser?.fullName}</Text>
+        </View>
+        <View style={styles.headerActions}>
+          <TouchableOpacity 
+            style={styles.actionButton} 
+            onPress={toggleSearch} 
+            activeOpacity={0.7}
+          >
+            {showSearch ? (
+              <X size={24} color={COLORS.neutral[300]} />
+            ) : (
+              <Search size={24} color={COLORS.neutral[300]} />
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={styles.actionButton} 
+            onPress={toggleSettings} 
+            activeOpacity={0.7}
+          >
+            <Settings size={24} color={COLORS.neutral[300]} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {showSearch && (
+        <View style={styles.searchContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search users..."
+            value={searchQuery}
+            onChangeText={(text) => {
+              if (isMounted.current) {
+                setSearchQuery(text);
+              }
+            }}
+            placeholderTextColor={COLORS.neutral[300]}
+            autoFocus
+          />
+        </View>
+      )}
+
+      {showSettings && (
+        <View style={styles.settingsContainer}>
+          <TouchableOpacity style={styles.settingsItem} onPress={handleLogout} activeOpacity={0.7}>
+            <LogOut size={20} color={COLORS.error} />
+            <Text style={styles.settingsItemText}>Sign Out</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
       <FlatList
         data={posts}
         renderItem={renderPost}
@@ -868,7 +920,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
     width: Platform.OS === 'web' ? '90%' : '92%',
-    maxWidth: MAX_POST_WIDTH,
+    maxWidth: 600,
     alignSelf: 'center',
   },
   createPostButtonContent: {

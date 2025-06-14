@@ -9,7 +9,7 @@ import {
   Dimensions
 } from 'react-native';
 import { Heart, MessageSquare, Repeat2, Bookmark, X, MapPin, MoveHorizontal as MoreHorizontal, CreditCard as Edit2, Trash2 } from 'lucide-react-native';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 import CommentSection from '@/components/ui/CommentSection';
 import { formatTimeAgo } from '@/utils/helpers';
