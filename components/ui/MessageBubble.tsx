@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
-import { Lock } from 'lucide-react-native';
 
 interface MessageBubbleProps {
   message: {
@@ -14,7 +13,6 @@ interface MessageBubbleProps {
     type?: 'text' | 'system';
     isDelivered?: boolean;
     isRead?: boolean;
-    isEncrypted?: boolean;
   };
   isOwnMessage: boolean;
   showAvatar?: boolean;
@@ -72,21 +70,9 @@ export default function MessageBubble({
         {showName && (
           <Text style={styles.senderName}>{message.senderName}</Text>
         )}
-        
-        <View style={styles.messageTextContainer}>
-          <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
-            {message.text}
-          </Text>
-          
-          {message.isEncrypted && (
-            <Lock 
-              size={12} 
-              color={isOwnMessage ? COLORS.white : COLORS.primary[500]}
-              style={styles.encryptionIcon}
-            />
-          )}
-        </View>
-        
+        <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
+          {message.text}
+        </Text>
         {showTime && (
           <View style={styles.messageFooter}>
             <Text style={[styles.messageTime, isOwnMessage && styles.ownMessageTime]}>
@@ -181,23 +167,14 @@ const styles = StyleSheet.create({
     color: COLORS.primary[600],
     marginBottom: SPACING.xs,
   },
-  messageTextContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-  },
   messageText: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[900],
     lineHeight: 20,
-    flex: 1,
   },
   ownMessageText: {
     color: COLORS.white,
-  },
-  encryptionIcon: {
-    marginLeft: SPACING.xs,
   },
   messageFooter: {
     flexDirection: 'row',

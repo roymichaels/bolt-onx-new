@@ -421,7 +421,6 @@ export default function DashboardScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView>
       <GlobalHeader
         title="Dashboard"
         subtitle={`Welcome, ${currentUser.fullName}`}
@@ -446,7 +445,6 @@ export default function DashboardScreen() {
           {renderDashboardContent()}
         </View>
       </View>
-      </ScrollView>
     </SafeAreaView>
   );
 }
