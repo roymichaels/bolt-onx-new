@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import Text from '@/components/atoms/Text/Text';
+import { Text } from '@/components/atoms/Text/Text';
 import Avatar from '@/components/ui/Avatar';
 import { SPACING, COLORS } from '@/utils/constants';
 
@@ -14,7 +14,7 @@ interface UserInfoProps {
   size?: 'sm' | 'md' | 'lg';
 }
 
-export default function UserInfo({
+export function UserInfo({
   username,
   fullName,
   avatar,

@@ -8,7 +8,7 @@ interface TouchableProps extends TouchableOpacityProps {
   disabled?: boolean;
 }
 
-export default function Touchable({
+export function Touchable({
   children,
   style,
   activeOpacity = 0.7,

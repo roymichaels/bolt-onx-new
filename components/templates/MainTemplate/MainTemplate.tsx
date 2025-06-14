@@ -8,7 +8,7 @@ interface MainTemplateProps {
   backgroundColor?: string;
 }
 
-export default function MainTemplate({ 
+export function MainTemplate({ 
   children, 
   backgroundColor = COLORS.neutral[50] 
 }: MainTemplateProps) {

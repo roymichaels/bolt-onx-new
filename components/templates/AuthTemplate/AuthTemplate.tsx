@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Text from '@/components/atoms/Text/Text';
-import Container from '@/components/atoms/Container/Container';
+import { Text } from '@/components/atoms/Text/Text';
+import { Container } from '@/components/atoms/Container/Container';
 import { COLORS, SPACING, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 
 interface AuthTemplateProps {
@@ -11,7 +11,7 @@ interface AuthTemplateProps {
   subtitle: string;
 }
 
-export default function AuthTemplate({ children, title, subtitle }: AuthTemplateProps) {
+export function AuthTemplate({ children, title, subtitle }: AuthTemplateProps) {
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView

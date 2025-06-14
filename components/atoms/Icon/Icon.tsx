@@ -10,7 +10,7 @@ interface IconProps {
   style?: ViewStyle;
 }
 
-export default function Icon({
+export function Icon({
   icon: IconComponent,
   size = 24,
   color = COLORS.neutral[600],

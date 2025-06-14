@@ -1,8 +1,8 @@
 import React from 'react';
 import { FlatList, View, StyleSheet } from 'react-native';
-import Text from '@/components/atoms/Text/Text';
-import UserInfo from '@/components/molecules/UserInfo/UserInfo';
-import Touchable from '@/components/atoms/Touchable/Touchable';
+import { Text } from '@/components/atoms/Text/Text';
+import { UserInfo } from '@/components/molecules/UserInfo/UserInfo';
+import { Touchable } from '@/components/atoms/Touchable/Touchable';
 import { COLORS, SPACING, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo } from '@/utils/helpers';
 
@@ -26,7 +26,7 @@ interface ChatListProps {
   currentUsername?: string;
 }
 
-export default function ChatList({ chats, onChatPress, currentUsername }: ChatListProps) {
+export function ChatList({ chats, onChatPress, currentUsername }: ChatListProps) {
   const renderChatItem = ({ item }: { item: ChatItem }) => {
     const isUnread = item.unreadCount > 0;
     

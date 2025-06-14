@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import Text from '@/components/atoms/Text/Text';
-import Touchable from '@/components/atoms/Touchable/Touchable';
+import { Text } from '@/components/atoms/Text/Text';
+import { Touchable } from '@/components/atoms/Touchable/Touchable';
 import { COLORS, SPACING, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 
 interface MessageBubbleProps {
@@ -13,7 +13,7 @@ interface MessageBubbleProps {
   onPress?: () => void;
 }
 
-export default function MessageBubble({
+export function MessageBubble({
   text,
   isOwn,
   timestamp,

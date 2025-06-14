@@ -12,7 +12,7 @@ interface TextProps {
   style?: TextStyle;
 }
 
-export default function Text({
+export function Text({
   children,
   variant = 'body',
   color = COLORS.neutral[900],

@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import Text from '@/components/atoms/Text/Text';
-import Touchable from '@/components/atoms/Touchable/Touchable';
-import UserInfo from '@/components/molecules/UserInfo/UserInfo';
-import StatusBadge from '@/components/molecules/StatusBadge/StatusBadge';
+import { Text } from '@/components/atoms/Text/Text';
+import { Touchable } from '@/components/atoms/Touchable/Touchable';
+import { UserInfo } from '@/components/molecules/UserInfo/UserInfo';
+import { StatusBadge } from '@/components/molecules/StatusBadge/StatusBadge';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo } from '@/utils/helpers';
@@ -25,7 +25,7 @@ interface UserCardProps {
   showStatus?: boolean;
 }
 
-export default function UserCard({
+export function UserCard({
   user,
   onPress,
   onAction,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import Text from '@/components/atoms/Text/Text';
-import Icon from '@/components/atoms/Icon/Icon';
+import { Text } from '@/components/atoms/Text/Text';
+import { Icon } from '@/components/atoms/Icon/Icon';
 import { UserCheck, EyeOff, Ban } from 'lucide-react-native';
 import { COLORS, SPACING, BORDER_RADIUS } from '@/utils/constants';
 
@@ -10,7 +10,7 @@ interface StatusBadgeProps {
   size?: 'sm' | 'md';
 }
 
-export default function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
+export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
   const getStatusConfig = () => {
     switch (status) {
       case 'active':

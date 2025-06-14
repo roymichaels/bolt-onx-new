@@ -10,7 +10,7 @@ interface ContainerProps {
   style?: ViewStyle;
 }
 
-export default function Container({
+export function Container({
   children,
   padding,
   margin,
