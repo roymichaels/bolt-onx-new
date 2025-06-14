@@ -1,0 +1,33 @@
+export const ENV = {
+  // App configuration
+  APP_NAME: 'ONX',
+  APP_VERSION: '1.0.0',
+  
+  // API configuration
+  API_URL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000',
+  API_TIMEOUT: 10000,
+  
+  // Gun.js configuration
+  GUN_PEERS: [
+    'https://gun-manhattan.herokuapp.com/gun',
+    'https://relay.129.153.59.37.nip.io/gun',
+    'https://relay.peer.ooo/gun',
+    'https://peer.wallie.io/gun',
+  ],
+  
+  // Storage configuration
+  STORAGE_PREFIX: 'onx_',
+  CACHE_DURATION: 5 * 60 * 1000, // 5 minutes
+  
+  // UI configuration
+  ANIMATION_DURATION: 300,
+  DEBOUNCE_DELAY: 500,
+  
+  // Development flags
+  DEBUG_MODE: __DEV__,
+  ENABLE_LOGGING: __DEV__,
+  ENABLE_PERFORMANCE_MONITORING: false,
+};
+
+export const isDevelopment = (): boolean => ENV.DEBUG_MODE;
+export const isProduction = (): boolean => !ENV.DEBUG_MODE;
