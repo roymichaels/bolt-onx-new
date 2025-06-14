@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Send, ArrowLeft, Search, X, MessageCircle as MessageIcon, Phone, Video, MoveVertical as MoreVertical, Users, Plus } from 'lucide-react-native';
+import { Send, ArrowLeft, Phone, Video, MoveVertical as MoreVertical, Users, Plus } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
@@ -75,7 +76,6 @@ export default function MessagesScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [messageText, setMessageText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showSearch, setShowSearch] = useState(false);
   const [chatList, setChatList] = useState<ChatListItem[]>([]);
   const [groupChats, setGroupChats] = useState<GroupChat[]>([]);
   const [showCreateGroup, setShowCreateGroup] = useState(false);
@@ -461,13 +461,8 @@ export default function MessagesScreen() {
     }
   };
 
-  const toggleSearch = () => {
-    if (!isMounted.current) return;
-    
-    setShowSearch(!showSearch);
-    if (showSearch) {
-      setSearchQuery('');
-    }
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
   };
 
   const handleTyping = (text: string) => {
@@ -710,51 +705,12 @@ export default function MessagesScreen() {
   if (!selectedChat) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Messages</Text>
-            <Text style={styles.headerSubtitle}>
-              {showSearch ? 'Search for people to chat with' : 'Your conversations'}
-            </Text>
-          </View>
-          <View style={styles.headerActions}>
-            <TouchableOpacity 
-              style={styles.actionButton} 
-              onPress={createGroupChat} 
-              activeOpacity={0.7}
-            >
-              <Plus size={24} color={COLORS.primary[500]} />
-            </TouchableOpacity>
-            <TouchableOpacity 
-              style={styles.actionButton} 
-              onPress={toggleSearch} 
-              activeOpacity={0.7}
-            >
-              {showSearch ? (
-                <X size={24} color={COLORS.neutral[600]} />
-              ) : (
-                <Search size={24} color={COLORS.neutral[600]} />
-              )}
-            </TouchableOpacity>
-          </View>
-        </View>
-        
-        {showSearch && (
-          <View style={styles.searchContainer}>
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search users..."
-              value={searchQuery}
-              onChangeText={(text) => {
-                if (isMounted.current) {
-                  setSearchQuery(text);
-                }
-              }}
-              placeholderTextColor={COLORS.neutral[400]}
-              autoFocus
-            />
-          </View>
-        )}
+        <GlobalHeader
+          title="Messages"
+          subtitle="Your conversations"
+          onSearch={handleSearch}
+          searchPlaceholder="Search users..."
+        />
         
         <FlatList
           data={showSearch ? filteredUsers : combinedChatList}
@@ -784,6 +740,14 @@ export default function MessagesScreen() {
             </View>
           }
         />
+        
+        {/* Create Group Button */}
+        <TouchableOpacity 
+          style={styles.createGroupButton}
+          onPress={createGroupChat}
+        >
+          <Plus size={20} color={COLORS.white} />
+        </TouchableOpacity>
       </SafeAreaView>
     );
   }
@@ -899,107 +863,13 @@ export default function MessagesScreen() {
   );
 }
 
+// Import MessageIcon from lucide-react-native
+import { MessageCircle as MessageIcon } from 'lucide-react-native';
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.neutral[50],
-  },
-  header: {
-    backgroundColor: COLORS.white,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  headerContent: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontSize: FONT_SIZES.xxl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[900],
-  },
-  headerSubtitle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    marginTop: 2,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  actionButton: {
-    padding: SPACING.sm,
-    marginLeft: SPACING.xs,
-  },
-  searchContainer: {
-    backgroundColor: COLORS.white,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-  },
-  searchInput: {
-    backgroundColor: COLORS.neutral[100],
-    borderRadius: BORDER_RADIUS.lg,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[900],
-  },
-  chatHeader: {
-    backgroundColor: COLORS.white,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backButton: {
-    marginRight: SPACING.md,
-  },
-  chatUserInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  chatUserDetails: {
-    marginLeft: SPACING.sm,
-    flex: 1,
-  },
-  chatUserName: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[900],
-  },
-  chatUserStatus: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-  },
-  chatActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  chatActionButton: {
-    padding: SPACING.sm,
-    marginLeft: SPACING.xs,
-  },
-  groupAvatarContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: COLORS.primary[50],
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   usersList: {
     padding: SPACING.md,
@@ -1107,6 +977,54 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
+  },
+  chatHeader: {
+    backgroundColor: COLORS.white,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  backButton: {
+    marginRight: SPACING.md,
+  },
+  chatUserInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  chatUserDetails: {
+    marginLeft: SPACING.sm,
+    flex: 1,
+  },
+  chatUserName: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[900],
+  },
+  chatUserStatus: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+  },
+  chatActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  chatActionButton: {
+    padding: SPACING.sm,
+    marginLeft: SPACING.xs,
+  },
+  groupAvatarContainer: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: COLORS.primary[50],
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   chatContainer: {
     flex: 1,
@@ -1298,5 +1216,17 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[500],
     textAlign: 'center',
+  },
+  createGroupButton: {
+    position: 'absolute',
+    bottom: SPACING.lg,
+    right: SPACING.lg,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: COLORS.primary[500],
+    justifyContent: 'center',
+    alignItems: 'center',
+    ...SPACING.md,
   },
 });

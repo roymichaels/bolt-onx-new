@@ -2,9 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Search, MessageCircle, User, X, Clock } from 'lucide-react-native';
+import { MessageCircle, User, Clock } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
@@ -91,24 +92,11 @@ export default function DiscoveryScreen() {
     }
   };
 
-  const handleSearchFocus = () => {
-    if (!isMounted.current) return;
-    
-    setIsSearchFocused(true);
-    if (searchQuery.length === 0) {
-      setShowSearchHistory(true);
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
+    if (query.length >= 3) {
+      performSearch();
     }
-  };
-
-  const handleSearchBlur = () => {
-    if (!isMounted.current) return;
-    
-    setIsSearchFocused(false);
-    setTimeout(() => {
-      if (isMounted.current) {
-        setShowSearchHistory(false);
-      }
-    }, 200);
   };
 
   const handleSearchSubmit = () => {
@@ -235,43 +223,12 @@ export default function DiscoveryScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Discover</Text>
-        <Text style={styles.headerSubtitle}>Find and connect with people</Text>
-      </View>
-
-      <View style={styles.searchContainer}>
-        <View style={[styles.searchInputContainer, isSearchFocused && styles.searchInputFocused]}>
-          <Search size={20} color={COLORS.neutral[400]} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search people... (min 3 characters)"
-            value={searchQuery}
-            onChangeText={(text) => {
-              if (isMounted.current) {
-                setSearchQuery(text);
-              }
-            }}
-            onFocus={handleSearchFocus}
-            onBlur={handleSearchBlur}
-            onSubmitEditing={handleSearchSubmit}
-            placeholderTextColor={COLORS.neutral[400]}
-            returnKeyType="search"
-          />
-          {searchQuery.length > 0 && (
-            <TouchableOpacity 
-              onPress={() => {
-                if (isMounted.current) {
-                  setSearchQuery('');
-                }
-              }} 
-              activeOpacity={0.7}
-            >
-              <X size={20} color={COLORS.neutral[400]} />
-            </TouchableOpacity>
-          )}
-        </View>
-      </View>
+      <GlobalHeader
+        title="Discover"
+        subtitle="Find and connect with people"
+        onSearch={handleSearch}
+        searchPlaceholder="Search people... (min 3 characters)"
+      />
 
       {/* Search History */}
       {showSearchHistory && searchHistory.length > 0 && (
@@ -320,7 +277,7 @@ export default function DiscoveryScreen() {
       {/* Default State */}
       {searchQuery.length < 3 && !showSearchHistory && (
         <View style={styles.defaultContainer}>
-          <Search size={64} color={COLORS.neutral[300]} />
+          <User size={64} color={COLORS.neutral[300]} />
           <Text style={styles.defaultTitle}>Discover People</Text>
           <Text style={styles.defaultSubtitle}>
             Search for people by name, username, or bio.{'\n'}
@@ -336,53 +293,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.neutral[50],
-  },
-  header: {
-    backgroundColor: COLORS.white,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-  },
-  headerTitle: {
-    fontSize: FONT_SIZES.xxl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[900],
-  },
-  headerSubtitle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    marginTop: 2,
-  },
-  searchContainer: {
-    backgroundColor: COLORS.white,
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-  },
-  searchInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.neutral[100],
-    borderRadius: BORDER_RADIUS.lg,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  searchInputFocused: {
-    borderColor: COLORS.primary[500],
-    backgroundColor: COLORS.white,
-  },
-  searchInput: {
-    flex: 1,
-    marginLeft: SPACING.sm,
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[900],
   },
   searchHistoryContainer: {
     backgroundColor: COLORS.white,

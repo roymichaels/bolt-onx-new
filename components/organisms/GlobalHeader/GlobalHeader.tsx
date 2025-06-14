@@ -1,0 +1,317 @@
+import React, { useState, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Platform, Image, Dimensions } from 'react-native';
+import { Search, X, Settings, LogOut, User } from 'lucide-react-native';
+import { router } from 'expo-router';
+import Avatar from '@/components/ui/Avatar';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import { AuthService } from '@/services/auth';
+import { useGlobalState } from '@/hooks/useGlobalState';
+
+interface GlobalHeaderProps {
+  title?: string;
+  subtitle?: string;
+  showSearch?: boolean;
+  onSearch?: (query: string) => void;
+  searchPlaceholder?: string;
+}
+
+const { width } = Dimensions.get('window');
+const MAX_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width;
+
+export function GlobalHeader({
+  title = 'UNDERGROUND',
+  subtitle,
+  showSearch = true,
+  onSearch,
+  searchPlaceholder = 'Search...'
+}: GlobalHeaderProps) {
+  const isMounted = useRef(true);
+  const { currentUser } = useGlobalState();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearchInput, setShowSearchInput] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const handleSearchChange = (text: string) => {
+    if (!isMounted.current) return;
+    
+    setSearchQuery(text);
+    if (onSearch) {
+      onSearch(text);
+    }
+  };
+
+  const toggleSearch = () => {
+    if (!isMounted.current) return;
+    
+    setShowSearchInput(!showSearchInput);
+    if (showSearchInput) {
+      setSearchQuery('');
+      if (onSearch) {
+        onSearch('');
+      }
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await AuthService.logout();
+      router.replace('/(auth)/login');
+    } catch (error) {
+      console.error('Error logging out:', error);
+    }
+  };
+
+  const navigateToProfile = () => {
+    setShowDropdown(false);
+    router.push('/(tabs)/profile');
+  };
+
+  return (
+    <View style={styles.container}>
+      {showSearchInput ? (
+        <View style={styles.searchContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder={searchPlaceholder}
+            value={searchQuery}
+            onChangeText={handleSearchChange}
+            placeholderTextColor={COLORS.neutral[300]}
+            autoFocus
+          />
+          <TouchableOpacity 
+            style={styles.searchButton} 
+            onPress={toggleSearch}
+            activeOpacity={0.7}
+          >
+            <X size={24} color={COLORS.neutral[300]} />
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <>
+          <View style={styles.headerLeft}>
+            <Image 
+              source={{ uri: 'https://red-definite-wolf-677.mypinata.cloud/ipfs/bafybeievbzwm42sruzv6szl3eltcnhtzdca473536y5txzdswpr3expxrq' }} 
+              style={styles.logo} 
+              resizeMode=" h-60"
+            />
+            {currentUser && (
+              <View style={styles.welcomeContainer}>
+                <Text style={styles.welcomeText}>Welcome back,</Text>
+                <Text style={styles.usernameText}>{currentUser.fullName}</Text>
+              </View>
+            )}
+          </View>
+          
+          <View style={styles.headerMiddle}>
+            <Text style={styles.headerTitle}>{title}</Text>
+            {subtitle && (
+              <Text style={styles.headerSubtitle}>{subtitle}</Text>
+            )}
+          </View>
+          
+          <View style={styles.headerActions}>
+            {showSearch && (
+              <TouchableOpacity 
+                style={styles.actionButton} 
+                onPress={toggleSearch}
+                activeOpacity={0.7}
+              >
+                <Search size={24} color={COLORS.neutral[300]} />
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity 
+              style={styles.profileButton}
+              onPress={() => setShowDropdown(!showDropdown)}
+              activeOpacity={0.7}
+            >
+              <Avatar
+                source={currentUser?.avatar}
+                name={currentUser?.fullName || ''}
+                size="sm"
+              />
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
+
+      {/* Dropdown Menu */}
+      {showDropdown && (
+        <View style={styles.dropdownMenu}>
+          <TouchableOpacity 
+            style={styles.dropdownItem}
+            onPress={navigateToProfile}
+          >
+            <User size={20} color={COLORS.neutral[600]} />
+            <Text style={styles.dropdownItemText}>Profile</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity 
+            style={styles.dropdownItem}
+            onPress={() => {
+              setShowDropdown(false);
+              // Navigate to settings if you have a settings page
+            }}
+          >
+            <Settings size={20} color={COLORS.neutral[600]} />
+            <Text style={styles.dropdownItemText}>Settings</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity 
+            style={[styles.dropdownItem, styles.logoutItem]}
+            onPress={handleLogout}
+          >
+            <LogOut size={20} color={COLORS.error} />
+            <Text style={styles.logoutText}>Sign Out</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: COLORS.neutral[100],
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    position: 'relative',
+    zIndex: 10,
+    width: '100%',
+    ...Platform.select({
+      web: {
+        maxWidth: '100%',
+      }
+    })
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  logo: {
+    width: 32,
+    height: 32,
+    marginRight: SPACING.sm,
+  },
+  welcomeContainer: {
+    flexDirection: 'column',
+    ...Platform.select({
+      web: {
+        display: width > 768 ? 'flex' : 'none',
+      }
+    })
+  },
+  welcomeText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+  },
+  usernameText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+  },
+  headerMiddle: {
+    flex: 1,
+    alignItems: 'center',
+    ...Platform.select({
+      web: {
+        display: width > 768 ? 'flex' : 'none',
+      }
+    })
+  },
+  headerTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.primary[500],
+  },
+  headerSubtitle: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  actionButton: {
+    padding: SPACING.sm,
+    marginRight: SPACING.sm,
+  },
+  profileButton: {
+    borderRadius: BORDER_RADIUS.full,
+    overflow: 'hidden',
+  },
+  searchContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  searchInput: {
+    flex: 1,
+    backgroundColor: COLORS.neutral[200],
+    borderRadius: BORDER_RADIUS.lg,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+  },
+  searchButton: {
+    padding: SPACING.sm,
+    marginLeft: SPACING.sm,
+  },
+  dropdownMenu: {
+    position: 'absolute',
+    top: 70,
+    right: SPACING.lg,
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.sm,
+    width: 180,
+    shadowColor: COLORS.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 5,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
+    zIndex: 20,
+  },
+  dropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    borderRadius: BORDER_RADIUS.sm,
+  },
+  dropdownItemText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+    marginLeft: SPACING.md,
+  },
+  logoutItem: {
+    marginTop: SPACING.xs,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.neutral[200],
+    paddingTop: SPACING.md,
+  },
+  logoutText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.error,
+    marginLeft: SPACING.md,
+  },
+});

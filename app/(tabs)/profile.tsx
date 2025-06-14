@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Modal, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Settings, MapPin, Calendar, LogOut, CreditCard as Edit } from 'lucide-react-native';
+import { MapPin, Calendar, LogOut, CreditCard as Edit } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import EditProfileModal from '@/components/ui/EditProfileModal';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -198,12 +199,6 @@ export default function ProfileScreen() {
     );
   };
 
-  const toggleSettings = () => {
-    if (!isMounted.current) return;
-    
-    setShowSettings(!showSettings);
-  };
-
   if (loading || !userProfile) {
     return (
       <SafeAreaView style={styles.container}>
@@ -216,14 +211,13 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <GlobalHeader
+        title="Profile"
+        subtitle="Your personal information"
+        showSearch={false}
+      />
+      
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.settingsButton} onPress={toggleSettings} activeOpacity={0.7}>
-            <Settings size={24} color={COLORS.neutral[300]} />
-          </TouchableOpacity>
-        </View>
-
         {/* Profile Info */}
         <View style={styles.profileSection}>
           <View style={styles.avatarContainer}>
@@ -311,58 +305,37 @@ export default function ProfileScreen() {
             </View>
           </View>
         )}
-      </ScrollView>
-
-      {/* Settings Modal */}
-      <Modal
-        visible={showSettings}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
-          if (isMounted.current) {
-            setShowSettings(false);
-          }
-        }}
-      >
-        <TouchableOpacity 
-          style={styles.modalOverlay} 
-          activeOpacity={1} 
-          onPress={() => {
-            if (isMounted.current) {
-              setShowSettings(false);
-            }
-          }}
-        >
-          <View style={styles.settingsModal}>
-            <Text style={styles.settingsTitle}>Settings</Text>
-            
-            <View style={styles.settingItem}>
-              <Text style={styles.settingLabel}>Push Notifications</Text>
-              <Switch
-                value={notificationsEnabled}
-                onValueChange={handleNotificationToggle}
-                trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
-                thumbColor={COLORS.white}
-              />
-            </View>
-
-            <View style={styles.settingItem}>
-              <Text style={styles.settingLabel}>Private Profile</Text>
-              <Switch
-                value={privateProfile}
-                onValueChange={handlePrivacyToggle}
-                trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
-                thumbColor={COLORS.white}
-              />
-            </View>
-
-            <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.7}>
-              <LogOut size={20} color={COLORS.error} />
-              <Text style={styles.logoutText}>Sign Out</Text>
-            </TouchableOpacity>
+        
+        {/* Settings Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Settings</Text>
+          
+          <View style={styles.settingItem}>
+            <Text style={styles.settingLabel}>Push Notifications</Text>
+            <Switch
+              value={notificationsEnabled}
+              onValueChange={handleNotificationToggle}
+              trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
+              thumbColor={COLORS.white}
+            />
           </View>
-        </TouchableOpacity>
-      </Modal>
+
+          <View style={styles.settingItem}>
+            <Text style={styles.settingLabel}>Private Profile</Text>
+            <Switch
+              value={privateProfile}
+              onValueChange={handlePrivacyToggle}
+              trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
+              thumbColor={COLORS.white}
+            />
+          </View>
+          
+          <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.7}>
+            <LogOut size={20} color={COLORS.error} />
+            <Text style={styles.logoutText}>Sign Out</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
 
       {/* Edit Profile Modal */}
       <EditProfileModal
@@ -403,19 +376,11 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[300],
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-  },
-  settingsButton: {
-    padding: SPACING.sm,
-  },
   profileSection: {
     alignItems: 'center',
     backgroundColor: COLORS.white,
     marginHorizontal: SPACING.md,
+    marginTop: SPACING.md,
     marginBottom: SPACING.md,
     padding: SPACING.lg,
     borderRadius: BORDER_RADIUS.lg,
@@ -542,28 +507,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
     color: COLORS.primary[500],
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  settingsModal: {
-    backgroundColor: COLORS.white,
-    borderRadius: BORDER_RADIUS.lg,
-    padding: SPACING.lg,
-    margin: SPACING.lg,
-    minWidth: 300,
-    ...SHADOWS.lg,
-  },
-  settingsTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
-    marginBottom: SPACING.lg,
-    textAlign: 'center',
   },
   settingItem: {
     flexDirection: 'row',

@@ -2,10 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Building, Plus, Search, X, Cannabis, Pill } from 'lucide-react-native';
+import { Building, Plus, Cannabis, Pill } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useBusinesses, useUserBusinesses } from '@/hooks/useBusiness';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import BusinessList from '@/components/organisms/BusinessList/BusinessList';
 import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
 import Button from '@/components/ui/Button';
@@ -19,12 +20,11 @@ export default function BusinessesScreen() {
   const { userBusinesses, loading: userBusinessesLoading, createBusiness } = useUserBusinesses();
   
   const [searchQuery, setSearchQuery] = useState('');
-  const [showSearch, setShowSearch] = useState(false);
-  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [followingBusinessIds, setFollowingBusinessIds] = useState<string[]>([]);
   const [userRole, setUserRole] = useState<string>('user');
   const [canCreateBusiness, setCanCreateBusiness] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   const categories = [
     { id: 'cannabis', name: 'Cannabis', icon: Cannabis },
@@ -111,13 +111,8 @@ export default function BusinessesScreen() {
     }
   };
 
-  const toggleSearch = () => {
-    if (!isMounted.current) return;
-    
-    setShowSearch(!showSearch);
-    if (showSearch) {
-      setSearchQuery('');
-    }
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
   };
 
   const filteredBusinesses = searchQuery.trim() 
@@ -150,73 +145,26 @@ export default function BusinessesScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerContent}>
-          <Text style={styles.headerTitle}>Vendors</Text>
-          <Text style={styles.headerSubtitle}>
-            {showSearch ? 'Search for vendors' : 'Discover and connect with vendors'}
-          </Text>
-        </View>
-        <View style={styles.headerActions}>
-          {canCreateBusiness && (
-            <TouchableOpacity 
-              style={styles.actionButton} 
-              onPress={() => {
-                if (isMounted.current) {
-                  setShowCreateModal(true);
-                }
-              }} 
-              activeOpacity={0.7}
-            >
-              <Plus size={24} color={COLORS.primary[500]} />
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity 
-            style={styles.actionButton} 
-            onPress={toggleSearch} 
-            activeOpacity={0.7}
-          >
-            {showSearch ? (
-              <X size={24} color={COLORS.neutral[600]} />
-            ) : (
-              <Search size={24} color={COLORS.neutral[600]} />
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
+      <GlobalHeader
+        title="Vendors"
+        subtitle="Discover and connect with vendors"
+        onSearch={handleSearch}
+        searchPlaceholder="Search vendors..."
+      />
       
-      {showSearch && (
-        <View style={styles.searchContainer}>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search vendors..."
-            value={searchQuery}
-            onChangeText={(text) => {
-              if (isMounted.current) {
-                setSearchQuery(text);
-              }
-            }}
-            placeholderTextColor={COLORS.neutral[400]}
-            autoFocus
-          />
-        </View>
-      )}
-
-      {!showSearch && (
-        <View style={styles.categoriesContainer}>
-          <FlatList
-            data={categories}
-            renderItem={renderCategoryItem}
-            keyExtractor={(item) => item.id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categoriesList}
-          />
-        </View>
-      )}
+      <View style={styles.categoriesContainer}>
+        <FlatList
+          data={categories}
+          renderItem={renderCategoryItem}
+          keyExtractor={(item) => item.id}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categoriesList}
+        />
+      </View>
 
       {/* My Businesses Section */}
-      {userBusinesses.length > 0 && !showSearch && (
+      {userBusinesses.length > 0 && (
         <View style={styles.myBusinessesSection}>
           <Text style={styles.sectionTitle}>My Vendors</Text>
           <View style={styles.myBusinessesList}>
@@ -258,7 +206,7 @@ export default function BusinessesScreen() {
       )}
 
       {/* Create Business CTA for users with vendor role */}
-      {userBusinesses.length === 0 && canCreateBusiness && !showSearch && (
+      {userBusinesses.length === 0 && canCreateBusiness && (
         <View style={styles.createBusinessCTA}>
           <Building size={48} color={COLORS.primary[500]} />
           <Text style={styles.createBusinessTitle}>Create Your Vendor Profile</Text>
@@ -280,7 +228,7 @@ export default function BusinessesScreen() {
 
       {/* All Businesses */}
       <View style={styles.allBusinessesSection}>
-        {!showSearch && !selectedCategory && (
+        {!selectedCategory && (
           <Text style={styles.sectionTitle}>
             {searchQuery ? 'Search Results' : 'Discover Vendors'}
           </Text>
@@ -318,55 +266,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.neutral[50],
-  },
-  header: {
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  headerContent: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontSize: FONT_SIZES.xxl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[700],
-  },
-  headerSubtitle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    marginTop: 2,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  actionButton: {
-    padding: SPACING.sm,
-    marginLeft: SPACING.xs,
-  },
-  searchContainer: {
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-  },
-  searchInput: {
-    backgroundColor: COLORS.neutral[200],
-    borderRadius: BORDER_RADIUS.lg,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
   },
   categoriesContainer: {
     backgroundColor: COLORS.neutral[100],
@@ -498,5 +397,6 @@ const styles = StyleSheet.create({
   },
   allBusinessesSection: {
     flex: 1,
+    paddingHorizontal: SPACING.lg,
   },
 });

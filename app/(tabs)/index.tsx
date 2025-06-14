@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2 } from 'lucide-react-native';
 import { router } from 'expo-router';
+import { Users, MessageCircle, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -14,6 +14,7 @@ import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/Crea
 import CreatePostModal from '@/components/organisms/CreatePostModal/CreatePostModal';
 import PostDetail from '@/components/organisms/PostDetail/PostDetail';
 import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
@@ -256,21 +257,8 @@ export default function HomeScreen() {
     );
   };
 
-  const toggleSearch = () => {
-    if (!isMounted.current) return;
-    
-    setShowSearch(!showSearch);
-    setShowSettings(false);
-    if (showSearch) {
-      setSearchQuery('');
-    }
-  };
-
-  const toggleSettings = () => {
-    if (!isMounted.current) return;
-    
-    setShowSettings(!showSettings);
-    setShowSearch(false);
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
   };
 
   const handleCreateBusiness = async (businessData: Partial<Business>) => {
@@ -493,58 +481,12 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerContent}>
-          <Text style={styles.headerTitle}>UNDERGROUND</Text>
-          <Text style={styles.headerSubtitle}>Welcome back, {currentUser?.fullName}</Text>
-        </View>
-        <View style={styles.headerActions}>
-          <TouchableOpacity 
-            style={styles.actionButton} 
-            onPress={toggleSearch} 
-            activeOpacity={0.7}
-          >
-            {showSearch ? (
-              <X size={24} color={COLORS.neutral[300]} />
-            ) : (
-              <Search size={24} color={COLORS.neutral[300]} />
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={styles.actionButton} 
-            onPress={toggleSettings} 
-            activeOpacity={0.7}
-          >
-            <Settings size={24} color={COLORS.neutral[300]} />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {showSearch && (
-        <View style={styles.searchContainer}>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search users..."
-            value={searchQuery}
-            onChangeText={(text) => {
-              if (isMounted.current) {
-                setSearchQuery(text);
-              }
-            }}
-            placeholderTextColor={COLORS.neutral[300]}
-            autoFocus
-          />
-        </View>
-      )}
-
-      {showSettings && (
-        <View style={styles.settingsContainer}>
-          <TouchableOpacity style={styles.settingsItem} onPress={handleLogout} activeOpacity={0.7}>
-            <LogOut size={20} color={COLORS.error} />
-            <Text style={styles.settingsItemText}>Sign Out</Text>
-          </TouchableOpacity>
-        </View>
-      )}
+      <GlobalHeader 
+        title="Home"
+        subtitle="Your feed"
+        onSearch={handleSearch}
+        searchPlaceholder="Search posts..."
+      />
 
       <FlatList
         data={posts}
@@ -555,119 +497,115 @@ export default function HomeScreen() {
         refreshing={postsLoading}
         onRefresh={refreshPosts}
         ListHeaderComponent={
-          !showSearch && !showSettings ? (
-            <>
-              {/* Stories Section */}
-              <View style={styles.storiesContainer}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  <TouchableOpacity style={styles.storyItem}>
-                    <View style={styles.addStoryButton}>
-                      <Plus size={24} color={COLORS.primary[500]} />
+          <>
+            {/* Stories Section */}
+            <View style={styles.storiesContainer}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <TouchableOpacity style={styles.storyItem}>
+                  <View style={styles.addStoryButton}>
+                    <Plus size={24} color={COLORS.primary[500]} />
+                  </View>
+                  <Text style={styles.storyUsername}>Add Story</Text>
+                </TouchableOpacity>
+                
+                {allUsers.filter(user => user.isOnline).slice(0, 10).map((user, index) => (
+                  <TouchableOpacity key={index} style={styles.storyItem}>
+                    <View style={[styles.storyAvatar, styles.storyAvatarActive]}>
+                      <Avatar
+                        source={user.avatar}
+                        name={user.fullName}
+                        size="md"
+                      />
                     </View>
-                    <Text style={styles.storyUsername}>Add Story</Text>
+                    <Text style={styles.storyUsername} numberOfLines={1}>
+                      {user.username}
+                    </Text>
                   </TouchableOpacity>
-                  
-                  {allUsers.filter(user => user.isOnline).slice(0, 10).map((user, index) => (
-                    <TouchableOpacity key={index} style={styles.storyItem}>
-                      <View style={[styles.storyAvatar, styles.storyAvatarActive]}>
-                        <Avatar
-                          source={user.avatar}
-                          name={user.fullName}
-                          size="md"
-                        />
+                ))}
+              </ScrollView>
+            </View>
+            
+            {/* My Businesses Section */}
+            {userBusinesses.length > 0 && (
+              <View style={styles.myBusinessesSection}>
+                <View style={styles.sectionHeader}>
+                  <Text style={styles.sectionTitle}>My Vendors</Text>
+                  {canCreateBusiness && (
+                    <TouchableOpacity 
+                      style={styles.addButton}
+                      onPress={() => {
+                        if (isMounted.current) {
+                          setShowCreateBusinessModal(true);
+                        }
+                      }}
+                    >
+                      <Plus size={16} color={COLORS.primary[500]} />
+                    </TouchableOpacity>
+                  )}
+                </View>
+                
+                <ScrollView 
+                  horizontal 
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.businessesScrollContent}
+                >
+                  {userBusinesses.map((business) => (
+                    <TouchableOpacity 
+                      key={business.id} 
+                      style={styles.businessCard}
+                      onPress={() => navigateToBusiness(business)}
+                    >
+                      <View style={styles.businessLogo}>
+                        {business.logo ? (
+                          <View style={styles.logoImage} />
+                        ) : (
+                          <Building size={24} color={COLORS.primary[500]} />
+                        )}
                       </View>
-                      <Text style={styles.storyUsername} numberOfLines={1}>
-                        {user.username}
+                      <Text style={styles.businessName} numberOfLines={1}>
+                        {business.name}
+                      </Text>
+                      <Text style={styles.businessCategory} numberOfLines={1}>
+                        {business.category}
                       </Text>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
               </View>
-              
-              {/* My Businesses Section */}
-              {userBusinesses.length > 0 && (
-                <View style={styles.myBusinessesSection}>
-                  <View style={styles.sectionHeader}>
-                    <Text style={styles.sectionTitle}>My Vendors</Text>
-                    {canCreateBusiness && (
-                      <TouchableOpacity 
-                        style={styles.addButton}
-                        onPress={() => {
-                          if (isMounted.current) {
-                            setShowCreateBusinessModal(true);
-                          }
-                        }}
-                      >
-                        <Plus size={16} color={COLORS.primary[500]} />
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                  
-                  <ScrollView 
-                    horizontal 
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.businessesScrollContent}
-                  >
-                    {userBusinesses.map((business) => (
-                      <TouchableOpacity 
-                        key={business.id} 
-                        style={styles.businessCard}
-                        onPress={() => navigateToBusiness(business)}
-                      >
-                        <View style={styles.businessLogo}>
-                          {business.logo ? (
-                            <View style={styles.logoImage} />
-                          ) : (
-                            <Building size={24} color={COLORS.primary[500]} />
-                          )}
-                        </View>
-                        <Text style={styles.businessName} numberOfLines={1}>
-                          {business.name}
-                        </Text>
-                        <Text style={styles.businessCategory} numberOfLines={1}>
-                          {business.category}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                </View>
-              )}
+            )}
 
-              {/* Create Post Button */}
-              <TouchableOpacity 
-                style={styles.createPostButton}
-                onPress={() => setShowCreatePostModal(true)}
-              >
-                <View style={styles.createPostButtonContent}>
-                  <Avatar
-                    source={currentUser.avatar}
-                    name={currentUser.fullName}
-                    size="sm"
-                  />
-                  <Text style={styles.createPostPlaceholder}>
-                    What's on your mind?
-                  </Text>
-                </View>
-                <Plus size={20} color={COLORS.primary[500]} />
-              </TouchableOpacity>
-            </>
-          ) : null
+            {/* Create Post Button */}
+            <TouchableOpacity 
+              style={styles.createPostButton}
+              onPress={() => setShowCreatePostModal(true)}
+            >
+              <View style={styles.createPostButtonContent}>
+                <Avatar
+                  source={currentUser.avatar}
+                  name={currentUser.fullName}
+                  size="sm"
+                />
+                <Text style={styles.createPostPlaceholder}>
+                  What's on your mind?
+                </Text>
+              </View>
+              <Plus size={20} color={COLORS.primary[500]} />
+            </TouchableOpacity>
+          </>
         }
         ListEmptyComponent={
-          !showSearch && !showSettings ? (
-            <View style={styles.emptyFeedContainer}>
-              <Text style={styles.emptyFeedTitle}>No posts yet</Text>
-              <Text style={styles.emptyFeedText}>
-                Be the first to share something with the community!
-              </Text>
-              <Button
-                title="Create Post"
-                onPress={() => setShowCreatePostModal(true)}
-                variant="primary"
-                style={styles.emptyFeedButton}
-              />
-            </View>
-          ) : null
+          <View style={styles.emptyFeedContainer}>
+            <Text style={styles.emptyFeedTitle}>No posts yet</Text>
+            <Text style={styles.emptyFeedText}>
+              Be the first to share something with the community!
+            </Text>
+            <Button
+              title="Create Post"
+              onPress={() => setShowCreatePostModal(true)}
+              variant="primary"
+              style={styles.emptyFeedButton}
+            />
+          </View>
         }
       />
 
@@ -727,74 +665,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.neutral[50],
-  },
-  header: {
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  headerContent: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontSize: FONT_SIZES.xxl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.primary[500],
-  },
-  headerSubtitle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-    marginTop: 2,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  actionButton: {
-    padding: SPACING.sm,
-    marginLeft: SPACING.xs,
-  },
-  searchContainer: {
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-  },
-  searchInput: {
-    backgroundColor: COLORS.neutral[200],
-    borderRadius: BORDER_RADIUS.lg,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-  },
-  settingsContainer: {
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-  },
-  settingsItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: SPACING.sm,
-  },
-  settingsItemText: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.error,
-    marginLeft: SPACING.sm,
   },
   loadingContainer: {
     flex: 1,
