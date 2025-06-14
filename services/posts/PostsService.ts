@@ -41,10 +41,16 @@ export class PostsService {
       shares: 0,
       isLiked: false,
       isBookmarked: false,
-      hashtags: postData.hashtags || [],
-      mentions: postData.mentions || [],
       visibility: postData.visibility || 'public',
     };
+    
+    // Extract hashtags and mentions but don't store them directly in the post object
+    // This avoids the Gun.js error with arrays
+    const hashtagRegex = /#(\w+)/g;
+    const mentionRegex = /@(\w+)/g;
+    
+    const hashtags = Array.from(postData.content!.matchAll(hashtagRegex), m => m[1]);
+    const mentions = Array.from(postData.content!.matchAll(mentionRegex), m => m[1]);
     
     console.log('PostsService: Creating post with ID:', postId);
     
@@ -57,6 +63,42 @@ export class PostsService {
         }
         
         console.log('PostsService: Post created successfully');
+        
+        // Process hashtags separately
+        if (hashtags.length > 0) {
+          hashtags.forEach(tag => {
+            gun.get('onx_hashtags').get(tag).once((tagData) => {
+              gun.get('onx_hashtags').get(tag).put({
+                tag,
+                count: (tagData?.count || 0) + 1,
+                lastUsed: timestamp,
+              });
+            });
+          });
+        }
+        
+        // Process mentions separately
+        if (mentions.length > 0) {
+          mentions.forEach(username => {
+            const notificationId = generateId();
+            const notification = {
+              id: notificationId,
+              type: 'mention',
+              title: `${post.fullName} mentioned you in a post`,
+              content: post.content.length > 100 ? post.content.substring(0, 97) + '...' : post.content,
+              fromUser: {
+                username: post.username,
+                fullName: post.fullName,
+                avatar: post.avatar,
+              },
+              isRead: false,
+              createdAt: timestamp,
+              postId,
+            };
+            
+            gun.get('onx_notifications').get(username).get(notificationId).put(notification);
+          });
+        }
         
         // Update user's post count
         gun.get('onx_users').get(post.userId).once((userData) => {
@@ -126,12 +168,15 @@ export class PostsService {
     console.log('PostsService: Updating post:', postId);
     
     return new Promise((resolve, reject) => {
-      const updatedData = {
-        ...updates,
+      // Create a clean update object without arrays (which cause issues in Gun.js)
+      const cleanUpdates = {
+        content: updates.content,
+        image: updates.image || null,
         updatedAt: new Date().toISOString(),
+        visibility: updates.visibility,
       };
       
-      gun.get('onx_posts').get(postId).put(updatedData, (ack) => {
+      gun.get('onx_posts').get(postId).put(cleanUpdates, (ack) => {
         if (ack.err) {
           console.error('PostsService: Error updating post:', ack.err);
           reject(new Error(ack.err));
