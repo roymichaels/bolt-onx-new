@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Image, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Alert, Platform, Image, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark } from 'lucide-react-native';
 import { router } from 'expo-router';
@@ -7,34 +7,21 @@ import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useUserBusinesses } from '@/hooks/useBusiness';
+import { usePosts } from '@/hooks/usePosts';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
-import CreatePostForm from '@/components/organisms/CreatePostForm/CreatePostForm';
+import CreatePostModal from '@/components/organisms/CreatePostModal/CreatePostModal';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo } from '@/utils/helpers';
 import { Business } from '@/types/business';
-
-// Post interface for the feed
-interface Post {
-  id: string;
-  username: string;
-  fullName: string;
-  avatar?: string;
-  content: string;
-  image?: string;
-  timestamp: string;
-  likes: number;
-  comments: number;
-  shares?: number;
-  isLiked: boolean;
-  isBookmarked?: boolean;
-}
+import { Post } from '@/services/posts/PostsService';
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
   const { currentUser, onlineUsers, allUsers, searchUsers, addUser } = useGlobalState();
   const { userBusinesses, createBusiness } = useUserBusinesses();
+  const { posts, loading: postsLoading, likePost, bookmarkPost, refresh: refreshPosts } = usePosts();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
@@ -44,10 +31,8 @@ export default function HomeScreen() {
   const [userRole, setUserRole] = useState<string>('user');
   const [showRoleAccessModal, setShowRoleAccessModal] = useState(false);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
+  const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [canCreateBusiness, setCanCreateBusiness] = useState(false);
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [likedPosts, setLikedPosts] = useState<string[]>([]);
-  const [bookmarkedPosts, setBookmarkedPosts] = useState<string[]>([]);
   
   // Use refs to prevent infinite loops
   const roleListenerRef = useRef<any>(null);
@@ -70,7 +55,6 @@ export default function HomeScreen() {
     if (currentUser && authChecked && isMounted.current) {
       loadUsers();
       loadUserRole();
-      loadPosts();
     }
   }, [currentUser, authChecked]);
 
@@ -216,84 +200,6 @@ export default function HomeScreen() {
     });
   };
 
-  const loadPosts = () => {
-    if (!currentUser || !isMounted.current) return;
-    
-    setLoading(true);
-    
-    // In a real app, this would fetch posts from Gun.js
-    // For now, we'll generate dynamic posts based on users in the system
-    const dynamicPosts: Post[] = [];
-    
-    // Create posts from online users
-    onlineUsers.forEach((user, index) => {
-      if (dynamicPosts.length < 10) { // Limit to 10 posts for performance
-        const postContent = [
-          "Just shared some thoughts on the latest developments in our community. What do you all think?",
-          "Had an amazing experience at the local meetup yesterday. Met so many like-minded people!",
-          "Working on something exciting. Can't wait to share it with everyone soon!",
-          "Just discovered an incredible new strain that's perfect for creativity and focus.",
-          "Question for the community: What's your favorite method of consumption and why?",
-          "Sharing my journey with plant medicine and how it's transformed my approach to wellness.",
-          "The future of natural medicine is looking brighter every day. So many exciting developments!"
-        ];
-        
-        const randomImages = [
-          "https://images.pexels.com/photos/606506/pexels-photo-606506.jpeg?auto=compress&cs=tinysrgb&w=600",
-          "https://images.pexels.com/photos/6692038/pexels-photo-6692038.jpeg?auto=compress&cs=tinysrgb&w=600",
-          "https://images.pexels.com/photos/7667731/pexels-photo-7667731.jpeg?auto=compress&cs=tinysrgb&w=600",
-          "https://images.pexels.com/photos/1466434/pexels-photo-1466434.jpeg?auto=compress&cs=tinysrgb&w=600"
-        ];
-        
-        // Create a post with random content
-        const post: Post = {
-          id: `post_${user.username}_${index}`,
-          username: user.username,
-          fullName: user.fullName,
-          avatar: user.avatar,
-          content: postContent[Math.floor(Math.random() * postContent.length)],
-          image: Math.random() > 0.5 ? randomImages[Math.floor(Math.random() * randomImages.length)] : undefined,
-          timestamp: new Date(Date.now() - Math.floor(Math.random() * 86400000)).toISOString(), // Random time in last 24h
-          likes: Math.floor(Math.random() * 200),
-          comments: Math.floor(Math.random() * 50),
-          shares: Math.floor(Math.random() * 30),
-          isLiked: Math.random() > 0.7,
-        };
-        
-        dynamicPosts.push(post);
-      }
-    });
-    
-    // Add a post from the current user
-    if (currentUser) {
-      dynamicPosts.push({
-        id: `post_${currentUser.username}_0`,
-        username: currentUser.username,
-        fullName: currentUser.fullName,
-        avatar: currentUser.avatar,
-        content: "Just joined this amazing community! Looking forward to connecting with everyone.",
-        timestamp: new Date().toISOString(),
-        likes: 0,
-        comments: 0,
-        isLiked: false,
-      });
-    }
-    
-    // Sort by timestamp (newest first)
-    dynamicPosts.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-    
-    // Initialize liked posts
-    const initialLikedPosts = dynamicPosts
-      .filter(post => post.isLiked)
-      .map(post => post.id);
-    
-    if (isMounted.current) {
-      setPosts(dynamicPosts);
-      setLikedPosts(initialLikedPosts);
-      setLoading(false);
-    }
-  };
-
   const handleLogout = async () => {
     Alert.alert(
       'Sign Out',
@@ -361,39 +267,19 @@ export default function HomeScreen() {
 
   const handleLikePost = (postId: string) => {
     if (!isMounted.current) return;
-    
-    if (likedPosts.includes(postId)) {
-      setLikedPosts(likedPosts.filter(id => id !== postId));
-      setPosts(posts.map(post => 
-        post.id === postId ? {...post, likes: post.likes - 1, isLiked: false} : post
-      ));
-    } else {
-      setLikedPosts([...likedPosts, postId]);
-      setPosts(posts.map(post => 
-        post.id === postId ? {...post, likes: post.likes + 1, isLiked: true} : post
-      ));
-    }
+    likePost(postId);
   };
 
   const handleBookmarkPost = (postId: string) => {
     if (!isMounted.current) return;
-    
-    if (bookmarkedPosts.includes(postId)) {
-      setBookmarkedPosts(bookmarkedPosts.filter(id => id !== postId));
-    } else {
-      setBookmarkedPosts([...bookmarkedPosts, postId]);
-    }
+    bookmarkPost(postId);
   };
 
   const handlePostCreated = () => {
-    // Reload posts after a new post is created
-    loadPosts();
+    refreshPosts();
   };
 
   const renderPost = ({ item }: { item: Post }) => {
-    const isLiked = likedPosts.includes(item.id) || item.isLiked;
-    const isBookmarked = bookmarkedPosts.includes(item.id);
-    
     return (
       <View style={styles.postCard}>
         <View style={styles.postHeader}>
@@ -428,8 +314,8 @@ export default function HomeScreen() {
           >
             <Heart 
               size={20} 
-              color={isLiked ? COLORS.error : COLORS.neutral[300]} 
-              fill={isLiked ? COLORS.error : 'transparent'}
+              color={item.isLiked ? COLORS.error : COLORS.neutral[300]} 
+              fill={item.isLiked ? COLORS.error : 'transparent'}
             />
             <Text style={styles.postActionText}>{item.likes}</Text>
           </TouchableOpacity>
@@ -451,7 +337,7 @@ export default function HomeScreen() {
             <Bookmark 
               size={20} 
               color={COLORS.neutral[300]} 
-              fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
+              fill={item.isBookmarked ? COLORS.primary[500] : 'transparent'}
             />
           </TouchableOpacity>
         </View>
@@ -536,12 +422,11 @@ export default function HomeScreen() {
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.feedContainer}
+        refreshing={postsLoading}
+        onRefresh={refreshPosts}
         ListHeaderComponent={
           !showSearch && !showSettings ? (
             <>
-              {/* Create Post Component */}
-              <CreatePostForm onPostCreated={handlePostCreated} />
-              
               {/* Stories Section */}
               <View style={styles.storiesContainer}>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -617,8 +502,33 @@ export default function HomeScreen() {
                   </ScrollView>
                 </View>
               )}
+              
+              {/* Create Post Button */}
+              <TouchableOpacity 
+                style={styles.createPostButton}
+                onPress={() => setShowCreatePostModal(true)}
+              >
+                <View style={styles.createPostButtonContent}>
+                  <Plus size={20} color={COLORS.primary[500]} />
+                  <Text style={styles.createPostButtonText}>Create Post</Text>
+                </View>
+              </TouchableOpacity>
             </>
           ) : null
+        }
+        ListEmptyComponent={
+          !postsLoading && (
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyText}>No posts yet</Text>
+              <Text style={styles.emptySubtext}>Be the first to post something!</Text>
+              <Button 
+                title="Create Post" 
+                onPress={() => setShowCreatePostModal(true)}
+                variant="primary"
+                style={styles.emptyButton}
+              />
+            </View>
+          )
         }
       />
 
@@ -631,6 +541,17 @@ export default function HomeScreen() {
           }
         }}
         onCreateBusiness={handleCreateBusiness}
+      />
+      
+      {/* Create Post Modal */}
+      <CreatePostModal
+        visible={showCreatePostModal}
+        onClose={() => {
+          if (isMounted.current) {
+            setShowCreatePostModal(false);
+          }
+        }}
+        onPostCreated={handlePostCreated}
       />
     </SafeAreaView>
   );
@@ -829,6 +750,32 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[300],
     textAlign: 'center',
   },
+  createPostButton: {
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    marginHorizontal: SPACING.md,
+    marginVertical: SPACING.sm,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
+    shadowColor: COLORS.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  createPostButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: SPACING.md,
+  },
+  createPostButtonText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[500],
+    marginLeft: SPACING.sm,
+  },
   postCard: {
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
@@ -895,4 +842,28 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[300],
     marginLeft: SPACING.xs,
   },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: SPACING.xl,
+    marginTop: SPACING.xl,
+  },
+  emptyText: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[300],
+    marginBottom: SPACING.sm,
+  },
+  emptySubtext: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+    marginBottom: SPACING.lg,
+    textAlign: 'center',
+  },
+  emptyButton: {
+    minWidth: 150,
+  }
 });
