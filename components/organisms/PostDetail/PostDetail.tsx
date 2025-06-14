@@ -23,9 +23,12 @@ interface Post {
   avatar?: string;
   content: string;
   images?: string[];
-  timestamp: string;
-  likes: number;
-  comments: number;
+  timestamp?: string;
+  createdAt: string;
+  likes?: number;
+  likesCount: number;
+  comments?: number;
+  commentsCount: number;
   isLiked: boolean;
   location?: string;
   tags?: string[];
@@ -57,7 +60,7 @@ export default function PostDetail({
 }: PostDetailProps) {
   const { currentUser } = useGlobalState();
   const [showOptions, setShowOptions] = useState(false);
-  const [commentCount, setCommentCount] = useState(post.comments);
+  const [commentCount, setCommentCount] = useState(post.commentsCount || post.comments || 0);
   
   const isOwnPost = currentUser && post.username === currentUser.username;
   
@@ -66,7 +69,10 @@ export default function PostDetail({
   };
 
   // Convert single image to array for carousel
-  const images = post.images || (post.image ? [post.image] : []);
+  const images = post.images || [];
+  
+  // Use timestamp if available, otherwise fall back to createdAt
+  const displayDate = post.timestamp || post.createdAt;
 
   return (
     <Modal
@@ -101,7 +107,7 @@ export default function PostDetail({
                 </TouchableOpacity>
                 
                 <View style={styles.postHeaderRight}>
-                  <Text style={styles.postTime}>{formatTimeAgo(post.timestamp)}</Text>
+                  <Text style={styles.postTime}>{formatTimeAgo(displayDate)}</Text>
                   
                   {isOwnPost && (
                     <TouchableOpacity 
@@ -155,7 +161,7 @@ export default function PostDetail({
                     styles.postActionText,
                     post.isLiked && styles.likedText
                   ]}>
-                    {post.likes}
+                    {post.likesCount || post.likes || 0}
                   </Text>
                 </TouchableOpacity>
                 
@@ -247,6 +253,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
     backgroundColor: COLORS.white,
+    zIndex: 10,
   },
   closeButton: {
     padding: SPACING.xs,

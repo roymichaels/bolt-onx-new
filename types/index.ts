@@ -3,11 +3,64 @@ export type { ApiResponse, PaginatedResponse, ApiError } from './api';
 export type { User, AuthUser, UserProfile } from './user';
 export type { Message, Chat, ChatParticipant } from './message';
 export type { AdminRole, UserStatus, AdminUser } from './admin';
+export type { Business, BusinessPost, BusinessReview, BusinessFollower } from './business';
 
-// Legacy exports for backward compatibility
-export type {
-  Post,
-  Comment,
-  Community,
-  Connection,
-} from './legacy';
+// Post types
+export interface Post {
+  id: string;
+  userId: string;
+  username?: string;
+  fullName?: string;
+  avatar?: string;
+  content: string;
+  images?: string[];
+  timestamp?: string;
+  createdAt: string;
+  updatedAt?: string;
+  likes?: number;
+  likesCount: number;
+  comments?: number;
+  commentsCount: number;
+  sharesCount: number;
+  isLiked: boolean;
+  isBookmarked: boolean;
+  location?: string;
+  tags?: string[];
+  visibility?: 'public' | 'friends' | 'private';
+}
+
+export interface Comment {
+  id: string;
+  postId: string;
+  userId: string;
+  userName: string;
+  userAvatar?: string;
+  content: string;
+  timestamp: string;
+  likesCount: number;
+  isLiked: boolean;
+  parentCommentId?: string;
+}
+
+export interface Community {
+  id: string;
+  name: string;
+  description: string;
+  image?: string;
+  category: string;
+  memberCount: number;
+  isPrivate: boolean;
+  createdBy: string;
+  createdAt: string;
+  tags: string[];
+  isMember: boolean;
+}
+
+export interface Connection {
+  id: string;
+  userId: string;
+  connectedUserId: string;
+  connectedUser?: User;
+  status: 'pending' | 'accepted' | 'blocked';
+  createdAt: string;
+}

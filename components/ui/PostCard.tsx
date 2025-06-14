@@ -13,9 +13,12 @@ interface Post {
   avatar?: string;
   content: string;
   images?: string[];
-  timestamp: string;
-  likes: number;
-  comments: number;
+  timestamp?: string;
+  createdAt: string;
+  likes?: number;
+  likesCount: number;
+  comments?: number;
+  commentsCount: number;
   isLiked: boolean;
   location?: string;
   tags?: string[];
@@ -50,6 +53,9 @@ export default function PostCard({
   const isOwnPost = currentUsername === post.username;
   const images = post.images || [];
   
+  // Use timestamp if available, otherwise fall back to createdAt
+  const displayDate = post.timestamp || post.createdAt;
+  
   return (
     <View style={styles.postCardWrapper}>
       <View style={styles.postCard}>
@@ -68,7 +74,7 @@ export default function PostCard({
           </TouchableOpacity>
           
           <View style={styles.postHeaderRight}>
-            <Text style={styles.postTime}>{formatTimeAgo(post.timestamp)}</Text>
+            <Text style={styles.postTime}>{formatTimeAgo(displayDate)}</Text>
             
             {isOwnPost && (
               <TouchableOpacity 
@@ -127,7 +133,7 @@ export default function PostCard({
               fill={post.isLiked ? COLORS.error : 'transparent'}
             />
             <Text style={[styles.postActionText, post.isLiked && styles.likedText]}>
-              {post.likes}
+              {post.likesCount || post.likes || 0}
             </Text>
           </TouchableOpacity>
           
@@ -136,7 +142,7 @@ export default function PostCard({
             onPress={() => onComment(post)}
           >
             <MessageSquare size={20} color={COLORS.neutral[300]} />
-            <Text style={styles.postActionText}>{post.comments}</Text>
+            <Text style={styles.postActionText}>{post.commentsCount || post.comments || 0}</Text>
           </TouchableOpacity>
           
           <TouchableOpacity 

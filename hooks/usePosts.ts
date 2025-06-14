@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { PostsService } from '@/services/posts/PostsService';
 import { Post } from '@/types';
 import { useGlobalState } from './useGlobalState';
+import { Alert } from 'react-native';
 
 export function usePosts() {
   const { currentUser } = useGlobalState();
@@ -28,6 +29,7 @@ export function usePosts() {
     setLoading(true);
     setError(null);
     try {
+      console.log('usePosts: Loading posts...');
       const allPosts = await PostsService.getPosts();
       
       // Initialize arrays to store liked and bookmarked post IDs
@@ -55,6 +57,7 @@ export function usePosts() {
       }));
       
       if (isMounted.current) {
+        console.log(`usePosts: Loaded ${updatedPosts.length} posts`);
         setPosts(updatedPosts);
         setLikedPostIds(likedIds);
         setBookmarkedPostIds(bookmarkedIds);
@@ -152,7 +155,8 @@ export function usePosts() {
             ? { 
                 ...post, 
                 isLiked: !isLiked,
-                likesCount: isLiked ? Math.max(0, post.likesCount - 1) : post.likesCount + 1 
+                likesCount: isLiked ? Math.max(0, post.likesCount - 1) : post.likesCount + 1,
+                likes: isLiked ? Math.max(0, post.likes - 1) : post.likes + 1 
               }
             : post
         ));
@@ -202,12 +206,48 @@ export function usePosts() {
     if (!currentUser) return;
     
     try {
-      await PostsService.deletePost(postId);
-      if (isMounted.current) {
-        setPosts(prev => prev.filter(post => post.id !== postId));
-      }
+      console.log('usePosts: Deleting post:', postId);
+      
+      // Show confirmation dialog
+      Alert.alert(
+        "Delete Post",
+        "Are you sure you want to delete this post? This action cannot be undone.",
+        [
+          {
+            text: "Cancel",
+            style: "cancel"
+          },
+          {
+            text: "Delete",
+            style: "destructive",
+            onPress: async () => {
+              setLoading(true);
+              try {
+                await PostsService.deletePost(postId);
+                if (isMounted.current) {
+                  console.log('usePosts: Post deleted, updating state');
+                  setPosts(prev => prev.filter(post => post.id !== postId));
+                  // Also remove from liked and bookmarked arrays if present
+                  setLikedPostIds(prev => prev.filter(id => id !== postId));
+                  setBookmarkedPostIds(prev => prev.filter(id => id !== postId));
+                }
+              } catch (err: any) {
+                console.error('Error in delete confirmation:', err);
+                if (isMounted.current) {
+                  setError(err.message || 'Failed to delete post');
+                  Alert.alert("Error", "Failed to delete post. Please try again.");
+                }
+              } finally {
+                if (isMounted.current) {
+                  setLoading(false);
+                }
+              }
+            }
+          }
+        ]
+      );
     } catch (err: any) {
-      console.error('Error deleting post:', err);
+      console.error('Error setting up delete:', err);
       if (isMounted.current) {
         setError(err.message || 'Failed to delete post');
       }
