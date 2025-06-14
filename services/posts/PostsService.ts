@@ -81,6 +81,72 @@ export class PostsService {
     }
   }
 
+  static async updatePost(postId: string, updates: {
+    content?: string;
+    images?: string[] | null;
+    tags?: string[] | null;
+    location?: string | null;
+    visibility?: string;
+  }): Promise<boolean> {
+    try {
+      console.log('PostsService: Updating post:', postId);
+      
+      // Update basic post data
+      if (updates.content) {
+        gun.get('onx_posts').get(postId).get('content').put(updates.content);
+      }
+      
+      // Update updatedAt timestamp
+      gun.get('onx_posts').get(postId).get('updatedAt').put(new Date().toISOString());
+      
+      // Update images if provided
+      if (updates.images !== undefined) {
+        // Clear existing images
+        gun.get('onx_posts').get(postId).get('images').put(null);
+        
+        // Add new images if any
+        if (updates.images && updates.images.length > 0) {
+          updates.images.forEach((imageUrl, index) => {
+            gun.get('onx_posts').get(postId).get('images').get(index.toString()).put(imageUrl);
+          });
+        }
+      }
+      
+      // Update tags if provided
+      if (updates.tags !== undefined) {
+        // Clear existing tags
+        gun.get('onx_posts').get(postId).get('tags').put(null);
+        
+        // Add new tags if any
+        if (updates.tags && updates.tags.length > 0) {
+          updates.tags.forEach((tag, index) => {
+            gun.get('onx_posts').get(postId).get('tags').get(index.toString()).put(tag);
+          });
+        }
+      }
+      
+      // Update location if provided
+      if (updates.location !== undefined) {
+        if (updates.location) {
+          gun.get('onx_posts').get(postId).get('location').put(updates.location);
+        } else {
+          gun.get('onx_posts').get(postId).get('location').put(null);
+        }
+      }
+      
+      // Update visibility if provided
+      if (updates.visibility) {
+        gun.get('onx_posts').get(postId).get('visibility').put(updates.visibility);
+      }
+      
+      console.log('PostsService: Post updated successfully:', postId);
+      return true;
+    } catch (error) {
+      console.error('PostsService: Error updating post:', error);
+      return false;
+    }
+  }
+
   static async getPosts(): Promise<Post[]> {
     return new Promise((resolve) => {
       const posts: Post[] = [];
