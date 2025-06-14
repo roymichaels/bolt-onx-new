@@ -11,9 +11,6 @@ export const isAndroid = Platform.OS === 'android';
 // Screen utilities
 export const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
-export const isTablet = screenWidth > BREAKPOINTS.md;
-export const isDesktop = screenWidth > BREAKPOINTS.lg;
-
 // Responsive utilities
 export const responsive = {
   sm: (value: any) => screenWidth >= BREAKPOINTS.sm ? value : undefined,
@@ -66,39 +63,12 @@ export const moderateScale = (size: number, factor: number = 0.5) => {
   return size + (horizontalScale(size) - size) * factor;
 };
 
-// Animation utilities
-export const createTransition = (property: string, duration: number = 300) => ({
-  transition: `${property} ${duration}ms ease-in-out`,
-});
-
-// Layout utilities
-export const createFlexLayout = (
-  direction: 'row' | 'column' = 'column',
-  justify: 'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' = 'flex-start',
-  align: 'flex-start' | 'center' | 'flex-end' | 'stretch' = 'flex-start'
-) => ({
-  display: 'flex',
-  flexDirection: direction,
-  justifyContent: justify,
-  alignItems: align,
-});
-
 // Typography utilities
 export const createTypography = (
   size: keyof typeof FONT_SIZES,
   weight: 'regular' | 'medium' | 'semibold' | 'bold' = 'regular',
   color: string = COLORS.neutral[900]
 ) => {
-  const FONT_SIZES = {
-    xs: 12,
-    sm: 14,
-    md: 16,
-    lg: 18,
-    xl: 20,
-    xxl: 24,
-    xxxl: 32,
-  };
-  
   return {
     fontSize: FONT_SIZES[size],
     fontWeight: weight === 'regular' ? '400' : weight === 'medium' ? '500' : weight === 'semibold' ? '600' : '700',

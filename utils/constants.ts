@@ -22,21 +22,21 @@ export const COLORS = {
     700: '#657786',
   },
   neutral: {
-    50: '#F5F8FA', // Lightest background
-    100: '#E1E8ED', // Card background
-    200: '#AAB8C2', // Borders
-    300: '#657786', // Disabled elements
-    400: '#657786', // Placeholder text
-    500: '#657786', // Secondary text
-    600: '#14171A', // Primary text
-    700: '#14171A', // Highlighted text
-    800: '#14171A', // Bright text
-    900: '#14171A', // Dark text
+    50: '#15202B', // Darkest background (Twitter dark mode)
+    100: '#192734', // Card background
+    200: '#22303C', // Borders
+    300: '#8899A6', // Disabled elements/Secondary text
+    400: '#8899A6', // Placeholder text
+    500: '#8899A6', // Secondary text
+    600: '#FFFFFF', // Primary text
+    700: '#FFFFFF', // Highlighted text
+    800: '#FFFFFF', // Bright text
+    900: '#FFFFFF', // White text
   },
   success: '#17BF63', // Twitter green
   warning: '#FFAD1F', // Twitter yellow
   error: '#E0245E', // Twitter red
-  white: '#FFFFFF',
+  white: '#192734', // Card background in dark mode
   black: '#000000',
 };
 

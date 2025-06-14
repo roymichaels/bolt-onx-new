@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 import { Chrome as Home, Search, MessageCircle, Building, User } from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGlobalState } from '@/hooks/useGlobalState';
-import { COLORS } from '@/utils/constants';
+import { COLORS, BORDER_RADIUS } from '@/utils/constants';
 
 function TabBarBadge({ count }: { count: number }) {
   if (count === 0) return null;
@@ -26,9 +26,9 @@ export default function TabLayout() {
         tabBarActiveTintColor: COLORS.primary[500],
         tabBarInactiveTintColor: COLORS.neutral[300],
         tabBarStyle: {
-          backgroundColor: COLORS.white,
+          backgroundColor: COLORS.neutral[50],
           borderTopWidth: 1,
-          borderTopColor: COLORS.neutral[100],
+          borderTopColor: COLORS.neutral[200],
           paddingTop: 8,
           paddingBottom: 8,
           height: 60,
