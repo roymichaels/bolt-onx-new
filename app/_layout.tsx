@@ -54,7 +54,15 @@ export default function RootLayout() {
     
     initializeAuth();
 
-    // Set up global event listener for profile modal
+    // Set up global event listener for profile modal - only in browser environment
+    const handleOpenProfileModal = (event: any) => {
+      const userData = event.detail;
+      if (userData && isMounted.current) {
+        setProfileUser(userData);
+        setShowProfileModal(true);
+      }
+    };
+
     if (typeof window !== 'undefined') {
       window.addEventListener('openProfileModal', handleOpenProfileModal);
     }
@@ -66,14 +74,6 @@ export default function RootLayout() {
       }
     };
   }, []);
-
-  const handleOpenProfileModal = (event: any) => {
-    const userData = event.detail;
-    if (userData && isMounted.current) {
-      setProfileUser(userData);
-      setShowProfileModal(true);
-    }
-  };
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
