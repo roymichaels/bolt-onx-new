@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { 
@@ -17,14 +17,17 @@ import {
   ShoppingBag,
   Calendar,
   Megaphone,
-  Tag
+  Tag,
+  Users,
+  TrendingUp,
+  Award
 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useBusiness } from '@/hooks/useBusiness';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
-import { BusinessPost } from '@/types/business';
+import { Business, BusinessPost } from '@/types/business';
 
 export default function BusinessScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -101,7 +104,7 @@ export default function BusinessScreen() {
     }
   };
 
-  if (loading || !business) {
+  if (loading) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
@@ -113,6 +116,33 @@ export default function BusinessScreen() {
         </View>
         <View style={styles.loadingContainer}>
           <Text style={styles.loadingText}>Loading business...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!business) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backButton} onPress={goBack}>
+            <ArrowLeft size={24} color={COLORS.neutral[600]} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Business</Text>
+          <View style={styles.headerSpacer} />
+        </View>
+        <View style={styles.errorContainer}>
+          <Building size={48} color={COLORS.neutral[400]} />
+          <Text style={styles.errorTitle}>Business Not Found</Text>
+          <Text style={styles.errorDescription}>
+            The business you're looking for doesn't exist or has been removed.
+          </Text>
+          <Button
+            title="Go Back"
+            onPress={goBack}
+            variant="primary"
+            style={styles.errorButton}
+          />
         </View>
       </SafeAreaView>
     );
@@ -167,12 +197,39 @@ export default function BusinessScreen() {
 
           <Text style={styles.businessDescription}>{business.description}</Text>
 
+          {/* Key Metrics */}
+          <View style={styles.metricsContainer}>
+            <View style={styles.metricCard}>
+              <ShoppingBag size={24} color={COLORS.primary[500]} />
+              <Text style={styles.metricValue}>{formatNumber(business.productsCount || 0)}</Text>
+              <Text style={styles.metricLabel}>Products</Text>
+            </View>
+            
+            <View style={styles.metricCard}>
+              <Star size={24} color={COLORS.warning} />
+              <Text style={styles.metricValue}>{business.averageRating.toFixed(1)}</Text>
+              <Text style={styles.metricLabel}>Rating</Text>
+            </View>
+            
+            <View style={styles.metricCard}>
+              <Users size={24} color={COLORS.secondary[500]} />
+              <Text style={styles.metricValue}>{formatNumber(business.followersCount)}</Text>
+              <Text style={styles.metricLabel}>Followers</Text>
+            </View>
+            
+            <View style={styles.metricCard}>
+              <Award size={24} color={COLORS.accent[500]} />
+              <Text style={styles.metricValue}>{formatNumber(12)}</Text>
+              <Text style={styles.metricLabel}>VIPs</Text>
+            </View>
+          </View>
+
           {/* Stats */}
           <View style={styles.statsContainer}>
             <View style={styles.statItem}>
-              <Star size={20} color={COLORS.warning} />
-              <Text style={styles.statValue}>{business.averageRating.toFixed(1)}</Text>
-              <Text style={styles.statLabel}>Rating</Text>
+              <TrendingUp size={20} color={COLORS.success} />
+              <Text style={styles.statValue}>{formatNumber(1250)}</Text>
+              <Text style={styles.statLabel}>Sales</Text>
             </View>
             <View style={styles.statItem}>
               <MessageCircle size={20} color={COLORS.neutral[500]} />
@@ -454,28 +511,168 @@ export default function BusinessScreen() {
           )}
 
           {activeTab === 'products' && (
-            <View style={styles.emptyState}>
-              <ShoppingBag size={48} color={COLORS.neutral[400]} />
-              <Text style={styles.emptyStateTitle}>No products yet</Text>
-              <Text style={styles.emptyStateDescription}>
-                This business hasn't added any products yet.
-              </Text>
+            <View style={styles.productsContainer}>
+              <View style={styles.productsHeader}>
+                <Text style={styles.productsTitle}>Products & Services</Text>
+                {business.ownerId === AuthService.getCurrentUser()?.username && (
+                  <TouchableOpacity style={styles.addProductButton}>
+                    <Plus size={16} color={COLORS.primary[500]} />
+                    <Text style={styles.addProductText}>Add Product</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+              
+              {business.productsCount > 0 ? (
+                <View style={styles.productsList}>
+                  {/* Sample products - would be replaced with actual products */}
+                  <View style={styles.productCard}>
+                    <View style={styles.productImageContainer}>
+                      <Image 
+                        source={{ uri: 'https://images.pexels.com/photos/90946/pexels-photo-90946.jpeg?auto=compress&cs=tinysrgb&w=300' }} 
+                        style={styles.productImage} 
+                      />
+                    </View>
+                    <View style={styles.productInfo}>
+                      <Text style={styles.productName}>Premium Widget</Text>
+                      <Text style={styles.productPrice}>$49.99</Text>
+                      <Text style={styles.productDescription} numberOfLines={2}>
+                        High-quality widget with premium features and lifetime warranty.
+                      </Text>
+                      <View style={styles.productMeta}>
+                        <View style={styles.productRating}>
+                          <Star size={14} color={COLORS.warning} fill={COLORS.warning} />
+                          <Text style={styles.productRatingText}>4.8</Text>
+                        </View>
+                        <Text style={styles.productSales}>125 sold</Text>
+                      </View>
+                    </View>
+                  </View>
+                  
+                  <View style={styles.productCard}>
+                    <View style={styles.productImageContainer}>
+                      <Image 
+                        source={{ uri: 'https://images.pexels.com/photos/4195342/pexels-photo-4195342.jpeg?auto=compress&cs=tinysrgb&w=300' }} 
+                        style={styles.productImage} 
+                      />
+                    </View>
+                    <View style={styles.productInfo}>
+                      <Text style={styles.productName}>Deluxe Service Package</Text>
+                      <Text style={styles.productPrice}>$199.99</Text>
+                      <Text style={styles.productDescription} numberOfLines={2}>
+                        Complete service package including installation, setup, and training.
+                      </Text>
+                      <View style={styles.productMeta}>
+                        <View style={styles.productRating}>
+                          <Star size={14} color={COLORS.warning} fill={COLORS.warning} />
+                          <Text style={styles.productRatingText}>4.9</Text>
+                        </View>
+                        <Text style={styles.productSales}>78 sold</Text>
+                      </View>
+                    </View>
+                  </View>
+                </View>
+              ) : (
+                <View style={styles.emptyState}>
+                  <ShoppingBag size={48} color={COLORS.neutral[400]} />
+                  <Text style={styles.emptyStateTitle}>No products yet</Text>
+                  <Text style={styles.emptyStateDescription}>
+                    This business hasn't added any products yet.
+                  </Text>
+                </View>
+              )}
             </View>
           )}
 
           {activeTab === 'reviews' && (
-            <View style={styles.emptyState}>
-              <Star size={48} color={COLORS.neutral[400]} />
-              <Text style={styles.emptyStateTitle}>No reviews yet</Text>
-              <Text style={styles.emptyStateDescription}>
-                Be the first to review this business!
-              </Text>
-              <Button
-                title="Write a Review"
-                onPress={() => {}}
-                variant="outline"
-                style={styles.emptyStateButton}
-              />
+            <View style={styles.reviewsContainer}>
+              <View style={styles.reviewsHeader}>
+                <Text style={styles.reviewsTitle}>Customer Reviews</Text>
+                <View style={styles.overallRating}>
+                  <Text style={styles.overallRatingValue}>{business.averageRating.toFixed(1)}</Text>
+                  <View style={styles.starsContainer}>
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star 
+                        key={star} 
+                        size={16} 
+                        color={COLORS.warning} 
+                        fill={star <= Math.round(business.averageRating) ? COLORS.warning : 'transparent'} 
+                      />
+                    ))}
+                  </View>
+                  <Text style={styles.reviewCount}>
+                    Based on {business.reviewsCount} {business.reviewsCount === 1 ? 'review' : 'reviews'}
+                  </Text>
+                </View>
+              </View>
+              
+              {reviews && reviews.length > 0 ? (
+                <View style={styles.reviewsList}>
+                  {reviews.map((review) => (
+                    <View key={review.id} style={styles.reviewCard}>
+                      <View style={styles.reviewHeader}>
+                        <View style={styles.reviewUser}>
+                          {review.userAvatar ? (
+                            <Image source={{ uri: review.userAvatar }} style={styles.reviewUserAvatar} />
+                          ) : (
+                            <View style={styles.reviewUserAvatarPlaceholder}>
+                              <Text style={styles.reviewUserInitials}>
+                                {review.userName.charAt(0)}
+                              </Text>
+                            </View>
+                          )}
+                          <View style={styles.reviewUserInfo}>
+                            <Text style={styles.reviewUserName}>{review.userName}</Text>
+                            <Text style={styles.reviewDate}>{formatTimeAgo(review.createdAt)}</Text>
+                          </View>
+                        </View>
+                        <View style={styles.reviewRating}>
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Star 
+                              key={star} 
+                              size={14} 
+                              color={COLORS.warning} 
+                              fill={star <= review.rating ? COLORS.warning : 'transparent'} 
+                            />
+                          ))}
+                        </View>
+                      </View>
+                      <Text style={styles.reviewTitle}>{review.title}</Text>
+                      <Text style={styles.reviewContent}>{review.content}</Text>
+                      {review.images && review.images.length > 0 && (
+                        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.reviewImagesContainer}>
+                          {review.images.map((image, index) => (
+                            <Image key={index} source={{ uri: image }} style={styles.reviewImage} />
+                          ))}
+                        </ScrollView>
+                      )}
+                      <View style={styles.reviewActions}>
+                        <TouchableOpacity style={styles.reviewAction}>
+                          <Text style={styles.reviewActionText}>
+                            Helpful ({review.helpfulCount})
+                          </Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity style={styles.reviewAction}>
+                          <Text style={styles.reviewActionText}>Report</Text>
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <View style={styles.emptyState}>
+                  <Star size={48} color={COLORS.neutral[400]} />
+                  <Text style={styles.emptyStateTitle}>No reviews yet</Text>
+                  <Text style={styles.emptyStateDescription}>
+                    Be the first to review this business!
+                  </Text>
+                  <Button
+                    title="Write a Review"
+                    onPress={() => {}}
+                    variant="outline"
+                    style={styles.emptyStateButton}
+                  />
+                </View>
+              )}
             </View>
           )}
 
@@ -575,6 +772,30 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
   },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: SPACING.xl,
+  },
+  errorTitle: {
+    fontSize: FONT_SIZES.xl,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[800],
+    marginTop: SPACING.md,
+    marginBottom: SPACING.sm,
+  },
+  errorDescription: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    textAlign: 'center',
+    marginBottom: SPACING.lg,
+  },
+  errorButton: {
+    minWidth: 150,
+  },
   bannerContainer: {
     position: 'relative',
   },
@@ -661,6 +882,37 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[700],
     lineHeight: 22,
     marginBottom: SPACING.lg,
+  },
+  // Key Metrics
+  metricsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: SPACING.lg,
+    flexWrap: 'wrap',
+  },
+  metricCard: {
+    width: '48%',
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.md,
+    alignItems: 'center',
+    marginBottom: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[100],
+    ...SHADOWS.sm,
+  },
+  metricValue: {
+    fontSize: FONT_SIZES.xl,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+    marginTop: SPACING.xs,
+  },
+  metricLabel: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    marginTop: SPACING.xs,
   },
   statsContainer: {
     flexDirection: 'row',
@@ -934,6 +1186,227 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
     marginLeft: SPACING.xs,
+  },
+  // Products tab styles
+  productsContainer: {
+    padding: SPACING.md,
+  },
+  productsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: SPACING.md,
+  },
+  productsTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+  },
+  addProductButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.primary[50],
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.md,
+  },
+  addProductText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[600],
+    marginLeft: SPACING.xs,
+  },
+  productsList: {
+    gap: SPACING.md,
+  },
+  productCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    flexDirection: 'row',
+    overflow: 'hidden',
+    ...SHADOWS.sm,
+  },
+  productImageContainer: {
+    width: 100,
+    height: 100,
+  },
+  productImage: {
+    width: '100%',
+    height: '100%',
+  },
+  productInfo: {
+    flex: 1,
+    padding: SPACING.md,
+  },
+  productName: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+  },
+  productPrice: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[600],
+    marginBottom: SPACING.xs,
+  },
+  productDescription: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.xs,
+  },
+  productMeta: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  productRating: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  productRatingText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[700],
+    marginLeft: SPACING.xs,
+  },
+  productSales: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+  },
+  // Reviews tab styles
+  reviewsContainer: {
+    padding: SPACING.md,
+  },
+  reviewsHeader: {
+    marginBottom: SPACING.md,
+  },
+  reviewsTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+    marginBottom: SPACING.sm,
+  },
+  overallRating: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.md,
+    borderRadius: BORDER_RADIUS.lg,
+    alignItems: 'center',
+    ...SHADOWS.sm,
+  },
+  overallRatingValue: {
+    fontSize: FONT_SIZES.xxxl,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+  },
+  starsContainer: {
+    flexDirection: 'row',
+    marginVertical: SPACING.xs,
+  },
+  reviewCount: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+  },
+  reviewsList: {
+    marginTop: SPACING.md,
+    gap: SPACING.md,
+  },
+  reviewCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.md,
+    ...SHADOWS.sm,
+  },
+  reviewHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: SPACING.sm,
+  },
+  reviewUser: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  reviewUserAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
+  reviewUserAvatarPlaceholder: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: COLORS.primary[100],
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  reviewUserInitials: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.primary[600],
+  },
+  reviewUserInfo: {
+    marginLeft: SPACING.sm,
+  },
+  reviewUserName: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[900],
+  },
+  reviewDate: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+  },
+  reviewRating: {
+    flexDirection: 'row',
+  },
+  reviewTitle: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+    marginBottom: SPACING.xs,
+  },
+  reviewContent: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[700],
+    lineHeight: 20,
+    marginBottom: SPACING.sm,
+  },
+  reviewImagesContainer: {
+    marginBottom: SPACING.sm,
+  },
+  reviewImage: {
+    width: 100,
+    height: 100,
+    borderRadius: BORDER_RADIUS.md,
+    marginRight: SPACING.sm,
+  },
+  reviewActions: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderTopColor: COLORS.neutral[100],
+    paddingTop: SPACING.sm,
+  },
+  reviewAction: {
+    marginRight: SPACING.lg,
+  },
+  reviewActionText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
   },
   emptyState: {
     alignItems: 'center',

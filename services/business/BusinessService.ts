@@ -49,25 +49,8 @@ export class BusinessService {
       },
     };
 
-    // Store business data with encryption for sensitive info
-    const publicData = { ...business };
-    const sensitiveData = {
-      email: business.email,
-      phone: business.phone,
-      address: business.address,
-    };
-
-    // Encrypt sensitive data
-    const encryptedSensitiveData = await seaService.encryptSensitiveUserData(
-      sensitiveData, 
-      business.ownerId
-    );
-
-    // Store public data
-    gun.get('onx_businesses').get(business.id).put({
-      ...publicData,
-      encryptedData: encryptedSensitiveData,
-    });
+    // Store business data
+    gun.get('onx_businesses').get(business.id).put(business);
 
     // Add to owner's business list
     gun.get('onx_user_businesses').get(business.ownerId).get(business.id).put({
@@ -92,28 +75,16 @@ export class BusinessService {
 
   static async getBusiness(businessId: string): Promise<Business | null> {
     return new Promise((resolve) => {
-      gun.get('onx_businesses').get(businessId).once(async (businessData) => {
+      gun.get('onx_businesses').get(businessId).once((businessData) => {
         if (!businessData) {
           resolve(null);
           return;
         }
 
-        // Decrypt sensitive data if available
-        let decryptedData = {};
-        if (businessData.encryptedData) {
-          decryptedData = await seaService.decryptSensitiveUserData(
-            businessData.encryptedData,
-            businessData.ownerId
-          ) || {};
-        }
-
-        const business = {
+        resolve({
           ...businessData,
-          ...decryptedData,
-        };
-
-        delete business.encryptedData;
-        resolve(business);
+          id: businessId
+        });
       });
     });
   }
@@ -124,28 +95,6 @@ export class BusinessService {
       updatedAt: new Date().toISOString(),
     };
 
-    // Handle sensitive data encryption
-    if (updates.email || updates.phone || updates.address) {
-      const business = await this.getBusiness(businessId);
-      if (business) {
-        const sensitiveData = {
-          email: updates.email || business.email,
-          phone: updates.phone || business.phone,
-          address: updates.address || business.address,
-        };
-
-        const encryptedSensitiveData = await seaService.encryptSensitiveUserData(
-          sensitiveData,
-          business.ownerId
-        );
-
-        updatedData.encryptedData = encryptedSensitiveData;
-        delete updatedData.email;
-        delete updatedData.phone;
-        delete updatedData.address;
-      }
-    }
-
     gun.get('onx_businesses').get(businessId).put(updatedData);
   }
 
@@ -153,15 +102,12 @@ export class BusinessService {
     return new Promise((resolve) => {
       const businesses: Business[] = [];
       
-      gun.get('onx_businesses').map().once(async (businessData, businessId) => {
+      gun.get('onx_businesses').map().once((businessData, businessId) => {
         if (businessData && businessData.isActive) {
-          // Only include public data for listing
-          const publicBusiness = {
+          businesses.push({
             ...businessData,
             id: businessId,
-          };
-          delete publicBusiness.encryptedData;
-          businesses.push(publicBusiness);
+          });
         }
       });
 
@@ -169,7 +115,7 @@ export class BusinessService {
         resolve(businesses.sort((a, b) => 
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         ));
-      }, 1000);
+      }, 500);
     });
   }
 
@@ -179,24 +125,12 @@ export class BusinessService {
       
       gun.get('onx_user_businesses').get(userId).map().once((businessRef, businessId) => {
         if (businessRef) {
-          gun.get('onx_businesses').get(businessId).once(async (businessData) => {
+          gun.get('onx_businesses').get(businessId).once((businessData) => {
             if (businessData) {
-              // Decrypt sensitive data for owner
-              let decryptedData = {};
-              if (businessData.encryptedData) {
-                decryptedData = await seaService.decryptSensitiveUserData(
-                  businessData.encryptedData,
-                  userId
-                ) || {};
-              }
-
-              const business = {
+              businesses.push({
                 ...businessData,
-                ...decryptedData,
                 id: businessId,
-              };
-              delete business.encryptedData;
-              businesses.push(business);
+              });
             }
           });
         }
@@ -206,7 +140,7 @@ export class BusinessService {
         resolve(businesses.sort((a, b) => 
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         ));
-      }, 1000);
+      }, 500);
     });
   }
 

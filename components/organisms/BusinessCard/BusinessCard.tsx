@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { MapPin, Star, Users, Clock, Phone, Globe } from 'lucide-react-native';
+import { MapPin, Star, Users, Clock, Phone, Globe, Building } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { Business } from '@/types/business';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -59,8 +59,10 @@ export default function BusinessCard({
       onPress={onPress}
       activeOpacity={0.9}
     >
-      {business.banner && (
+      {business.banner ? (
         <Image source={{ uri: business.banner }} style={styles.banner} />
+      ) : (
+        <View style={styles.placeholderBanner} />
       )}
 
       <View style={styles.content}>
@@ -178,6 +180,11 @@ const styles = StyleSheet.create({
   banner: {
     width: '100%',
     height: 120,
+  },
+  placeholderBanner: {
+    width: '100%',
+    height: 120,
+    backgroundColor: COLORS.primary[100],
   },
   content: {
     padding: SPACING.md,

@@ -9,7 +9,7 @@ export function useBusiness(businessId?: string) {
   const [posts, setPosts] = useState<BusinessPost[]>([]);
   const [reviews, setReviews] = useState<BusinessReview[]>([]);
   const [isFollowing, setIsFollowing] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (businessId) {
@@ -26,6 +26,7 @@ export function useBusiness(businessId?: string) {
     setLoading(true);
     try {
       const businessData = await BusinessService.getBusiness(businessId);
+      console.log("Business data loaded:", businessData ? "success" : "not found");
       setBusiness(businessData);
     } catch (error) {
       console.error('Error loading business:', error);

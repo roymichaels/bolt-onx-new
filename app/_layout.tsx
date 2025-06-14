@@ -12,6 +12,7 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
+import OfflineIndicator from '@/components/organisms/OfflineIndicator/OfflineIndicator';
 
 // Import debug tools in development
 if (__DEV__) {
@@ -57,6 +58,7 @@ export default function RootLayout() {
 
   return (
     <>
+      <OfflineIndicator />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Group>
           <Stack.Screen name="(auth)" />
