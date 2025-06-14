@@ -8,7 +8,7 @@ import {
   FlatList,
   ActivityIndicator
 } from 'react-native';
-import { Send, Heart, MoveVertical as MoreVertical, Trash2, CreditCard as Edit2 } from 'lucide-react-native';
+import { Send, Heart, MoreVertical, Trash2, CreditCard as Edit2 } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 import { formatTimeAgo } from '@/utils/helpers';
@@ -388,8 +388,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
     width: 100,
-    ...SPACING.sm,
-    zIndex: 10,
+    zIndex: 1000, // Higher z-index to appear above other elements
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
   },
