@@ -122,6 +122,7 @@ export function GlobalHeader({
                 styles.logo,
                 isSmallScreen && styles.logoSmall
               ]}
+              resizeMode="contain"
             />
             {currentUser && (
               <View style={styles.welcomeContainer}>
@@ -157,6 +158,7 @@ export function GlobalHeader({
                 source={currentUser?.avatar}
                 name={currentUser?.fullName || ''}
                 size="sm"
+                onPress={openProfileModal}
               />
             </TouchableOpacity>
           </View>
@@ -168,7 +170,7 @@ export function GlobalHeader({
         <View style={styles.dropdownMenu}>
           <TouchableOpacity 
             style={styles.dropdownItem}
-            onPress={navigateToProfile}
+            onPress={openProfileModal}
           >
             <User size={20} color={COLORS.neutral[600]} />
             <Text style={styles.dropdownItemText}>Profile</Text>
@@ -176,10 +178,13 @@ export function GlobalHeader({
           
           <TouchableOpacity 
             style={styles.dropdownItem}
-            onPress={openProfileModal}
+            onPress={() => {
+              setShowDropdown(false);
+              router.push('/(tabs)/dashboard');
+            }}
           >
             <Settings size={20} color={COLORS.neutral[600]} />
-            <Text style={styles.dropdownItemText}>View as Modal</Text>
+            <Text style={styles.dropdownItemText}>Dashboard</Text>
           </TouchableOpacity>
           
           <TouchableOpacity 

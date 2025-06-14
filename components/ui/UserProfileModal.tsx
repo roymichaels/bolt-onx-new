@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   View, 
   Text, 
@@ -38,13 +38,13 @@ interface UserProfileModalProps {
     username: string;
     fullName: string;
     avatar?: string;
-    role: string;
-    roleLevel: number;
-    roleCategory: string;
-    grantedAt: string;
-    grantedBy: string;
-    isOnline: boolean;
-    lastSeen: string;
+    role?: string;
+    roleLevel?: number;
+    roleCategory?: string;
+    grantedAt?: string;
+    grantedBy?: string;
+    isOnline?: boolean;
+    lastSeen?: string;
     bio?: string;
     location?: string;
     joinedAt?: string;
@@ -80,6 +80,14 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
   const [currentUserLevel, setCurrentUserLevel] = useState(1);
   const [isBlocked, setIsBlocked] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
+  const isMounted = useRef(true);
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (visible && user && currentUser) {
@@ -94,7 +102,7 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     if (!currentUser) return;
 
     gun.get('onx_admin_roles').get(currentUser.username).once((roleData) => {
-      if (roleData && roleData.role) {
+      if (roleData && roleData.role && isMounted.current) {
         let level = 1;
         if (roleData.role === 'superadmin') level = 5;
         else if (roleData.role === 'internal_admin') level = 4;
@@ -114,7 +122,7 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     
     // Load user status
     gun.get('onx_user_status').get(user.username).once((statusData) => {
-      if (statusData) {
+      if (statusData && isMounted.current) {
         setUserStatus(statusData);
       } else {
         setUserStatus({ status: 'active' });
@@ -134,7 +142,7 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
 
     // Load followers count
     gun.get('onx_followers').get(user.username).map().once((followerData, followerId) => {
-      if (followerData && followerData.status === 'follower') {
+      if (followerData && followerData.status === 'follower' && isMounted.current) {
         stats.followersCount++;
         setUserStats({ ...stats });
       }
@@ -142,7 +150,7 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
 
     // Load following count
     gun.get('onx_connections').get(user.username).map().once((connectionData, targetUserId) => {
-      if (connectionData && connectionData.status === 'following') {
+      if (connectionData && connectionData.status === 'following' && isMounted.current) {
         stats.followingCount++;
         setUserStats({ ...stats });
       }
@@ -150,7 +158,7 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
 
     // Load posts count
     gun.get('onx_posts').map().once((postData, postId) => {
-      if (postData && postData.userId === user.username) {
+      if (postData && postData.userId === user.username && isMounted.current) {
         stats.postsCount++;
         setUserStats({ ...stats });
       }
@@ -158,9 +166,9 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
 
     // Load communities count
     gun.get('onx_community_members').map().once((communityData, communityId) => {
-      if (communityData) {
+      if (communityData && isMounted.current) {
         gun.get('onx_community_members').get(communityId).get(user.username).once((memberData) => {
-          if (memberData && memberData.role) {
+          if (memberData && memberData.role && isMounted.current) {
             stats.communitiesCount++;
             setUserStats({ ...stats });
           }
@@ -173,7 +181,9 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     if (!user || !currentUser) return;
 
     gun.get('onx_blocked_users').get(currentUser.username).get(user.username).once((blockData) => {
-      setIsBlocked(!!blockData);
+      if (isMounted.current) {
+        setIsBlocked(!!blockData);
+      }
     });
   };
 
@@ -181,7 +191,9 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     if (!user || !currentUser) return;
 
     gun.get('onx_connections').get(currentUser.username).get(user.username).once((connectionData) => {
-      setIsFollowing(connectionData?.status === 'following');
+      if (isMounted.current) {
+        setIsFollowing(connectionData?.status === 'following');
+      }
     });
   };
 
@@ -193,7 +205,8 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
 
     // Check role hierarchy for admin actions
     if (['ban', 'suspend', 'change_role'].includes(action)) {
-      return currentUserLevel > user.roleLevel && currentUserLevel >= 3;
+      const userRoleLevel = user.roleLevel || 1;
+      return currentUserLevel > userRoleLevel && currentUserLevel >= 3;
     }
 
     // Basic actions available to all users
@@ -303,7 +316,7 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
             };
 
             gun.get('onx_user_status').get(user.username).put(suspensionData);
-            setUserStatus(suspensionData);
+            setUserStatus(suspensionData as UserStatus);
             
             Alert.alert('Success', `${user.fullName} has been suspended for 7 days.`);
           },
@@ -332,7 +345,7 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
             };
 
             gun.get('onx_user_status').get(user.username).put(banData);
-            setUserStatus(banData);
+            setUserStatus(banData as UserStatus);
             
             Alert.alert('Success', `${user.fullName} has been permanently banned.`);
           },
@@ -359,7 +372,7 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
             };
 
             gun.get('onx_user_status').get(user.username).put(reactivationData);
-            setUserStatus(reactivationData);
+            setUserStatus(reactivationData as UserStatus);
             
             Alert.alert('Success', `${user.fullName} has been reactivated.`);
           },
@@ -427,12 +440,14 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
             </View>
 
             {/* Role Information */}
-            <View style={styles.roleSection}>
-              <Crown size={16} color={COLORS.primary[500]} />
-              <Text style={styles.roleText}>
-                {user.role} (Level {user.roleLevel})
-              </Text>
-            </View>
+            {user.role && (
+              <View style={styles.roleSection}>
+                <Crown size={16} color={COLORS.primary[500]} />
+                <Text style={styles.roleText}>
+                  {user.role} {user.roleLevel ? `(Level ${user.roleLevel})` : ''}
+                </Text>
+              </View>
+            )}
 
             {user.location && (
               <View style={styles.locationContainer}>
@@ -444,7 +459,7 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
             <View style={styles.joinedContainer}>
               <Calendar size={16} color={COLORS.neutral[500]} />
               <Text style={styles.joinedText}>
-                Joined {formatTimeAgo(user.joinedAt || user.grantedAt)}
+                Joined {formatTimeAgo(user.joinedAt || user.grantedAt || new Date().toISOString())}
               </Text>
             </View>
 
@@ -494,18 +509,18 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
               
               <View style={styles.adminInfo}>
                 <Text style={styles.adminInfoLabel}>Role granted by:</Text>
-                <Text style={styles.adminInfoValue}>{user.grantedBy}</Text>
+                <Text style={styles.adminInfoValue}>{user.grantedBy || 'System'}</Text>
               </View>
               
               <View style={styles.adminInfo}>
                 <Text style={styles.adminInfoLabel}>Role granted on:</Text>
-                <Text style={styles.adminInfoValue}>{formatTimeAgo(user.grantedAt)}</Text>
+                <Text style={styles.adminInfoValue}>{formatTimeAgo(user.grantedAt || new Date().toISOString())}</Text>
               </View>
 
               <View style={styles.adminInfo}>
                 <Text style={styles.adminInfoLabel}>Last seen:</Text>
                 <Text style={styles.adminInfoValue}>
-                  {user.isOnline ? 'Online now' : formatTimeAgo(user.lastSeen)}
+                  {user.isOnline ? 'Online now' : formatTimeAgo(user.lastSeen || new Date().toISOString())}
                 </Text>
               </View>
 

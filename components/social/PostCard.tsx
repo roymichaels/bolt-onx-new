@@ -23,6 +23,9 @@ export default function PostCard({
   onShare,
   onUserPress,
 }: PostCardProps) {
+  // Use timestamp if available, otherwise fall back to createdAt
+  const displayDate = post.timestamp || post.createdAt;
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -33,12 +36,13 @@ export default function PostCard({
           size="md"
           showOnlineStatus
           isOnline={post.user.isOnline}
+          onPress={onUserPress}
         />
         <View style={styles.userInfo}>
           <Text style={styles.userName}>{post.user.fullName}</Text>
           <Text style={styles.userHandle}>@{post.user.username}</Text>
         </View>
-        <Text style={styles.timestamp}>{formatTimeAgo(post.createdAt)}</Text>
+        <Text style={styles.timestamp}>{formatTimeAgo(displayDate)}</Text>
       </TouchableOpacity>
 
       {/* Content */}

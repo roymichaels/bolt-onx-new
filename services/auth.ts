@@ -379,6 +379,17 @@ export class AuthService {
     }
   }
 
+  static async updateUserProfile(updatedUser: AuthUser): Promise<void> {
+    if (this.currentUser) {
+      this.currentUser = updatedUser;
+      globalState.setCurrentUser(updatedUser);
+      
+      await StorageService.set(STORAGE_KEYS.CURRENT_USER, updatedUser);
+      
+      console.log('Auth: User profile updated');
+    }
+  }
+
   static async getUserRole(): Promise<string> {
     if (!this.currentUser) return 'user';
     
