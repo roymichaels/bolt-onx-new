@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { AlertCircle } from 'lucide-react-native';
+import { CircleAlert as AlertCircle } from 'lucide-react-native';
 import { Text } from '../Text/Text';
 import { Button } from '../Button/Button';
 import { COLORS, SPACING, BORDER_RADIUS } from '@/styles/tokens';
