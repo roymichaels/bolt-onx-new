@@ -1,0 +1,363 @@
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform } from 'react-native';
+import { BarChart3, Users, MessageCircle, Building, Flag, ChevronRight } from 'lucide-react-native';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import Avatar from '@/components/ui/Avatar';
+import { formatTimeAgo } from '@/utils/helpers';
+
+interface AdminDashboardProps {
+  stats: {
+    totalUsers: number;
+    activeUsers: number;
+    totalPosts: number;
+    totalMessages: number;
+    totalBusinesses: number;
+    flaggedContent: number;
+  };
+  flaggedItems: any[];
+  recentUsers: any[];
+}
+
+const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProps) => {
+  const renderFlaggedItem = ({ item }: { item: any }) => (
+    <View style={styles.flaggedItem}>
+      <View style={styles.flaggedHeader}>
+        <View style={styles.flaggedType}>
+          {item.type === 'post' && <MessageCircle size={16} color={COLORS.error} />}
+          {item.type === 'comment' && <MessageCircle size={16} color={COLORS.error} />}
+          {item.type === 'user' && <Users size={16} color={COLORS.error} />}
+        </View>
+        <View style={styles.flaggedContent}>
+          <Text style={styles.flaggedText}>
+            {item.type === 'user' 
+              ? `User @${item.contentId} was reported`
+              : item.type === 'post'
+                ? 'Post was reported'
+                : 'Comment was reported'
+            }
+          </Text>
+          <Text style={styles.flaggedReason}>{item.reason}</Text>
+          <Text style={styles.flaggedTime}>{formatTimeAgo(item.timestamp)}</Text>
+        </View>
+      </View>
+      <View style={styles.flaggedActions}>
+        <TouchableOpacity style={styles.flaggedAction}>
+          <Text style={styles.flaggedActionText}>
+            {item.type === 'user' ? 'Ban User' : 'Delete'}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.flaggedAction}>
+          <Text style={styles.flaggedActionText}>Ignore</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
+  const renderRecentUser = ({ item }: { item: any }) => (
+    <View style={styles.recentUser}>
+      <Avatar
+        source={item.avatar}
+        name={item.fullName}
+        size="sm"
+        showOnlineStatus
+        isOnline={item.isOnline}
+      />
+      <View style={styles.recentUserInfo}>
+        <Text style={styles.recentUserName}>{item.fullName}</Text>
+        <Text style={styles.recentUserUsername}>@{item.username}</Text>
+        <Text style={styles.recentUserTime}>Joined {formatTimeAgo(item.createdAt)}</Text>
+      </View>
+      <TouchableOpacity style={styles.recentUserAction}>
+        <ChevronRight size={16} color={COLORS.neutral[300]} />
+      </TouchableOpacity>
+    </View>
+  );
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Admin Dashboard</Text>
+        <Text style={styles.subtitle}>Overview of platform activity and metrics</Text>
+      </View>
+
+      <View style={styles.statsContainer}>
+        <View style={styles.statCard}>
+          <Text style={styles.statTitle}>Total Users</Text>
+          <Text style={styles.statValue}>{stats.totalUsers}</Text>
+          <View style={styles.statIcon}>
+            <Users size={24} color={COLORS.primary[500]} />
+          </View>
+        </View>
+
+        <View style={styles.statCard}>
+          <Text style={styles.statTitle}>Active Users</Text>
+          <Text style={styles.statValue}>{stats.activeUsers}</Text>
+          <View style={styles.statIcon}>
+            <Users size={24} color={COLORS.success} />
+          </View>
+        </View>
+
+        <View style={styles.statCard}>
+          <Text style={styles.statTitle}>Total Posts</Text>
+          <Text style={styles.statValue}>{stats.totalPosts}</Text>
+          <View style={styles.statIcon}>
+            <MessageCircle size={24} color={COLORS.primary[500]} />
+          </View>
+        </View>
+
+        <View style={styles.statCard}>
+          <Text style={styles.statTitle}>Total Messages</Text>
+          <Text style={styles.statValue}>{stats.totalMessages}</Text>
+          <View style={styles.statIcon}>
+            <MessageCircle size={24} color={COLORS.secondary[500]} />
+          </View>
+        </View>
+
+        <View style={styles.statCard}>
+          <Text style={styles.statTitle}>Total Businesses</Text>
+          <Text style={styles.statValue}>{stats.totalBusinesses}</Text>
+          <View style={styles.statIcon}>
+            <Building size={24} color={COLORS.primary[500]} />
+          </View>
+        </View>
+
+        <View style={styles.statCard}>
+          <Text style={styles.statTitle}>Flagged Content</Text>
+          <Text style={styles.statValue}>{stats.flaggedContent}</Text>
+          <View style={styles.statIcon}>
+            <Flag size={24} color={COLORS.error} />
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.contentContainer}>
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Flagged Content</Text>
+            <TouchableOpacity>
+              <Text style={styles.sectionAction}>View All</Text>
+            </TouchableOpacity>
+          </View>
+          
+          {flaggedItems.length > 0 ? (
+            <FlatList
+              data={flaggedItems}
+              renderItem={renderFlaggedItem}
+              keyExtractor={(item) => item.id}
+              scrollEnabled={false}
+            />
+          ) : (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateText}>No flagged content</Text>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Recent Users</Text>
+            <TouchableOpacity>
+              <Text style={styles.sectionAction}>View All</Text>
+            </TouchableOpacity>
+          </View>
+          
+          {recentUsers.length > 0 ? (
+            <FlatList
+              data={recentUsers}
+              renderItem={renderRecentUser}
+              keyExtractor={(item) => item.username}
+              scrollEnabled={false}
+            />
+          ) : (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateText}>No recent users</Text>
+            </View>
+          )}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  header: {
+    marginBottom: SPACING.lg,
+  },
+  title: {
+    fontSize: FONT_SIZES.xl,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.xs,
+  },
+  subtitle: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: SPACING.lg,
+  },
+  statCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.md,
+    marginRight: SPACING.md,
+    marginBottom: SPACING.md,
+    width: Platform.OS === 'web' ? 'calc(33.33% - 16px)' : '100%',
+    ...SHADOWS.sm,
+    position: 'relative',
+  },
+  statTitle: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[300],
+    marginBottom: SPACING.xs,
+  },
+  statValue: {
+    fontSize: FONT_SIZES.xxl,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[600],
+  },
+  statIcon: {
+    position: 'absolute',
+    top: SPACING.md,
+    right: SPACING.md,
+    opacity: 0.8,
+  },
+  contentContainer: {
+    flexDirection: Platform.OS === 'web' ? 'row' : 'column',
+    flexWrap: 'wrap',
+  },
+  section: {
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.md,
+    marginBottom: SPACING.lg,
+    ...SHADOWS.sm,
+    width: Platform.OS === 'web' ? 'calc(50% - 12px)' : '100%',
+    marginRight: Platform.OS === 'web' ? SPACING.md : 0,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: SPACING.md,
+  },
+  sectionTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[600],
+  },
+  sectionAction: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[500],
+  },
+  flaggedItem: {
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[100],
+    paddingVertical: SPACING.sm,
+  },
+  flaggedHeader: {
+    flexDirection: 'row',
+    marginBottom: SPACING.xs,
+  },
+  flaggedType: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: COLORS.error + '20',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: SPACING.sm,
+  },
+  flaggedContent: {
+    flex: 1,
+  },
+  flaggedText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+  },
+  flaggedReason: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+  },
+  flaggedTime: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+    marginTop: SPACING.xs,
+  },
+  flaggedActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginTop: SPACING.xs,
+  },
+  flaggedAction: {
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.sm,
+    marginLeft: SPACING.sm,
+  },
+  flaggedActionText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[500],
+  },
+  recentUser: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: SPACING.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[100],
+  },
+  recentUserInfo: {
+    flex: 1,
+    marginLeft: SPACING.sm,
+  },
+  recentUserName: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+  },
+  recentUserUsername: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+  },
+  recentUserTime: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+    marginTop: SPACING.xs,
+  },
+  recentUserAction: {
+    padding: SPACING.xs,
+  },
+  emptyState: {
+    padding: SPACING.lg,
+    alignItems: 'center',
+  },
+  emptyStateText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+  },
+});
+
+export default AdminDashboard;
