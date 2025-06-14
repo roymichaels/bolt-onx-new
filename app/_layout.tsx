@@ -12,6 +12,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
 
+// Import debug tools in development
+if (__DEV__) {
+  import('@/utils/devTools');
+}
+
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
