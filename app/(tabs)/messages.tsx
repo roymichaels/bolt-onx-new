@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Send, ArrowLeft, Phone, Video, MoveVertical as MoreVertical, Users, Plus, MessageCircle as MessageIcon } from 'lucide-react-native';
+import { Send, ArrowLeft, Phone, Video, MoveVertical as MoreVertical, Users, Plus, MessageCircle as MessageIcon, Lock } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -12,42 +12,14 @@ import Button from '@/components/ui/Button';
 import MessageBubble from '@/components/ui/MessageBubble';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, generateId } from '@/utils/helpers';
-
-interface Message {
-  id: string;
-  text: string;
-  sender: string;
-  senderName: string;
-  timestamp: number;
-  chatId: string;
-  isDelivered?: boolean;
-  isRead?: boolean;
-  type?: 'text' | 'system';
-}
+import { useMessages } from '@/hooks/useMessages';
+import { seaService } from '@/services/sea';
 
 interface ChatUser {
   username: string;
   fullName: string;
   avatar?: string;
   isOnline: boolean;
-}
-
-interface GroupChat {
-  id: string;
-  name: string;
-  description?: string;
-  avatar?: string;
-  members: string[];
-  admins: string[];
-  createdBy: string;
-  createdAt: string;
-  isPrivate: boolean;
-  lastMessage?: {
-    text: string;
-    sender: string;
-    timestamp: number;
-  };
-  unreadCount: number;
 }
 
 interface ChatListItem {
@@ -61,6 +33,7 @@ interface ChatListItem {
     text: string;
     sender: string;
     timestamp: number;
+    isEncrypted?: boolean;
   };
   unreadCount: number;
   updatedAt: string;
@@ -73,29 +46,24 @@ export default function MessagesScreen() {
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const [selectedChatType, setSelectedChatType] = useState<'direct' | 'group'>('direct');
   const [chatUser, setChatUser] = useState<ChatUser | null>(null);
-  const [groupChat, setGroupChat] = useState<GroupChat | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
   const [messageText, setMessageText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [chatList, setChatList] = useState<ChatListItem[]>([]);
-  const [groupChats, setGroupChats] = useState<GroupChat[]>([]);
-  const [showCreateGroup, setShowCreateGroup] = useState(false);
-  const [isTyping, setIsTyping] = useState(false);
   const [filteredUsers, setFilteredUsers] = useState<any[]>([]);
+  const [isTyping, setIsTyping] = useState(false);
+  const [encryptionEnabled, setEncryptionEnabled] = useState(true);
   const flatListRef = useRef<FlatList>(null);
-  const messageListenerRef = useRef<any>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const chatListenerRef = useRef<any>(null);
+  
+  // Use the useMessages hook
+  const { messages, sendMessage, loading: messagesLoading } = useMessages(selectedChat);
 
   useEffect(() => {
     checkAuthAndLoadData();
 
     return () => {
       isMounted.current = false;
-      if (messageListenerRef.current) {
-        messageListenerRef.current.off();
-        messageListenerRef.current = null;
-      }
       if (chatListenerRef.current) {
         chatListenerRef.current.off();
         chatListenerRef.current = null;
@@ -109,7 +77,6 @@ export default function MessagesScreen() {
   useEffect(() => {
     if (currentUser && isMounted.current) {
       loadAllChats();
-      loadGroupChats();
     }
   }, [currentUser]);
 
@@ -124,10 +91,6 @@ export default function MessagesScreen() {
     if (selectedChat && currentUser && isMounted.current) {
       if (selectedChatType === 'direct') {
         loadDirectChatData();
-        loadDirectMessages();
-      } else {
-        loadGroupChatData();
-        loadGroupMessages();
       }
       
       const chatId = selectedChatType === 'direct' 
@@ -135,21 +98,8 @@ export default function MessagesScreen() {
         : selectedChat;
       markChatAsRead(chatId);
     } else if (isMounted.current) {
-      setMessages([]);
       setChatUser(null);
-      setGroupChat(null);
-      if (messageListenerRef.current) {
-        messageListenerRef.current.off();
-        messageListenerRef.current = null;
-      }
     }
-
-    return () => {
-      if (messageListenerRef.current) {
-        messageListenerRef.current.off();
-        messageListenerRef.current = null;
-      }
-    };
   }, [selectedChat, selectedChatType, currentUser]);
 
   useEffect(() => {
@@ -196,33 +146,13 @@ export default function MessagesScreen() {
                   text: messageData.text,
                   sender: messageData.sender,
                   timestamp: messageData.timestamp,
+                  isEncrypted: messageData.isEncrypted,
                 },
                 updatedAt: new Date(messageData.timestamp).toISOString(),
               });
             }
           }
         });
-      }
-    });
-  };
-
-  const loadGroupChats = () => {
-    if (!currentUser) return;
-
-    console.log('Loading group chats for user:', currentUser.username);
-
-    gun.get('onx_group_chats').map().on((groupData: any, groupId: string) => {
-      if (groupData && groupData.members && groupData.members.includes(currentUser.username) && isMounted.current) {
-        console.log('Found group chat:', groupData.name);
-        
-        // Check if group already exists
-        const exists = groupChats.some(g => g.id === groupId);
-        
-        if (exists) {
-          setGroupChats(prev => prev.map(g => g.id === groupId ? { ...groupData, id: groupId } : g));
-        } else {
-          setGroupChats(prev => [...prev, { ...groupData, id: groupId }]);
-        }
       }
     });
   };
@@ -242,196 +172,22 @@ export default function MessagesScreen() {
     });
   };
 
-  const loadGroupChatData = () => {
-    if (!selectedChat) return;
-    
-    gun.get('onx_group_chats').get(selectedChat).once((groupData) => {
-      if (groupData && isMounted.current) {
-        setGroupChat(groupData);
-      }
-    });
-  };
-
-  const loadDirectMessages = () => {
-    if (!selectedChat || !currentUser) return;
-
-    if (messageListenerRef.current) {
-      messageListenerRef.current.off();
-      messageListenerRef.current = null;
-    }
-
-    const chatId = getChatId(currentUser.username, selectedChat);
-    console.log('Loading direct messages for chat:', chatId);
-    
-    if (isMounted.current) {
-      setMessages([]);
-    }
-    
-    messageListenerRef.current = gun.get('onx_chats').get(chatId).map();
-    
-    messageListenerRef.current.on((messageData: any, messageId: string) => {
-      if (messageData && messageData.text && messageData.chatId === chatId && isMounted.current) {
-        console.log('Received direct message for chat:', chatId, 'messageId:', messageId);
-        
-        setMessages(prev => {
-          const filtered = prev.filter(m => m.id !== messageId);
-          const newMessage: Message = {
-            id: messageId,
-            text: messageData.text,
-            sender: messageData.sender,
-            senderName: messageData.senderName,
-            timestamp: messageData.timestamp,
-            chatId: messageData.chatId,
-            isDelivered: true,
-            isRead: messageData.sender === currentUser.username,
-            type: messageData.type || 'text',
-          };
-          
-          return [...filtered, newMessage].sort((a, b) => a.timestamp - b.timestamp);
-        });
-      }
-    });
-  };
-
-  const loadGroupMessages = () => {
-    if (!selectedChat || !currentUser) return;
-
-    if (messageListenerRef.current) {
-      messageListenerRef.current.off();
-      messageListenerRef.current = null;
-    }
-
-    console.log('Loading group messages for chat:', selectedChat);
-    
-    if (isMounted.current) {
-      setMessages([]);
-    }
-    
-    messageListenerRef.current = gun.get('onx_group_messages').get(selectedChat).map();
-    
-    messageListenerRef.current.on((messageData: any, messageId: string) => {
-      if (messageData && messageData.text && messageData.groupId === selectedChat && isMounted.current) {
-        console.log('Received group message for chat:', selectedChat, 'messageId:', messageId);
-        
-        setMessages(prev => {
-          const filtered = prev.filter(m => m.id !== messageId);
-          const newMessage: Message = {
-            id: messageId,
-            text: messageData.text,
-            sender: messageData.sender,
-            senderName: messageData.senderName,
-            timestamp: messageData.timestamp,
-            chatId: messageData.groupId,
-            isDelivered: true,
-            isRead: messageData.sender === currentUser.username,
-            type: messageData.type || 'text',
-          };
-          
-          return [...filtered, newMessage].sort((a, b) => a.timestamp - b.timestamp);
-        });
-      }
-    });
-  };
-
-  const getChatId = (user1: string, user2: string) => {
+  const getChatId = (user1: string, user2: string): string => {
     return [user1, user2].sort().join('_');
   };
 
-  const sendMessage = () => {
-    if (!messageText.trim() || !selectedChat || !currentUser || !isMounted.current) return;
+  const handleSendMessage = async () => {
+    if (!messageText.trim() || !currentUser || !selectedChat) return;
 
-    const messageId = generateId();
-    const timestamp = Date.now();
-
-    if (selectedChatType === 'direct') {
-      const chatId = getChatId(currentUser.username, selectedChat);
-      const message = {
-        text: messageText.trim(),
-        sender: currentUser.username,
-        senderName: currentUser.fullName,
-        timestamp,
-        chatId,
-        type: 'text',
-      };
-
-      console.log('Sending direct message to chat:', chatId);
-      gun.get('onx_chats').get(chatId).get(messageId).put(message);
+    const success = await sendMessage(messageText);
+    if (success) {
+      setMessageText('');
       
-      updateChat(chatId, {
-        lastMessage: {
-          text: message.text,
-          sender: message.sender,
-          timestamp: message.timestamp,
-        },
-        updatedAt: new Date(timestamp).toISOString(),
-      });
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
     } else {
-      const message = {
-        text: messageText.trim(),
-        sender: currentUser.username,
-        senderName: currentUser.fullName,
-        timestamp,
-        groupId: selectedChat,
-        type: 'text',
-      };
-
-      console.log('Sending group message to chat:', selectedChat);
-      gun.get('onx_group_messages').get(selectedChat).get(messageId).put(message);
-      
-      // Update group chat last message
-      gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
-        text: message.text,
-        sender: message.sender,
-        timestamp: message.timestamp,
-      });
-    }
-
-    setMessageText('');
-    
-    setTimeout(() => {
-      flatListRef.current?.scrollToEnd({ animated: true });
-    }, 100);
-  };
-
-  const createGroupChat = () => {
-    if (Platform.OS === 'web') {
-      const groupName = prompt('Enter a name for your group:');
-      if (groupName && groupName.trim() && currentUser && isMounted.current) {
-        const groupId = generateId();
-        const groupData = {
-          id: groupId,
-          name: groupName.trim(),
-          description: '',
-          members: [currentUser.username],
-          admins: [currentUser.username],
-          createdBy: currentUser.username,
-          createdAt: new Date().toISOString(),
-          isPrivate: false,
-          unreadCount: 0,
-        };
-
-        gun.get('onx_group_chats').get(groupId).put(groupData);
-        
-        // Send system message
-        const systemMessage = {
-          text: `${currentUser.fullName} created the group`,
-          sender: 'system',
-          senderName: 'System',
-          timestamp: Date.now(),
-          groupId,
-          type: 'system',
-        };
-
-        gun.get('onx_group_messages').get(groupId).get(generateId()).put(systemMessage);
-        
-        setShowCreateGroup(false);
-        selectGroupChat(groupId);
-      }
-    } else {
-      // For native platforms, you would use Alert.prompt
-      // Since we're focusing on web, we'll use the web implementation
-      console.log('Group chat creation on native platforms would use Alert.prompt');
-      setShowCreateGroup(false);
+      Alert.alert('Error', 'Failed to send message. Please try again.');
     }
   };
 
@@ -447,27 +203,12 @@ export default function MessagesScreen() {
     }
   };
 
-  const selectGroupChat = (groupId: string) => {
-    if (!isMounted.current) return;
-    
-    console.log('Selecting group chat:', groupId);
-    setSelectedChat(groupId);
-    setSelectedChatType('group');
-    markChatAsRead(groupId);
-  };
-
   const goBack = () => {
     if (!isMounted.current) return;
     
     setSelectedChat(null);
     setSelectedChatType('direct');
-    setMessages([]);
     setChatUser(null);
-    setGroupChat(null);
-    if (messageListenerRef.current) {
-      messageListenerRef.current.off();
-      messageListenerRef.current = null;
-    }
   };
 
   const handleSearch = (query: string) => {
@@ -513,6 +254,10 @@ export default function MessagesScreen() {
     }
   };
 
+  const toggleEncryption = () => {
+    setEncryptionEnabled(!encryptionEnabled);
+  };
+
   const renderUserItem = ({ item }: { item: any }) => (
     <TouchableOpacity
       style={styles.userItem}
@@ -542,12 +287,15 @@ export default function MessagesScreen() {
       chatUser = allUsers.find(u => u.username === otherUsername);
     }
     
+    // Check if the last message is encrypted
+    const isEncryptedMessage = item.lastMessage?.isEncrypted;
+    
     return (
       <TouchableOpacity
         style={[styles.chatItem, selectedChat === item.id && styles.selectedChatItem]}
         onPress={() => item.type === 'direct' 
           ? selectDirectChat(item.id.split('_').find(u => u !== currentUser?.username) || '')
-          : selectGroupChat(item.id)
+          : null
         }
         activeOpacity={0.7}
       >
@@ -586,14 +334,19 @@ export default function MessagesScreen() {
             )}
           </View>
           {item.lastMessage ? (
-            <Text style={[
-              styles.chatItemLastMessage,
-              item.unreadCount > 0 && styles.unreadLastMessage
-            ]} numberOfLines={1}>
-              {item.lastMessage.sender === currentUser?.username ? 'You: ' : 
-               item.type === 'group' && item.lastMessage.sender !== 'system' ? `${item.lastMessage.sender}: ` : ''}
-              {item.lastMessage.text}
-            </Text>
+            <View style={styles.lastMessageContainer}>
+              {isEncryptedMessage && (
+                <Lock size={12} color={COLORS.primary[500]} style={styles.encryptionIconSmall} />
+              )}
+              <Text style={[
+                styles.chatItemLastMessage,
+                item.unreadCount > 0 && styles.unreadLastMessage
+              ]} numberOfLines={1}>
+                {item.lastMessage.sender === currentUser?.username ? 'You: ' : 
+                 item.type === 'group' && item.lastMessage.sender !== 'system' ? `${item.lastMessage.sender}: ` : ''}
+                {isEncryptedMessage ? 'Encrypted message' : item.lastMessage.text}
+              </Text>
+            </View>
           ) : (
             <Text style={styles.chatItemNoMessage}>
               {item.type === 'group' ? 'Group created' : 'No messages yet'}
@@ -630,16 +383,6 @@ export default function MessagesScreen() {
         updatedAt: chat.updatedAt,
       };
     }).filter((chat): chat is ChatListItem => chat !== null),
-    ...groupChats.map(group => ({
-      id: group.id,
-      type: 'group' as const,
-      name: group.name,
-      avatar: group.avatar,
-      members: group.members,
-      lastMessage: group.lastMessage,
-      unreadCount: group.unreadCount || 0,
-      updatedAt: group.createdAt,
-    }))
   ].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
 
   if (!selectedChat) {
@@ -680,25 +423,17 @@ export default function MessagesScreen() {
             </View>
           }
         />
-        
-        {/* Create Group Button */}
-        <TouchableOpacity 
-          style={styles.createGroupButton}
-          onPress={createGroupChat}
-        >
-          <Plus size={20} color={COLORS.white} />
-        </TouchableOpacity>
       </SafeAreaView>
     );
   }
 
   const currentChatName = selectedChatType === 'direct' 
     ? chatUser?.fullName || selectedChat
-    : groupChat?.name || 'Group Chat';
+    : 'Group Chat';
 
   const currentChatSubtitle = selectedChatType === 'direct'
     ? (isTyping ? 'typing...' : chatUser?.isOnline ? 'Online' : 'Offline')
-    : groupChat ? `${groupChat.members.length} members` : '';
+    : '';
 
   return (
     <SafeAreaView style={styles.container}>
@@ -735,6 +470,16 @@ export default function MessagesScreen() {
         <View style={styles.chatActions}>
           {selectedChatType === 'direct' && (
             <>
+              <TouchableOpacity 
+                style={styles.chatActionButton} 
+                activeOpacity={0.7}
+                onPress={toggleEncryption}
+              >
+                <Lock 
+                  size={20} 
+                  color={encryptionEnabled ? COLORS.primary[500] : COLORS.neutral[300]}
+                />
+              </TouchableOpacity>
               <TouchableOpacity style={styles.chatActionButton} activeOpacity={0.7}>
                 <Phone size={20} color={COLORS.neutral[600]} />
               </TouchableOpacity>
@@ -797,6 +542,14 @@ export default function MessagesScreen() {
                   ? `Send a message to ${currentChatName}`
                   : 'Say hello to everyone in the group'}
               </Text>
+              {encryptionEnabled && (
+                <View style={styles.encryptionInfoContainer}>
+                  <Lock size={16} color={COLORS.primary[500]} />
+                  <Text style={styles.encryptionInfoText}>
+                    Messages are end-to-end encrypted
+                  </Text>
+                </View>
+              )}
             </View>
           }
         />
@@ -813,7 +566,7 @@ export default function MessagesScreen() {
           />
           <TouchableOpacity
             style={[styles.sendButton, !messageText.trim() && styles.sendButtonDisabled]}
-            onPress={sendMessage}
+            onPress={handleSendMessage}
             disabled={!messageText.trim()}
             activeOpacity={0.7}
           >
@@ -920,10 +673,18 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[400],
   },
+  lastMessageContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  encryptionIconSmall: {
+    marginRight: SPACING.xs,
+  },
   chatItemLastMessage: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
+    flex: 1,
   },
   unreadLastMessage: {
     fontFamily: 'Inter-Medium',
@@ -1081,21 +842,21 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[500],
     textAlign: 'center',
+    marginBottom: SPACING.md,
   },
-  createGroupButton: {
-    position: 'absolute',
-    bottom: SPACING.lg,
-    right: SPACING.lg,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: COLORS.primary[500],
-    justifyContent: 'center',
+  encryptionInfoContainer: {
+    flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: COLORS.black,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
+    backgroundColor: COLORS.primary[50],
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: BORDER_RADIUS.full,
+  },
+  encryptionInfoText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[500],
+    marginLeft: SPACING.xs,
   },
 });

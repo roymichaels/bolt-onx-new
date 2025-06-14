@@ -3,6 +3,7 @@ import { StorageService, STORAGE_KEYS } from './storage';
 import { validateUsername, generateId } from '@/utils/helpers';
 import { gun } from './gun';
 import { seaService } from './sea';
+import { axeService } from './axe';
 import { globalState } from './globalState';
 
 export class AuthService {
@@ -37,7 +38,12 @@ export class AuthService {
         // Initialize SEA for the user
         const password = await StorageService.get<string>('user_password_' + user.username);
         if (password) {
-          await seaService.authenticateUser(user.username, password);
+          // Try SEA first, then fall back to Axe if SEA fails
+          const seaAuth = await seaService.authenticateUser(user.username, password);
+          if (!seaAuth) {
+            console.log('Auth: SEA authentication failed, trying Axe');
+            await axeService.authenticateUser(user.username, password);
+          }
         }
 
         const userRole = await this.loadUserRoleFromGun(user.username);
@@ -106,7 +112,22 @@ export class AuthService {
             clearTimeout(timeoutId);
 
             // Initialize SEA for the user
-            await seaService.authenticateUser(username, password);
+            let authSuccess = await seaService.authenticateUser(username, password);
+            
+            // If SEA fails, try Axe
+            if (!authSuccess) {
+              console.log('Auth: SEA authentication failed, trying Axe');
+              authSuccess = await axeService.authenticateUser(username, password);
+              
+              // If Axe also fails, initialize new keys
+              if (!authSuccess) {
+                console.log('Auth: Axe authentication failed, initializing new keys');
+                await seaService.initializeUser(username, password);
+                await axeService.initializeUser(username, password);
+              }
+            }
+            
+            // Store public key
             await seaService.storePublicKey(username);
 
             const userRole = await this.loadUserRoleFromGun(username);
@@ -209,15 +230,16 @@ export class AuthService {
           hasResolved = true;
           clearTimeout(timeoutId);
 
-          // Initialize SEA for new user
+          // Initialize SEA and Axe for new user
           await seaService.initializeUser(username, password);
+          await axeService.initializeUser(username, password);
           await seaService.storePublicKey(username);
 
           const newUserData = {
             id: generateId(),
             username,
             fullName,
-            password,
+            password, // In a production app, use proper password hashing
             createdAt: new Date().toISOString(),
             isOnline: true,
             lastSeen: new Date().toISOString(),
@@ -300,8 +322,9 @@ export class AuthService {
         gun.get('onx_users').get(this.currentUser.username).get('isOnline').put(false);
         gun.get('onx_users').get(this.currentUser.username).get('lastSeen').put(new Date().toISOString());
         
-        // Clear SEA session
+        // Clear SEA and Axe sessions
         seaService.clearSession();
+        axeService.clearSession();
         
         // Clear stored password
         await StorageService.remove('user_password_' + this.currentUser.username);
@@ -340,6 +363,7 @@ export class AuthService {
       this.initPromise = null;
       this.stopPresenceTracking();
       seaService.clearSession();
+      axeService.clearSession();
       
       try {
         await StorageService.clear();
@@ -374,6 +398,16 @@ export class AuthService {
       globalState.setCurrentUser(updatedUser);
       
       await StorageService.set(STORAGE_KEYS.CURRENT_USER, updatedUser);
+      
+      // Encrypt the role before storing in Gun.js
+      const encryptedRole = await seaService.encryptSensitiveUserData(newRole, this.currentUser.username);
+      
+      gun.get('onx_admin_roles').get(this.currentUser.username).put({
+        role: encryptedRole || newRole,
+        status: 'active',
+        updatedAt: new Date().toISOString(),
+        updatedBy: 'system',
+      });
       
       console.log('Auth: User role updated to:', newRole);
     }
