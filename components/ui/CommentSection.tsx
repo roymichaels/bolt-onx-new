@@ -8,7 +8,7 @@ import {
   FlatList,
   ActivityIndicator
 } from 'react-native';
-import { Send, Heart, MoreVertical, Trash2, Edit2 } from 'lucide-react-native';
+import { Send, Heart, MoveVertical as MoreVertical, Trash2, CreditCard as Edit2 } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 import { formatTimeAgo } from '@/utils/helpers';
