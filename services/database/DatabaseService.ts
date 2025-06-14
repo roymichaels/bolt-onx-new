@@ -1,4 +1,4 @@
-import { dataSync } from '@/services/dataSync';
+import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 
 export interface DatabaseUser {
@@ -39,7 +39,7 @@ export interface DatabaseRole {
 }
 
 class DatabaseService {
-  // User operations - now with guaranteed local storage
+  // User operations
   async createUser(userData: Partial<DatabaseUser>): Promise<DatabaseUser> {
     const user: DatabaseUser = {
       id: generateId(),
@@ -57,12 +57,16 @@ class DatabaseService {
       ...userData,
     };
 
-    // Use dataSync to ensure local storage
-    return dataSync.createUser(user);
+    gun.get('onx_users').get(user.username).put(user);
+    return user;
   }
 
   async getUser(username: string): Promise<DatabaseUser | null> {
-    return dataSync.getUser(username);
+    return new Promise((resolve) => {
+      gun.get('onx_users').get(username).once((userData) => {
+        resolve(userData || null);
+      });
+    });
   }
 
   async updateUser(username: string, updates: Partial<DatabaseUser>): Promise<void> {
@@ -71,14 +75,25 @@ class DatabaseService {
       updatedAt: new Date().toISOString(),
     };
 
-    return dataSync.updateUser(username, updatedData);
+    gun.get('onx_users').get(username).put(updatedData);
   }
 
   async getAllUsers(): Promise<DatabaseUser[]> {
-    return dataSync.getAllUsers();
+    return new Promise((resolve) => {
+      const users: DatabaseUser[] = [];
+      
+      gun.get('onx_users').map().once((userData, username) => {
+        if (userData && userData.username) {
+          users.push(userData);
+        }
+      });
+
+      // Give some time for all users to load
+      setTimeout(() => resolve(users), 1000);
+    });
   }
 
-  // Message operations - now with guaranteed local storage
+  // Message operations
   async sendMessage(messageData: Partial<DatabaseMessage>): Promise<DatabaseMessage> {
     const message: DatabaseMessage = {
       id: generateId(),
@@ -93,55 +108,67 @@ class DatabaseService {
       ...messageData,
     };
 
-    return dataSync.sendMessage(message);
+    gun.get('onx_chats').get(message.chatId).get(message.id).put(message);
+    return message;
   }
 
   async getChatMessages(chatId: string): Promise<DatabaseMessage[]> {
-    return dataSync.getChatMessages(chatId);
+    return new Promise((resolve) => {
+      const messages: DatabaseMessage[] = [];
+      
+      gun.get('onx_chats').get(chatId).map().once((messageData, messageId) => {
+        if (messageData && messageData.text) {
+          messages.push({ ...messageData, id: messageId });
+        }
+      });
+
+      setTimeout(() => {
+        resolve(messages.sort((a, b) => a.timestamp - b.timestamp));
+      }, 500);
+    });
   }
 
-  // Role operations - with local storage
+  // Role operations
   async setUserRole(username: string, roleData: DatabaseRole): Promise<void> {
-    return dataSync.saveUserSettings(`${username}_role`, roleData);
+    gun.get('onx_admin_roles').get(username).put(roleData);
   }
 
   async getUserRole(username: string): Promise<DatabaseRole | null> {
-    return dataSync.getUserSettings(`${username}_role`);
+    return new Promise((resolve) => {
+      gun.get('onx_admin_roles').get(username).once((roleData) => {
+        resolve(roleData || null);
+      });
+    });
   }
 
-  // Real-time listeners - with local fallback
+  // Real-time listeners
   onUserUpdate(username: string, callback: (user: DatabaseUser | null) => void): () => void {
-    return dataSync.onUserUpdate(username, callback);
+    const listener = gun.get('onx_users').get(username).on(callback);
+    return () => listener.off();
   }
 
   onChatMessages(chatId: string, callback: (message: DatabaseMessage) => void): () => void {
-    return dataSync.onChatMessages(chatId, callback);
+    const listener = gun.get('onx_chats').get(chatId).map().on((messageData, messageId) => {
+      if (messageData && messageData.text) {
+        callback({ ...messageData, id: messageId });
+      }
+    });
+    return () => listener.off();
   }
 
   onAllUsers(callback: (user: DatabaseUser, username: string) => void): () => void {
-    return dataSync.onAllUsers(callback);
+    const listener = gun.get('onx_users').map().on(callback);
+    return () => listener.off();
   }
 
   // Utility methods
   getChatId(user1: string, user2: string): string {
-    return dataSync.getChatId(user1, user2);
+    return [user1, user2].sort().join('_');
   }
 
   async updateUserPresence(username: string, isOnline: boolean): Promise<void> {
-    return dataSync.updateUserPresence(username, isOnline);
-  }
-
-  // Sync and storage info
-  getIsOnline(): boolean {
-    return dataSync.getIsOnline();
-  }
-
-  getPendingOperationsCount(): number {
-    return dataSync.getPendingOperationsCount();
-  }
-
-  async getStorageInfo(): Promise<any> {
-    return dataSync.getStorageInfo();
+    gun.get('onx_users').get(username).get('isOnline').put(isOnline);
+    gun.get('onx_users').get(username).get('lastSeen').put(new Date().toISOString());
   }
 }
 

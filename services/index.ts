@@ -1,4 +1,4 @@
-// Enhanced service exports with local storage
+// Database
 export { databaseService } from './database/DatabaseService';
 export type { DatabaseUser, DatabaseMessage, DatabaseRole } from './database/DatabaseService';
 
@@ -15,12 +15,4 @@ export { globalState } from './globalState';
 export { gun } from './gun';
 
 // Pinata
-export { uploadImageToPinata, validateFileForPinata, compressImage } from './pinata';
-
-// Local storage and sync services
-export { localDatabase } from './localDatabase';
-export { offlineSync } from './offlineSync';
-export { dataSync } from './dataSync';
-
-// SEA encryption
-export { seaService } from './sea';
+export { uploadImageToPinata, validateFileForPinata } from './pinata';

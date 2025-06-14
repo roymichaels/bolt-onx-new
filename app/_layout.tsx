@@ -12,8 +12,6 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
-import { dataSync } from '@/services/dataSync';
-import { OfflineIndicator } from '@/components/molecules/OfflineIndicator/OfflineIndicator';
 
 // Import debug tools in development
 if (__DEV__) {
@@ -33,26 +31,18 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    // Initialize services on app start
-    const initializeServices = async () => {
+    // Initialize auth service on app start - this is critical for session persistence
+    const initializeAuth = async () => {
       try {
-        console.log('App: Initializing services...');
-        
-        // Initialize data sync service (includes local database and offline sync)
-        await dataSync.initialize();
-        console.log('App: Data sync service initialized');
-        
-        // Initialize auth service
+        console.log('App: Initializing auth service...');
         await AuthService.initialize();
-        console.log('App: Auth service initialized');
-        
-        console.log('App: All services initialized successfully');
+        console.log('App: Auth service initialized successfully');
       } catch (error) {
-        console.error('App: Failed to initialize services:', error);
+        console.error('App: Failed to initialize auth service:', error);
       }
     };
     
-    initializeServices();
+    initializeAuth();
   }, []);
 
   useEffect(() => {
@@ -67,7 +57,6 @@ export default function RootLayout() {
 
   return (
     <>
-      <OfflineIndicator />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Group>
           <Stack.Screen name="(auth)" />
