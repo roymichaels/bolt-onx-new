@@ -144,6 +144,12 @@ export default function PostDetail({
               
               <Text style={styles.postContent}>{post.content}</Text>
               
+              {images.length > 0 && (
+                <View style={styles.carouselContainer}>
+                  <PostCarousel images={images} />
+                </View>
+              )}
+              
               {post.location && (
                 <View style={styles.locationContainer}>
                   <MapPin size={16} color={COLORS.primary[500]} />
@@ -158,12 +164,6 @@ export default function PostDetail({
                       <Text style={styles.tagText}>#{tag}</Text>
                     </View>
                   ))}
-                </View>
-              )}
-              
-              {images.length > 0 && (
-                <View style={styles.carouselContainer}>
-                  <PostCarousel images={images} />
                 </View>
               )}
               

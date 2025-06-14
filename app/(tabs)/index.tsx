@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveHorizontal as MoreHorizontal, Trash2 } from 'lucide-react-native';
+import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoreHorizontal, Trash2 } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
@@ -402,6 +402,16 @@ export default function HomeScreen() {
           <TouchableOpacity onPress={() => handlePostPress(item)}>
             <Text style={styles.postContent}>{item.content}</Text>
             
+            {/* Image carousel */}
+            {images.length > 0 && (
+              <View style={styles.imageContainer}>
+                <PostCarousel 
+                  images={images} 
+                  onImagePress={() => handlePostPress(item)}
+                />
+              </View>
+            )}
+            
             {/* Location display */}
             {item.location && (
               <View style={styles.locationContainer}>
@@ -418,16 +428,6 @@ export default function HomeScreen() {
                     <Text style={styles.tagText}>#{tag}</Text>
                   </View>
                 ))}
-              </View>
-            )}
-            
-            {/* Image carousel */}
-            {images.length > 0 && (
-              <View style={styles.imageContainer}>
-                <PostCarousel 
-                  images={images} 
-                  onImagePress={() => handlePostPress(item)}
-                />
               </View>
             )}
           </TouchableOpacity>
@@ -676,74 +676,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.neutral[50],
   },
-  header: {
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  headerContent: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontSize: FONT_SIZES.xxl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.primary[500],
-  },
-  headerSubtitle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-    marginTop: 2,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  actionButton: {
-    padding: SPACING.sm,
-    marginLeft: SPACING.xs,
-  },
-  searchContainer: {
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-  },
-  searchInput: {
-    backgroundColor: COLORS.neutral[200],
-    borderRadius: BORDER_RADIUS.lg,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-  },
-  settingsContainer: {
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-  },
-  settingsItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: SPACING.sm,
-  },
-  settingsItemText: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.error,
-    marginLeft: SPACING.sm,
-  },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -975,6 +907,10 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
     lineHeight: 22,
   },
+  imageContainer: {
+    width: '100%',
+    marginBottom: SPACING.md,
+  },
   locationContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1006,10 +942,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
     color: COLORS.primary[500],
-  },
-  imageContainer: {
-    width: '100%',
-    marginBottom: SPACING.md,
   },
   postActions: {
     flexDirection: 'row',
