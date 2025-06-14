@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { AuthService } from '@/services/auth';
-import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 
 export default function SignupScreen() {
   const [formData, setFormData] = useState({
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   form: {
     backgroundColor: COLORS.neutral[100],
     padding: SPACING.lg,
-    borderRadius: 16,
+    borderRadius: BORDER_RADIUS.lg,
     shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   errorContainer: {
     backgroundColor: COLORS.error + '20',
     padding: SPACING.sm,
-    borderRadius: 8,
+    borderRadius: BORDER_RADIUS.md,
     marginBottom: SPACING.md,
   },
   errorText: {

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { Building, Cannabis } from 'lucide-react-native';
 import BusinessCard from '@/components/organisms/BusinessCard/BusinessCard';
 import { Business } from '@/types/business';
-import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 
 interface BusinessListProps {
   businesses: Business[];
