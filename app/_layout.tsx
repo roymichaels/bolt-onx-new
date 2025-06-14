@@ -1,3 +1,4 @@
+import React from 'react';
 import 'gun/sea';
 import { useEffect, useRef } from 'react';
 import { Stack } from 'expo-router';

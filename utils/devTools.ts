@@ -1,5 +1,6 @@
 // Development Tools - Debug utilities for development
 
+import React from 'react';
 import { gun } from '@/services/gun';
 import { globalState } from '@/services/globalState';
 import { AuthService } from '@/services/auth';
