@@ -22,7 +22,8 @@ import {
   Ban,
   UserCheck,
   Eye,
-  EyeOff
+  EyeOff,
+  User
 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
