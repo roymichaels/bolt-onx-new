@@ -1,15 +1,15 @@
-# ONX Development Guide
+# UNDERGROUND Development Guide
 
 ## Quick Start for New Developers
 
-Welcome to ONX! This guide will get you up and running quickly with our modular architecture.
+Welcome to UNDERGROUND! This guide will get you up and running quickly with our modular architecture.
 
 ## 🚀 Setup
 
 ```bash
 # Clone and install
 git clone <repository-url>
-cd onx-social-app
+cd underground
 npm install
 
 # Start development
@@ -31,7 +31,7 @@ Pages (app/) → Templates → Organisms → Molecules → Atoms
 ## 📁 Project Structure Deep Dive
 
 ```
-onx-social-app/
+underground/
 ├── 📱 app/                    # Expo Router pages
 │   ├── (auth)/               # Authentication screens
 │   ├── (tabs)/               # Main app tabs
@@ -188,7 +188,7 @@ export default function NewFeatureScreen() {
 
 ### Using the Design System
 ```typescript
-import { COLORS, SPACING, FONT_SIZES } from '@/styles/tokens';
+import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
 
 const styles = StyleSheet.create({
   container: {
@@ -202,18 +202,36 @@ const styles = StyleSheet.create({
 });
 ```
 
-### Component Styling Pattern
+### Dark Mode Design
+
+UNDERGROUND uses a dark-themed design inspired by Twitter's dark mode:
+
 ```typescript
-// Every component should have its own styles
-const styles = StyleSheet.create({
-  container: {
-    // Container styles
+// Dark mode colors
+export const COLORS = {
+  primary: {
+    50: '#e8f5fd',
+    100: '#d1ebfb',
+    500: '#1DA1F2', // Twitter blue as primary color
+    600: '#1A91DA',
+    700: '#1681C2',
+    900: '#0D4D73',
   },
-  content: {
-    // Content styles
+  neutral: {
+    50: '#15202B', // Darkest background (Twitter dark mode)
+    100: '#192734', // Card background
+    200: '#22303C', // Borders
+    300: '#8899A6', // Secondary text
+    400: '#8899A6', // Placeholder text
+    500: '#8899A6', // Secondary text
+    600: '#FFFFFF', // Primary text
+    700: '#FFFFFF', // Highlighted text
+    800: '#FFFFFF', // Bright text
+    900: '#FFFFFF', // White text
   },
-  // ... other styles
-});
+  white: '#192734', // Card background in dark mode
+  black: '#000000',
+};
 ```
 
 ## 🔧 Working with Services
@@ -230,13 +248,6 @@ export class YourService {
       console.error('YourService: Error getting data:', error);
       throw error;
     }
-  }
-  
-  // Instance methods for stateful operations
-  private state: ServiceState = {};
-  
-  async updateState(newState: Partial<ServiceState>): Promise<void> {
-    this.state = { ...this.state, ...newState };
   }
 }
 ```
@@ -357,19 +368,6 @@ describe('useAuth', () => {
 });
 ```
 
-### Service Tests
-```typescript
-// services/auth/AuthService.test.ts
-import { AuthService } from './AuthService';
-
-describe('AuthService', () => {
-  it('should validate credentials', async () => {
-    const result = await AuthService.login('user', 'pass');
-    expect(result.success).toBe(true);
-  });
-});
-```
-
 ## 🐛 Debugging Tips
 
 ### Common Issues and Solutions
@@ -427,15 +425,6 @@ if (__DEV__) {
 }
 ```
 
-#### Logging
-```typescript
-import { logInfo, logError } from '@/utils/logger';
-
-// Use structured logging
-logInfo('COMPONENT', 'User action performed', { userId, action });
-logError('SERVICE', 'API call failed', error);
-```
-
 ## 🚀 Performance Tips
 
 ### Optimize Re-renders
@@ -485,23 +474,6 @@ npm install package-name
 
 # Install types if needed
 npm install @types/package-name --save-dev
-```
-
-### Integration
-```typescript
-// Create a service wrapper for external libraries
-// services/external/PackageService.ts
-import ExternalPackage from 'package-name';
-
-export class PackageService {
-  static initialize() {
-    return ExternalPackage.init();
-  }
-  
-  static async doSomething(data: any) {
-    return ExternalPackage.process(data);
-  }
-}
 ```
 
 ## 🔄 Git Workflow
