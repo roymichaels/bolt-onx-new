@@ -47,7 +47,6 @@ export default function HomeScreen() {
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [newPostContent, setNewPostContent] = useState('');
   const [newPostImage, setNewPostImage] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
   
   // Use refs to prevent infinite loops
   const roleListenerRef = useRef<any>(null);
@@ -400,19 +399,28 @@ export default function HomeScreen() {
     console.log('Home: Creating new post:', postId);
     
     // Store post in Gun.js
-    gun.get('onx_posts').get(postId).put(postData);
-    
-    // Update user's post count
-    gun.get('onx_users').get(currentUser.username).get('postsCount').once((count) => {
-      gun.get('onx_users').get(currentUser.username).get('postsCount').put((count || 0) + 1);
+    gun.get('onx_posts').get(postId).put(postData, (ack) => {
+      if (ack.err) {
+        console.error('Error creating post:', ack.err);
+        Alert.alert('Error', 'Failed to create post. Please try again.');
+        return;
+      }
+      
+      console.log('Post created successfully:', postId);
+      
+      // Update user's post count
+      gun.get('onx_users').get(currentUser.username).once((userData) => {
+        if (userData) {
+          const currentCount = userData.postsCount || 0;
+          gun.get('onx_users').get(currentUser.username).get('postsCount').put(currentCount + 1);
+        }
+      });
+      
+      // Clear form and close modal
+      setNewPostContent('');
+      setNewPostImage('');
+      setShowCreatePostModal(false);
     });
-    
-    // Clear form and close modal
-    setNewPostContent('');
-    setNewPostImage('');
-    setShowCreatePostModal(false);
-    
-    // No need to update local state as the real-time listener will handle it
   };
 
   const renderPost = ({ item }: { item: Post }) => {
