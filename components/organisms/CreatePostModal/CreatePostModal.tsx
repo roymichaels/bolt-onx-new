@@ -30,6 +30,9 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { uploadImageToPinata, compressImage } from '@/services/pinata';
 import Avatar from '@/components/ui/Avatar';
 import { PostsService } from '@/services/posts/PostsService';
+import EmojiPicker from '@/components/ui/EmojiPicker';
+import LocationPicker from '@/components/ui/LocationPicker';
+import TagPicker from '@/components/ui/TagPicker';
 
 interface Post {
   id: string;
@@ -42,6 +45,8 @@ interface Post {
   likes: number;
   comments: number;
   isLiked: boolean;
+  location?: string;
+  tags?: string[];
 }
 
 interface CreatePostModalProps {
@@ -62,21 +67,32 @@ export default function CreatePostModal({
   const { currentUser } = useGlobalState();
   const [postText, setPostText] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [location, setLocation] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [privacy, setPrivacy] = useState<'public' | 'friends' | 'private'>('public');
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
+  const [showTagPicker, setShowTagPicker] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMounted = useRef(true);
+  const textInputRef = useRef<TextInput>(null);
+  const [cursorPosition, setCursorPosition] = useState(0);
 
   // Set initial values when editing a post
   useEffect(() => {
     if (editMode && postToEdit && visible) {
       setPostText(postToEdit.content);
       setImageUrl(postToEdit.image || '');
+      setLocation(postToEdit.location || '');
+      setTags(postToEdit.tags || []);
     } else if (!editMode && visible) {
       // Reset form when opening for new post
       setPostText('');
       setImageUrl('');
+      setLocation('');
+      setTags([]);
       setPrivacy('public');
     }
   }, [editMode, postToEdit, visible]);
@@ -100,6 +116,8 @@ export default function CreatePostModal({
         const success = await PostsService.updatePost(postToEdit.id, {
           content: postText.trim(),
           image: imageUrl || null,
+          location: location || null,
+          tags: tags.length > 0 ? tags : null,
           visibility: privacy,
         });
         
@@ -110,6 +128,8 @@ export default function CreatePostModal({
           if (isMounted.current) {
             setPostText('');
             setImageUrl('');
+            setLocation('');
+            setTags([]);
             setIsSubmitting(false);
             onClose();
             onPostCreated?.();
@@ -128,6 +148,8 @@ export default function CreatePostModal({
           avatar: currentUser.avatar || null,
           content: postText.trim(),
           image: imageUrl || null,
+          location: location || null,
+          tags: tags.length > 0 ? tags : null,
           visibility: privacy,
         });
         
@@ -138,6 +160,8 @@ export default function CreatePostModal({
           if (isMounted.current) {
             setPostText('');
             setImageUrl('');
+            setLocation('');
+            setTags([]);
             setIsSubmitting(false);
             onClose();
             onPostCreated?.();
@@ -236,7 +260,7 @@ export default function CreatePostModal({
   };
 
   const handleClose = () => {
-    if (postText.trim() || imageUrl) {
+    if (postText.trim() || imageUrl || location || tags.length > 0) {
       // Ask for confirmation if there's unsaved content
       Alert.alert(
         'Discard Changes',
@@ -249,6 +273,8 @@ export default function CreatePostModal({
             onPress: () => {
               setPostText('');
               setImageUrl('');
+              setLocation('');
+              setTags([]);
               onClose();
             }
           }
@@ -257,6 +283,36 @@ export default function CreatePostModal({
     } else {
       onClose();
     }
+  };
+
+  const handleEmojiSelected = (emoji: string) => {
+    if (textInputRef.current) {
+      const newText = 
+        postText.substring(0, cursorPosition) + 
+        emoji + 
+        postText.substring(cursorPosition);
+      
+      setPostText(newText);
+      setCursorPosition(cursorPosition + emoji.length);
+      setShowEmojiPicker(false);
+      
+      // Focus back on the input after selecting emoji
+      setTimeout(() => {
+        if (textInputRef.current) {
+          textInputRef.current.focus();
+        }
+      }, 100);
+    }
+  };
+
+  const handleLocationSelected = (selectedLocation: string) => {
+    setLocation(selectedLocation);
+    setShowLocationPicker(false);
+  };
+
+  const handleTagsSelected = (selectedTags: string[]) => {
+    setTags(selectedTags);
+    setShowTagPicker(false);
   };
 
   if (!currentUser) {
@@ -301,6 +357,7 @@ export default function CreatePostModal({
           
           <ScrollView style={styles.scrollContent}>
             <TextInput
+              ref={textInputRef}
               style={styles.input}
               placeholder={`What's on your mind, ${currentUser.fullName.split(' ')[0]}?`}
               placeholderTextColor={COLORS.neutral[300]}
@@ -309,7 +366,41 @@ export default function CreatePostModal({
               onChangeText={setPostText}
               maxLength={500}
               autoFocus={!editMode}
+              onSelectionChange={(event) => {
+                setCursorPosition(event.nativeEvent.selection.start);
+              }}
             />
+            
+            {/* Location display */}
+            {location ? (
+              <View style={styles.locationContainer}>
+                <MapPin size={16} color={COLORS.primary[500]} />
+                <Text style={styles.locationText}>{location}</Text>
+                <TouchableOpacity 
+                  style={styles.removeButton}
+                  onPress={() => setLocation('')}
+                >
+                  <X size={14} color={COLORS.neutral[300]} />
+                </TouchableOpacity>
+              </View>
+            ) : null}
+            
+            {/* Tags display */}
+            {tags.length > 0 ? (
+              <View style={styles.tagsContainer}>
+                {tags.map((tag, index) => (
+                  <View key={index} style={styles.tagItem}>
+                    <Text style={styles.tagText}>#{tag}</Text>
+                    <TouchableOpacity 
+                      style={styles.removeTagButton}
+                      onPress={() => setTags(tags.filter((_, i) => i !== index))}
+                    >
+                      <X size={12} color={COLORS.neutral[300]} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            ) : null}
             
             {imageUrl ? (
               <View style={styles.imageWrapper}>
@@ -365,16 +456,25 @@ export default function CreatePostModal({
                 <ImageIcon size={20} color={imageUrl ? COLORS.neutral[300] : COLORS.primary[500]} />
               </TouchableOpacity>
               
-              <TouchableOpacity style={styles.actionButton}>
+              <TouchableOpacity 
+                style={styles.actionButton}
+                onPress={() => setShowEmojiPicker(true)}
+              >
                 <Smile size={20} color={COLORS.primary[500]} />
               </TouchableOpacity>
               
-              <TouchableOpacity style={styles.actionButton}>
-                <MapPin size={20} color={COLORS.primary[500]} />
+              <TouchableOpacity 
+                style={styles.actionButton}
+                onPress={() => setShowLocationPicker(true)}
+              >
+                <MapPin size={20} color={location ? COLORS.primary[600] : COLORS.primary[500]} />
               </TouchableOpacity>
               
-              <TouchableOpacity style={styles.actionButton}>
-                <Hash size={20} color={COLORS.primary[500]} />
+              <TouchableOpacity 
+                style={styles.actionButton}
+                onPress={() => setShowTagPicker(true)}
+              >
+                <Hash size={20} color={tags.length > 0 ? COLORS.primary[600] : COLORS.primary[500]} />
               </TouchableOpacity>
               
               <TouchableOpacity style={styles.actionButton}>
@@ -413,6 +513,29 @@ export default function CreatePostModal({
           onChange={handleFileSelect}
         />
       )}
+      
+      {/* Emoji Picker Modal */}
+      <EmojiPicker
+        visible={showEmojiPicker}
+        onClose={() => setShowEmojiPicker(false)}
+        onEmojiSelected={handleEmojiSelected}
+      />
+      
+      {/* Location Picker Modal */}
+      <LocationPicker
+        visible={showLocationPicker}
+        onClose={() => setShowLocationPicker(false)}
+        onLocationSelected={handleLocationSelected}
+        currentLocation={location}
+      />
+      
+      {/* Tag Picker Modal */}
+      <TagPicker
+        visible={showTagPicker}
+        onClose={() => setShowTagPicker(false)}
+        onTagsSelected={handleTagsSelected}
+        selectedTags={tags}
+      />
     </Modal>
   );
 }
@@ -493,6 +616,51 @@ const styles = StyleSheet.create({
     minHeight: 100,
     textAlignVertical: 'top',
     marginBottom: SPACING.sm,
+  },
+  locationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.primary[500] + '10',
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.md,
+    marginBottom: SPACING.sm,
+  },
+  locationText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[500],
+    marginLeft: SPACING.xs,
+    flex: 1,
+  },
+  removeButton: {
+    padding: SPACING.xs,
+  },
+  tagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: SPACING.sm,
+  },
+  tagItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.primary[500] + '10',
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.full,
+    marginRight: SPACING.xs,
+    marginBottom: SPACING.xs,
+  },
+  tagText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[500],
+  },
+  removeTagButton: {
+    marginLeft: SPACING.xs,
+    padding: 2,
   },
   imageInputContainer: {
     marginBottom: SPACING.md,

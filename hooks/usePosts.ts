@@ -137,6 +137,8 @@ export function usePosts() {
           id: postId,
           avatar: postData.avatar || null, // Ensure null instead of undefined
           image: postData.image || null, // Ensure null instead of undefined
+          location: postData.location || null,
+          tags: postData.tags || null,
           isLiked: likedPostIds.includes(postId),
           isBookmarked: bookmarkedPostIds.includes(postId)
         };
@@ -168,7 +170,7 @@ export function usePosts() {
     };
   };
 
-  const createPost = async (content: string, image?: string): Promise<Post | null> => {
+  const createPost = async (content: string, image?: string, location?: string, tags?: string[]): Promise<Post | null> => {
     if (!currentUser || !content.trim()) return null;
     
     try {
@@ -179,6 +181,8 @@ export function usePosts() {
         avatar: currentUser.avatar || null, // Ensure null instead of undefined
         content: content.trim(),
         image: image || null, // Ensure null instead of undefined
+        location: location || null,
+        tags: tags || null,
       });
       
       return post;
@@ -188,13 +192,15 @@ export function usePosts() {
     }
   };
 
-  const updatePost = async (postId: string, content: string, image?: string): Promise<boolean> => {
+  const updatePost = async (postId: string, content: string, image?: string, location?: string, tags?: string[]): Promise<boolean> => {
     if (!currentUser || !content.trim()) return false;
     
     try {
       return await PostsService.updatePost(postId, {
         content: content.trim(),
         image: image || null, // Ensure null instead of undefined
+        location: location || null,
+        tags: tags || null,
       });
     } catch (error) {
       console.error('Error updating post:', error);

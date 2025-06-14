@@ -12,6 +12,7 @@ import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
 import CreatePostModal from '@/components/organisms/CreatePostModal/CreatePostModal';
+import PostDetail from '@/components/organisms/PostDetail/PostDetail';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
@@ -23,6 +24,8 @@ interface Post {
   avatar?: string;
   content: string;
   image?: string;
+  location?: string;
+  tags?: string[];
   timestamp: string;
   likes: number;
   comments: number;
@@ -48,6 +51,7 @@ export default function HomeScreen() {
   const [showEditPostModal, setShowEditPostModal] = useState(false);
   const [showPostOptions, setShowPostOptions] = useState<string | null>(null);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+  const [showPostDetail, setShowPostDetail] = useState(false);
   
   // Use refs to prevent infinite loops
   const roleListenerRef = useRef<any>(null);
@@ -266,6 +270,8 @@ export default function HomeScreen() {
   };
 
   const handleCreateBusiness = async (businessData: Partial<Business>) => {
+    if (!currentUser || !isMounted.current) return;
+    
     try {
       await createBusiness(businessData);
       Alert.alert('Success', 'Vendor profile created successfully!');
@@ -322,6 +328,11 @@ export default function HomeScreen() {
     );
   };
 
+  const handlePostPress = (post: Post) => {
+    setSelectedPost(post);
+    setShowPostDetail(true);
+  };
+
   const renderPost = ({ item }: { item: Post }) => {
     const isLiked = likedPostIds.includes(item.id) || item.isLiked;
     const isBookmarked = bookmarkedPostIds.includes(item.id);
@@ -376,15 +387,36 @@ export default function HomeScreen() {
           </View>
         </View>
         
-        <Text style={styles.postContent}>{item.content}</Text>
-        
-        {item.image && (
-          <Image 
-            source={{ uri: item.image }}
-            style={styles.postImage}
-            resizeMode="cover"
-          />
-        )}
+        <TouchableOpacity onPress={() => handlePostPress(item)}>
+          <Text style={styles.postContent}>{item.content}</Text>
+          
+          {/* Location display */}
+          {item.location && (
+            <View style={styles.locationContainer}>
+              <MapPin size={16} color={COLORS.primary[500]} />
+              <Text style={styles.locationText}>{item.location}</Text>
+            </View>
+          )}
+          
+          {/* Tags display */}
+          {item.tags && item.tags.length > 0 && (
+            <View style={styles.tagsContainer}>
+              {item.tags.map((tag, index) => (
+                <View key={index} style={styles.tagItem}>
+                  <Text style={styles.tagText}>#{tag}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+          
+          {item.image && (
+            <Image 
+              source={{ uri: item.image }} 
+              style={styles.postImage} 
+              resizeMode="cover"
+            />
+          )}
+        </TouchableOpacity>
         
         <View style={styles.postActions}>
           <TouchableOpacity 
@@ -401,7 +433,10 @@ export default function HomeScreen() {
             </Text>
           </TouchableOpacity>
           
-          <TouchableOpacity style={styles.postAction}>
+          <TouchableOpacity 
+            style={styles.postAction}
+            onPress={() => handlePostPress(item)}
+          >
             <MessageSquare size={20} color={COLORS.neutral[300]} />
             <Text style={styles.postActionText}>{item.comments}</Text>
           </TouchableOpacity>
@@ -655,6 +690,20 @@ export default function HomeScreen() {
         editMode={true}
         postToEdit={selectedPost}
       />
+
+      {/* Post Detail Modal */}
+      {selectedPost && (
+        <PostDetail
+          post={selectedPost}
+          visible={showPostDetail}
+          onClose={() => setShowPostDetail(false)}
+          onLike={handleLikePost}
+          onBookmark={handleBookmarkPost}
+          onEdit={handleEditPost}
+          onDelete={handleDeletePost}
+          isBookmarked={bookmarkedPostIds.includes(selectedPost.id)}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -782,7 +831,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   myBusinessesSection: {
-    marginBottom: SPACING.lg,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.md,
   },
@@ -943,6 +991,36 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
     lineHeight: 22,
   },
+  locationContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: SPACING.sm,
+  },
+  locationText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.primary[500],
+    marginLeft: SPACING.xs,
+  },
+  tagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: SPACING.md,
+  },
+  tagItem: {
+    backgroundColor: COLORS.primary[500] + '10',
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.full,
+    marginRight: SPACING.xs,
+    marginBottom: SPACING.xs,
+  },
+  tagText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[500],
+  },
   postImage: {
     width: '100%',
     height: 300,
@@ -953,6 +1031,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingTop: SPACING.sm,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.neutral[200],
   },
   postAction: {
     flexDirection: 'row',

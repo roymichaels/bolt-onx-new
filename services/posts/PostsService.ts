@@ -9,6 +9,8 @@ export interface Post {
   avatar?: string | null;
   content: string;
   image?: string | null;
+  location?: string | null;
+  tags?: string[] | null;
   timestamp: string;
   updatedAt?: string;
   likes: number;
@@ -34,6 +36,8 @@ export class PostsService {
       avatar: postData.avatar || null, // Ensure null instead of undefined
       content: postData.content!,
       image: postData.image || null, // Ensure null instead of undefined
+      location: postData.location || null,
+      tags: postData.tags || null,
       timestamp: timestamp,
       updatedAt: timestamp,
       likes: 0,
@@ -127,6 +131,8 @@ export class PostsService {
             id: postId,
             avatar: postData.avatar || null, // Ensure null instead of undefined
             image: postData.image || null, // Ensure null instead of undefined
+            location: postData.location || null,
+            tags: postData.tags || null,
           });
         }
       });
@@ -152,6 +158,8 @@ export class PostsService {
             id: postId,
             avatar: postData.avatar || null, // Ensure null instead of undefined
             image: postData.image || null, // Ensure null instead of undefined
+            location: postData.location || null,
+            tags: postData.tags || null,
           });
         }
       });
@@ -171,7 +179,9 @@ export class PostsService {
       // Create a clean update object without arrays (which cause issues in Gun.js)
       const cleanUpdates = {
         content: updates.content,
-        image: updates.image || null,
+        image: updates.image,
+        location: updates.location,
+        tags: updates.tags,
         updatedAt: new Date().toISOString(),
         visibility: updates.visibility,
       };
@@ -272,6 +282,8 @@ export class PostsService {
           id: postId,
           avatar: postData.avatar || null, // Ensure null instead of undefined
           image: postData.image || null, // Ensure null instead of undefined
+          location: postData.location || null,
+          tags: postData.tags || null,
         });
       }
     });
