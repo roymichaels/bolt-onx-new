@@ -1,8 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform } from 'react-native';
+import { 
+  View, 
+  Text, 
+  StyleSheet, 
+  ScrollView, 
+  TouchableOpacity, 
+  TextInput, 
+  Alert,
+  Modal,
+  FlatList,
+  Platform,
+  Animated,
+  PanResponder
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Users, Shield, Settings, ChartBar as BarChart3, UserCheck, UserX, Ban, Crown, Search, Filter, MoveVertical as MoreVertical, Eye, MessageCircle, Calendar, MapPin, ChevronDown, GripVertical } from 'lucide-react-native';
-import { router } from 'expo-router';
+import { Users, Shield, Settings, ChartBar as BarChart3, Building2, Eye, Plus, Search, Crown, Ban, UserCheck, UserX, MessageCircle, MoveVertical as MoreVertical, ChevronDown, X } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -10,7 +22,7 @@ import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
-import { formatTimeAgo, formatNumber } from '@/utils/helpers';
+import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 
 interface AdminUser {
   username: string;
@@ -23,78 +35,84 @@ interface AdminUser {
   grantedBy: string;
   isOnline: boolean;
   lastSeen: string;
+  status: 'active' | 'suspended' | 'banned';
   bio?: string;
   location?: string;
   joinedAt?: string;
   interests?: string[];
 }
 
-interface AdminStats {
-  totalUsers: number;
-  activeUsers: number;
-  newUsersToday: number;
-  totalMessages: number;
-  onlineUsers: number;
+interface CustomRole {
+  id: string;
+  displayName: string;
+  description: string;
+  level: number;
+  category: 'internal' | 'vendor' | 'client';
+  permissions: string[];
+  color: string;
+  icon: string;
+  createdBy: string;
+  createdAt: string;
+  isSystemRole: boolean;
 }
 
-interface TabItem {
-  id: string;
-  title: string;
-  icon: React.ComponentType<any>;
-  component: React.ComponentType<any>;
-}
+type TabType = 'overview' | 'users' | 'roles' | 'organization' | 'analytics' | 'settings';
 
 export default function AdminScreen() {
-  const { currentUser } = useGlobalState();
-  const [activeTab, setActiveTab] = useState('users');
-  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
-  const [allUsers, setAllUsers] = useState<AdminUser[]>([]);
-  const [stats, setStats] = useState<AdminStats>({
-    totalUsers: 0,
-    activeUsers: 0,
-    newUsersToday: 0,
-    totalMessages: 0,
-    onlineUsers: 0,
-  });
+  const { currentUser, allUsers } = useGlobalState();
+  const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [loading, setLoading] = useState(true);
+  const [currentUserRole, setCurrentUserRole] = useState<string>('user');
+  const [currentUserLevel, setCurrentUserLevel] = useState(1);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [customRoles, setCustomRoles] = useState<CustomRole[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [showUserModal, setShowUserModal] = useState(false);
-  const [currentUserLevel, setCurrentUserLevel] = useState(1);
+  const [showCreateRole, setShowCreateRole] = useState(false);
+  const [showUserDropdown, setShowUserDropdown] = useState<string | null>(null);
+  const [dropdownPosition, setDropdownPosition] = useState({ x: 0, y: 0 });
   
-  // Dragging state for tabs
-  const [isDragging, setIsDragging] = useState(false);
-  const [draggedTab, setDraggedTab] = useState<string | null>(null);
-  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [tabs, setTabs] = useState<TabItem[]>([
-    { id: 'users', title: 'Manage Users', icon: Users, component: ManageUsersTab },
-    { id: 'roles', title: 'Manage Roles', icon: Shield, component: ManageRolesTab },
-    { id: 'analytics', title: 'Analytics', icon: BarChart3, component: AnalyticsTab },
-    { id: 'settings', title: 'Settings', icon: Settings, component: SettingsTab },
-  ]);
+  // Animation for dropdown
+  const dropdownAnimation = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     checkAuthAndLoadData();
   }, []);
 
+  useEffect(() => {
+    // Convert global users to admin users format
+    if (allUsers.length > 0) {
+      console.log('Admin: Converting global users to admin format:', allUsers.length);
+      convertGlobalUsersToAdminUsers();
+    }
+  }, [allUsers]);
+
   const checkAuthAndLoadData = async () => {
     const isAuthenticated = await AuthService.isAuthenticated();
     if (!isAuthenticated) {
-      router.replace('/(auth)/login');
       return;
     }
     
-    loadCurrentUserLevel();
-    loadAdminUsers();
-    loadAllUsers();
-    loadStats();
+    if (currentUser) {
+      loadUserRole();
+      loadUsersFromGun();
+      loadCustomRoles();
+    }
   };
 
-  const loadCurrentUserLevel = () => {
+  const loadUserRole = () => {
     if (!currentUser) return;
 
-    gun.get('onx_admin_roles').get(currentUser.username).once((roleData) => {
+    console.log('Admin: Loading user role for:', currentUser.username);
+    
+    gun.get('onx_admin_roles').get(currentUser.username).on((roleData) => {
+      console.log('Admin: Role data received:', roleData);
+      
       if (roleData && roleData.role) {
+        setCurrentUserRole(roleData.role);
+        
+        // Set user level based on role
         let level = 1;
         if (roleData.role === 'superadmin') level = 5;
         else if (roleData.role === 'internal_admin') level = 4;
@@ -102,444 +120,702 @@ export default function AdminScreen() {
         else if (roleData.role.includes('team')) level = 2;
         
         setCurrentUserLevel(level);
+        console.log('Admin: User role set to:', roleData.role, 'Level:', level);
       }
+      setLoading(false);
     });
   };
 
-  const loadAdminUsers = () => {
-    console.log('Loading admin users...');
+  const convertGlobalUsersToAdminUsers = () => {
+    console.log('Admin: Converting global users to admin format');
     
-    gun.get('onx_admin_roles').map().on((roleData, username) => {
-      if (roleData && roleData.role && username !== currentUser?.username) {
-        gun.get('onx_users').get(username).once((userData) => {
-          if (userData) {
-            let roleLevel = 1;
-            if (roleData.role === 'superadmin') roleLevel = 5;
-            else if (roleData.role === 'internal_admin') roleLevel = 4;
-            else if (roleData.role === 'vendor_role' || roleData.role === 'client_role') roleLevel = 3;
-            else if (roleData.role.includes('team')) roleLevel = 2;
+    const adminUsers: AdminUser[] = allUsers
+      .filter(user => user.username !== currentUser?.username) // Exclude current user
+      .map(user => ({
+        username: user.username,
+        fullName: user.fullName,
+        avatar: user.avatar,
+        role: user.role || 'user',
+        roleLevel: getRoleLevel(user.role || 'user'),
+        roleCategory: getRoleCategory(user.role || 'user'),
+        grantedAt: user.joinedAt,
+        grantedBy: 'system',
+        isOnline: user.isOnline,
+        lastSeen: user.lastSeen,
+        status: 'active' as const,
+        bio: user.bio,
+        location: user.location,
+        joinedAt: user.joinedAt,
+        interests: user.interests,
+      }));
 
-            const adminUser: AdminUser = {
+    console.log('Admin: Converted users:', adminUsers.length);
+    setUsers(adminUsers);
+  };
+
+  const loadUsersFromGun = () => {
+    if (!currentUser) return;
+
+    console.log('Admin: Loading users from Gun.js');
+    const loadedUsers: AdminUser[] = [];
+    
+    // Listen for all users
+    gun.get('onx_users').map().on((userData, username) => {
+      if (userData && username && username !== currentUser.username) {
+        console.log('Admin: Found user:', username, userData);
+        
+        // Get user's role
+        gun.get('onx_admin_roles').get(username).once((roleData) => {
+          const role = roleData?.role || 'user';
+          
+          // Get user status
+          gun.get('onx_user_status').get(username).once((statusData) => {
+            const user: AdminUser = {
               username,
               fullName: userData.fullName || username,
               avatar: userData.avatar,
-              role: roleData.role,
-              roleLevel,
-              roleCategory: getRoleCategory(roleData.role),
-              grantedAt: roleData.grantedAt || new Date().toISOString(),
-              grantedBy: roleData.grantedBy || 'system',
+              role: role,
+              roleLevel: getRoleLevel(role),
+              roleCategory: getRoleCategory(role),
+              grantedAt: roleData?.grantedAt || userData.createdAt || new Date().toISOString(),
+              grantedBy: roleData?.grantedBy || 'system',
               isOnline: userData.isOnline || false,
               lastSeen: userData.lastSeen || new Date().toISOString(),
+              status: statusData?.status || 'active',
               bio: userData.bio,
               location: userData.location,
               joinedAt: userData.createdAt,
-              interests: userData.interests || [],
+              interests: userData.interests,
             };
 
-            setAdminUsers(prev => {
-              const filtered = prev.filter(u => u.username !== username);
-              return [...filtered, adminUser];
-            });
-          }
-        });
-      }
-    });
-  };
-
-  const loadAllUsers = () => {
-    console.log('Loading all users...');
-    
-    gun.get('onx_users').map().on((userData, username) => {
-      if (userData && username !== currentUser?.username) {
-        gun.get('onx_admin_roles').get(username).once((roleData) => {
-          let roleLevel = 1;
-          let role = 'user';
-          
-          if (roleData && roleData.role) {
-            role = roleData.role;
-            if (role === 'superadmin') roleLevel = 5;
-            else if (role === 'internal_admin') roleLevel = 4;
-            else if (role === 'vendor_role' || role === 'client_role') roleLevel = 3;
-            else if (role.includes('team')) roleLevel = 2;
-          }
-
-          const user: AdminUser = {
-            username,
-            fullName: userData.fullName || username,
-            avatar: userData.avatar,
-            role,
-            roleLevel,
-            roleCategory: getRoleCategory(role),
-            grantedAt: roleData?.grantedAt || userData.createdAt || new Date().toISOString(),
-            grantedBy: roleData?.grantedBy || 'system',
-            isOnline: userData.isOnline || false,
-            lastSeen: userData.lastSeen || new Date().toISOString(),
-            bio: userData.bio,
-            location: userData.location,
-            joinedAt: userData.createdAt,
-            interests: userData.interests || [],
-          };
-
-          setAllUsers(prev => {
-            const filtered = prev.filter(u => u.username !== username);
-            return [...filtered, user];
+            // Update or add user
+            const existingIndex = loadedUsers.findIndex(u => u.username === username);
+            if (existingIndex >= 0) {
+              loadedUsers[existingIndex] = user;
+            } else {
+              loadedUsers.push(user);
+            }
+            
+            console.log('Admin: Updated users list, total:', loadedUsers.length);
+            setUsers([...loadedUsers]);
           });
         });
       }
     });
   };
 
-  const loadStats = () => {
-    let totalUsers = 0;
-    let activeUsers = 0;
-    let onlineUsers = 0;
+  const loadCustomRoles = () => {
+    console.log('Admin: Loading custom roles');
     
-    gun.get('onx_users').map().once((userData, username) => {
-      if (userData && username) {
-        totalUsers++;
-        if (userData.isOnline) {
-          onlineUsers++;
-          activeUsers++;
-        }
+    gun.get('onx_custom_roles').map().on((roleData, roleId) => {
+      if (roleData && roleData.displayName) {
+        console.log('Admin: Found custom role:', roleId, roleData);
+        
+        const role: CustomRole = {
+          id: roleId,
+          displayName: roleData.displayName,
+          description: roleData.description || '',
+          level: roleData.level || 1,
+          category: roleData.category || 'internal',
+          permissions: Array.isArray(roleData.permissions) ? roleData.permissions : [],
+          color: roleData.color || COLORS.primary[500],
+          icon: roleData.icon || 'shield',
+          createdBy: roleData.createdBy || 'system',
+          createdAt: roleData.createdAt || new Date().toISOString(),
+          isSystemRole: roleData.isSystemRole || false,
+        };
+
+        setCustomRoles(prev => {
+          const filtered = prev.filter(r => r.id !== roleId);
+          return [...filtered, role];
+        });
       }
     });
+  };
 
-    setTimeout(() => {
-      setStats({
-        totalUsers,
-        activeUsers,
-        newUsersToday: Math.floor(totalUsers * 0.1),
-        totalMessages: Math.floor(totalUsers * 15),
-        onlineUsers,
-      });
-      setLoading(false);
-    }, 2000);
+  const getRoleLevel = (role: string): number => {
+    if (role === 'superadmin') return 5;
+    if (role === 'internal_admin') return 4;
+    if (role === 'vendor_role' || role === 'client_role') return 3;
+    if (role.includes('team')) return 2;
+    return 1;
   };
 
   const getRoleCategory = (role: string): string => {
-    if (role === 'superadmin' || role === 'internal_admin') return 'System Admin';
-    if (role === 'vendor_role' || role === 'client_role') return 'Business';
-    if (role.includes('team')) return 'Team Lead';
-    return 'Standard User';
+    if (role.includes('internal') || role === 'superadmin') return 'internal';
+    if (role.includes('vendor')) return 'vendor';
+    if (role.includes('client')) return 'client';
+    return 'user';
   };
 
-  const handleUserPress = (user: AdminUser) => {
-    setSelectedUser(user);
-    setShowUserModal(true);
+  const handleUserLongPress = (user: AdminUser, event: any) => {
+    if (Platform.OS === 'web') {
+      // For web, use right-click or long press simulation
+      const { pageX, pageY } = event.nativeEvent;
+      setDropdownPosition({ x: pageX, y: pageY });
+    } else {
+      // For mobile, use touch coordinates
+      const { locationX, locationY } = event.nativeEvent;
+      setDropdownPosition({ x: locationX, y: locationY });
+    }
+    
+    setShowUserDropdown(user.username);
+    
+    // Animate dropdown appearance
+    Animated.spring(dropdownAnimation, {
+      toValue: 1,
+      useNativeDriver: true,
+    }).start();
   };
 
-  const filteredUsers = allUsers.filter(user =>
+  const hideUserDropdown = () => {
+    Animated.spring(dropdownAnimation, {
+      toValue: 0,
+      useNativeDriver: true,
+    }).start(() => {
+      setShowUserDropdown(null);
+    });
+  };
+
+  const handleUserAction = (action: string, user: AdminUser) => {
+    hideUserDropdown();
+    
+    switch (action) {
+      case 'view_profile':
+        setSelectedUser(user);
+        setShowUserModal(true);
+        break;
+      case 'change_role':
+        handleChangeUserRole(user);
+        break;
+      case 'suspend':
+        handleSuspendUser(user);
+        break;
+      case 'ban':
+        handleBanUser(user);
+        break;
+      case 'message':
+        handleMessageUser(user);
+        break;
+      case 'reactivate':
+        handleReactivateUser(user);
+        break;
+    }
+  };
+
+  const handleChangeUserRole = (user: AdminUser) => {
+    // Show role selection modal
+    Alert.alert(
+      'Change User Role',
+      `Select a new role for ${user.fullName}`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Select Role', onPress: () => showRoleSelectionModal(user) },
+      ]
+    );
+  };
+
+  const showRoleSelectionModal = (user: AdminUser) => {
+    // This would open a role selection modal
+    // For now, we'll use a simple alert
+    Alert.alert('Role Selection', 'Role selection modal would open here');
+  };
+
+  const handleSuspendUser = (user: AdminUser) => {
+    Alert.alert(
+      'Suspend User',
+      `Suspend ${user.fullName}? They will be temporarily restricted.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Suspend',
+          style: 'destructive',
+          onPress: () => {
+            gun.get('onx_user_status').get(user.username).put({
+              status: 'suspended',
+              reason: 'Administrative action',
+              suspendedUntil: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+              actionBy: currentUser?.username,
+              actionAt: new Date().toISOString()
+            });
+            
+            // Update local state
+            setUsers(prev => prev.map(u => 
+              u.username === user.username ? { ...u, status: 'suspended' } : u
+            ));
+          },
+        },
+      ]
+    );
+  };
+
+  const handleBanUser = (user: AdminUser) => {
+    Alert.alert(
+      'Ban User',
+      `Permanently ban ${user.fullName}? This action cannot be undone.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Ban',
+          style: 'destructive',
+          onPress: () => {
+            gun.get('onx_user_status').get(user.username).put({
+              status: 'banned',
+              reason: 'Administrative action',
+              actionBy: currentUser?.username,
+              actionAt: new Date().toISOString()
+            });
+            
+            // Update local state
+            setUsers(prev => prev.map(u => 
+              u.username === user.username ? { ...u, status: 'banned' } : u
+            ));
+          },
+        },
+      ]
+    );
+  };
+
+  const handleReactivateUser = (user: AdminUser) => {
+    gun.get('onx_user_status').get(user.username).put({
+      status: 'active',
+      actionBy: currentUser?.username,
+      actionAt: new Date().toISOString()
+    });
+    
+    // Update local state
+    setUsers(prev => prev.map(u => 
+      u.username === user.username ? { ...u, status: 'active' } : u
+    ));
+  };
+
+  const handleMessageUser = (user: AdminUser) => {
+    Alert.alert('Message', `Opening chat with ${user.fullName}`);
+  };
+
+  const canManageUser = (user: AdminUser): boolean => {
+    return currentUserLevel > user.roleLevel && currentUserLevel >= 3;
+  };
+
+  const filteredUsers = users.filter(user =>
     user.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     user.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
     user.role.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Tab dragging handlers for web
-  const handleTabMouseDown = (e: any, tabId: string) => {
-    if (Platform.OS !== 'web') return;
-    
-    e.preventDefault();
-    setIsDragging(true);
-    setDraggedTab(tabId);
-    
-    const rect = e.currentTarget.getBoundingClientRect();
-    setDragOffset({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
-
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      if (!isDragging) return;
-      
-      // Find the tab being hovered over
-      const elements = document.elementsFromPoint(moveEvent.clientX, moveEvent.clientY);
-      const tabElement = elements.find(el => el.getAttribute('data-tab-id'));
-      
-      if (tabElement) {
-        const hoveredTabId = tabElement.getAttribute('data-tab-id');
-        if (hoveredTabId && hoveredTabId !== tabId) {
-          // Reorder tabs
-          setTabs(prevTabs => {
-            const newTabs = [...prevTabs];
-            const draggedIndex = newTabs.findIndex(tab => tab.id === tabId);
-            const hoveredIndex = newTabs.findIndex(tab => tab.id === hoveredTabId);
-            
-            if (draggedIndex !== -1 && hoveredIndex !== -1) {
-              const [draggedTab] = newTabs.splice(draggedIndex, 1);
-              newTabs.splice(hoveredIndex, 0, draggedTab);
-            }
-            
-            return newTabs;
-          });
-        }
-      }
-    };
-
-    const handleMouseUp = () => {
-      setIsDragging(false);
-      setDraggedTab(null);
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-  };
-
-  const renderTabButton = (tab: TabItem) => {
-    const isActive = activeTab === tab.id;
-    const isDraggedTab = draggedTab === tab.id;
-    
-    return (
-      <TouchableOpacity
-        key={tab.id}
-        style={[
-          styles.tabButton,
-          isActive && styles.activeTabButton,
-          isDraggedTab && styles.draggedTabButton,
-        ]}
-        onPress={() => setActiveTab(tab.id)}
-        onMouseDown={(e) => handleTabMouseDown(e, tab.id)}
-        data-tab-id={tab.id}
-        activeOpacity={0.7}
-      >
-        <View style={styles.tabContent}>
-          <GripVertical 
-            size={16} 
-            color={isActive ? COLORS.primary[500] : COLORS.neutral[400]} 
-            style={styles.dragHandle}
-          />
-          <tab.icon 
-            size={20} 
-            color={isActive ? COLORS.primary[500] : COLORS.neutral[500]} 
-          />
-          <Text style={[
-            styles.tabText,
-            isActive && styles.activeTabText,
-          ]}>
-            {tab.title}
-          </Text>
-        </View>
-      </TouchableOpacity>
-    );
-  };
-
-  // Tab Components
-  function ManageUsersTab() {
-    return (
-      <View style={styles.tabContainer}>
-        <View style={styles.searchContainer}>
-          <View style={styles.searchInputContainer}>
-            <Search size={20} color={COLORS.neutral[400]} />
-            <Input
-              style={styles.searchInput}
-              placeholder="Search users..."
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholderTextColor={COLORS.neutral[400]}
-            />
-          </View>
-        </View>
-
-        <FlatList
-          data={filteredUsers}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={styles.userCard}
-              onPress={() => handleUserPress(item)}
-              activeOpacity={0.7}
-            >
-              <View style={styles.userCardContent}>
-                <Avatar
-                  source={item.avatar}
-                  name={item.fullName}
-                  size="md"
-                  showOnlineStatus
-                  isOnline={item.isOnline}
-                />
-                
-                <View style={styles.userInfo}>
-                  <View style={styles.userHeader}>
-                    <Text style={styles.userName}>{item.fullName}</Text>
-                    <View style={[styles.roleBadge, { backgroundColor: getRoleColor(item.role) + '20' }]}>
-                      <Text style={[styles.roleText, { color: getRoleColor(item.role) }]}>
-                        {item.role.toUpperCase()}
-                      </Text>
-                    </View>
-                  </View>
-                  
-                  <Text style={styles.userHandle}>@{item.username}</Text>
-                  
-                  <View style={styles.userMeta}>
-                    <View style={styles.metaItem}>
-                      <Calendar size={14} color={COLORS.neutral[400]} />
-                      <Text style={styles.metaText}>
-                        Joined {formatTimeAgo(item.joinedAt || item.grantedAt)}
-                      </Text>
-                    </View>
-                    
-                    {item.location && (
-                      <View style={styles.metaItem}>
-                        <MapPin size={14} color={COLORS.neutral[400]} />
-                        <Text style={styles.metaText}>{item.location}</Text>
-                      </View>
-                    )}
-                  </View>
-                </View>
-
-                <View style={styles.userActions}>
-                  <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
-                    <Eye size={16} color={COLORS.neutral[500]} />
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
-                    <MessageCircle size={16} color={COLORS.neutral[500]} />
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
-                    <MoreVertical size={16} color={COLORS.neutral[500]} />
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </TouchableOpacity>
-          )}
-          keyExtractor={(item) => item.username}
-          contentContainerStyle={styles.usersList}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <Users size={48} color={COLORS.neutral[400]} />
-              <Text style={styles.emptyText}>No users found</Text>
-              <Text style={styles.emptySubtext}>
-                {searchQuery ? 'Try a different search term' : 'Users will appear here when they join'}
-              </Text>
-            </View>
-          }
-        />
-      </View>
-    );
-  }
-
-  function ManageRolesTab() {
-    return (
-      <View style={styles.tabContainer}>
-        <Text style={styles.tabTitle}>Role Management</Text>
-        <Text style={styles.tabSubtitle}>Manage user roles and permissions</Text>
-        
-        <FlatList
-          data={adminUsers}
-          renderItem={({ item }) => (
-            <View style={styles.roleCard}>
-              <View style={styles.roleCardHeader}>
-                <Avatar
-                  source={item.avatar}
-                  name={item.fullName}
-                  size="sm"
-                />
-                <View style={styles.roleUserInfo}>
-                  <Text style={styles.roleUserName}>{item.fullName}</Text>
-                  <Text style={styles.roleUserHandle}>@{item.username}</Text>
-                </View>
-                <View style={[styles.roleBadge, { backgroundColor: getRoleColor(item.role) + '20' }]}>
-                  <Crown size={12} color={getRoleColor(item.role)} />
-                  <Text style={[styles.roleText, { color: getRoleColor(item.role) }]}>
-                    {item.role.toUpperCase()}
-                  </Text>
-                </View>
-              </View>
-              
-              <View style={styles.roleCardMeta}>
-                <Text style={styles.roleMetaText}>
-                  Granted by {item.grantedBy} • {formatTimeAgo(item.grantedAt)}
-                </Text>
-              </View>
-            </View>
-          )}
-          keyExtractor={(item) => item.username}
-          contentContainerStyle={styles.rolesList}
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <Shield size={48} color={COLORS.neutral[400]} />
-              <Text style={styles.emptyText}>No admin roles assigned</Text>
-              <Text style={styles.emptySubtext}>Admin roles will appear here when assigned</Text>
-            </View>
-          }
-        />
-      </View>
-    );
-  }
-
-  function AnalyticsTab() {
-    return (
-      <View style={styles.tabContainer}>
-        <Text style={styles.tabTitle}>Analytics Dashboard</Text>
-        <Text style={styles.tabSubtitle}>Platform usage and statistics</Text>
-        
-        <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
-            <Users size={24} color={COLORS.primary[500]} />
-            <Text style={styles.statNumber}>{formatNumber(stats.totalUsers)}</Text>
-            <Text style={styles.statLabel}>Total Users</Text>
-          </View>
-          
-          <View style={styles.statCard}>
-            <UserCheck size={24} color={COLORS.success} />
-            <Text style={styles.statNumber}>{formatNumber(stats.onlineUsers)}</Text>
-            <Text style={styles.statLabel}>Online Now</Text>
-          </View>
-          
-          <View style={styles.statCard}>
-            <BarChart3 size={24} color={COLORS.secondary[500]} />
-            <Text style={styles.statNumber}>{formatNumber(stats.newUsersToday)}</Text>
-            <Text style={styles.statLabel}>New Today</Text>
-          </View>
-          
-          <View style={styles.statCard}>
-            <MessageCircle size={24} color={COLORS.accent[500]} />
-            <Text style={styles.statNumber}>{formatNumber(stats.totalMessages)}</Text>
-            <Text style={styles.statLabel}>Total Messages</Text>
-          </View>
-        </View>
-      </View>
-    );
-  }
-
-  function SettingsTab() {
-    return (
-      <View style={styles.tabContainer}>
-        <Text style={styles.tabTitle}>Admin Settings</Text>
-        <Text style={styles.tabSubtitle}>Configure platform settings and preferences</Text>
-        
-        <View style={styles.settingsSection}>
-          <Text style={styles.settingsSectionTitle}>Platform Configuration</Text>
-          
-          <View style={styles.settingItem}>
-            <Text style={styles.settingLabel}>User Registration</Text>
-            <Text style={styles.settingValue}>Open</Text>
-          </View>
-          
-          <View style={styles.settingItem}>
-            <Text style={styles.settingLabel}>Content Moderation</Text>
-            <Text style={styles.settingValue}>Automatic</Text>
-          </View>
-          
-          <View style={styles.settingItem}>
-            <Text style={styles.settingLabel}>Message Encryption</Text>
-            <Text style={styles.settingValue}>Enabled</Text>
-          </View>
-        </View>
-      </View>
-    );
-  }
-
-  const getRoleColor = (role: string): string => {
-    switch (role) {
-      case 'superadmin': return COLORS.error;
-      case 'internal_admin': return COLORS.warning;
-      case 'vendor_role': return COLORS.primary[500];
-      case 'client_role': return COLORS.secondary[500];
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'active': return COLORS.success;
+      case 'suspended': return COLORS.warning;
+      case 'banned': return COLORS.error;
       default: return COLORS.neutral[500];
     }
   };
+
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'overview':
+        return renderOverviewTab();
+      case 'users':
+        return renderUsersTab();
+      case 'roles':
+        return renderRolesTab();
+      case 'organization':
+        return renderOrganizationTab();
+      case 'analytics':
+        return renderAnalyticsTab();
+      case 'settings':
+        return renderSettingsTab();
+      default:
+        return renderOverviewTab();
+    }
+  };
+
+  const renderOverviewTab = () => (
+    <ScrollView style={styles.tabContent} showsVerticalScrollIndicator={false}>
+      {/* Welcome Card */}
+      <View style={styles.welcomeCard}>
+        <View style={styles.welcomeHeader}>
+          <Shield size={32} color={COLORS.primary[500]} />
+          <View style={styles.welcomeText}>
+            <Text style={styles.welcomeTitle}>Welcome, {currentUser?.fullName}</Text>
+            <Text style={styles.welcomeSubtitle}>
+              Role: {currentUserRole.toUpperCase()} (Level {currentUserLevel})
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Quick Stats */}
+      <View style={styles.statsGrid}>
+        <View style={styles.statCard}>
+          <Users size={24} color={COLORS.primary[500]} />
+          <Text style={styles.statNumber}>{users.length}</Text>
+          <Text style={styles.statLabel}>Total Users</Text>
+        </View>
+        <View style={styles.statCard}>
+          <Shield size={24} color={COLORS.secondary[500]} />
+          <Text style={styles.statNumber}>{customRoles.length}</Text>
+          <Text style={styles.statLabel}>Custom Roles</Text>
+        </View>
+        <View style={styles.statCard}>
+          <UserCheck size={24} color={COLORS.success} />
+          <Text style={styles.statNumber}>{users.filter(u => u.status === 'active').length}</Text>
+          <Text style={styles.statLabel}>Active Users</Text>
+        </View>
+        <View style={styles.statCard}>
+          <Ban size={24} color={COLORS.error} />
+          <Text style={styles.statNumber}>{users.filter(u => u.status !== 'active').length}</Text>
+          <Text style={styles.statLabel}>Restricted</Text>
+        </View>
+      </View>
+
+      {/* Quick Actions */}
+      <View style={styles.quickActions}>
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
+        <View style={styles.actionButtons}>
+          <TouchableOpacity style={styles.actionButton} onPress={() => setActiveTab('users')}>
+            <Users size={20} color={COLORS.primary[500]} />
+            <Text style={styles.actionButtonText}>Manage Users</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.actionButton} onPress={() => setActiveTab('roles')}>
+            <Shield size={20} color={COLORS.secondary[500]} />
+            <Text style={styles.actionButtonText}>Create Role</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Recent Users */}
+      <View style={styles.recentUsersSection}>
+        <Text style={styles.sectionTitle}>Recent Users</Text>
+        {users.slice(0, 5).map((user) => (
+          <TouchableOpacity
+            key={user.username}
+            style={styles.recentUserCard}
+            onPress={() => {
+              setSelectedUser(user);
+              setShowUserModal(true);
+            }}
+          >
+            <Avatar
+              source={user.avatar}
+              name={user.fullName}
+              size="sm"
+              showOnlineStatus
+              isOnline={user.isOnline}
+            />
+            <View style={styles.recentUserInfo}>
+              <Text style={styles.recentUserName}>{user.fullName}</Text>
+              <Text style={styles.recentUserRole}>{user.role}</Text>
+            </View>
+            <View style={[styles.recentUserStatus, { backgroundColor: getStatusColor(user.status) + '20' }]}>
+              <Text style={[styles.recentUserStatusText, { color: getStatusColor(user.status) }]}>
+                {user.status}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ))}
+        
+        {users.length === 0 && (
+          <View style={styles.noUsersCard}>
+            <Users size={32} color={COLORS.neutral[400]} />
+            <Text style={styles.noUsersText}>No users found</Text>
+            <Text style={styles.noUsersSubtext}>Users will appear here once they join the platform</Text>
+          </View>
+        )}
+      </View>
+    </ScrollView>
+  );
+
+  const renderUsersTab = () => (
+    <View style={styles.tabContent}>
+      {/* Search Bar */}
+      <View style={styles.searchContainer}>
+        <View style={styles.searchInputContainer}>
+          <Search size={20} color={COLORS.neutral[400]} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search users..."
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholderTextColor={COLORS.neutral[400]}
+          />
+        </View>
+      </View>
+
+      {/* Users Count */}
+      <View style={styles.usersHeader}>
+        <Text style={styles.usersCount}>
+          {filteredUsers.length} user{filteredUsers.length !== 1 ? 's' : ''} found
+        </Text>
+      </View>
+
+      {/* Users List */}
+      <FlatList
+        data={filteredUsers}
+        keyExtractor={(item) => item.username}
+        renderItem={({ item }) => (
+          <TouchableOpacity
+            style={styles.userCard}
+            onPress={() => {
+              setSelectedUser(item);
+              setShowUserModal(true);
+            }}
+            onLongPress={(event) => handleUserLongPress(item, event)}
+            activeOpacity={0.7}
+          >
+            <Avatar
+              source={item.avatar}
+              name={item.fullName}
+              size="md"
+              showOnlineStatus
+              isOnline={item.isOnline}
+            />
+            
+            <View style={styles.userInfo}>
+              <Text style={styles.userFullName}>{item.fullName}</Text>
+              <Text style={styles.userUsername}>@{item.username}</Text>
+              <View style={styles.userMeta}>
+                <View style={styles.roleTag}>
+                  <Crown size={12} color={COLORS.primary[600]} />
+                  <Text style={styles.roleTagText}>{item.role} (L{item.roleLevel})</Text>
+                </View>
+                <View style={[styles.statusTag, { backgroundColor: getStatusColor(item.status) + '20' }]}>
+                  <Text style={[styles.statusTagText, { color: getStatusColor(item.status) }]}>
+                    {item.status.toUpperCase()}
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            {canManageUser(item) && (
+              <TouchableOpacity
+                style={styles.moreButton}
+                onPress={(event) => handleUserLongPress(item, event)}
+              >
+                <MoreVertical size={20} color={COLORS.neutral[500]} />
+              </TouchableOpacity>
+            )}
+          </TouchableOpacity>
+        )}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <Users size={48} color={COLORS.neutral[400]} />
+            <Text style={styles.emptyText}>
+              {searchQuery ? 'No users match your search' : 'No users found'}
+            </Text>
+            <Text style={styles.emptySubtext}>
+              {searchQuery ? 'Try adjusting your search terms' : 'Users will appear here once they join the platform'}
+            </Text>
+          </View>
+        }
+      />
+    </View>
+  );
+
+  const renderRolesTab = () => (
+    <ScrollView style={styles.tabContent} showsVerticalScrollIndicator={false}>
+      {/* Level System Guide */}
+      <View style={styles.levelGuide}>
+        <Text style={styles.sectionTitle}>Role Level System (1-5)</Text>
+        <View style={styles.levelItems}>
+          <View style={styles.levelItem}>
+            <Text style={styles.levelNumber}>5</Text>
+            <Text style={styles.levelName}>Superadmin</Text>
+            <Text style={styles.levelDescription}>Complete system control</Text>
+          </View>
+          <View style={styles.levelItem}>
+            <Text style={styles.levelNumber}>4</Text>
+            <Text style={styles.levelName}>Internal Admin</Text>
+            <Text style={styles.levelDescription}>High-level operations</Text>
+          </View>
+          <View style={styles.levelItem}>
+            <Text style={styles.levelNumber}>3</Text>
+            <Text style={styles.levelName}>Team Lead</Text>
+            <Text style={styles.levelDescription}>Team management</Text>
+          </View>
+          <View style={styles.levelItem}>
+            <Text style={styles.levelNumber}>2</Text>
+            <Text style={styles.levelName}>Team Member</Text>
+            <Text style={styles.levelDescription}>Active contributor</Text>
+          </View>
+          <View style={styles.levelItem}>
+            <Text style={styles.levelNumber}>1</Text>
+            <Text style={styles.levelName}>Basic User</Text>
+            <Text style={styles.levelDescription}>Standard access</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Create Role Button */}
+      {currentUserLevel >= 3 && (
+        <TouchableOpacity style={styles.createRoleButton} onPress={() => setShowCreateRole(true)}>
+          <Plus size={20} color={COLORS.white} />
+          <Text style={styles.createRoleButtonText}>Create Custom Role</Text>
+        </TouchableOpacity>
+      )}
+
+      {/* Custom Roles */}
+      <View style={styles.rolesSection}>
+        <Text style={styles.sectionTitle}>Custom Roles ({customRoles.length})</Text>
+        {customRoles.length > 0 ? (
+          customRoles.map((role) => (
+            <View key={role.id} style={styles.roleCard}>
+              <View style={styles.roleHeader}>
+                <View style={[styles.roleIcon, { backgroundColor: role.color + '20' }]}>
+                  <Shield size={20} color={role.color} />
+                </View>
+                <View style={styles.roleInfo}>
+                  <Text style={styles.roleName}>{role.displayName}</Text>
+                  <Text style={styles.roleDescription}>{role.description}</Text>
+                </View>
+                <View style={styles.roleMeta}>
+                  <Text style={styles.roleLevel}>Level {role.level}</Text>
+                  <Text style={styles.roleCategory}>{role.category}</Text>
+                </View>
+              </View>
+            </View>
+          ))
+        ) : (
+          <View style={styles.noRolesCard}>
+            <Shield size={32} color={COLORS.neutral[400]} />
+            <Text style={styles.noRolesText}>No custom roles created</Text>
+            <Text style={styles.noRolesSubtext}>Create custom roles to manage user permissions</Text>
+          </View>
+        )}
+      </View>
+    </ScrollView>
+  );
+
+  const renderOrganizationTab = () => (
+    <ScrollView style={styles.tabContent} showsVerticalScrollIndicator={false}>
+      <View style={styles.organizationContent}>
+        <Text style={styles.sectionTitle}>Organizational Structure</Text>
+        
+        <View style={styles.hierarchyCard}>
+          <Text style={styles.hierarchyTitle}>5-Level Hierarchy System</Text>
+          
+          <View style={styles.hierarchyLevel}>
+            <Text style={styles.hierarchyLevelTitle}>Level 5 - Superadmin</Text>
+            <Text style={styles.hierarchyLevelDesc}>Complete platform control and oversight</Text>
+          </View>
+          
+          <View style={styles.hierarchyLevel}>
+            <Text style={styles.hierarchyLevelTitle}>Level 4 - Internal Admin</Text>
+            <Text style={styles.hierarchyLevelDesc}>Internal operations and user management</Text>
+          </View>
+          
+          <View style={styles.hierarchyLevel}>
+            <Text style={styles.hierarchyLevelTitle}>Level 3 - Team Lead</Text>
+            <Text style={styles.hierarchyLevelDesc}>Team management and role creation</Text>
+          </View>
+          
+          <View style={styles.hierarchyLevel}>
+            <Text style={styles.hierarchyLevelTitle}>Level 2 - Team Member</Text>
+            <Text style={styles.hierarchyLevelDesc}>Active participation and contribution</Text>
+          </View>
+          
+          <View style={styles.hierarchyLevel}>
+            <Text style={styles.hierarchyLevelTitle}>Level 1 - Basic User</Text>
+            <Text style={styles.hierarchyLevelDesc}>Standard platform access</Text>
+          </View>
+        </View>
+
+        <View style={styles.categoriesCard}>
+          <Text style={styles.categoriesTitle}>Role Categories</Text>
+          
+          <View style={styles.categoryItem}>
+            <Building2 size={20} color={COLORS.primary[500]} />
+            <View style={styles.categoryInfo}>
+              <Text style={styles.categoryName}>Internal</Text>
+              <Text style={styles.categoryDesc}>For internal team management</Text>
+            </View>
+          </View>
+          
+          <View style={styles.categoryItem}>
+            <Users size={20} color={COLORS.secondary[500]} />
+            <View style={styles.categoryInfo}>
+              <Text style={styles.categoryName}>Vendor</Text>
+              <Text style={styles.categoryDesc}>For vendor business operations</Text>
+            </View>
+          </View>
+          
+          <View style={styles.categoryItem}>
+            <Shield size={20} color={COLORS.accent[500]} />
+            <View style={styles.categoryInfo}>
+              <Text style={styles.categoryName}>Client</Text>
+              <Text style={styles.categoryDesc}>For client team management</Text>
+            </View>
+          </View>
+        </View>
+      </View>
+    </ScrollView>
+  );
+
+  const renderAnalyticsTab = () => (
+    <ScrollView style={styles.tabContent} showsVerticalScrollIndicator={false}>
+      <Text style={styles.sectionTitle}>Platform Analytics</Text>
+      
+      <View style={styles.analyticsGrid}>
+        <View style={styles.analyticsCard}>
+          <Text style={styles.analyticsTitle}>User Growth</Text>
+          <Text style={styles.analyticsValue}>+12%</Text>
+          <Text style={styles.analyticsSubtext}>This month</Text>
+        </View>
+        
+        <View style={styles.analyticsCard}>
+          <Text style={styles.analyticsTitle}>Active Sessions</Text>
+          <Text style={styles.analyticsValue}>{users.filter(u => u.isOnline).length}</Text>
+          <Text style={styles.analyticsSubtext}>Currently online</Text>
+        </View>
+        
+        <View style={styles.analyticsCard}>
+          <Text style={styles.analyticsTitle}>Role Distribution</Text>
+          <Text style={styles.analyticsValue}>{customRoles.length}</Text>
+          <Text style={styles.analyticsSubtext}>Custom roles</Text>
+        </View>
+        
+        <View style={styles.analyticsCard}>
+          <Text style={styles.analyticsTitle}>System Health</Text>
+          <Text style={styles.analyticsValue}>98.5%</Text>
+          <Text style={styles.analyticsSubtext}>Uptime</Text>
+        </View>
+      </View>
+    </ScrollView>
+  );
+
+  const renderSettingsTab = () => (
+    <ScrollView style={styles.tabContent} showsVerticalScrollIndicator={false}>
+      <Text style={styles.sectionTitle}>Admin Settings</Text>
+      
+      <View style={styles.settingsSection}>
+        <TouchableOpacity style={styles.settingItem}>
+          <Shield size={20} color={COLORS.primary[500]} />
+          <Text style={styles.settingText}>Security Settings</Text>
+          <ChevronDown size={16} color={COLORS.neutral[400]} />
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.settingItem}>
+          <Users size={20} color={COLORS.secondary[500]} />
+          <Text style={styles.settingText}>User Management</Text>
+          <ChevronDown size={16} color={COLORS.neutral[400]} />
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.settingItem}>
+          <BarChart3 size={20} color={COLORS.accent[500]} />
+          <Text style={styles.settingText}>Analytics Configuration</Text>
+          <ChevronDown size={16} color={COLORS.neutral[400]} />
+        </TouchableOpacity>
+        
+        <TouchableOpacity style={styles.settingItem}>
+          <Settings size={20} color={COLORS.neutral[600]} />
+          <Text style={styles.settingText}>System Configuration</Text>
+          <ChevronDown size={16} color={COLORS.neutral[400]} />
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
 
   if (loading) {
     return (
@@ -551,29 +827,162 @@ export default function AdminScreen() {
     );
   }
 
-  const ActiveTabComponent = tabs.find(tab => tab.id === activeTab)?.component || ManageUsersTab;
+  if (currentUserLevel < 3) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.accessDeniedContainer}>
+          <Shield size={64} color={COLORS.neutral[400]} />
+          <Text style={styles.accessDeniedTitle}>Access Denied</Text>
+          <Text style={styles.accessDeniedText}>
+            You need Level 3+ access to view the admin dashboard.
+          </Text>
+          <Text style={styles.accessDeniedSubtext}>
+            Current role: {currentUserRole} (Level {currentUserLevel})
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Header */}
       <View style={styles.header}>
-        <View style={styles.headerContent}>
-          <Text style={styles.headerTitle}>Admin Dashboard</Text>
-          <Text style={styles.headerSubtitle}>Manage users, roles, and platform settings</Text>
-        </View>
+        <Text style={styles.headerTitle}>Admin Dashboard</Text>
+        <Text style={styles.headerSubtitle}>Manage users, roles, and platform settings</Text>
       </View>
 
-      <View style={styles.tabsContainer}>
-        <ScrollView 
-          horizontal 
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tabsScrollContent}
-        >
-          {tabs.map(renderTabButton)}
+      {/* Tab Navigation */}
+      <View style={styles.tabNavigation}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScrollView}>
+          <View style={styles.tabButtons}>
+            {[
+              { key: 'overview', label: 'Overview', icon: Eye },
+              { key: 'users', label: 'Users', icon: Users },
+              { key: 'roles', label: 'Roles', icon: Shield },
+              { key: 'organization', label: 'Organization', icon: Building2 },
+              { key: 'analytics', label: 'Analytics', icon: BarChart3 },
+              { key: 'settings', label: 'Settings', icon: Settings },
+            ].map(({ key, label, icon: Icon }) => (
+              <TouchableOpacity
+                key={key}
+                style={[styles.tabButton, activeTab === key && styles.activeTabButton]}
+                onPress={() => setActiveTab(key as TabType)}
+              >
+                <Icon size={18} color={activeTab === key ? COLORS.primary[500] : COLORS.neutral[500]} />
+                <Text style={[styles.tabButtonText, activeTab === key && styles.activeTabButtonText]}>
+                  {label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </ScrollView>
       </View>
 
-      <ActiveTabComponent />
+      {/* Tab Content */}
+      {renderTabContent()}
 
+      {/* User Dropdown Menu */}
+      {showUserDropdown && (
+        <Modal transparent visible={!!showUserDropdown} onRequestClose={hideUserDropdown}>
+          <TouchableOpacity style={styles.dropdownOverlay} onPress={hideUserDropdown}>
+            <Animated.View
+              style={[
+                styles.userDropdown,
+                {
+                  transform: [
+                    {
+                      scale: dropdownAnimation.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: [0.8, 1],
+                      }),
+                    },
+                  ],
+                  opacity: dropdownAnimation,
+                },
+                Platform.OS === 'web' && {
+                  position: 'absolute',
+                  left: dropdownPosition.x - 100,
+                  top: dropdownPosition.y,
+                }
+              ]}
+            >
+              {(() => {
+                const user = users.find(u => u.username === showUserDropdown);
+                if (!user) return null;
+
+                return (
+                  <>
+                    <TouchableOpacity
+                      style={styles.dropdownItem}
+                      onPress={() => handleUserAction('view_profile', user)}
+                    >
+                      <Eye size={16} color={COLORS.neutral[600]} />
+                      <Text style={styles.dropdownItemText}>View Profile</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.dropdownItem}
+                      onPress={() => handleUserAction('message', user)}
+                    >
+                      <MessageCircle size={16} color={COLORS.primary[500]} />
+                      <Text style={styles.dropdownItemText}>Send Message</Text>
+                    </TouchableOpacity>
+
+                    {canManageUser(user) && (
+                      <>
+                        <TouchableOpacity
+                          style={styles.dropdownItem}
+                          onPress={() => handleUserAction('change_role', user)}
+                        >
+                          <Crown size={16} color={COLORS.secondary[500]} />
+                          <Text style={styles.dropdownItemText}>Change Role</Text>
+                        </TouchableOpacity>
+
+                        {user.status === 'active' ? (
+                          <>
+                            <TouchableOpacity
+                              style={styles.dropdownItem}
+                              onPress={() => handleUserAction('suspend', user)}
+                            >
+                              <UserX size={16} color={COLORS.warning} />
+                              <Text style={[styles.dropdownItemText, { color: COLORS.warning }]}>
+                                Suspend
+                              </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                              style={styles.dropdownItem}
+                              onPress={() => handleUserAction('ban', user)}
+                            >
+                              <Ban size={16} color={COLORS.error} />
+                              <Text style={[styles.dropdownItemText, { color: COLORS.error }]}>
+                                Ban
+                              </Text>
+                            </TouchableOpacity>
+                          </>
+                        ) : (
+                          <TouchableOpacity
+                            style={styles.dropdownItem}
+                            onPress={() => handleUserAction('reactivate', user)}
+                          >
+                            <UserCheck size={16} color={COLORS.success} />
+                            <Text style={[styles.dropdownItemText, { color: COLORS.success }]}>
+                              Reactivate
+                            </Text>
+                          </TouchableOpacity>
+                        )}
+                      </>
+                    )}
+                  </>
+                );
+              })()}
+            </Animated.View>
+          </TouchableOpacity>
+        </Modal>
+      )}
+
+      {/* User Profile Modal */}
       <UserProfileModal
         visible={showUserModal}
         onClose={() => setShowUserModal(false)}
@@ -588,15 +997,50 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.neutral[50],
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+  },
+  accessDeniedContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: SPACING.xl,
+  },
+  accessDeniedTitle: {
+    fontSize: FONT_SIZES.xxl,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.sm,
+  },
+  accessDeniedText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: SPACING.sm,
+  },
+  accessDeniedSubtext: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[500],
+  },
   header: {
     backgroundColor: COLORS.white,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
-  },
-  headerContent: {
-    flex: 1,
   },
   headerTitle: {
     fontSize: FONT_SIZES.xxl,
@@ -610,246 +1054,84 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[600],
     marginTop: 2,
   },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-  },
-  tabsContainer: {
+  tabNavigation: {
     backgroundColor: COLORS.white,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
   },
-  tabsScrollContent: {
+  tabScrollView: {
+    flexGrow: 0,
+  },
+  tabButtons: {
+    flexDirection: 'row',
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
   },
   tabButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     marginRight: SPACING.sm,
     borderRadius: BORDER_RADIUS.md,
     backgroundColor: COLORS.neutral[100],
-    cursor: Platform.OS === 'web' ? 'grab' : undefined,
   },
   activeTabButton: {
     backgroundColor: COLORS.primary[50],
-    borderWidth: 1,
-    borderColor: COLORS.primary[200],
   },
-  draggedTabButton: {
-    opacity: 0.7,
-    transform: [{ scale: 1.05 }],
-    cursor: Platform.OS === 'web' ? 'grabbing' : undefined,
+  tabButtonText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[500],
+    marginLeft: SPACING.xs,
+  },
+  activeTabButtonText: {
+    color: COLORS.primary[500],
   },
   tabContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  dragHandle: {
-    marginRight: SPACING.xs,
-    cursor: Platform.OS === 'web' ? 'grab' : undefined,
-  },
-  tabText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[600],
-    marginLeft: SPACING.xs,
-  },
-  activeTabText: {
-    color: COLORS.primary[600],
-  },
-  tabContainer: {
     flex: 1,
     padding: SPACING.md,
   },
-  tabTitle: {
-    fontSize: FONT_SIZES.xl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[900],
-    marginBottom: SPACING.xs,
-  },
-  tabSubtitle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    marginBottom: SPACING.lg,
-  },
-  searchContainer: {
+  welcomeCard: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.lg,
+    borderRadius: BORDER_RADIUS.lg,
     marginBottom: SPACING.md,
-  },
-  searchInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
-    borderRadius: BORDER_RADIUS.lg,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
-  },
-  searchInput: {
-    flex: 1,
-    marginLeft: SPACING.sm,
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[900],
-  },
-  usersList: {
-    paddingBottom: SPACING.lg,
-  },
-  userCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: BORDER_RADIUS.lg,
-    marginBottom: SPACING.sm,
     ...SHADOWS.sm,
   },
-  userCardContent: {
+  welcomeHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: SPACING.md,
   },
-  userInfo: {
-    flex: 1,
-    marginLeft: SPACING.sm,
-  },
-  userHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: SPACING.xs,
-  },
-  userName: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[900],
+  welcomeText: {
+    marginLeft: SPACING.md,
     flex: 1,
   },
-  userHandle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-    marginBottom: SPACING.xs,
-  },
-  userMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-  },
-  metaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: SPACING.md,
-    marginBottom: SPACING.xs,
-  },
-  metaText: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-    marginLeft: SPACING.xs,
-  },
-  roleBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    borderRadius: BORDER_RADIUS.full,
-  },
-  roleText: {
-    fontSize: FONT_SIZES.xs,
+  welcomeTitle: {
+    fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    marginLeft: SPACING.xs,
-  },
-  userActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  actionButton: {
-    padding: SPACING.sm,
-    marginLeft: SPACING.xs,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: SPACING.xxl,
-  },
-  emptyText: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[600],
-    textAlign: 'center',
-    marginTop: SPACING.md,
-    marginBottom: SPACING.xs,
-  },
-  emptySubtext: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-    textAlign: 'center',
-  },
-  rolesList: {
-    paddingBottom: SPACING.lg,
-  },
-  roleCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: BORDER_RADIUS.lg,
-    padding: SPACING.md,
-    marginBottom: SPACING.sm,
-    ...SHADOWS.sm,
-  },
-  roleCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: SPACING.sm,
-  },
-  roleUserInfo: {
-    flex: 1,
-    marginLeft: SPACING.sm,
-  },
-  roleUserName: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
     color: COLORS.neutral[900],
   },
-  roleUserHandle: {
+  welcomeSubtitle: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-  },
-  roleCardMeta: {
-    borderTopWidth: 1,
-    borderTopColor: COLORS.neutral[100],
-    paddingTop: SPACING.sm,
-  },
-  roleMetaText: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[600],
+    marginTop: SPACING.xs,
   },
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    marginBottom: SPACING.lg,
+    gap: SPACING.sm,
   },
   statCard: {
     backgroundColor: COLORS.white,
-    borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
+    borderRadius: BORDER_RADIUS.lg,
     alignItems: 'center',
-    width: '48%',
-    marginBottom: SPACING.md,
+    flex: 1,
+    minWidth: '45%',
     ...SHADOWS.sm,
   },
   statNumber: {
@@ -866,36 +1148,489 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: SPACING.xs,
   },
-  settingsSection: {
+  quickActions: {
     backgroundColor: COLORS.white,
+    padding: SPACING.lg,
     borderRadius: BORDER_RADIUS.lg,
-    padding: SPACING.md,
+    marginBottom: SPACING.md,
     ...SHADOWS.sm,
   },
-  settingsSectionTitle: {
+  sectionTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+    marginBottom: SPACING.md,
+  },
+  actionButtons: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+  },
+  actionButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: SPACING.md,
+    backgroundColor: COLORS.neutral[50],
+    borderRadius: BORDER_RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
+  },
+  actionButtonText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[700],
+    marginLeft: SPACING.xs,
+  },
+  recentUsersSection: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.lg,
+    borderRadius: BORDER_RADIUS.lg,
+    ...SHADOWS.sm,
+  },
+  recentUserCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SPACING.sm,
+    backgroundColor: COLORS.neutral[50],
+    borderRadius: BORDER_RADIUS.md,
+    marginBottom: SPACING.sm,
+  },
+  recentUserInfo: {
+    flex: 1,
+    marginLeft: SPACING.sm,
+  },
+  recentUserName: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[900],
+  },
+  recentUserRole: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+  },
+  recentUserStatus: {
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.full,
+  },
+  recentUserStatusText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    textTransform: 'capitalize',
+  },
+  noUsersCard: {
+    alignItems: 'center',
+    padding: SPACING.xl,
+    backgroundColor: COLORS.neutral[50],
+    borderRadius: BORDER_RADIUS.md,
+  },
+  noUsersText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+    marginTop: SPACING.sm,
+  },
+  noUsersSubtext: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    textAlign: 'center',
+    marginTop: SPACING.xs,
+  },
+  searchContainer: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    backgroundColor: COLORS.white,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+  },
+  searchInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.neutral[100],
+    borderRadius: BORDER_RADIUS.lg,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+  },
+  searchInput: {
+    flex: 1,
+    marginLeft: SPACING.sm,
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[900],
+  },
+  usersHeader: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    backgroundColor: COLORS.white,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+  },
+  usersCount: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+  },
+  userCard: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.md,
+    marginHorizontal: SPACING.lg,
+    marginVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    ...SHADOWS.sm,
+  },
+  userInfo: {
+    flex: 1,
+    marginLeft: SPACING.md,
+  },
+  userFullName: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[900],
+  },
+  userUsername: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    marginBottom: SPACING.xs,
+  },
+  userMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  roleTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.primary[50],
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.full,
+  },
+  roleTagText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[600],
+    marginLeft: SPACING.xs,
+  },
+  statusTag: {
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.full,
+  },
+  statusTagText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+  },
+  moreButton: {
+    padding: SPACING.sm,
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: SPACING.xxl,
+  },
+  emptyText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    marginTop: SPACING.md,
+    textAlign: 'center',
+  },
+  emptySubtext: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[400],
+    textAlign: 'center',
+    marginTop: SPACING.xs,
+  },
+  levelGuide: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.lg,
+    borderRadius: BORDER_RADIUS.lg,
+    marginBottom: SPACING.md,
+    ...SHADOWS.sm,
+  },
+  levelItems: {
+    gap: SPACING.sm,
+  },
+  levelItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SPACING.sm,
+    backgroundColor: COLORS.neutral[50],
+    borderRadius: BORDER_RADIUS.md,
+  },
+  levelNumber: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.primary[500],
+    width: 30,
+  },
+  levelName: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[900],
+    flex: 1,
+    marginLeft: SPACING.sm,
+  },
+  levelDescription: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    flex: 2,
+  },
+  createRoleButton: {
+    backgroundColor: COLORS.primary[500],
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: SPACING.md,
+    borderRadius: BORDER_RADIUS.lg,
+    marginBottom: SPACING.md,
+    ...SHADOWS.sm,
+  },
+  createRoleButtonText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.white,
+    marginLeft: SPACING.xs,
+  },
+  rolesSection: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.lg,
+    borderRadius: BORDER_RADIUS.lg,
+    ...SHADOWS.sm,
+  },
+  roleCard: {
+    padding: SPACING.md,
+    backgroundColor: COLORS.neutral[50],
+    borderRadius: BORDER_RADIUS.md,
+    marginBottom: SPACING.sm,
+  },
+  roleHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  roleIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: BORDER_RADIUS.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  roleInfo: {
+    flex: 1,
+    marginLeft: SPACING.md,
+  },
+  roleName: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[900],
+  },
+  roleDescription: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    marginTop: SPACING.xs,
+  },
+  roleMeta: {
+    alignItems: 'flex-end',
+  },
+  roleLevel: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.primary[600],
+  },
+  roleCategory: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    textTransform: 'capitalize',
+  },
+  noRolesCard: {
+    alignItems: 'center',
+    padding: SPACING.xl,
+    backgroundColor: COLORS.neutral[50],
+    borderRadius: BORDER_RADIUS.md,
+  },
+  noRolesText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+    marginTop: SPACING.sm,
+  },
+  noRolesSubtext: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    textAlign: 'center',
+    marginTop: SPACING.xs,
+  },
+  organizationContent: {
+    gap: SPACING.lg,
+  },
+  hierarchyCard: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.lg,
+    borderRadius: BORDER_RADIUS.lg,
+    ...SHADOWS.sm,
+  },
+  hierarchyTitle: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
     color: COLORS.neutral[900],
     marginBottom: SPACING.md,
   },
-  settingItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[100],
+  hierarchyLevel: {
+    padding: SPACING.md,
+    backgroundColor: COLORS.neutral[50],
+    borderRadius: BORDER_RADIUS.md,
+    marginBottom: SPACING.sm,
   },
-  settingLabel: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
-  },
-  settingValue: {
-    fontSize: FONT_SIZES.sm,
+  hierarchyLevelTitle: {
+    fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
     color: COLORS.neutral[900],
+  },
+  hierarchyLevelDesc: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    marginTop: SPACING.xs,
+  },
+  categoriesCard: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.lg,
+    borderRadius: BORDER_RADIUS.lg,
+    ...SHADOWS.sm,
+  },
+  categoriesTitle: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+    marginBottom: SPACING.md,
+  },
+  categoryItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SPACING.md,
+    backgroundColor: COLORS.neutral[50],
+    borderRadius: BORDER_RADIUS.md,
+    marginBottom: SPACING.sm,
+  },
+  categoryInfo: {
+    marginLeft: SPACING.md,
+    flex: 1,
+  },
+  categoryName: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[900],
+  },
+  categoryDesc: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    marginTop: SPACING.xs,
+  },
+  analyticsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+  },
+  analyticsCard: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.lg,
+    borderRadius: BORDER_RADIUS.lg,
+    flex: 1,
+    minWidth: '45%',
+    ...SHADOWS.sm,
+  },
+  analyticsTitle: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.xs,
+  },
+  analyticsValue: {
+    fontSize: FONT_SIZES.xxl,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+    marginBottom: SPACING.xs,
+  },
+  analyticsSubtext: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+  },
+  settingsSection: {
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    ...SHADOWS.sm,
+  },
+  settingItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SPACING.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[100],
+  },
+  settingText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[700],
+    flex: 1,
+    marginLeft: SPACING.md,
+  },
+  dropdownOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  userDropdown: {
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    minWidth: 200,
+    ...SHADOWS.lg,
+  },
+  dropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[100],
+  },
+  dropdownItemText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[700],
+    marginLeft: SPACING.sm,
   },
 });
