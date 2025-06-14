@@ -1,25 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { 
-  Users, 
-  Shield, 
-  Settings, 
-  BarChart3, 
-  UserCheck, 
-  UserX, 
-  Ban, 
-  Crown,
-  Search,
-  Filter,
-  MoreVertical,
-  Eye,
-  MessageCircle,
-  Calendar,
-  MapPin,
-  ChevronDown,
-  GripVertical
-} from 'lucide-react-native';
+import { Users, Shield, Settings, ChartBar as BarChart3, UserCheck, UserX, Ban, Crown, Search, Filter, MoveVertical as MoreVertical, Eye, MessageCircle, Calendar, MapPin, ChevronDown, GripVertical } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
