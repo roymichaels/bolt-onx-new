@@ -20,7 +20,7 @@ const MAX_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width;
 const isSmallScreen = width < 768;
 
 export function GlobalHeader({
-  title = 'UNDERGROUND',
+  title = 'Home',
   subtitle,
   showSearch = true,
   onSearch,
