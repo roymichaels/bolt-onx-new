@@ -2,6 +2,7 @@ import { AuthUser, ApiResponse } from '@/types';
 import { StorageService, STORAGE_KEYS } from './storage';
 import { validateUsername, generateId } from '@/utils/helpers';
 import { gun } from './gun';
+import { seaService } from './sea';
 import { globalState } from './globalState';
 
 export class AuthService {
@@ -11,7 +12,6 @@ export class AuthService {
   private static initPromise: Promise<void> | null = null;
 
   static async initialize(): Promise<void> {
-    // Prevent multiple initializations
     if (this.initPromise) {
       return this.initPromise;
     }
@@ -26,7 +26,6 @@ export class AuthService {
     try {
       console.log('Auth: Initializing auth service...');
       
-      // Wait a bit for storage to be ready
       await new Promise(resolve => setTimeout(resolve, 100));
       
       const user = await StorageService.get<AuthUser>(STORAGE_KEYS.CURRENT_USER);
@@ -35,7 +34,12 @@ export class AuthService {
       console.log('Auth: Retrieved from storage - user:', user?.username, 'token:', token ? 'exists' : 'none');
       
       if (user && token) {
-        // Load the user's current role from Gun.js
+        // Initialize SEA for the user
+        const password = await StorageService.get<string>('user_password_' + user.username);
+        if (password) {
+          await seaService.authenticateUser(user.username, password);
+        }
+
         const userRole = await this.loadUserRoleFromGun(user.username);
         const userWithRole = { ...user, role: userRole };
         
@@ -60,10 +64,16 @@ export class AuthService {
 
   private static async loadUserRoleFromGun(username: string): Promise<string> {
     return new Promise((resolve) => {
-      gun.get('onx_admin_roles').get(username).once((roleData) => {
-        const role = roleData?.role || 'user';
-        console.log('Auth: Loaded role from Gun for', username, ':', role);
-        resolve(role);
+      gun.get('onx_admin_roles').get(username).once(async (roleData) => {
+        if (roleData && roleData.role) {
+          // Decrypt sensitive role data
+          const decryptedRole = await seaService.decryptSensitiveUserData(roleData.role, username);
+          const role = decryptedRole || roleData.role || 'user';
+          console.log('Auth: Loaded role from Gun for', username, ':', role);
+          resolve(role);
+        } else {
+          resolve('user');
+        }
       });
     });
   }
@@ -80,7 +90,6 @@ export class AuthService {
         return { success: false, error: 'Password must be at least 6 characters' };
       }
 
-      // Use Gun.js for authentication with proper scoping
       const userRef = gun.get('onx_users').get(username);
       
       return new Promise((resolve) => {
@@ -96,7 +105,10 @@ export class AuthService {
             hasResolved = true;
             clearTimeout(timeoutId);
 
-            // Get user's admin role
+            // Initialize SEA for the user
+            await seaService.authenticateUser(username, password);
+            await seaService.storePublicKey(username);
+
             const userRole = await this.loadUserRoleFromGun(username);
 
             const authUser: AuthUser = {
@@ -109,12 +121,11 @@ export class AuthService {
             };
 
             try {
-              // Store auth data with explicit await and verification
               console.log('Auth: Storing auth data...');
               await StorageService.set(STORAGE_KEYS.AUTH_TOKEN, authUser.token);
               await StorageService.set(STORAGE_KEYS.CURRENT_USER, authUser);
+              await StorageService.set('user_password_' + username, password); // Store for SEA
               
-              // Verify storage worked
               const storedUser = await StorageService.get<AuthUser>(STORAGE_KEYS.CURRENT_USER);
               const storedToken = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
               
@@ -124,7 +135,6 @@ export class AuthService {
                 return;
               }
               
-              // Set current user and start presence tracking
               this.currentUser = authUser;
               globalState.setCurrentUser(authUser);
               this.startPresenceTracking();
@@ -140,12 +150,10 @@ export class AuthService {
             clearTimeout(timeoutId);
             resolve({ success: false, error: 'Invalid username or password' });
           }
-          // If userData is null/undefined, we wait for timeout
         };
 
         userRef.once(handleUserData);
 
-        // Add timeout to handle case where user doesn't exist
         timeoutId = setTimeout(() => {
           if (!hasResolved) {
             hasResolved = true;
@@ -180,7 +188,6 @@ export class AuthService {
         return { success: false, error: 'Full name must be at least 2 characters' };
       }
 
-      // Check if user already exists in Gun.js with proper scoping
       const userRef = gun.get('onx_users').get(username);
       
       return new Promise((resolve) => {
@@ -199,9 +206,12 @@ export class AuthService {
             return;
           }
 
-          // User doesn't exist, create new user
           hasResolved = true;
           clearTimeout(timeoutId);
+
+          // Initialize SEA for new user
+          await seaService.initializeUser(username, password);
+          await seaService.storePublicKey(username);
 
           const newUserData = {
             id: generateId(),
@@ -216,13 +226,13 @@ export class AuthService {
           console.log('Auth: Creating new user:', username);
           userRef.put(newUserData);
 
-          // Set default user role with flattened structure
+          // Set default user role with encryption
+          const encryptedRole = await seaService.encryptSensitiveUserData('user', username);
           const defaultRoleData = {
-            role: 'user',
+            role: encryptedRole || 'user',
             status: 'active',
             grantedAt: new Date().toISOString(),
             grantedBy: 'system',
-            // Use individual permission flags instead of array
             perm_basic_access: true,
             roleId: `role_${username}_${Date.now()}`,
             version: 1,
@@ -239,12 +249,11 @@ export class AuthService {
           };
 
           try {
-            // Store auth data with explicit await and verification
             console.log('Auth: Storing signup auth data...');
             await StorageService.set(STORAGE_KEYS.AUTH_TOKEN, authUser.token);
             await StorageService.set(STORAGE_KEYS.CURRENT_USER, authUser);
+            await StorageService.set('user_password_' + username, password); // Store for SEA
             
-            // Verify storage worked
             const storedUser = await StorageService.get<AuthUser>(STORAGE_KEYS.CURRENT_USER);
             const storedToken = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
             
@@ -254,7 +263,6 @@ export class AuthService {
               return;
             }
             
-            // Set current user and start presence tracking
             this.currentUser = authUser;
             globalState.setCurrentUser(authUser);
             this.startPresenceTracking();
@@ -269,7 +277,6 @@ export class AuthService {
 
         userRef.once(handleExistingUser);
 
-        // Add timeout to handle edge cases
         timeoutId = setTimeout(() => {
           if (!hasResolved) {
             hasResolved = true;
@@ -289,22 +296,24 @@ export class AuthService {
       console.log('Auth: Starting logout process for user:', this.currentUser?.username);
       
       if (this.currentUser) {
-        // Update user status to offline in Gun.js
         console.log('Auth: Setting user offline in Gun.js');
         gun.get('onx_users').get(this.currentUser.username).get('isOnline').put(false);
         gun.get('onx_users').get(this.currentUser.username).get('lastSeen').put(new Date().toISOString());
+        
+        // Clear SEA session
+        seaService.clearSession();
+        
+        // Clear stored password
+        await StorageService.remove('user_password_' + this.currentUser.username);
       }
       
-      // Stop presence tracking first
       console.log('Auth: Stopping presence tracking');
       this.stopPresenceTracking();
       
-      // Clear storage
       console.log('Auth: Clearing storage');
       await StorageService.remove(STORAGE_KEYS.AUTH_TOKEN);
       await StorageService.remove(STORAGE_KEYS.CURRENT_USER);
       
-      // Verify storage is cleared
       const remainingUser = await StorageService.get<AuthUser>(STORAGE_KEYS.CURRENT_USER);
       const remainingToken = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
       
@@ -313,29 +322,25 @@ export class AuthService {
         await StorageService.clear();
       }
       
-      // Clear in-memory state
       console.log('Auth: Clearing in-memory state');
       this.currentUser = null;
       
-      // Clear global state
       console.log('Auth: Clearing global state');
       globalState.clear();
       
-      // Reset initialization state
       this.isInitialized = false;
       this.initPromise = null;
       
       console.log('Auth: Logout completed successfully');
     } catch (error) {
       console.error('Auth: Logout error:', error);
-      // Force clear everything even if there's an error
       this.currentUser = null;
       globalState.clear();
       this.isInitialized = false;
       this.initPromise = null;
       this.stopPresenceTracking();
+      seaService.clearSession();
       
-      // Try to clear storage even if there was an error
       try {
         await StorageService.clear();
       } catch (storageError) {
@@ -345,14 +350,12 @@ export class AuthService {
   }
 
   static async getCurrentUser(): Promise<AuthUser | null> {
-    // Ensure auth is initialized before returning user
     await this.initialize();
     console.log('Auth: getCurrentUser returning:', this.currentUser?.username || 'null');
     return this.currentUser;
   }
 
   static async isAuthenticated(): Promise<boolean> {
-    // Ensure auth is initialized before checking
     await this.initialize();
     
     const user = this.currentUser;
@@ -364,27 +367,29 @@ export class AuthService {
     return isAuth;
   }
 
-  // New method to update user role in current session
   static async updateUserRole(newRole: string): Promise<void> {
     if (this.currentUser) {
       const updatedUser = { ...this.currentUser, role: newRole };
       this.currentUser = updatedUser;
       globalState.setCurrentUser(updatedUser);
       
-      // Update stored user data
       await StorageService.set(STORAGE_KEYS.CURRENT_USER, updatedUser);
       
       console.log('Auth: User role updated to:', newRole);
     }
   }
 
-  // New method to get user role
   static async getUserRole(): Promise<string> {
     if (!this.currentUser) return 'user';
     
     return new Promise((resolve) => {
-      gun.get('onx_admin_roles').get(this.currentUser!.username).once((roleData) => {
-        resolve(roleData?.role || 'user');
+      gun.get('onx_admin_roles').get(this.currentUser!.username).once(async (roleData) => {
+        if (roleData && roleData.role) {
+          const decryptedRole = await seaService.decryptSensitiveUserData(roleData.role, this.currentUser!.username);
+          resolve(decryptedRole || roleData.role || 'user');
+        } else {
+          resolve('user');
+        }
       });
     });
   }
@@ -394,11 +399,9 @@ export class AuthService {
 
     console.log('Auth: Starting presence tracking for:', this.currentUser.username);
     
-    // Set user as online immediately
     gun.get('onx_users').get(this.currentUser.username).get('isOnline').put(true);
     gun.get('onx_users').get(this.currentUser.username).get('lastSeen').put(new Date().toISOString());
 
-    // Update presence every 30 seconds
     this.userPresenceInterval = setInterval(() => {
       if (this.currentUser) {
         gun.get('onx_users').get(this.currentUser.username).get('isOnline').put(true);

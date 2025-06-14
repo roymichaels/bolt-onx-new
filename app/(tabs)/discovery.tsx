@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { View, FlatList, StyleSheet, Text, TextInput, ScrollView, TouchableOpacity } from 'react-native';
+import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Search, MessageCircle, User } from 'lucide-react-native';
+import { Search, MessageCircle, User, X, Clock } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
-import { MOCK_INTERESTS } from '@/utils/constants';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo } from '@/utils/helpers';
+import { gun } from '@/services/gun';
 
 interface DiscoveryUser {
   username: string;
@@ -26,36 +26,99 @@ interface DiscoveryUser {
 export default function DiscoveryScreen() {
   const { currentUser, allUsers, searchUsers } = useGlobalState();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [searchResults, setSearchResults] = useState<DiscoveryUser[]>([]);
+  const [searchHistory, setSearchHistory] = useState<string[]>([]);
+  const [showSearchHistory, setShowSearchHistory] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    checkAuthAndLoadUsers();
+    checkAuthAndLoadData();
+    loadSearchHistory();
   }, []);
 
   useEffect(() => {
-    // Set loading to false once we have users or after a timeout
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 2000);
-
-    if (allUsers.length > 0) {
-      setLoading(false);
-      clearTimeout(timer);
+    if (searchQuery.length >= 3) {
+      performSearch();
+    } else {
+      setSearchResults([]);
     }
+  }, [searchQuery]);
 
-    return () => clearTimeout(timer);
-  }, [allUsers]);
-
-  const checkAuthAndLoadUsers = async () => {
+  const checkAuthAndLoadData = async () => {
     const isAuthenticated = await AuthService.isAuthenticated();
     if (!isAuthenticated) {
       router.replace('/(auth)/login');
       return;
     }
+  };
+
+  const loadSearchHistory = async () => {
+    if (!currentUser) return;
     
-    // Users are automatically loaded through global state
+    gun.get('onx_search_history').get(currentUser.username).once((historyData) => {
+      if (historyData && historyData.searches) {
+        setSearchHistory(historyData.searches.slice(0, 10)); // Keep last 10 searches
+      }
+    });
+  };
+
+  const saveSearchToHistory = (query: string) => {
+    if (!currentUser || query.length < 3) return;
+
+    const updatedHistory = [query, ...searchHistory.filter(h => h !== query)].slice(0, 10);
+    setSearchHistory(updatedHistory);
+    
+    gun.get('onx_search_history').get(currentUser.username).put({
+      searches: updatedHistory,
+      updatedAt: new Date().toISOString()
+    });
+  };
+
+  const performSearch = () => {
+    if (searchQuery.length < 3) return;
+
+    setLoading(true);
+    const results = searchUsers(searchQuery);
+    setSearchResults(results);
     setLoading(false);
+  };
+
+  const handleSearchFocus = () => {
+    setIsSearchFocused(true);
+    if (searchQuery.length === 0) {
+      setShowSearchHistory(true);
+    }
+  };
+
+  const handleSearchBlur = () => {
+    setIsSearchFocused(false);
+    setTimeout(() => {
+      setShowSearchHistory(false);
+    }, 200);
+  };
+
+  const handleSearchSubmit = () => {
+    if (searchQuery.length >= 3) {
+      saveSearchToHistory(searchQuery);
+      setShowSearchHistory(false);
+    }
+  };
+
+  const selectHistoryItem = (query: string) => {
+    setSearchQuery(query);
+    setShowSearchHistory(false);
+    performSearch();
+  };
+
+  const clearSearchHistory = () => {
+    setSearchHistory([]);
+    if (currentUser) {
+      gun.get('onx_search_history').get(currentUser.username).put({
+        searches: [],
+        updatedAt: new Date().toISOString()
+      });
+    }
   };
 
   const openProfile = (username: string) => {
@@ -65,32 +128,15 @@ export default function DiscoveryScreen() {
     });
   };
 
-  const startChat = (username: string) => {
+  const startDirectChat = (username: string) => {
+    // Navigate directly to chat with this user
     router.push({
       pathname: '/(tabs)/messages',
-      params: { chatWith: username }
+      params: { 
+        chatWith: username,
+        openChat: 'true' // Flag to open chat directly
+      }
     });
-  };
-
-  const filteredUsers = (() => {
-    let users = searchQuery.trim() ? searchUsers(searchQuery) : allUsers;
-    
-    // Filter by interests if any are selected
-    if (selectedInterests.length > 0) {
-      users = users.filter(user => 
-        selectedInterests.some(interest => user.interests.includes(interest))
-      );
-    }
-    
-    return users;
-  })();
-
-  const toggleInterest = (interest: string) => {
-    setSelectedInterests(prev => 
-      prev.includes(interest)
-        ? prev.filter(i => i !== interest)
-        : [...prev, interest]
-    );
   };
 
   const renderUser = ({ item }: { item: DiscoveryUser }) => (
@@ -150,7 +196,7 @@ export default function DiscoveryScreen() {
         />
         <TouchableOpacity 
           style={styles.quickChatButton}
-          onPress={() => startChat(item.username)}
+          onPress={() => startDirectChat(item.username)}
           activeOpacity={0.7}
         >
           <MessageCircle size={20} color={COLORS.primary[500]} />
@@ -159,76 +205,101 @@ export default function DiscoveryScreen() {
     </View>
   );
 
-  const renderInterestFilter = (interest: string) => {
-    const isSelected = selectedInterests.includes(interest);
-    return (
-      <TouchableOpacity
-        key={interest}
-        style={[styles.interestFilter, isSelected && styles.selectedInterestFilter]}
-        onPress={() => toggleInterest(interest)}
-        activeOpacity={0.7}
-      >
-        <Text style={[styles.interestFilterText, isSelected && styles.selectedInterestFilterText]}>
-          {interest}
-        </Text>
-      </TouchableOpacity>
-    );
-  };
-
-  if (loading) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Discovering amazing people...</Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
+  const renderSearchHistoryItem = ({ item }: { item: string }) => (
+    <TouchableOpacity
+      style={styles.historyItem}
+      onPress={() => selectHistoryItem(item)}
+      activeOpacity={0.7}
+    >
+      <Clock size={16} color={COLORS.neutral[400]} />
+      <Text style={styles.historyText}>{item}</Text>
+    </TouchableOpacity>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Discover</Text>
-        <Text style={styles.headerSubtitle}>Connect with like-minded people</Text>
+        <Text style={styles.headerSubtitle}>Find and connect with people</Text>
       </View>
 
       <View style={styles.searchContainer}>
-        <View style={styles.searchInputContainer}>
+        <View style={[styles.searchInputContainer, isSearchFocused && styles.searchInputFocused]}>
           <Search size={20} color={COLORS.neutral[400]} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search people..."
+            placeholder="Search people... (min 3 characters)"
             value={searchQuery}
             onChangeText={setSearchQuery}
+            onFocus={handleSearchFocus}
+            onBlur={handleSearchBlur}
+            onSubmitEditing={handleSearchSubmit}
             placeholderTextColor={COLORS.neutral[400]}
+            returnKeyType="search"
           />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery('')} activeOpacity={0.7}>
+              <X size={20} color={COLORS.neutral[400]} />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
 
-      <View style={styles.filtersContainer}>
-        <Text style={styles.filtersTitle}>Filter by interests:</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={styles.interestFilters}>
-            {MOCK_INTERESTS.map(renderInterestFilter)}
+      {/* Search History */}
+      {showSearchHistory && searchHistory.length > 0 && (
+        <View style={styles.searchHistoryContainer}>
+          <View style={styles.searchHistoryHeader}>
+            <Text style={styles.searchHistoryTitle}>Recent Searches</Text>
+            <TouchableOpacity onPress={clearSearchHistory} activeOpacity={0.7}>
+              <Text style={styles.clearHistoryText}>Clear</Text>
+            </TouchableOpacity>
           </View>
-        </ScrollView>
-      </View>
+          <FlatList
+            data={searchHistory}
+            renderItem={renderSearchHistoryItem}
+            keyExtractor={(item, index) => `${item}-${index}`}
+            showsVerticalScrollIndicator={false}
+            style={styles.historyList}
+          />
+        </View>
+      )}
 
-      <FlatList
-        data={filteredUsers}
-        renderItem={renderUser}
-        keyExtractor={(item) => item.username}
-        contentContainerStyle={styles.usersContainer}
-        showsVerticalScrollIndicator={false}
-        numColumns={1}
-        ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <User size={48} color={COLORS.neutral[400]} />
-            <Text style={styles.emptyText}>No users found matching your criteria</Text>
-            <Text style={styles.emptySubtext}>Try adjusting your search or filters</Text>
-          </View>
-        }
-      />
+      {/* Search Results */}
+      {searchQuery.length >= 3 && (
+        <FlatList
+          data={searchResults}
+          renderItem={renderUser}
+          keyExtractor={(item) => item.username}
+          contentContainerStyle={styles.usersContainer}
+          showsVerticalScrollIndicator={false}
+          numColumns={1}
+          ListEmptyComponent={
+            <View style={styles.emptyContainer}>
+              {loading ? (
+                <Text style={styles.loadingText}>Searching...</Text>
+              ) : (
+                <>
+                  <User size={48} color={COLORS.neutral[400]} />
+                  <Text style={styles.emptyText}>No users found</Text>
+                  <Text style={styles.emptySubtext}>Try a different search term</Text>
+                </>
+              )}
+            </View>
+          }
+        />
+      )}
+
+      {/* Default State */}
+      {searchQuery.length < 3 && !showSearchHistory && (
+        <View style={styles.defaultContainer}>
+          <Search size={64} color={COLORS.neutral[300]} />
+          <Text style={styles.defaultTitle}>Discover People</Text>
+          <Text style={styles.defaultSubtitle}>
+            Search for people by name, username, or bio.{'\n'}
+            Type at least 3 characters to start searching.
+          </Text>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -257,16 +328,6 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[600],
     marginTop: 2,
   },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-  },
   searchContainer: {
     backgroundColor: COLORS.white,
     paddingHorizontal: SPACING.lg,
@@ -281,6 +342,12 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.lg,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  searchInputFocused: {
+    borderColor: COLORS.primary[500],
+    backgroundColor: COLORS.white,
   },
   searchInput: {
     flex: 1,
@@ -289,42 +356,73 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[900],
   },
-  filtersContainer: {
+  searchHistoryContainer: {
     backgroundColor: COLORS.white,
-    paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
+    maxHeight: 200,
   },
-  filtersTitle: {
+  searchHistoryHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[100],
+  },
+  searchHistoryTitle: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
     color: COLORS.neutral[700],
-    paddingHorizontal: SPACING.lg,
-    marginBottom: SPACING.xs,
   },
-  interestFilters: {
-    flexDirection: 'row',
-    paddingHorizontal: SPACING.lg,
-  },
-  interestFilter: {
-    backgroundColor: COLORS.neutral[200],
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
-    borderRadius: BORDER_RADIUS.full,
-    marginRight: SPACING.sm,
-  },
-  interestFilterText: {
+  clearHistoryText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
+    color: COLORS.primary[500],
+  },
+  historyList: {
+    maxHeight: 150,
+  },
+  historyItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+  },
+  historyText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[700],
+    marginLeft: SPACING.sm,
+  },
+  defaultContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.xl,
+  },
+  defaultTitle: {
+    fontSize: FONT_SIZES.xl,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
     color: COLORS.neutral[600],
+    marginTop: SPACING.lg,
+    marginBottom: SPACING.sm,
   },
-  selectedInterestFilter: {
-    backgroundColor: COLORS.primary[500],
+  defaultSubtitle: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    textAlign: 'center',
+    lineHeight: 22,
   },
-  selectedInterestFilterText: {
-    color: COLORS.white,
+  loadingText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
   },
   usersContainer: {
     padding: SPACING.md,

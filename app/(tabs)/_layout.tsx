@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Chrome as Home, Search, MessageCircle, Users, Shield } from 'lucide-react-native';
+import { Chrome as Home, Search, MessageCircle, Shield } from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS } from '@/utils/constants';
@@ -40,15 +40,6 @@ export default function TabLayout() {
         },
       }}>
       <Tabs.Screen
-        name="admin"
-        options={{
-          title: 'Admin',
-          tabBarIcon: ({ size, color }) => (
-            <Shield size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
@@ -79,11 +70,11 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="communities"
+        name="admin"
         options={{
-          title: 'Communities',
+          title: 'Admin',
           tabBarIcon: ({ size, color }) => (
-            <Users size={size} color={color} />
+            <Shield size={size} color={color} />
           ),
         }}
       />
