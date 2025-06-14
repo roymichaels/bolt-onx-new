@@ -6,7 +6,8 @@ import {
   TouchableOpacity, 
   Modal,
   ScrollView,
-  Dimensions
+  Dimensions,
+  TouchableWithoutFeedback
 } from 'react-native';
 import { Heart, MessageSquare, Repeat2, Bookmark, X, MapPin, MoveVertical as MoreVertical, CreditCard as Edit2, Trash2 } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
@@ -75,148 +76,152 @@ export default function PostDetail({
       transparent={true}
       onRequestClose={onClose}
     >
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <View style={styles.modalHeader}>
-            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-              <X size={24} color={COLORS.neutral[300]} />
-            </TouchableOpacity>
-            <Text style={styles.modalTitle}>Post</Text>
-            <View style={styles.headerSpacer} />
-          </View>
-          
-          <ScrollView style={styles.scrollContent}>
-            <View style={styles.postContainer}>
-              <View style={styles.postHeader}>
-                <TouchableOpacity style={styles.postUser}>
-                  <Avatar 
-                    source={post.avatar} 
-                    name={post.fullName} 
-                    size="md" 
-                  />
-                  <View style={styles.postUserInfo}>
-                    <Text style={styles.postUserName}>{post.fullName}</Text>
-                    <Text style={styles.postUserHandle}>@{post.username}</Text>
-                  </View>
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={styles.modalOverlay}>
+          <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+                  <X size={24} color={COLORS.neutral[300]} />
                 </TouchableOpacity>
-                
-                <View style={styles.postHeaderRight}>
-                  <Text style={styles.postTime}>{formatTimeAgo(post.timestamp)}</Text>
-                  
-                  {isOwnPost && (
-                    <TouchableOpacity 
-                      style={styles.postOptionsButton}
-                      onPress={() => setShowOptions(!showOptions)}
-                    >
-                      <MoreVertical size={16} color={COLORS.neutral[300]} />
+                <Text style={styles.modalTitle}>Post</Text>
+                <View style={styles.headerSpacer} />
+              </View>
+              
+              <ScrollView style={styles.scrollContent}>
+                <View style={styles.postContainer}>
+                  <View style={styles.postHeader}>
+                    <TouchableOpacity style={styles.postUser}>
+                      <Avatar 
+                        source={post.avatar} 
+                        name={post.fullName} 
+                        size="md" 
+                      />
+                      <View style={styles.postUserInfo}>
+                        <Text style={styles.postUserName}>{post.fullName}</Text>
+                        <Text style={styles.postUserHandle}>@{post.username}</Text>
+                      </View>
                     </TouchableOpacity>
-                  )}
-                  
-                  {showOptions && (
-                    <View style={styles.postOptionsMenu}>
-                      <TouchableOpacity 
-                        style={styles.postOptionsItem}
-                        onPress={() => {
-                          setShowOptions(false);
-                          onEdit?.(post);
-                          onClose();
-                        }}
-                      >
-                        <Edit2 size={16} color={COLORS.primary[500]} />
-                        <Text style={styles.postOptionsText}>Edit</Text>
-                      </TouchableOpacity>
+                    
+                    <View style={styles.postHeaderRight}>
+                      <Text style={styles.postTime}>{formatTimeAgo(post.timestamp)}</Text>
                       
-                      <TouchableOpacity 
-                        style={styles.postOptionsItem}
-                        onPress={() => {
-                          setShowOptions(false);
-                          onDelete?.(post.id);
-                          onClose();
-                        }}
-                      >
-                        <Trash2 size={16} color={COLORS.error} />
-                        <Text style={[styles.postOptionsText, { color: COLORS.error }]}>Delete</Text>
-                      </TouchableOpacity>
+                      {isOwnPost && (
+                        <TouchableOpacity 
+                          style={styles.postOptionsButton}
+                          onPress={() => setShowOptions(!showOptions)}
+                        >
+                          <MoreVertical size={16} color={COLORS.neutral[300]} />
+                        </TouchableOpacity>
+                      )}
+                      
+                      {showOptions && (
+                        <View style={styles.postOptionsMenu}>
+                          <TouchableOpacity 
+                            style={styles.postOptionsItem}
+                            onPress={() => {
+                              setShowOptions(false);
+                              onEdit?.(post);
+                              onClose();
+                            }}
+                          >
+                            <Edit2 size={16} color={COLORS.primary[500]} />
+                            <Text style={styles.postOptionsText}>Edit</Text>
+                          </TouchableOpacity>
+                          
+                          <TouchableOpacity 
+                            style={styles.postOptionsItem}
+                            onPress={() => {
+                              setShowOptions(false);
+                              onDelete?.(post.id);
+                              onClose();
+                            }}
+                          >
+                            <Trash2 size={16} color={COLORS.error} />
+                            <Text style={[styles.postOptionsText, { color: COLORS.error }]}>Delete</Text>
+                          </TouchableOpacity>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+                  
+                  {/* Instagram-style layout: Images first, then content */}
+                  {images.length > 0 && (
+                    <View style={styles.carouselContainer}>
+                      <PostCarousel images={images} />
                     </View>
                   )}
-                </View>
-              </View>
-              
-              {/* Instagram-style layout: Images first, then content */}
-              {images.length > 0 && (
-                <View style={styles.carouselContainer}>
-                  <PostCarousel images={images} />
-                </View>
-              )}
-              
-              <View style={styles.postContentContainer}>
-                <Text style={styles.postContent}>{post.content}</Text>
-                
-                {post.location && (
-                  <View style={styles.locationContainer}>
-                    <MapPin size={16} color={COLORS.primary[500]} />
-                    <Text style={styles.locationText}>{post.location}</Text>
-                  </View>
-                )}
-                
-                {post.tags && post.tags.length > 0 && (
-                  <View style={styles.tagsContainer}>
-                    {post.tags.map((tag, index) => (
-                      <View key={index} style={styles.tagItem}>
-                        <Text style={styles.tagText}>#{tag}</Text>
+                  
+                  <View style={styles.postContentContainer}>
+                    <Text style={styles.postContent}>{post.content}</Text>
+                    
+                    {post.location && (
+                      <View style={styles.locationContainer}>
+                        <MapPin size={16} color={COLORS.primary[500]} />
+                        <Text style={styles.locationText}>{post.location}</Text>
                       </View>
-                    ))}
+                    )}
+                    
+                    {post.tags && post.tags.length > 0 && (
+                      <View style={styles.tagsContainer}>
+                        {post.tags.map((tag, index) => (
+                          <View key={index} style={styles.tagItem}>
+                            <Text style={styles.tagText}>#{tag}</Text>
+                          </View>
+                        ))}
+                      </View>
+                    )}
                   </View>
-                )}
-              </View>
-              
-              <View style={styles.postActions}>
-                <TouchableOpacity 
-                  style={styles.postAction}
-                  onPress={() => onLike(post.id)}
-                >
-                  <Heart 
-                    size={20} 
-                    color={post.isLiked ? COLORS.error : COLORS.neutral[300]} 
-                    fill={post.isLiked ? COLORS.error : 'transparent'}
-                  />
-                  <Text style={[
-                    styles.postActionText,
-                    post.isLiked && styles.likedText
-                  ]}>
-                    {post.likes}
-                  </Text>
-                </TouchableOpacity>
+                  
+                  <View style={styles.postActions}>
+                    <TouchableOpacity 
+                      style={styles.postAction}
+                      onPress={() => onLike(post.id)}
+                    >
+                      <Heart 
+                        size={20} 
+                        color={post.isLiked ? COLORS.error : COLORS.neutral[300]} 
+                        fill={post.isLiked ? COLORS.error : 'transparent'}
+                      />
+                      <Text style={[
+                        styles.postActionText,
+                        post.isLiked && styles.likedText
+                      ]}>
+                        {post.likes}
+                      </Text>
+                    </TouchableOpacity>
+                    
+                    <TouchableOpacity style={styles.postAction}>
+                      <MessageSquare size={20} color={COLORS.neutral[300]} />
+                      <Text style={styles.postActionText}>{commentCount}</Text>
+                    </TouchableOpacity>
+                    
+                    <TouchableOpacity style={styles.postAction}>
+                      <Repeat2 size={20} color={COLORS.neutral[300]} />
+                    </TouchableOpacity>
+                    
+                    <TouchableOpacity 
+                      style={styles.postAction}
+                      onPress={() => onBookmark(post.id)}
+                    >
+                      <Bookmark 
+                        size={20} 
+                        color={isBookmarked ? COLORS.primary[500] : COLORS.neutral[300]} 
+                        fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                </View>
                 
-                <TouchableOpacity style={styles.postAction}>
-                  <MessageSquare size={20} color={COLORS.neutral[300]} />
-                  <Text style={styles.postActionText}>{commentCount}</Text>
-                </TouchableOpacity>
-                
-                <TouchableOpacity style={styles.postAction}>
-                  <Repeat2 size={20} color={COLORS.neutral[300]} />
-                </TouchableOpacity>
-                
-                <TouchableOpacity 
-                  style={styles.postAction}
-                  onPress={() => onBookmark(post.id)}
-                >
-                  <Bookmark 
-                    size={20} 
-                    color={isBookmarked ? COLORS.primary[500] : COLORS.neutral[300]} 
-                    fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
-                  />
-                </TouchableOpacity>
-              </View>
+                <CommentSection 
+                  postId={post.id} 
+                  onCommentCountChange={handleCommentCountChange}
+                />
+              </ScrollView>
             </View>
-            
-            <CommentSection 
-              postId={post.id} 
-              onCommentCountChange={handleCommentCountChange}
-            />
-          </ScrollView>
+          </TouchableWithoutFeedback>
         </View>
-      </View>
+      </TouchableWithoutFeedback>
     </Modal>
   );
 }
