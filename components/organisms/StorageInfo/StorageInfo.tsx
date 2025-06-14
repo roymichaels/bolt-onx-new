@@ -1,258 +1,179 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { Trash2, Database, Wifi, WifiOff, RefreshCw } from 'lucide-react-native';
-import Button from '@/components/ui/Button';
-import { StorageService } from '@/services/storage';
-import { localDatabaseService } from '@/services/localDatabase';
-import { offlineSyncService } from '@/services/offlineSync';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import { View, StyleSheet } from 'react-native';
+import { Database, HardDrive, Wifi, WifiOff } from 'lucide-react-native';
+import { Text } from '@/components/atoms/Text/Text';
+import { Button } from '@/components/atoms/Button/Button';
+import { useOfflineSync } from '@/hooks/useOfflineSync';
+import { dataSync } from '@/services/dataSync';
+import { COLORS, SPACING, BORDER_RADIUS } from '@/styles/tokens';
 
-interface StorageInfoProps {
-  onClose?: () => void;
-}
-
-export default function StorageInfo({ onClose }: StorageInfoProps) {
-  const [storageData, setStorageData] = useState<any>({});
-  const [isOnline, setIsOnline] = useState(true);
-  const [syncStatus, setSyncStatus] = useState('idle');
-  const [loading, setLoading] = useState(false);
+export function StorageInfo() {
+  const { isOnline, pendingOperations, forceSync, clearPending } = useOfflineSync();
+  const [storageInfo, setStorageInfo] = useState<any>(null);
 
   useEffect(() => {
     loadStorageInfo();
-    
-    // Listen for network status changes
-    const unsubscribe = offlineSyncService.onNetworkStatusChange((online) => {
-      setIsOnline(online);
-    });
-
-    return unsubscribe;
   }, []);
 
   const loadStorageInfo = async () => {
     try {
-      const keys = await StorageService.getAllKeys();
-      const data: any = {};
-      
-      for (const key of keys) {
-        const value = await StorageService.get(key);
-        data[key] = value;
-      }
-      
-      setStorageData(data);
+      const info = await dataSync.getStorageInfo();
+      setStorageInfo(info);
     } catch (error) {
       console.error('Error loading storage info:', error);
     }
   };
 
-  const clearStorage = async () => {
+  const handleClearData = async () => {
     try {
-      setLoading(true);
-      await StorageService.clear();
-      await localDatabaseService.clearCache();
-      setStorageData({});
+      await dataSync.clearAllData();
+      await loadStorageInfo();
     } catch (error) {
-      console.error('Error clearing storage:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const forcSync = async () => {
-    try {
-      setSyncStatus('syncing');
-      await offlineSyncService.forcSync();
-      setSyncStatus('completed');
-      setTimeout(() => setSyncStatus('idle'), 2000);
-    } catch (error) {
-      console.error('Error forcing sync:', error);
-      setSyncStatus('error');
-      setTimeout(() => setSyncStatus('idle'), 2000);
-    }
-  };
-
-  const getSyncStatusColor = () => {
-    switch (syncStatus) {
-      case 'syncing': return COLORS.warning;
-      case 'completed': return COLORS.success;
-      case 'error': return COLORS.error;
-      default: return COLORS.neutral[500];
+      console.error('Error clearing data:', error);
     }
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Storage & Sync Info</Text>
-        {onClose && (
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <Text style={styles.closeText}>×</Text>
-          </TouchableOpacity>
+        <Database size={24} color={COLORS.primary[500]} />
+        <Text variant="h3" weight="bold" style={styles.title}>
+          Storage & Sync
+        </Text>
+      </View>
+
+      <View style={styles.statusCard}>
+        <View style={styles.statusRow}>
+          {isOnline ? (
+            <Wifi size={20} color={COLORS.success} />
+          ) : (
+            <WifiOff size={20} color={COLORS.error} />
+          )}
+          <Text variant="body" style={styles.statusText}>
+            {isOnline ? 'Online' : 'Offline'}
+          </Text>
+        </View>
+
+        {pendingOperations > 0 && (
+          <View style={styles.pendingRow}>
+            <Text variant="caption" color={COLORS.warning}>
+              {pendingOperations} operations pending sync
+            </Text>
+            <Button
+              title="Sync Now"
+              onPress={forceSync}
+              variant="outline"
+              size="sm"
+              style={styles.syncButton}
+            />
+          </View>
         )}
       </View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Network Status */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            {isOnline ? (
-              <Wifi size={20} color={COLORS.success} />
-            ) : (
-              <WifiOff size={20} color={COLORS.error} />
-            )}
-            <Text style={styles.sectionTitle}>
-              Network Status: {isOnline ? 'Online' : 'Offline'}
+      {storageInfo && (
+        <View style={styles.infoCard}>
+          <View style={styles.infoRow}>
+            <HardDrive size={16} color={COLORS.neutral[500]} />
+            <Text variant="caption" color={COLORS.neutral[600]}>
+              Cache Size: {storageInfo.cacheSize} items
+            </Text>
+          </View>
+          <View style={styles.infoRow}>
+            <Database size={16} color={COLORS.neutral[500]} />
+            <Text variant="caption" color={COLORS.neutral[600]}>
+              Stored Items: {storageInfo.itemCount}
             </Text>
           </View>
         </View>
+      )}
 
-        {/* Sync Status */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <RefreshCw size={20} color={getSyncStatusColor()} />
-            <Text style={styles.sectionTitle}>
-              Sync Status: {syncStatus}
-            </Text>
-          </View>
+      <View style={styles.actions}>
+        <Button
+          title="Refresh Info"
+          onPress={loadStorageInfo}
+          variant="outline"
+          size="sm"
+          style={styles.actionButton}
+        />
+        {pendingOperations > 0 && (
           <Button
-            title="Force Sync"
-            onPress={forcSync}
+            title="Clear Pending"
+            onPress={clearPending}
             variant="outline"
             size="sm"
-            loading={syncStatus === 'syncing'}
-            disabled={!isOnline}
+            style={styles.actionButton}
           />
-        </View>
-
-        {/* Storage Data */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Database size={20} color={COLORS.primary[500]} />
-            <Text style={styles.sectionTitle}>Local Storage</Text>
-          </View>
-          
-          {Object.keys(storageData).length === 0 ? (
-            <Text style={styles.emptyText}>No data in storage</Text>
-          ) : (
-            Object.entries(storageData).map(([key, value]) => (
-              <View key={key} style={styles.storageItem}>
-                <Text style={styles.storageKey}>{key}</Text>
-                <Text style={styles.storageValue} numberOfLines={3}>
-                  {typeof value === 'object' 
-                    ? JSON.stringify(value, null, 2) 
-                    : String(value)
-                  }
-                </Text>
-              </View>
-            ))
-          )}
-        </View>
-
-        {/* Actions */}
-        <View style={styles.actions}>
-          <Button
-            title="Refresh Data"
-            onPress={loadStorageInfo}
-            variant="outline"
-            size="md"
-          />
-          <Button
-            title="Clear Storage"
-            onPress={clearStorage}
-            variant="outline"
-            size="md"
-            loading={loading}
-            style={styles.dangerButton}
-          />
-        </View>
-      </ScrollView>
+        )}
+        <Button
+          title="Clear All Data"
+          onPress={handleClearData}
+          variant="outline"
+          size="sm"
+          style={[styles.actionButton, styles.dangerButton]}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.lg,
+    margin: SPACING.md,
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    padding: SPACING.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    marginBottom: SPACING.md,
   },
   title: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[900],
-  },
-  closeButton: {
-    padding: SPACING.sm,
-  },
-  closeText: {
-    fontSize: 24,
-    color: COLORS.neutral[600],
-  },
-  content: {
-    flex: 1,
-    padding: SPACING.lg,
-  },
-  section: {
-    marginBottom: SPACING.lg,
-    padding: SPACING.md,
-    backgroundColor: COLORS.neutral[50],
-    borderRadius: BORDER_RADIUS.lg,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  sectionTitle: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[900],
     marginLeft: SPACING.sm,
   },
-  emptyText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-    fontStyle: 'italic',
-  },
-  storageItem: {
-    marginBottom: SPACING.md,
-    padding: SPACING.sm,
-    backgroundColor: COLORS.white,
+  statusCard: {
+    backgroundColor: COLORS.neutral[50],
     borderRadius: BORDER_RADIUS.md,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
   },
-  storageKey: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.primary[600],
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: SPACING.sm,
+  },
+  statusText: {
+    marginLeft: SPACING.sm,
+  },
+  pendingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  syncButton: {
+    minWidth: 80,
+  },
+  infoCard: {
+    backgroundColor: COLORS.neutral[50],
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: SPACING.xs,
   },
-  storageValue: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    backgroundColor: COLORS.neutral[100],
-    padding: SPACING.sm,
-    borderRadius: BORDER_RADIUS.sm,
-  },
   actions: {
-    gap: SPACING.md,
-    marginTop: SPACING.lg,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+  },
+  actionButton: {
+    flex: 1,
+    minWidth: 100,
   },
   dangerButton: {
     borderColor: COLORS.error,
   },
 });
-
-export { StorageInfo }
