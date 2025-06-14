@@ -10,7 +10,7 @@ import {
 } from '@expo-google-fonts/inter';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
-import { AuthService } from '@/services/auth';
+import { AuthService } from '@/services/auth/AuthService';
 
 SplashScreen.preventAutoHideAsync();
 

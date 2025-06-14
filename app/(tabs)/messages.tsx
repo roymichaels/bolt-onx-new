@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, Keyboard
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Send, ArrowLeft, Search, X, MessageCircle as MessageIcon, Phone, Video, MoveVertical as MoreVertical, Users, Plus } from 'lucide-react-native';
-import { AuthService } from '@/services/auth';
+import { AuthService } from '@/services/auth/AuthService';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
@@ -360,50 +360,85 @@ export default function MessagesScreen() {
   };
 
   const createGroupChat = () => {
-    Alert.prompt(
-      'Create Group Chat',
-      'Enter a name for your group:',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Create',
-          onPress: (groupName) => {
-            if (groupName && groupName.trim() && currentUser) {
-              const groupId = generateId();
-              const groupData = {
-                id: groupId,
-                name: groupName.trim(),
-                description: '',
-                members: [currentUser.username],
-                admins: [currentUser.username],
-                createdBy: currentUser.username,
-                createdAt: new Date().toISOString(),
-                isPrivate: false,
-                unreadCount: 0,
-              };
+    if (Platform.OS === 'web') {
+      const groupName = window.prompt('Enter a name for your group:');
+      if (groupName && groupName.trim() && currentUser) {
+        const groupId = generateId();
+        const groupData = {
+          id: groupId,
+          name: groupName.trim(),
+          description: '',
+          members: [currentUser.username],
+          admins: [currentUser.username],
+          createdBy: currentUser.username,
+          createdAt: new Date().toISOString(),
+          isPrivate: false,
+          unreadCount: 0,
+        };
 
-              gun.get('onx_group_chats').get(groupId).put(groupData);
-              
-              // Send system message
-              const systemMessage = {
-                text: `${currentUser.fullName} created the group`,
-                sender: 'system',
-                senderName: 'System',
-                timestamp: Date.now(),
-                groupId,
-                type: 'system',
-              };
+        gun.get('onx_group_chats').get(groupId).put(groupData);
+        
+        // Send system message
+        const systemMessage = {
+          text: `${currentUser.fullName} created the group`,
+          sender: 'system',
+          senderName: 'System',
+          timestamp: Date.now(),
+          groupId,
+          type: 'system',
+        };
 
-              gun.get('onx_group_messages').get(groupId).get(generateId()).put(systemMessage);
-              
-              setShowCreateGroup(false);
-              selectGroupChat(groupId);
-            }
+        gun.get('onx_group_messages').get(groupId).get(generateId()).put(systemMessage);
+        
+        setShowCreateGroup(false);
+        selectGroupChat(groupId);
+      }
+    } else {
+      Alert.prompt(
+        'Create Group Chat',
+        'Enter a name for your group:',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Create',
+            onPress: (groupName) => {
+              if (groupName && groupName.trim() && currentUser) {
+                const groupId = generateId();
+                const groupData = {
+                  id: groupId,
+                  name: groupName.trim(),
+                  description: '',
+                  members: [currentUser.username],
+                  admins: [currentUser.username],
+                  createdBy: currentUser.username,
+                  createdAt: new Date().toISOString(),
+                  isPrivate: false,
+                  unreadCount: 0,
+                };
+
+                gun.get('onx_group_chats').get(groupId).put(groupData);
+                
+                // Send system message
+                const systemMessage = {
+                  text: `${currentUser.fullName} created the group`,
+                  sender: 'system',
+                  senderName: 'System',
+                  timestamp: Date.now(),
+                  groupId,
+                  type: 'system',
+                };
+
+                gun.get('onx_group_messages').get(groupId).get(generateId()).put(systemMessage);
+                
+                setShowCreateGroup(false);
+                selectGroupChat(groupId);
+              }
+            },
           },
-        },
-      ],
-      'plain-text'
-    );
+        ],
+        'plain-text'
+      );
+    }
   };
 
   const selectDirectChat = (username: string) => {
