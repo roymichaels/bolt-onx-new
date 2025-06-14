@@ -45,14 +45,14 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.neutral[700],
+    borderColor: COLORS.neutral[300],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    backgroundColor: COLORS.neutral[800],
-    color: COLORS.neutral[400],
+    backgroundColor: COLORS.neutral[100],
+    color: COLORS.neutral[700],
     minHeight: 44,
   },
   inputFocused: {

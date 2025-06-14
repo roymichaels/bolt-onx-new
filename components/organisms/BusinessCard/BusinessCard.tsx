@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { MapPin, Star, Users, Clock, Phone, Globe, Cannabis } from 'lucide-react-native';
+import { MapPin, Star, Users, Clock, Phone, Globe, Cannabis, Pill } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { Business } from '@/types/business';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -41,7 +41,7 @@ export default function BusinessCard({
     const emptyStars = 5 - Math.ceil(rating);
     for (let i = 0; i < emptyStars; i++) {
       stars.push(
-        <Star key={`empty-${i}`} size={14} color={COLORS.neutral[600]} />
+        <Star key={`empty-${i}`} size={14} color={COLORS.neutral[300]} />
       );
     }
 
@@ -49,8 +49,18 @@ export default function BusinessCard({
   };
 
   const getStatusColor = () => {
-    if (!business.isOnline) return COLORS.neutral[600];
+    if (!business.isOnline) return COLORS.neutral[400];
     return COLORS.success;
+  };
+
+  const getCategoryIcon = () => {
+    const category = business.category.toLowerCase();
+    if (category.includes('cannabis')) {
+      return <Cannabis size={16} color={COLORS.primary[500]} />;
+    } else if (category.includes('psychedelic') || category.includes('mushroom')) {
+      return <Pill size={16} color={COLORS.primary[500]} />;
+    }
+    return null;
   };
 
   return (
@@ -72,15 +82,17 @@ export default function BusinessCard({
               <Image source={{ uri: business.logo }} style={styles.logo} />
             ) : (
               <View style={styles.placeholderLogo}>
-                <Cannabis size={24} color={COLORS.primary[500]} />
+                {getCategoryIcon() || <Cannabis size={24} color={COLORS.primary[500]} />}
               </View>
             )}
           </View>
 
           <View style={styles.businessInfo}>
             <Text style={styles.name}>{business.name}</Text>
+            
             <View style={styles.categoryRow}>
               <View style={styles.categoryBadge}>
+                {getCategoryIcon()}
                 <Text style={styles.categoryText}>{business.category}</Text>
               </View>
               {business.isVerified && (
@@ -96,7 +108,6 @@ export default function BusinessCard({
           {business.description}
         </Text>
 
-        {/* Stats */}
         <View style={styles.stats}>
           <View style={styles.statItem}>
             <Star size={16} color={COLORS.warning} />
@@ -172,13 +183,12 @@ export default function BusinessCard({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     marginBottom: SPACING.md,
     overflow: 'hidden',
-    ...SHADOWS.sm,
     borderWidth: 1,
-    borderColor: COLORS.neutral[800],
+    borderColor: COLORS.neutral[200],
   },
   banner: {
     width: '100%',
@@ -187,7 +197,7 @@ const styles = StyleSheet.create({
   placeholderBanner: {
     width: '100%',
     height: 120,
-    backgroundColor: COLORS.neutral[800],
+    backgroundColor: COLORS.neutral[200],
   },
   content: {
     padding: SPACING.md,
@@ -204,22 +214,20 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: BORDER_RADIUS.md,
     borderWidth: 2,
-    borderColor: COLORS.neutral[900],
+    borderColor: COLORS.neutral[50],
     marginTop: -30,
-    backgroundColor: COLORS.neutral[800],
-    ...SHADOWS.sm,
+    backgroundColor: COLORS.neutral[100],
   },
   placeholderLogo: {
     width: 60,
     height: 60,
     borderRadius: BORDER_RADIUS.md,
     borderWidth: 2,
-    borderColor: COLORS.neutral[900],
+    borderColor: COLORS.neutral[50],
     marginTop: -30,
-    backgroundColor: COLORS.neutral[800],
+    backgroundColor: COLORS.neutral[200],
     justifyContent: 'center',
     alignItems: 'center',
-    ...SHADOWS.sm,
   },
   businessInfo: {
     flex: 1,
@@ -228,7 +236,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
   },
   categoryRow: {
     flexDirection: 'row',
@@ -236,7 +244,9 @@ const styles = StyleSheet.create({
     marginTop: SPACING.xs,
   },
   categoryBadge: {
-    backgroundColor: COLORS.primary[900],
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.primary[50],
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
@@ -246,7 +256,8 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.primary[400],
+    color: COLORS.primary[600],
+    marginLeft: SPACING.xs,
   },
   verifiedBadge: {
     backgroundColor: COLORS.success + '20',
@@ -263,7 +274,7 @@ const styles = StyleSheet.create({
   description: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[600],
     lineHeight: 20,
     marginBottom: SPACING.md,
   },
@@ -279,7 +290,7 @@ const styles = StyleSheet.create({
   statText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[600],
     marginLeft: SPACING.xs,
   },
   statusDot: {
@@ -295,7 +306,7 @@ const styles = StyleSheet.create({
   addressText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[600],
     marginLeft: SPACING.xs,
   },
   tagsContainer: {
@@ -305,20 +316,18 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   tag: {
-    backgroundColor: COLORS.neutral[800],
+    backgroundColor: COLORS.neutral[200],
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
     marginRight: SPACING.xs,
     marginBottom: SPACING.xs,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[700],
   },
   tagText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[600],
   },
   moreTags: {
     fontSize: FONT_SIZES.xs,
@@ -337,11 +346,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: BORDER_RADIUS.md,
-    backgroundColor: COLORS.neutral[800],
+    backgroundColor: COLORS.neutral[200],
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: SPACING.xs,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[700],
   },
 });

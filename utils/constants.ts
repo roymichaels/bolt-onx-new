@@ -1,41 +1,41 @@
 export const COLORS = {
   primary: {
-    50: '#eef2ff',
-    100: '#e0e7ff',
-    500: '#6366f1',
-    600: '#4f46e5',
-    700: '#4338ca',
-    900: '#312e81',
+    50: '#1a1a1a',
+    100: '#262626',
+    500: '#8e44ad', // Purple as primary color
+    600: '#7d3c98',
+    700: '#6c3483',
+    900: '#4a235a',
   },
   secondary: {
-    50: '#ecfdf5',
-    100: '#d1fae5',
-    500: '#10b981',
-    600: '#059669',
-    700: '#047857',
+    50: '#1a1a1a',
+    100: '#262626',
+    500: '#27ae60', // Green as secondary color
+    600: '#229954',
+    700: '#1e8449',
   },
   accent: {
-    50: '#fdf2f8',
-    100: '#fce7f3',
-    500: '#ec4899',
-    600: '#db2777',
-    700: '#be185d',
+    50: '#1a1a1a',
+    100: '#262626',
+    500: '#e67e22', // Orange as accent color
+    600: '#d35400',
+    700: '#a04000',
   },
   neutral: {
-    50: '#18181b',
-    100: '#27272a',
-    200: '#3f3f46',
-    300: '#52525b',
-    400: '#71717a',
-    500: '#a1a1aa',
-    600: '#d4d4d8',
-    700: '#e4e4e7',
-    800: '#f4f4f5',
-    900: '#09090b',
+    50: '#121212', // Darkest background
+    100: '#1a1a1a', // Card background
+    200: '#262626', // Borders
+    300: '#404040', // Disabled elements
+    400: '#6b7280', // Placeholder text
+    500: '#9ca3af', // Secondary text
+    600: '#d1d5db', // Primary text
+    700: '#e5e7eb', // Highlighted text
+    800: '#f3f4f6', // Bright text
+    900: '#ffffff', // White text
   },
-  success: '#10b981',
-  warning: '#f59e0b',
-  error: '#ef4444',
+  success: '#27ae60',
+  warning: '#f39c12',
+  error: '#e74c3c',
   white: '#ffffff',
   black: '#000000',
 };
@@ -71,49 +71,36 @@ export const SHADOWS = {
   sm: {
     shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.2,
     shadowRadius: 2,
-    elevation: 1,
+    elevation: 2,
   },
   md: {
     shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.3,
     shadowRadius: 6,
-    elevation: 3,
+    elevation: 4,
   },
   lg: {
     shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
+    shadowOpacity: 0.4,
     shadowRadius: 15,
-    elevation: 5,
+    elevation: 6,
   },
 };
 
-export const BUSINESS_CATEGORIES = [
-  'Cannabis',
-  'Psychedelics',
-  'Wellness',
-  'Cultivation',
-  'Accessories',
-  'Education',
-  'Community',
-  'Events',
-  'Art & Culture',
-  'Other',
-];
-
 export const MOCK_INTERESTS = [
-  'Cannabis', 'Psychedelics', 'Cultivation', 'Wellness', 'Meditation', 
-  'Holistic Health', 'Art', 'Music', 'Nature', 'Sustainability',
-  'Activism', 'Education', 'Community', 'Spirituality', 'Technology',
-  'Privacy', 'Security', 'Decentralization', 'Alternative Medicine', 'Research',
+  'Cannabis', 'Psychedelics', 'Cultivation', 'Extracts', 'Edibles', 'Microdosing',
+  'Strains', 'Medicinal', 'Recreational', 'Legalization', 'Advocacy', 'Wellness',
+  'Natural Medicine', 'Holistic Health', 'Spiritual Growth', 'Consciousness',
+  'Alternative Healing', 'Plant Medicine', 'Underground Culture', 'Community',
 ];
 
 export const MOCK_SKILLS = [
-  'Cultivation', 'Extraction', 'Formulation', 'Botany', 'Chemistry',
-  'Herbalism', 'Mycology', 'Wellness Coaching', 'Community Building', 'Education',
-  'Content Creation', 'Advocacy', 'Security', 'Privacy', 'Blockchain',
-  'Decentralized Systems', 'Natural Medicine', 'Research', 'Harm Reduction', 'Sustainability',
+  'Cultivation', 'Extraction', 'Strain Knowledge', 'Cooking', 'Advocacy',
+  'Community Building', 'Harm Reduction', 'Education', 'Research', 'Botany',
+  'Chemistry', 'Holistic Health', 'Spiritual Guidance', 'Event Planning',
+  'Content Creation', 'Privacy Tech', 'Security', 'Networking',
 ];

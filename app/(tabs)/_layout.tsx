@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Chrome as Home, Search, MessageCircle, Shield, Building, Leaf } from 'lucide-react-native';
+import { Home, Search, MessageCircle, Building, User } from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS } from '@/utils/constants';
@@ -26,9 +26,9 @@ export default function TabLayout() {
         tabBarActiveTintColor: COLORS.primary[500],
         tabBarInactiveTintColor: COLORS.neutral[400],
         tabBarStyle: {
-          backgroundColor: COLORS.neutral[900],
+          backgroundColor: COLORS.neutral[50],
           borderTopWidth: 1,
-          borderTopColor: COLORS.neutral[800],
+          borderTopColor: COLORS.neutral[200],
           paddingTop: 8,
           paddingBottom: 8,
           height: 60,
@@ -74,7 +74,7 @@ export default function TabLayout() {
         options={{
           title: 'Vendors',
           tabBarIcon: ({ size, color }) => (
-            <Leaf size={size} color={color} />
+            <Building size={size} color={color} />
           ),
         }}
       />
@@ -83,9 +83,7 @@ export default function TabLayout() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ size, color }) => (
-            <View style={styles.profileIconContainer}>
-              <View style={[styles.profileDot, { backgroundColor: color }]} />
-            </View>
+            <User size={size} color={color} />
           ),
         }}
       />
@@ -106,7 +104,7 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: COLORS.neutral[900],
+    borderColor: COLORS.neutral[50],
   },
   badge: {
     position: 'absolute',

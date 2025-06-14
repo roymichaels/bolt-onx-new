@@ -13,6 +13,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
 import OfflineIndicator from '@/components/organisms/OfflineIndicator/OfflineIndicator';
+import { View } from 'react-native';
+import { COLORS } from '@/utils/constants';
 
 // Import debug tools in development
 if (__DEV__) {
@@ -57,7 +59,7 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
       <OfflineIndicator />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Group>
@@ -69,6 +71,6 @@ export default function RootLayout() {
         <Stack.Screen name="+not-found" />
       </Stack>
       <StatusBar style="light" />
-    </>
+    </View>
   );
 }

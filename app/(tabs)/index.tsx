@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, Platform, ImageBackground } from 'react-native';
+import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Leaf, Plus, Cannabis } from 'lucide-react-native';
+import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
@@ -13,6 +13,45 @@ import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/Crea
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo } from '@/utils/helpers';
 import { Business } from '@/types/business';
+
+// Mock posts for the feed
+const MOCK_POSTS = [
+  {
+    id: '1',
+    username: 'greenthumb420',
+    fullName: 'Green Thumb',
+    avatar: 'https://images.pexels.com/photos/1674752/pexels-photo-1674752.jpeg?auto=compress&cs=tinysrgb&w=150',
+    content: 'Just harvested my first indoor grow! Blue Dream looking 🔥 #homegrown #cannabis',
+    image: 'https://images.pexels.com/photos/606506/pexels-photo-606506.jpeg?auto=compress&cs=tinysrgb&w=600',
+    timestamp: '2024-01-20T14:30:00Z',
+    likes: 124,
+    comments: 18,
+    isLiked: false,
+  },
+  {
+    id: '2',
+    username: 'psychonaut',
+    fullName: 'Mind Explorer',
+    avatar: 'https://images.pexels.com/photos/1681010/pexels-photo-1681010.jpeg?auto=compress&cs=tinysrgb&w=150',
+    content: 'Microdosing has completely changed my approach to creativity and problem-solving. Anyone else experiencing similar benefits? #microdosing #wellness',
+    timestamp: '2024-01-20T12:15:00Z',
+    likes: 89,
+    comments: 32,
+    isLiked: true,
+  },
+  {
+    id: '3',
+    username: 'cbdadvocate',
+    fullName: 'CBD Wellness',
+    avatar: 'https://images.pexels.com/photos/1587009/pexels-photo-1587009.jpeg?auto=compress&cs=tinysrgb&w=150',
+    content: 'New research shows promising results for CBD in treating anxiety disorders. The future of natural medicine is looking bright! #CBD #research #naturalhealing',
+    image: 'https://images.pexels.com/photos/6692038/pexels-photo-6692038.jpeg?auto=compress&cs=tinysrgb&w=600',
+    timestamp: '2024-01-20T10:45:00Z',
+    likes: 256,
+    comments: 45,
+    isLiked: false,
+  },
+];
 
 export default function HomeScreen() {
   const { currentUser, onlineUsers, allUsers, searchUsers, addUser } = useGlobalState();
@@ -27,6 +66,9 @@ export default function HomeScreen() {
   const [showRoleAccessModal, setShowRoleAccessModal] = useState(false);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [canCreateBusiness, setCanCreateBusiness] = useState(false);
+  const [posts, setPosts] = useState(MOCK_POSTS);
+  const [likedPosts, setLikedPosts] = useState<string[]>([]);
+  const [bookmarkedPosts, setBookmarkedPosts] = useState<string[]>([]);
   
   // Use refs to prevent infinite loops
   const roleListenerRef = useRef<any>(null);
@@ -58,8 +100,7 @@ export default function HomeScreen() {
       userRole === 'superadmin' || 
       userRole === 'internal_admin' ||
       userRole.includes('vendor') ||
-      userRole.includes('admin') ||
-      true // For demo purposes, allow all users to create businesses
+      userRole.includes('admin')
     );
   }, [userRole]);
 
@@ -172,9 +213,9 @@ export default function HomeScreen() {
           avatar: userData.avatar,
           lastSeen: userData.lastSeen || new Date().toISOString(),
           isOnline: userData.isOnline || false,
-          bio: userData.bio || `Hello! I'm ${userData.fullName || username}. Part of the underground community.`,
+          bio: userData.bio || `Hello! I'm ${userData.fullName || username}. Nice to meet you!`,
           interests: userData.interests || ['Cannabis', 'Wellness'],
-          location: userData.location || 'Somewhere discreet',
+          location: userData.location || 'Earth',
           joinedAt: userData.createdAt || new Date().toISOString(),
           role: userData.adminRole || 'user',
         };
@@ -182,29 +223,6 @@ export default function HomeScreen() {
         addUser(userInfo);
       }
     });
-  };
-
-  const showRoleAccessDialog = () => {
-    if (Platform.OS === 'web') {
-      // For web, use custom modal
-      setShowRoleAccessModal(true);
-    } else {
-      // For mobile, use native Alert
-      Alert.alert(
-        'Role Access',
-        'Access the role management system to create custom roles and manage user permissions.',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: 'Open Admin Dashboard',
-            onPress: () => {
-              // Navigate to admin dashboard
-              router.push('/(tabs)/admin');
-            },
-          },
-        ]
-      );
-    }
   };
 
   const handleLogout = async () => {
@@ -237,17 +255,6 @@ export default function HomeScreen() {
     );
   };
 
-  const startChat = (username: string) => {
-    // Navigate to messages with the specific user
-    router.push({
-      pathname: '/(tabs)/messages',
-      params: { 
-        chatWith: username,
-        openChat: 'true'
-      }
-    });
-  };
-
   const toggleSearch = () => {
     setShowSearch(!showSearch);
     setShowSettings(false);
@@ -277,9 +284,95 @@ export default function HomeScreen() {
     });
   };
 
-  const filteredUsers = searchQuery.trim() 
-    ? searchUsers(searchQuery)
-    : onlineUsers;
+  const handleLikePost = (postId: string) => {
+    if (likedPosts.includes(postId)) {
+      setLikedPosts(likedPosts.filter(id => id !== postId));
+      setPosts(posts.map(post => 
+        post.id === postId ? {...post, likes: post.likes - 1, isLiked: false} : post
+      ));
+    } else {
+      setLikedPosts([...likedPosts, postId]);
+      setPosts(posts.map(post => 
+        post.id === postId ? {...post, likes: post.likes + 1, isLiked: true} : post
+      ));
+    }
+  };
+
+  const handleBookmarkPost = (postId: string) => {
+    if (bookmarkedPosts.includes(postId)) {
+      setBookmarkedPosts(bookmarkedPosts.filter(id => id !== postId));
+    } else {
+      setBookmarkedPosts([...bookmarkedPosts, postId]);
+    }
+  };
+
+  const renderPost = ({ item }: { item: typeof MOCK_POSTS[0] }) => {
+    const isLiked = likedPosts.includes(item.id) || item.isLiked;
+    const isBookmarked = bookmarkedPosts.includes(item.id);
+    
+    return (
+      <View style={styles.postCard}>
+        <View style={styles.postHeader}>
+          <TouchableOpacity style={styles.postUser}>
+            <Avatar 
+              source={item.avatar} 
+              name={item.fullName} 
+              size="md" 
+            />
+            <View style={styles.postUserInfo}>
+              <Text style={styles.postUserName}>{item.fullName}</Text>
+              <Text style={styles.postUserHandle}>@{item.username}</Text>
+            </View>
+          </TouchableOpacity>
+          <Text style={styles.postTime}>{formatTimeAgo(item.timestamp)}</Text>
+        </View>
+        
+        <Text style={styles.postContent}>{item.content}</Text>
+        
+        {item.image && (
+          <Image 
+            source={{ uri: item.image }}
+            style={styles.postImage}
+            resizeMode="cover"
+          />
+        )}
+        
+        <View style={styles.postActions}>
+          <TouchableOpacity 
+            style={styles.postAction}
+            onPress={() => handleLikePost(item.id)}
+          >
+            <Heart 
+              size={20} 
+              color={isLiked ? COLORS.error : COLORS.neutral[500]} 
+              fill={isLiked ? COLORS.error : 'transparent'}
+            />
+            <Text style={styles.postActionText}>{item.likes}</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity style={styles.postAction}>
+            <MessageSquare size={20} color={COLORS.neutral[500]} />
+            <Text style={styles.postActionText}>{item.comments}</Text>
+          </TouchableOpacity>
+          
+          <TouchableOpacity style={styles.postAction}>
+            <Repeat2 size={20} color={COLORS.neutral[500]} />
+          </TouchableOpacity>
+          
+          <TouchableOpacity 
+            style={styles.postAction}
+            onPress={() => handleBookmarkPost(item.id)}
+          >
+            <Bookmark 
+              size={20} 
+              color={COLORS.neutral[500]} 
+              fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
 
   // Show loading while checking auth
   if (loading || !authChecked) {
@@ -348,227 +441,90 @@ export default function HomeScreen() {
         </View>
       )}
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {!showSearch && !showSettings && (
-          <>
-            <View style={styles.statsContainer}>
-              <View style={styles.statCard}>
-                <Users size={24} color={COLORS.primary[500]} />
-                <Text style={styles.statNumber}>{onlineUsers.length}</Text>
-                <Text style={styles.statLabel}>Online Users</Text>
-              </View>
-              <View style={styles.statCard}>
-                <MessageCircle size={24} color={COLORS.secondary[500]} />
-                <Text style={styles.statNumber}>{allUsers.length}</Text>
-                <Text style={styles.statLabel}>Total Users</Text>
-              </View>
-            </View>
-
-            {/* My Businesses Section */}
-            {userBusinesses.length > 0 && (
-              <View style={styles.myBusinessesSection}>
-                <View style={styles.sectionHeader}>
-                  <Text style={styles.sectionTitle}>My Vendors</Text>
-                  {canCreateBusiness && (
-                    <TouchableOpacity 
-                      style={styles.addButton}
-                      onPress={() => setShowCreateBusinessModal(true)}
-                    >
-                      <Plus size={16} color={COLORS.primary[500]} />
-                    </TouchableOpacity>
-                  )}
-                </View>
-                
-                <ScrollView 
-                  horizontal 
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.businessesScrollContent}
-                >
-                  {userBusinesses.map((business) => (
-                    <TouchableOpacity 
-                      key={business.id} 
-                      style={styles.businessCard}
-                      onPress={() => navigateToBusiness(business)}
-                    >
-                      <View style={styles.businessLogo}>
-                        {business.logo ? (
-                          <View style={styles.logoImage} />
-                        ) : (
-                          <Cannabis size={24} color={COLORS.primary[500]} />
-                        )}
+      <FlatList
+        data={posts}
+        renderItem={renderPost}
+        keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.feedContainer}
+        ListHeaderComponent={
+          !showSearch && !showSettings ? (
+            <>
+              {/* Stories Section */}
+              <View style={styles.storiesContainer}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  <TouchableOpacity style={styles.storyItem}>
+                    <View style={styles.addStoryButton}>
+                      <Plus size={24} color={COLORS.primary[500]} />
+                    </View>
+                    <Text style={styles.storyUsername}>Add Story</Text>
+                  </TouchableOpacity>
+                  
+                  {onlineUsers.slice(0, 10).map((user, index) => (
+                    <TouchableOpacity key={index} style={styles.storyItem}>
+                      <View style={[styles.storyAvatar, styles.storyAvatarActive]}>
+                        <Avatar
+                          source={user.avatar}
+                          name={user.fullName}
+                          size="md"
+                        />
                       </View>
-                      <Text style={styles.businessName} numberOfLines={1}>
-                        {business.name}
-                      </Text>
-                      <Text style={styles.businessCategory} numberOfLines={1}>
-                        {business.category}
+                      <Text style={styles.storyUsername} numberOfLines={1}>
+                        {user.username}
                       </Text>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>
               </View>
-            )}
-
-            {/* Business Creation CTA */}
-            {canCreateBusiness && userBusinesses.length === 0 && (
-              <View style={styles.businessCTA}>
-                <Cannabis size={32} color={COLORS.primary[500]} />
-                <Text style={styles.businessCTATitle}>Create Your Vendor Profile</Text>
-                <Text style={styles.businessCTADescription}>
-                  Set up your vendor profile and connect with the community
-                </Text>
-                <Button
-                  title="Create Vendor Profile"
-                  onPress={() => setShowCreateBusinessModal(true)}
-                  variant="primary"
-                  size="md"
-                  style={styles.businessCTAButton}
-                />
-              </View>
-            )}
-
-            {/* Role Access Section - Show for all users */}
-            <View style={styles.roleAccessSection}>
-              <View style={styles.roleAccessCard}>
-                <Shield size={32} color={COLORS.primary[500]} />
-                <Text style={styles.roleAccessTitle}>Privacy Protection System</Text>
-                <Text style={styles.roleAccessDescription}>
-                  Create custom roles, assign permissions, and manage user access levels for enhanced privacy
-                </Text>
-                <Button
-                  title="Access Privacy Settings"
-                  onPress={showRoleAccessDialog}
-                  variant="primary"
-                  size="md"
-                  style={styles.roleAccessButton}
-                />
-              </View>
-            </View>
-
-            {/* Current Role Display */}
-            {userRole !== 'user' && (
-              <View style={styles.currentRoleSection}>
-                <View style={styles.currentRoleCard}>
-                  <Shield size={24} color={COLORS.success} />
-                  <View style={styles.currentRoleContent}>
-                    <Text style={styles.currentRoleTitle}>Current Role: {userRole.toUpperCase()}</Text>
-                    <Text style={styles.currentRoleDescription}>
-                      You have elevated privileges in the community
-                    </Text>
+              
+              {/* My Businesses Section */}
+              {userBusinesses.length > 0 && (
+                <View style={styles.myBusinessesSection}>
+                  <View style={styles.sectionHeader}>
+                    <Text style={styles.sectionTitle}>My Vendors</Text>
+                    {canCreateBusiness && (
+                      <TouchableOpacity 
+                        style={styles.addButton}
+                        onPress={() => setShowCreateBusinessModal(true)}
+                      >
+                        <Plus size={16} color={COLORS.primary[500]} />
+                      </TouchableOpacity>
+                    )}
                   </View>
+                  
+                  <ScrollView 
+                    horizontal 
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.businessesScrollContent}
+                  >
+                    {userBusinesses.map((business) => (
+                      <TouchableOpacity 
+                        key={business.id} 
+                        style={styles.businessCard}
+                        onPress={() => navigateToBusiness(business)}
+                      >
+                        <View style={styles.businessLogo}>
+                          {business.logo ? (
+                            <View style={styles.logoImage} />
+                          ) : (
+                            <Building size={24} color={COLORS.primary[500]} />
+                          )}
+                        </View>
+                        <Text style={styles.businessName} numberOfLines={1}>
+                          {business.name}
+                        </Text>
+                        <Text style={styles.businessCategory} numberOfLines={1}>
+                          {business.category}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
                 </View>
-              </View>
-            )}
-          </>
-        )}
-
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>
-              {showSearch ? 'Search Results' : 'People Online'}
-            </Text>
-            {searchQuery && (
-              <Text style={styles.searchResultsCount}>
-                {filteredUsers.length} result{filteredUsers.length !== 1 ? 's' : ''}
-              </Text>
-            )}
-          </View>
-          
-          {filteredUsers.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyText}>
-                {showSearch 
-                  ? searchQuery 
-                    ? 'No users found'
-                    : 'Start typing to search users'
-                  : 'No users online right now'
-                }
-              </Text>
-              <Text style={styles.emptySubtext}>
-                {showSearch 
-                  ? 'Try a different search term'
-                  : 'Check back later or invite friends to join!'
-                }
-              </Text>
-            </View>
-          ) : (
-            <View style={styles.usersList}>
-              {filteredUsers.map((user) => (
-                <TouchableOpacity
-                  key={user.username}
-                  style={styles.userCard}
-                  onPress={() => startChat(user.username)}
-                  activeOpacity={0.7}
-                >
-                  <Avatar
-                    source={user.avatar}
-                    name={user.fullName}
-                    size="md"
-                    showOnlineStatus
-                    isOnline={user.isOnline}
-                  />
-                  <View style={styles.userInfo}>
-                    <Text style={styles.userName}>{user.fullName}</Text>
-                    <Text style={styles.userHandle}>@{user.username}</Text>
-                    {user.role && user.role !== 'user' && (
-                      <Text style={styles.userRole}>Role: {user.role}</Text>
-                    )}
-                    {!user.isOnline && (
-                      <Text style={styles.lastSeen}>
-                        Last seen {formatTimeAgo(user.lastSeen)}
-                      </Text>
-                    )}
-                  </View>
-                  <View style={styles.userActions}>
-                    <View style={[styles.statusDot, user.isOnline && styles.onlineStatusDot]} />
-                    <MessageCircle size={20} color={COLORS.primary[500]} />
-                  </View>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
-        </View>
-
-        {!showSearch && !showSettings && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Recent Activity</Text>
-            <View style={styles.activityCard}>
-              <Text style={styles.activityText}>Welcome to UNDERGROUND! Start connecting with the community.</Text>
-              <Text style={styles.activityTime}>Just now</Text>
-            </View>
-          </View>
-        )}
-      </ScrollView>
-
-      {/* Custom Role Access Modal for Web */}
-      {showRoleAccessModal && Platform.OS === 'web' && (
-        <View style={styles.modalOverlay}>
-          <View style={styles.roleAccessModal}>
-            <Shield size={48} color={COLORS.primary[500]} />
-            <Text style={styles.modalTitle}>Privacy Protection System</Text>
-            <Text style={styles.modalMessage}>
-              Access the comprehensive privacy system to create custom roles, assign permissions, and manage user access levels across the platform.
-            </Text>
-            <View style={styles.modalActions}>
-              <TouchableOpacity 
-                style={[styles.modalButton, styles.cancelButton]}
-                onPress={() => setShowRoleAccessModal(false)}
-              >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity 
-                style={[styles.modalButton, styles.confirmButton]}
-                onPress={() => {
-                  setShowRoleAccessModal(false);
-                  router.push('/(tabs)/admin');
-                }}
-              >
-                <Text style={styles.confirmButtonText}>Open Privacy Dashboard</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      )}
+              )}
+            </>
+          ) : null
+        }
+      />
 
       {/* Create Business Modal */}
       <CreateBusinessModal
@@ -586,11 +542,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.neutral[50],
   },
   header: {
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[800],
+    borderBottomColor: COLORS.neutral[200],
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -619,27 +575,27 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.xs,
   },
   searchContainer: {
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[800],
+    borderBottomColor: COLORS.neutral[200],
   },
   searchInput: {
-    backgroundColor: COLORS.neutral[800],
+    backgroundColor: COLORS.neutral[200],
     borderRadius: BORDER_RADIUS.lg,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[200],
+    color: COLORS.neutral[700],
   },
   settingsContainer: {
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[800],
+    borderBottomColor: COLORS.neutral[200],
   },
   settingsItem: {
     flexDirection: 'row',
@@ -657,47 +613,55 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.neutral[900],
   },
   loadingText: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
   },
-  content: {
-    padding: SPACING.md,
-    backgroundColor: COLORS.neutral[50],
+  feedContainer: {
+    paddingBottom: SPACING.xxl,
   },
-  statsContainer: {
-    flexDirection: 'row',
-    marginBottom: SPACING.lg,
+  storiesContainer: {
+    paddingVertical: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
   },
-  statCard: {
-    flex: 1,
-    backgroundColor: COLORS.neutral[900],
-    padding: SPACING.md,
-    borderRadius: BORDER_RADIUS.lg,
+  storyItem: {
     alignItems: 'center',
-    marginRight: SPACING.sm,
-    ...SHADOWS.sm,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[800],
+    marginHorizontal: SPACING.sm,
+    width: 70,
   },
-  statNumber: {
-    fontSize: FONT_SIZES.xl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
-    marginTop: SPACING.xs,
+  storyAvatar: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    marginBottom: SPACING.xs,
+    padding: 2,
   },
-  statLabel: {
+  storyAvatarActive: {
+    borderWidth: 2,
+    borderColor: COLORS.primary[500],
+  },
+  addStoryButton: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: COLORS.neutral[200],
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: SPACING.xs,
+  },
+  storyUsername: {
     fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[600],
     textAlign: 'center',
   },
   myBusinessesSection: {
     marginBottom: SPACING.lg,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.md,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -709,13 +673,13 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[700],
   },
   addButton: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: COLORS.neutral[200],
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -731,24 +695,22 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[200],
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: SPACING.xs,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[800],
   },
   logoImage: {
     width: 60,
     height: 60,
     borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: COLORS.primary[900],
+    backgroundColor: COLORS.primary[100],
   },
   businessName: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[800],
+    color: COLORS.neutral[700],
     textAlign: 'center',
   },
   businessCategory: {
@@ -757,260 +719,68 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[500],
     textAlign: 'center',
   },
-  businessCTA: {
-    backgroundColor: COLORS.neutral[900],
-    padding: SPACING.lg,
-    borderRadius: BORDER_RADIUS.lg,
-    alignItems: 'center',
-    marginBottom: SPACING.lg,
-    ...SHADOWS.sm,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[800],
+  postCard: {
+    backgroundColor: COLORS.neutral[100],
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
   },
-  businessCTATitle: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
-    marginTop: SPACING.sm,
-    marginBottom: SPACING.xs,
-  },
-  businessCTADescription: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-    textAlign: 'center',
-    marginBottom: SPACING.md,
-  },
-  businessCTAButton: {
-    minWidth: 200,
-  },
-  roleAccessSection: {
-    marginBottom: SPACING.lg,
-  },
-  roleAccessCard: {
-    backgroundColor: COLORS.neutral[900],
-    padding: SPACING.lg,
-    borderRadius: BORDER_RADIUS.lg,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.primary[900],
-    ...SHADOWS.sm,
-  },
-  roleAccessTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
-    marginTop: SPACING.sm,
-    marginBottom: SPACING.xs,
-  },
-  roleAccessDescription: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: SPACING.md,
-  },
-  roleAccessButton: {
-    alignSelf: 'stretch',
-  },
-  currentRoleSection: {
-    marginBottom: SPACING.lg,
-  },
-  currentRoleCard: {
-    backgroundColor: COLORS.success + '10',
-    padding: SPACING.md,
-    borderRadius: BORDER_RADIUS.lg,
+  postHeader: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.success,
-  },
-  currentRoleContent: {
-    marginLeft: SPACING.sm,
-    flex: 1,
-  },
-  currentRoleTitle: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.success,
-    marginBottom: SPACING.xs,
-  },
-  currentRoleDescription: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-  },
-  section: {
-    backgroundColor: COLORS.neutral[900],
-    borderRadius: BORDER_RADIUS.lg,
-    padding: SPACING.md,
-    marginBottom: SPACING.md,
-    ...SHADOWS.sm,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[800],
-  },
-  searchResultsCount: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-  },
-  emptyState: {
-    alignItems: 'center',
-    paddingVertical: SPACING.xl,
-  },
-  emptyText: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[600],
-    textAlign: 'center',
-  },
-  emptySubtext: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-    textAlign: 'center',
-    marginTop: SPACING.xs,
-  },
-  usersList: {
-    gap: SPACING.sm,
-  },
-  userCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: SPACING.sm,
-    backgroundColor: COLORS.neutral[800],
-    borderRadius: BORDER_RADIUS.md,
-  },
-  userInfo: {
-    flex: 1,
-    marginLeft: SPACING.sm,
-  },
-  userName: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[600],
-  },
-  userHandle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-  },
-  userRole: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.primary[600],
-    marginTop: 2,
-  },
-  lastSeen: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[400],
-    marginTop: 2,
-  },
-  userActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: COLORS.neutral[400],
-  },
-  onlineStatusDot: {
-    backgroundColor: COLORS.success,
-  },
-  activityCard: {
-    padding: SPACING.sm,
-    backgroundColor: COLORS.neutral[800],
-    borderRadius: BORDER_RADIUS.md,
-  },
-  activityText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    marginBottom: SPACING.xs,
-  },
-  activityTime: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-  },
-  // Custom Modal Styles for Web
-  modalOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1000,
-  },
-  roleAccessModal: {
-    backgroundColor: COLORS.neutral[900],
-    borderRadius: BORDER_RADIUS.lg,
-    padding: SPACING.xl,
-    margin: SPACING.lg,
-    maxWidth: 400,
-    width: '90%',
-    alignItems: 'center',
-    ...SHADOWS.lg,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[800],
-  },
-  modalTitle: {
-    fontSize: FONT_SIZES.xl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
-    marginTop: SPACING.md,
     marginBottom: SPACING.sm,
   },
-  modalMessage: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-    textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: SPACING.xl,
-  },
-  modalActions: {
+  postUser: {
     flexDirection: 'row',
-    gap: SPACING.md,
-    width: '100%',
-  },
-  modalButton: {
-    flex: 1,
-    paddingVertical: SPACING.md,
-    borderRadius: BORDER_RADIUS.md,
     alignItems: 'center',
   },
-  cancelButton: {
-    backgroundColor: COLORS.neutral[800],
+  postUserInfo: {
+    marginLeft: SPACING.sm,
   },
-  confirmButton: {
-    backgroundColor: COLORS.primary[500],
-  },
-  cancelButtonText: {
+  postUserName: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
   },
-  confirmButtonText: {
+  postUserHandle: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+  },
+  postTime: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+  },
+  postContent: {
     fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.white,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[700],
+    marginBottom: SPACING.md,
+    lineHeight: 22,
+  },
+  postImage: {
+    width: '100%',
+    height: 300,
+    borderRadius: BORDER_RADIUS.md,
+    marginBottom: SPACING.md,
+  },
+  postActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: SPACING.sm,
+  },
+  postAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  postActionText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    marginLeft: SPACING.xs,
   },
 });

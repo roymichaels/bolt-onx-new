@@ -39,14 +39,12 @@ export default function Avatar({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.neutral[800],
+    backgroundColor: COLORS.neutral[200],
     borderRadius: BORDER_RADIUS.full,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     position: 'relative',
-    borderWidth: 1,
-    borderColor: COLORS.neutral[700],
   },
   image: {
     width: '100%',
@@ -56,7 +54,7 @@ const styles = StyleSheet.create({
   initials: {
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[400],
+    color: COLORS.neutral[600],
   },
   // Sizes
   sm: {
@@ -97,12 +95,12 @@ const styles = StyleSheet.create({
     height: 12,
     borderRadius: BORDER_RADIUS.full,
     borderWidth: 2,
-    borderColor: COLORS.neutral[900],
+    borderColor: COLORS.neutral[50],
   },
   online: {
     backgroundColor: COLORS.success,
   },
   offline: {
-    backgroundColor: COLORS.neutral[600],
+    backgroundColor: COLORS.neutral[400],
   },
 });

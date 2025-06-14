@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, ImageBackground } from 'react-native';
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Link, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Input from '@/components/ui/Input';
@@ -77,98 +77,89 @@ export default function SignupScreen() {
   };
 
   return (
-    <ImageBackground 
-      source={{ uri: 'https://images.pexels.com/photos/1631677/pexels-photo-1631677.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }}
-      style={styles.backgroundImage}
-    >
-      <SafeAreaView style={styles.container}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.keyboardView}
-        >
-          <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-            <View style={styles.header}>
-              <Text style={styles.logo}>UNDERGROUND</Text>
-              <Text style={styles.subtitle}>Join the community</Text>
-            </View>
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardView}
+      >
+        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          <View style={styles.header}>
+            <Text style={styles.logo}>UNDERGROUND</Text>
+            <Text style={styles.subtitle}>Join the community</Text>
+          </View>
 
-            <View style={styles.form}>
-              <Text style={styles.title}>Create account</Text>
-              <Text style={styles.description}>Sign up to connect with the community</Text>
+          <View style={styles.form}>
+            <Text style={styles.title}>Create account</Text>
+            <Text style={styles.description}>Sign up to connect with the community</Text>
 
-              {errors.general && (
-                <View style={styles.errorContainer}>
-                  <Text style={styles.errorText}>{errors.general}</Text>
-                </View>
-              )}
-
-              <Input
-                label="Full Name"
-                value={formData.fullName}
-                onChangeText={(value) => updateFormData('fullName', value)}
-                placeholder="Enter your full name"
-                error={errors.fullName}
-              />
-
-              <Input
-                label="Username"
-                value={formData.username}
-                onChangeText={(value) => updateFormData('username', value)}
-                placeholder="Choose a username"
-                autoCapitalize="none"
-                error={errors.username}
-              />
-
-              <Input
-                label="Password"
-                value={formData.password}
-                onChangeText={(value) => updateFormData('password', value)}
-                placeholder="Create a password"
-                secureTextEntry
-                error={errors.password}
-              />
-
-              <Input
-                label="Confirm Password"
-                value={formData.confirmPassword}
-                onChangeText={(value) => updateFormData('confirmPassword', value)}
-                placeholder="Confirm your password"
-                secureTextEntry
-                error={errors.confirmPassword}
-              />
-
-              <Button
-                title="Create Account"
-                onPress={handleSignup}
-                loading={loading}
-                style={styles.signupButton}
-              />
-
-              <View style={styles.footer}>
-                <Text style={styles.footerText}>Already have an account? </Text>
-                <Link href="/(auth)/login" style={styles.link}>
-                  <Text style={styles.linkText}>Sign in</Text>
-                </Link>
+            {errors.general && (
+              <View style={styles.errorContainer}>
+                <Text style={styles.errorText}>{errors.general}</Text>
               </View>
+            )}
+
+            <Input
+              label="Full Name"
+              value={formData.fullName}
+              onChangeText={(value) => updateFormData('fullName', value)}
+              placeholder="Enter your full name"
+              error={errors.fullName}
+            />
+
+            <Input
+              label="Username"
+              value={formData.username}
+              onChangeText={(value) => updateFormData('username', value)}
+              placeholder="Choose a username"
+              autoCapitalize="none"
+              error={errors.username}
+            />
+
+            <Input
+              label="Password"
+              value={formData.password}
+              onChangeText={(value) => updateFormData('password', value)}
+              placeholder="Create a password"
+              secureTextEntry
+              error={errors.password}
+            />
+
+            <Input
+              label="Confirm Password"
+              value={formData.confirmPassword}
+              onChangeText={(value) => updateFormData('confirmPassword', value)}
+              placeholder="Confirm your password"
+              secureTextEntry
+              error={errors.confirmPassword}
+            />
+
+            <Button
+              title="Create Account"
+              onPress={handleSignup}
+              loading={loading}
+              style={styles.signupButton}
+            />
+
+            <View style={styles.footer}>
+              <Text style={styles.footerText}>Already have an account? </Text>
+              <Link href="/(auth)/login" style={styles.link}>
+                <Text style={styles.linkText}>Sign in</Text>
+              </Link>
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    </ImageBackground>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  backgroundImage: {
-    flex: 1,
-    resizeMode: 'cover',
+    backgroundColor: COLORS.neutral[50],
   },
   keyboardView: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
   },
   scrollContent: {
     flexGrow: 1,
@@ -180,7 +171,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.xl,
   },
   logo: {
-    fontSize: 48,
+    fontSize: 36,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
     color: COLORS.primary[500],
@@ -193,28 +184,28 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   form: {
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[100],
     padding: SPACING.lg,
     borderRadius: 16,
     shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.2,
     shadowRadius: 12,
     elevation: 5,
     borderWidth: 1,
-    borderColor: COLORS.neutral[800],
+    borderColor: COLORS.neutral[200],
   },
   title: {
     fontSize: FONT_SIZES.xxl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
     marginBottom: SPACING.xs,
   },
   description: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.lg,
   },
   errorContainer: {
@@ -231,6 +222,7 @@ const styles = StyleSheet.create({
   },
   signupButton: {
     marginTop: SPACING.md,
+    backgroundColor: COLORS.primary[500],
   },
   footer: {
     flexDirection: 'row',

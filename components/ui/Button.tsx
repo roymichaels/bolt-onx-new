@@ -59,7 +59,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: BORDER_RADIUS.md,
-    ...SHADOWS.sm,
   },
   // Variants
   primary: {

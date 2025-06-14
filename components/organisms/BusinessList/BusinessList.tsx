@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, FlatList } from 'react-native';
-import { Cannabis } from 'lucide-react-native';
+import { Building, Cannabis } from 'lucide-react-native';
 import BusinessCard from '@/components/organisms/BusinessCard/BusinessCard';
 import { Business } from '@/types/business';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
@@ -44,7 +44,7 @@ export default function BusinessList({
       onRefresh={() => {}}
       ListEmptyComponent={
         <View style={styles.emptyContainer}>
-          <Cannabis size={48} color={COLORS.neutral[600]} />
+          <Cannabis size={48} color={COLORS.primary[500]} />
           <Text style={styles.emptyTitle}>{emptyTitle}</Text>
           <Text style={styles.emptyDescription}>{emptyDescription}</Text>
         </View>
@@ -62,17 +62,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: SPACING.xl,
-    backgroundColor: COLORS.neutral[900],
-    margin: SPACING.md,
-    borderRadius: SPACING.md,
+    backgroundColor: COLORS.neutral[100],
+    borderRadius: BORDER_RADIUS.lg,
+    marginTop: SPACING.lg,
     borderWidth: 1,
-    borderColor: COLORS.neutral[800],
+    borderColor: COLORS.neutral[200],
   },
   emptyTitle: {
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
     marginTop: SPACING.md,
     marginBottom: SPACING.xs,
   },

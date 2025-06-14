@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, ImageBackground } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Cannabis, Plus, Search, X } from 'lucide-react-native';
+import { Building, Plus, Search, X, Cannabis, Pill } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useBusinesses, useUserBusinesses } from '@/hooks/useBusiness';
@@ -23,6 +23,14 @@ export default function BusinessesScreen() {
   const [followingBusinessIds, setFollowingBusinessIds] = useState<string[]>([]);
   const [userRole, setUserRole] = useState<string>('user');
   const [canCreateBusiness, setCanCreateBusiness] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+
+  const categories = [
+    { id: 'cannabis', name: 'Cannabis', icon: Cannabis },
+    { id: 'psychedelics', name: 'Psychedelics', icon: Pill },
+    { id: 'accessories', name: 'Accessories', icon: Building },
+    { id: 'wellness', name: 'Wellness', icon: Building },
+  ];
 
   useEffect(() => {
     checkAuthAndLoadData();
@@ -41,8 +49,7 @@ export default function BusinessesScreen() {
       userRole === 'superadmin' || 
       userRole === 'internal_admin' ||
       userRole.includes('vendor') ||
-      userRole.includes('admin') ||
-      true // For demo purposes, allow all users to create businesses
+      userRole.includes('admin')
     );
   }, [userRole]);
 
@@ -102,161 +109,185 @@ export default function BusinessesScreen() {
 
   const filteredBusinesses = searchQuery.trim() 
     ? searchBusinesses(searchQuery)
-    : businesses;
+    : selectedCategory 
+      ? businesses.filter(business => business.category.toLowerCase() === selectedCategory.toLowerCase())
+      : businesses;
+
+  const renderCategoryItem = ({ item }: { item: typeof categories[0] }) => (
+    <TouchableOpacity 
+      style={[
+        styles.categoryItem, 
+        selectedCategory === item.id && styles.categoryItemSelected
+      ]}
+      onPress={() => setSelectedCategory(selectedCategory === item.id ? null : item.id)}
+    >
+      <item.icon size={20} color={selectedCategory === item.id ? COLORS.white : COLORS.primary[500]} />
+      <Text style={[
+        styles.categoryName,
+        selectedCategory === item.id && styles.categoryNameSelected
+      ]}>
+        {item.name}
+      </Text>
+    </TouchableOpacity>
+  );
 
   return (
-    <ImageBackground 
-      source={{ uri: 'https://images.pexels.com/photos/7667731/pexels-photo-7667731.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }}
-      style={styles.backgroundImage}
-    >
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Vendors</Text>
-            <Text style={styles.headerSubtitle}>
-              {showSearch ? 'Search for vendors' : 'Discover and connect with trusted vendors'}
-            </Text>
-          </View>
-          <View style={styles.headerActions}>
-            {canCreateBusiness && (
-              <TouchableOpacity 
-                style={styles.actionButton} 
-                onPress={() => setShowCreateModal(true)} 
-                activeOpacity={0.7}
-              >
-                <Plus size={24} color={COLORS.primary[500]} />
-              </TouchableOpacity>
-            )}
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.headerContent}>
+          <Text style={styles.headerTitle}>Vendors</Text>
+          <Text style={styles.headerSubtitle}>
+            {showSearch ? 'Search for vendors' : 'Discover and connect with vendors'}
+          </Text>
+        </View>
+        <View style={styles.headerActions}>
+          {canCreateBusiness && (
             <TouchableOpacity 
               style={styles.actionButton} 
-              onPress={toggleSearch} 
+              onPress={() => setShowCreateModal(true)} 
               activeOpacity={0.7}
             >
-              {showSearch ? (
-                <X size={24} color={COLORS.neutral[600]} />
-              ) : (
-                <Search size={24} color={COLORS.neutral[600]} />
-              )}
+              <Plus size={24} color={COLORS.primary[500]} />
             </TouchableOpacity>
-          </View>
-        </View>
-        
-        {showSearch && (
-          <View style={styles.searchContainer}>
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search vendors..."
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              placeholderTextColor={COLORS.neutral[400]}
-              autoFocus
-            />
-          </View>
-        )}
-
-        {/* My Businesses Section */}
-        {userBusinesses.length > 0 && !showSearch && (
-          <View style={styles.myBusinessesSection}>
-            <Text style={styles.sectionTitle}>My Vendors</Text>
-            <View style={styles.myBusinessesList}>
-              {userBusinesses.map((business) => (
-                <TouchableOpacity 
-                  key={business.id} 
-                  style={styles.myBusinessCard}
-                  onPress={() => handleBusinessPress(business)}
-                >
-                  <View style={styles.myBusinessLogo}>
-                    {business.logo ? (
-                      <View style={styles.logoImage} />
-                    ) : (
-                      <Cannabis size={20} color={COLORS.primary[500]} />
-                    )}
-                  </View>
-                  <Text style={styles.myBusinessName} numberOfLines={1}>
-                    {business.name}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-              {canCreateBusiness && (
-                <TouchableOpacity 
-                  style={styles.addBusinessCard}
-                  onPress={() => setShowCreateModal(true)}
-                >
-                  <View style={styles.addBusinessIcon}>
-                    <Plus size={20} color={COLORS.primary[500]} />
-                  </View>
-                  <Text style={styles.addBusinessText}>Add New</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          </View>
-        )}
-
-        {/* Create Business CTA for users with vendor role */}
-        {userBusinesses.length === 0 && canCreateBusiness && !showSearch && (
-          <View style={styles.createBusinessCTA}>
-            <Cannabis size={48} color={COLORS.primary[500]} />
-            <Text style={styles.createBusinessTitle}>Create Your Vendor Profile</Text>
-            <Text style={styles.createBusinessDescription}>
-              Set up your vendor profile and start connecting with the community.
-            </Text>
-            <Button
-              title="Create Vendor Profile"
-              onPress={() => setShowCreateModal(true)}
-              variant="primary"
-              style={styles.createBusinessButton}
-            />
-          </View>
-        )}
-
-        {/* All Businesses */}
-        <View style={styles.allBusinessesSection}>
-          {!showSearch && (
-            <Text style={styles.sectionTitle}>
-              {searchQuery ? 'Search Results' : 'Discover Vendors'}
-            </Text>
           )}
-          <BusinessList
-            businesses={filteredBusinesses}
-            loading={loading}
-            onBusinessPress={handleBusinessPress}
-            onFollowPress={handleFollowPress}
-            followingBusinessIds={followingBusinessIds}
-            emptyTitle={searchQuery ? 'No results found' : 'No vendors yet'}
-            emptyDescription={
-              searchQuery 
-                ? 'Try a different search term' 
-                : 'Check back later for new vendors to discover!'
-            }
+          <TouchableOpacity 
+            style={styles.actionButton} 
+            onPress={toggleSearch} 
+            activeOpacity={0.7}
+          >
+            {showSearch ? (
+              <X size={24} color={COLORS.neutral[600]} />
+            ) : (
+              <Search size={24} color={COLORS.neutral[600]} />
+            )}
+          </TouchableOpacity>
+        </View>
+      </View>
+      
+      {showSearch && (
+        <View style={styles.searchContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search vendors..."
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholderTextColor={COLORS.neutral[400]}
+            autoFocus
           />
         </View>
+      )}
 
-        {/* Create Business Modal */}
-        <CreateBusinessModal
-          visible={showCreateModal}
-          onClose={() => setShowCreateModal(false)}
-          onCreateBusiness={handleCreateBusiness}
+      {!showSearch && (
+        <View style={styles.categoriesContainer}>
+          <FlatList
+            data={categories}
+            renderItem={renderCategoryItem}
+            keyExtractor={(item) => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoriesList}
+          />
+        </View>
+      )}
+
+      {/* My Businesses Section */}
+      {userBusinesses.length > 0 && !showSearch && (
+        <View style={styles.myBusinessesSection}>
+          <Text style={styles.sectionTitle}>My Vendors</Text>
+          <View style={styles.myBusinessesList}>
+            {userBusinesses.map((business) => (
+              <TouchableOpacity 
+                key={business.id} 
+                style={styles.myBusinessCard}
+                onPress={() => handleBusinessPress(business)}
+              >
+                <View style={styles.myBusinessLogo}>
+                  {business.logo ? (
+                    <View style={styles.logoImage} />
+                  ) : (
+                    <Building size={20} color={COLORS.primary[500]} />
+                  )}
+                </View>
+                <Text style={styles.myBusinessName} numberOfLines={1}>
+                  {business.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+            {canCreateBusiness && (
+              <TouchableOpacity 
+                style={styles.addBusinessCard}
+                onPress={() => setShowCreateModal(true)}
+              >
+                <View style={styles.addBusinessIcon}>
+                  <Plus size={20} color={COLORS.primary[500]} />
+                </View>
+                <Text style={styles.addBusinessText}>Add New</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+      )}
+
+      {/* Create Business CTA for users with vendor role */}
+      {userBusinesses.length === 0 && canCreateBusiness && !showSearch && (
+        <View style={styles.createBusinessCTA}>
+          <Building size={48} color={COLORS.primary[500]} />
+          <Text style={styles.createBusinessTitle}>Create Your Vendor Profile</Text>
+          <Text style={styles.createBusinessDescription}>
+            Set up your vendor profile and start connecting with customers.
+          </Text>
+          <Button
+            title="Create Vendor Profile"
+            onPress={() => setShowCreateModal(true)}
+            variant="primary"
+            style={styles.createBusinessButton}
+          />
+        </View>
+      )}
+
+      {/* All Businesses */}
+      <View style={styles.allBusinessesSection}>
+        {!showSearch && !selectedCategory && (
+          <Text style={styles.sectionTitle}>
+            {searchQuery ? 'Search Results' : 'Discover Vendors'}
+          </Text>
+        )}
+        <BusinessList
+          businesses={filteredBusinesses}
+          loading={loading}
+          onBusinessPress={handleBusinessPress}
+          onFollowPress={handleFollowPress}
+          followingBusinessIds={followingBusinessIds}
+          emptyTitle={searchQuery ? 'No results found' : 'No vendors yet'}
+          emptyDescription={
+            searchQuery 
+              ? 'Try a different search term' 
+              : 'Check back later for new vendors to discover!'
+          }
         />
-      </SafeAreaView>
-    </ImageBackground>
+      </View>
+
+      {/* Create Business Modal */}
+      <CreateBusinessModal
+        visible={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onCreateBusiness={handleCreateBusiness}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-  },
-  backgroundImage: {
-    flex: 1,
-    resizeMode: 'cover',
+    backgroundColor: COLORS.neutral[50],
   },
   header: {
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[800],
+    borderBottomColor: COLORS.neutral[200],
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -268,12 +299,12 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xxl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
   },
   headerSubtitle: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[600],
     marginTop: 2,
   },
   headerActions: {
@@ -285,20 +316,51 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.xs,
   },
   searchContainer: {
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[800],
+    borderBottomColor: COLORS.neutral[200],
   },
   searchInput: {
-    backgroundColor: COLORS.neutral[800],
+    backgroundColor: COLORS.neutral[200],
     borderRadius: BORDER_RADIUS.lg,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[400],
+    color: COLORS.neutral[700],
+  },
+  categoriesContainer: {
+    backgroundColor: COLORS.neutral[100],
+    paddingVertical: SPACING.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+  },
+  categoriesList: {
+    paddingHorizontal: SPACING.lg,
+  },
+  categoryItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.neutral[200],
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: BORDER_RADIUS.full,
+    marginRight: SPACING.sm,
+  },
+  categoryItemSelected: {
+    backgroundColor: COLORS.primary[500],
+  },
+  categoryName: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[700],
+    marginLeft: SPACING.xs,
+  },
+  categoryNameSelected: {
+    color: COLORS.white,
   },
   myBusinessesSection: {
     paddingHorizontal: SPACING.lg,
@@ -308,7 +370,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
     marginBottom: SPACING.sm,
   },
   myBusinessesList: {
@@ -326,24 +388,22 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[200],
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: SPACING.xs,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[800],
   },
   logoImage: {
     width: 60,
     height: 60,
     borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: COLORS.primary[900],
+    backgroundColor: COLORS.primary[100],
   },
   myBusinessName: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
     textAlign: 'center',
   },
   addBusinessCard: {
@@ -356,9 +416,9 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[200],
     borderWidth: 2,
-    borderColor: COLORS.primary[900],
+    borderColor: COLORS.primary[500],
     borderStyle: 'dashed',
     justifyContent: 'center',
     alignItems: 'center',
@@ -372,31 +432,32 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   createBusinessCTA: {
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[100],
     margin: SPACING.lg,
     padding: SPACING.lg,
     borderRadius: BORDER_RADIUS.lg,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: COLORS.neutral[800],
+    borderColor: COLORS.neutral[200],
   },
   createBusinessTitle: {
     fontSize: FONT_SIZES.xl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
     marginTop: SPACING.md,
     marginBottom: SPACING.xs,
   },
   createBusinessDescription: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[600],
     textAlign: 'center',
     marginBottom: SPACING.lg,
   },
   createBusinessButton: {
     minWidth: 200,
+    backgroundColor: COLORS.primary[500],
   },
   allBusinessesSection: {
     flex: 1,
