@@ -78,36 +78,6 @@ export default function PostCard({
                 <MoreVertical size={16} color={COLORS.neutral[300]} />
               </TouchableOpacity>
             )}
-            
-            {showOptions && (
-              <View style={styles.postOptionsMenu}>
-                {onEdit && (
-                  <TouchableOpacity 
-                    style={styles.postOptionsItem}
-                    onPress={() => {
-                      setShowOptions(false);
-                      onEdit(post);
-                    }}
-                  >
-                    <Edit2 size={16} color={COLORS.primary[500]} />
-                    <Text style={styles.postOptionsText}>Edit</Text>
-                  </TouchableOpacity>
-                )}
-                
-                {onDelete && (
-                  <TouchableOpacity 
-                    style={styles.postOptionsItem}
-                    onPress={() => {
-                      setShowOptions(false);
-                      onDelete(post.id);
-                    }}
-                  >
-                    <Trash2 size={16} color={COLORS.error} />
-                    <Text style={[styles.postOptionsText, { color: COLORS.error }]}>Delete</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            )}
           </View>
         </View>
         
@@ -181,6 +151,39 @@ export default function PostCard({
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Options Menu - Moved outside the post card to ensure it appears on top */}
+      {showOptions && (
+        <View style={styles.postOptionsMenuOverlay}>
+          <View style={styles.postOptionsMenu}>
+            {onEdit && (
+              <TouchableOpacity 
+                style={styles.postOptionsItem}
+                onPress={() => {
+                  setShowOptions(false);
+                  onEdit(post);
+                }}
+              >
+                <Edit2 size={16} color={COLORS.primary[500]} />
+                <Text style={styles.postOptionsText}>Edit</Text>
+              </TouchableOpacity>
+            )}
+            
+            {onDelete && (
+              <TouchableOpacity 
+                style={styles.postOptionsItem}
+                onPress={() => {
+                  setShowOptions(false);
+                  onDelete(post.id);
+                }}
+              >
+                <Trash2 size={16} color={COLORS.error} />
+                <Text style={[styles.postOptionsText, { color: COLORS.error }]}>Delete</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -190,6 +193,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     marginBottom: SPACING.md,
+    position: 'relative',
   },
   postCard: {
     backgroundColor: COLORS.neutral[100],
@@ -246,17 +250,27 @@ const styles = StyleSheet.create({
     padding: SPACING.xs,
     zIndex: 1,
   },
+  postOptionsMenuOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 9999, // Extremely high z-index to ensure it's above everything
+    pointerEvents: 'box-none', // Allow touches to pass through except for the menu
+  },
   postOptionsMenu: {
     position: 'absolute',
-    top: 24,
-    right: 0,
+    top: SPACING.xl,
+    right: '5%',
     backgroundColor: COLORS.white,
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
     width: 120,
-    zIndex: 1000,
+    zIndex: 10000, // Even higher z-index
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
+    ...SHADOWS.md, // Add shadow for better visibility
   },
   postOptionsItem: {
     flexDirection: 'row',
@@ -317,6 +331,7 @@ const styles = StyleSheet.create({
   },
   postActions: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     borderTopWidth: 1,
@@ -325,7 +340,6 @@ const styles = StyleSheet.create({
   postAction: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginRight: SPACING.lg,
   },
   postActionText: {
     fontSize: FONT_SIZES.sm,
