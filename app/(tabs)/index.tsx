@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import * as React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Alert, Platform, Image, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark } from 'lucide-react-native';
@@ -18,27 +18,27 @@ import { Business } from '@/types/business';
 import { Post } from '@/services/posts/PostsService';
 
 export default function HomeScreen() {
-  const isMounted = useRef(true);
+  const isMounted = React.useRef(true);
   const { currentUser, onlineUsers, allUsers, searchUsers, addUser } = useGlobalState();
   const { userBusinesses, createBusiness } = useUserBusinesses();
   const { posts, loading: postsLoading, likePost, bookmarkPost, refresh: refreshPosts } = usePosts();
   
-  const [searchQuery, setSearchQuery] = useState('');
-  const [showSearch, setShowSearch] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [authChecked, setAuthChecked] = useState(false);
-  const [userRole, setUserRole] = useState<string>('user');
-  const [showRoleAccessModal, setShowRoleAccessModal] = useState(false);
-  const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
-  const [showCreatePostModal, setShowCreatePostModal] = useState(false);
-  const [canCreateBusiness, setCanCreateBusiness] = useState(false);
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const [showSearch, setShowSearch] = React.useState(false);
+  const [showSettings, setShowSettings] = React.useState(false);
+  const [loading, setLoading] = React.useState(true);
+  const [authChecked, setAuthChecked] = React.useState(false);
+  const [userRole, setUserRole] = React.useState<string>('user');
+  const [showRoleAccessModal, setShowRoleAccessModal] = React.useState(false);
+  const [showCreateBusinessModal, setShowCreateBusinessModal] = React.useState(false);
+  const [showCreatePostModal, setShowCreatePostModal] = React.useState(false);
+  const [canCreateBusiness, setCanCreateBusiness] = React.useState(false);
   
   // Use refs to prevent infinite loops
-  const roleListenerRef = useRef<any>(null);
-  const lastRoleRef = useRef<string>('user');
+  const roleListenerRef = React.useRef<any>(null);
+  const lastRoleRef = React.useRef<string>('user');
 
-  useEffect(() => {
+  React.useEffect(() => {
     checkAuthAndLoadData();
     
     // Cleanup on unmount
@@ -51,14 +51,14 @@ export default function HomeScreen() {
     };
   }, []);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (currentUser && authChecked && isMounted.current) {
       loadUsers();
       loadUserRole();
     }
   }, [currentUser, authChecked]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     // Check if user can create a business based on role
     if (isMounted.current) {
       setCanCreateBusiness(

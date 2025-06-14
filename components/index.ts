@@ -9,7 +9,6 @@ export { default as UserInfo } from './molecules/UserInfo/UserInfo';
 export { default as StatusBadge } from './molecules/StatusBadge/StatusBadge';
 export { default as StatCard } from './molecules/StatCard/StatCard';
 export { default as MessageBubble } from './molecules/MessageBubble/MessageBubble';
-export { default as OfflineIndicator } from './molecules/OfflineIndicator/OfflineIndicator';
 
 // Organisms
 export { default as UserCard } from './organisms/UserCard/UserCard';
