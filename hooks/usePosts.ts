@@ -192,25 +192,9 @@ export function usePosts() {
     if (!currentUser || !content.trim()) return false;
     
     try {
-      const timestamp = new Date().toISOString();
-      
-      const updatedPost = {
+      return await PostsService.updatePost(postId, {
         content: content.trim(),
         image: image || null, // Ensure null instead of undefined
-        updatedAt: timestamp
-      };
-      
-      return new Promise((resolve) => {
-        gun.get('onx_posts').get(postId).put(updatedPost, (ack) => {
-          if (ack.err) {
-            console.error('Error updating post:', ack.err);
-            resolve(false);
-            return;
-          }
-          
-          console.log('Post updated successfully');
-          resolve(true);
-        });
       });
     } catch (error) {
       console.error('Error updating post:', error);
@@ -237,13 +221,9 @@ export function usePosts() {
       }
       
       // Delete post from Gun.js
-      gun.get('onx_posts').get(postId).put(null, (ack) => {
-        if (ack.err) {
-          console.error('Error deleting post:', ack.err);
-          Alert.alert('Error', 'Failed to delete post. Please try again.');
-          return;
-        }
-        
+      const success = await PostsService.deletePost(postId);
+      
+      if (success) {
         console.log('Post deleted successfully');
         
         // Update user's post count
@@ -258,9 +238,11 @@ export function usePosts() {
         if (isMounted.current) {
           setPosts(prev => prev.filter(p => p.id !== postId));
         }
-      });
-      
-      return true;
+        
+        return true;
+      } else {
+        throw new Error('Failed to delete post');
+      }
     } catch (error) {
       console.error('Error deleting post:', error);
       return false;

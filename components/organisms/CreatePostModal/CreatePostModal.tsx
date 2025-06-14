@@ -25,12 +25,11 @@ import {
   Lock,
   Users
 } from 'lucide-react-native';
-import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
-import { generateId } from '@/utils/helpers';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { uploadImageToPinata, compressImage } from '@/services/pinata';
 import Avatar from '@/components/ui/Avatar';
+import { PostsService } from '@/services/posts/PostsService';
 
 interface Post {
   id: string;
@@ -94,36 +93,17 @@ export default function CreatePostModal({
     setIsSubmitting(true);
     
     try {
-      const timestamp = new Date().toISOString();
-      
-      // Extract hashtags and mentions
-      const hashtagRegex = /#(\w+)/g;
-      const mentionRegex = /@(\w+)/g;
-      
-      const hashtags = Array.from(postText.matchAll(hashtagRegex), m => m[1]);
-      const mentions = Array.from(postText.matchAll(mentionRegex), m => m[1]);
-      
       if (editMode && postToEdit) {
         // Update existing post
         console.log('Updating post:', postToEdit.id);
         
-        const updatedPost = {
+        const success = await PostsService.updatePost(postToEdit.id, {
           content: postText.trim(),
           image: imageUrl || null,
-          updatedAt: timestamp,
-          hashtags,
-          mentions,
           visibility: privacy,
-        };
+        });
         
-        // Update in Gun.js
-        gun.get('onx_posts').get(postToEdit.id).put(updatedPost, (ack) => {
-          if (ack.err) {
-            console.error('Error updating post:', ack.err);
-            Alert.alert('Error', 'Failed to update post. Please try again.');
-            return;
-          }
-          
+        if (success) {
           console.log('Post updated successfully');
           
           // Clear form and close modal
@@ -134,69 +114,25 @@ export default function CreatePostModal({
             onClose();
             onPostCreated?.();
           }
-        });
+        } else {
+          throw new Error('Failed to update post');
+        }
       } else {
         // Create new post
-        const postId = generateId();
-        console.log('Creating new post:', postId);
+        console.log('Creating new post');
         
-        const post = {
-          id: postId,
+        const post = await PostsService.createPost({
           userId: currentUser.username,
           username: currentUser.username,
           fullName: currentUser.fullName,
           avatar: currentUser.avatar || null,
           content: postText.trim(),
           image: imageUrl || null,
-          timestamp,
-          likes: 0,
-          comments: 0,
-          shares: 0,
-          hashtags,
-          mentions,
           visibility: privacy,
-        };
+        });
         
-        // Store in Gun.js
-        gun.get('onx_posts').get(postId).put(post, (ack) => {
-          if (ack.err) {
-            console.error('Error creating post:', ack.err);
-            Alert.alert('Error', 'Failed to create post. Please try again.');
-            return;
-          }
-          
+        if (post) {
           console.log('Post created successfully');
-          
-          // Update user's post count
-          gun.get('onx_users').get(currentUser.username).once((userData) => {
-            if (userData) {
-              const currentCount = userData.postsCount || 0;
-              gun.get('onx_users').get(currentUser.username).get('postsCount').put(currentCount + 1);
-            }
-          });
-          
-          // Process mentions (notify mentioned users)
-          if (mentions.length > 0) {
-            mentions.forEach(username => {
-              const notificationId = generateId();
-              const notification = {
-                id: notificationId,
-                type: 'mention',
-                title: `${currentUser.fullName} mentioned you in a post`,
-                content: postText.length > 100 ? postText.substring(0, 97) + '...' : postText,
-                fromUser: {
-                  username: currentUser.username,
-                  fullName: currentUser.fullName,
-                  avatar: currentUser.avatar || null,
-                },
-                isRead: false,
-                createdAt: timestamp,
-                postId,
-              };
-              
-              gun.get('onx_notifications').get(username).get(notificationId).put(notification);
-            });
-          }
           
           // Clear form and close modal
           if (isMounted.current) {
@@ -206,13 +142,15 @@ export default function CreatePostModal({
             onClose();
             onPostCreated?.();
           }
-        });
+        } else {
+          throw new Error('Failed to create post');
+        }
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error(editMode ? 'Error updating post:' : 'Error creating post:', error);
       if (isMounted.current) {
         setIsSubmitting(false);
-        Alert.alert('Error', editMode ? 'Failed to update post. Please try again.' : 'Failed to create post. Please try again.');
+        Alert.alert('Error', error.message || (editMode ? 'Failed to update post. Please try again.' : 'Failed to create post. Please try again.'));
       }
     }
   };
