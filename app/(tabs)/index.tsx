@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, Platform, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus } from 'lucide-react-native';
+import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Leaf, Plus, Cannabis } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
@@ -58,7 +58,8 @@ export default function HomeScreen() {
       userRole === 'superadmin' || 
       userRole === 'internal_admin' ||
       userRole.includes('vendor') ||
-      userRole.includes('admin')
+      userRole.includes('admin') ||
+      true // For demo purposes, allow all users to create businesses
     );
   }, [userRole]);
 
@@ -171,9 +172,9 @@ export default function HomeScreen() {
           avatar: userData.avatar,
           lastSeen: userData.lastSeen || new Date().toISOString(),
           isOnline: userData.isOnline || false,
-          bio: userData.bio || `Hello! I'm ${userData.fullName || username}. Nice to meet you!`,
-          interests: userData.interests || ['Technology', 'Design'],
-          location: userData.location || 'Earth',
+          bio: userData.bio || `Hello! I'm ${userData.fullName || username}. Part of the underground community.`,
+          interests: userData.interests || ['Cannabis', 'Wellness'],
+          location: userData.location || 'Somewhere discreet',
           joinedAt: userData.createdAt || new Date().toISOString(),
           role: userData.adminRole || 'user',
         };
@@ -263,9 +264,9 @@ export default function HomeScreen() {
   const handleCreateBusiness = async (businessData: Partial<Business>) => {
     try {
       await createBusiness(businessData);
-      Alert.alert('Success', 'Business created successfully!');
+      Alert.alert('Success', 'Vendor profile created successfully!');
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to create business');
+      Alert.alert('Error', error.message || 'Failed to create vendor profile');
     }
   };
 
@@ -300,7 +301,7 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <View style={styles.headerContent}>
-          <Text style={styles.headerTitle}>ONX</Text>
+          <Text style={styles.headerTitle}>UNDERGROUND</Text>
           <Text style={styles.headerSubtitle}>Welcome back, {currentUser?.fullName}</Text>
         </View>
         <View style={styles.headerActions}>
@@ -367,7 +368,7 @@ export default function HomeScreen() {
             {userBusinesses.length > 0 && (
               <View style={styles.myBusinessesSection}>
                 <View style={styles.sectionHeader}>
-                  <Text style={styles.sectionTitle}>My Businesses</Text>
+                  <Text style={styles.sectionTitle}>My Vendors</Text>
                   {canCreateBusiness && (
                     <TouchableOpacity 
                       style={styles.addButton}
@@ -393,7 +394,7 @@ export default function HomeScreen() {
                         {business.logo ? (
                           <View style={styles.logoImage} />
                         ) : (
-                          <Building size={24} color={COLORS.primary[500]} />
+                          <Cannabis size={24} color={COLORS.primary[500]} />
                         )}
                       </View>
                       <Text style={styles.businessName} numberOfLines={1}>
@@ -411,13 +412,13 @@ export default function HomeScreen() {
             {/* Business Creation CTA */}
             {canCreateBusiness && userBusinesses.length === 0 && (
               <View style={styles.businessCTA}>
-                <Building size={32} color={COLORS.primary[500]} />
-                <Text style={styles.businessCTATitle}>Create Your Business</Text>
+                <Cannabis size={32} color={COLORS.primary[500]} />
+                <Text style={styles.businessCTATitle}>Create Your Vendor Profile</Text>
                 <Text style={styles.businessCTADescription}>
-                  Set up your business profile and start connecting with customers
+                  Set up your vendor profile and connect with the community
                 </Text>
                 <Button
-                  title="Create Business"
+                  title="Create Vendor Profile"
                   onPress={() => setShowCreateBusinessModal(true)}
                   variant="primary"
                   size="md"
@@ -430,12 +431,12 @@ export default function HomeScreen() {
             <View style={styles.roleAccessSection}>
               <View style={styles.roleAccessCard}>
                 <Shield size={32} color={COLORS.primary[500]} />
-                <Text style={styles.roleAccessTitle}>Role Management System</Text>
+                <Text style={styles.roleAccessTitle}>Privacy Protection System</Text>
                 <Text style={styles.roleAccessDescription}>
-                  Create custom roles, assign permissions, and manage user access levels
+                  Create custom roles, assign permissions, and manage user access levels for enhanced privacy
                 </Text>
                 <Button
-                  title="Access Role Management"
+                  title="Access Privacy Settings"
                   onPress={showRoleAccessDialog}
                   variant="primary"
                   size="md"
@@ -452,7 +453,7 @@ export default function HomeScreen() {
                   <View style={styles.currentRoleContent}>
                     <Text style={styles.currentRoleTitle}>Current Role: {userRole.toUpperCase()}</Text>
                     <Text style={styles.currentRoleDescription}>
-                      You have elevated privileges on this platform
+                      You have elevated privileges in the community
                     </Text>
                   </View>
                 </View>
@@ -532,7 +533,7 @@ export default function HomeScreen() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Recent Activity</Text>
             <View style={styles.activityCard}>
-              <Text style={styles.activityText}>Welcome to ONX! Start chatting with people online.</Text>
+              <Text style={styles.activityText}>Welcome to UNDERGROUND! Start connecting with the community.</Text>
               <Text style={styles.activityTime}>Just now</Text>
             </View>
           </View>
@@ -544,9 +545,9 @@ export default function HomeScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.roleAccessModal}>
             <Shield size={48} color={COLORS.primary[500]} />
-            <Text style={styles.modalTitle}>Role Management System</Text>
+            <Text style={styles.modalTitle}>Privacy Protection System</Text>
             <Text style={styles.modalMessage}>
-              Access the comprehensive role management system to create custom roles, assign permissions, and manage user access levels across the platform.
+              Access the comprehensive privacy system to create custom roles, assign permissions, and manage user access levels across the platform.
             </Text>
             <View style={styles.modalActions}>
               <TouchableOpacity 
@@ -562,7 +563,7 @@ export default function HomeScreen() {
                   router.push('/(tabs)/admin');
                 }}
               >
-                <Text style={styles.confirmButtonText}>Open Admin Dashboard</Text>
+                <Text style={styles.confirmButtonText}>Open Privacy Dashboard</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -585,11 +586,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.neutral[50],
   },
   header: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    borderBottomColor: COLORS.neutral[800],
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -618,27 +619,27 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.xs,
   },
   searchContainer: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    borderBottomColor: COLORS.neutral[800],
   },
   searchInput: {
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.neutral[800],
     borderRadius: BORDER_RADIUS.lg,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[200],
   },
   settingsContainer: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    borderBottomColor: COLORS.neutral[800],
   },
   settingsItem: {
     flexDirection: 'row',
@@ -656,6 +657,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: COLORS.neutral[900],
   },
   loadingText: {
     fontSize: FONT_SIZES.md,
@@ -664,6 +666,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: SPACING.md,
+    backgroundColor: COLORS.neutral[50],
   },
   statsContainer: {
     flexDirection: 'row',
@@ -671,18 +674,20 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     padding: SPACING.md,
     borderRadius: BORDER_RADIUS.lg,
     alignItems: 'center',
     marginRight: SPACING.sm,
     ...SHADOWS.sm,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[800],
   },
   statNumber: {
     fontSize: FONT_SIZES.xl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     marginTop: SPACING.xs,
   },
   statLabel: {
@@ -726,16 +731,18 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: COLORS.neutral[900],
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: SPACING.xs,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[800],
   },
   logoImage: {
     width: 60,
     height: 60,
     borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: COLORS.primary[100],
+    backgroundColor: COLORS.primary[900],
   },
   businessName: {
     fontSize: FONT_SIZES.sm,
@@ -751,25 +758,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   businessCTA: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     padding: SPACING.lg,
     borderRadius: BORDER_RADIUS.lg,
     alignItems: 'center',
     marginBottom: SPACING.lg,
     ...SHADOWS.sm,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[800],
   },
   businessCTATitle: {
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     marginTop: SPACING.sm,
     marginBottom: SPACING.xs,
   },
   businessCTADescription: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[500],
     textAlign: 'center',
     marginBottom: SPACING.md,
   },
@@ -780,26 +789,26 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
   },
   roleAccessCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     padding: SPACING.lg,
     borderRadius: BORDER_RADIUS.lg,
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: COLORS.primary[200],
+    borderWidth: 1,
+    borderColor: COLORS.primary[900],
     ...SHADOWS.sm,
   },
   roleAccessTitle: {
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     marginTop: SPACING.sm,
     marginBottom: SPACING.xs,
   },
   roleAccessDescription: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[500],
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: SPACING.md,
@@ -836,11 +845,13 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[600],
   },
   section: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.md,
     ...SHADOWS.sm,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[800],
   },
   searchResultsCount: {
     fontSize: FONT_SIZES.sm,
@@ -872,7 +883,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: SPACING.sm,
-    backgroundColor: COLORS.neutral[50],
+    backgroundColor: COLORS.neutral[800],
     borderRadius: BORDER_RADIUS.md,
   },
   userInfo: {
@@ -883,7 +894,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
   },
   userHandle: {
     fontSize: FONT_SIZES.sm,
@@ -919,13 +930,13 @@ const styles = StyleSheet.create({
   },
   activityCard: {
     padding: SPACING.sm,
-    backgroundColor: COLORS.neutral[50],
+    backgroundColor: COLORS.neutral[800],
     borderRadius: BORDER_RADIUS.md,
   },
   activityText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.xs,
   },
   activityTime: {
@@ -940,13 +951,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 1000,
   },
   roleAccessModal: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.xl,
     margin: SPACING.lg,
@@ -954,19 +965,21 @@ const styles = StyleSheet.create({
     width: '90%',
     alignItems: 'center',
     ...SHADOWS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[800],
   },
   modalTitle: {
     fontSize: FONT_SIZES.xl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     marginTop: SPACING.md,
     marginBottom: SPACING.sm,
   },
   modalMessage: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[500],
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: SPACING.xl,
@@ -983,7 +996,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cancelButton: {
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.neutral[800],
   },
   confirmButton: {
     backgroundColor: COLORS.primary[500],
@@ -992,7 +1005,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
   },
   confirmButtonText: {
     fontSize: FONT_SIZES.md,

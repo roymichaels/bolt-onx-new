@@ -9,6 +9,7 @@ interface AvatarProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showOnlineStatus?: boolean;
   isOnline?: boolean;
+  style?: any;
 }
 
 export default function Avatar({
@@ -17,8 +18,9 @@ export default function Avatar({
   size = 'md',
   showOnlineStatus = false,
   isOnline = false,
+  style,
 }: AvatarProps) {
-  const containerStyle = [styles.container, styles[size]];
+  const containerStyle = [styles.container, styles[size], style];
   const initialsStyle = [styles.initials, styles[`${size}Text`]];
 
   return (
@@ -37,12 +39,14 @@ export default function Avatar({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.neutral[200],
+    backgroundColor: COLORS.neutral[800],
     borderRadius: BORDER_RADIUS.full,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     position: 'relative',
+    borderWidth: 1,
+    borderColor: COLORS.neutral[700],
   },
   image: {
     width: '100%',
@@ -52,7 +56,7 @@ const styles = StyleSheet.create({
   initials: {
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[400],
   },
   // Sizes
   sm: {
@@ -93,12 +97,12 @@ const styles = StyleSheet.create({
     height: 12,
     borderRadius: BORDER_RADIUS.full,
     borderWidth: 2,
-    borderColor: COLORS.white,
+    borderColor: COLORS.neutral[900],
   },
   online: {
     backgroundColor: COLORS.success,
   },
   offline: {
-    backgroundColor: COLORS.neutral[400],
+    backgroundColor: COLORS.neutral[600],
   },
 });

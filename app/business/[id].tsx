@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { 
   ArrowLeft, 
-  Building, 
+  Cannabis, 
   MapPin, 
   Globe, 
   Phone, 
@@ -91,7 +91,7 @@ export default function BusinessScreen() {
       case 'product':
         return <ShoppingBag size={16} color={COLORS.primary[500]} />;
       case 'service':
-        return <Building size={16} color={COLORS.primary[500]} />;
+        return <Cannabis size={16} color={COLORS.primary[500]} />;
       case 'event':
         return <Calendar size={16} color={COLORS.primary[500]} />;
       case 'promotion':
@@ -108,442 +108,451 @@ export default function BusinessScreen() {
           <TouchableOpacity style={styles.backButton} onPress={goBack}>
             <ArrowLeft size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Business</Text>
+          <Text style={styles.headerTitle}>Vendor</Text>
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Loading business...</Text>
+          <Text style={styles.loadingText}>Loading vendor...</Text>
         </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={goBack}>
-          <ArrowLeft size={24} color={COLORS.neutral[600]} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{business.name}</Text>
-        <TouchableOpacity style={styles.shareButton}>
-          <Share2 size={20} color={COLORS.neutral[600]} />
-        </TouchableOpacity>
-      </View>
+    <ImageBackground 
+      source={{ uri: 'https://images.pexels.com/photos/7667731/pexels-photo-7667731.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }}
+      style={styles.backgroundImage}
+    >
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backButton} onPress={goBack}>
+            <ArrowLeft size={24} color={COLORS.neutral[600]} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>{business.name}</Text>
+          <TouchableOpacity style={styles.shareButton}>
+            <Share2 size={20} color={COLORS.neutral[600]} />
+          </TouchableOpacity>
+        </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Banner and Logo */}
-        <View style={styles.bannerContainer}>
-          {business.banner ? (
-            <Image source={{ uri: business.banner }} style={styles.banner} />
-          ) : (
-            <View style={styles.placeholderBanner} />
-          )}
-          
-          <View style={styles.logoContainer}>
-            {business.logo ? (
-              <Image source={{ uri: business.logo }} style={styles.logo} />
+        <ScrollView showsVerticalScrollIndicator={false}>
+          {/* Banner and Logo */}
+          <View style={styles.bannerContainer}>
+            {business.banner ? (
+              <Image source={{ uri: business.banner }} style={styles.banner} />
             ) : (
-              <View style={styles.placeholderLogo}>
-                <Building size={32} color={COLORS.primary[500]} />
-              </View>
+              <View style={styles.placeholderBanner} />
             )}
-          </View>
-        </View>
-
-        {/* Business Info */}
-        <View style={styles.businessInfo}>
-          <Text style={styles.businessName}>{business.name}</Text>
-          
-          <View style={styles.categoryRow}>
-            <View style={styles.categoryBadge}>
-              <Text style={styles.categoryText}>{business.category}</Text>
-            </View>
-            {business.isVerified && (
-              <View style={styles.verifiedBadge}>
-                <Text style={styles.verifiedText}>Verified</Text>
-              </View>
-            )}
-          </View>
-
-          <Text style={styles.businessDescription}>{business.description}</Text>
-
-          {/* Stats */}
-          <View style={styles.statsContainer}>
-            <View style={styles.statItem}>
-              <Star size={20} color={COLORS.warning} />
-              <Text style={styles.statValue}>{business.averageRating.toFixed(1)}</Text>
-              <Text style={styles.statLabel}>Rating</Text>
-            </View>
-            <View style={styles.statItem}>
-              <MessageCircle size={20} color={COLORS.neutral[500]} />
-              <Text style={styles.statValue}>{business.reviewsCount}</Text>
-              <Text style={styles.statLabel}>Reviews</Text>
-            </View>
-            <View style={styles.statItem}>
-              <ShoppingBag size={20} color={COLORS.neutral[500]} />
-              <Text style={styles.statValue}>{business.productsCount}</Text>
-              <Text style={styles.statLabel}>Products</Text>
-            </View>
-            <View style={styles.statItem}>
-              <Plus size={20} color={COLORS.neutral[500]} />
-              <Text style={styles.statValue}>{formatNumber(business.followersCount)}</Text>
-              <Text style={styles.statLabel}>Followers</Text>
-            </View>
-          </View>
-
-          {/* Contact Info */}
-          {(business.address?.street || business.phone || business.email || business.website) && (
-            <View style={styles.contactInfo}>
-              {business.address?.street && (
-                <View style={styles.contactItem}>
-                  <MapPin size={16} color={COLORS.neutral[500]} />
-                  <Text style={styles.contactText}>
-                    {business.address.street}, {business.address.city}, {business.address.state} {business.address.zipCode}
-                  </Text>
-                </View>
-              )}
-              
-              {business.phone && (
-                <TouchableOpacity style={styles.contactItem}>
-                  <Phone size={16} color={COLORS.neutral[500]} />
-                  <Text style={styles.contactText}>{business.phone}</Text>
-                </TouchableOpacity>
-              )}
-              
-              {business.email && (
-                <TouchableOpacity style={styles.contactItem}>
-                  <Mail size={16} color={COLORS.neutral[500]} />
-                  <Text style={styles.contactText}>{business.email}</Text>
-                </TouchableOpacity>
-              )}
-              
-              {business.website && (
-                <TouchableOpacity style={styles.contactItem}>
-                  <Globe size={16} color={COLORS.neutral[500]} />
-                  <Text style={styles.contactText}>{business.website}</Text>
-                </TouchableOpacity>
-              )}
-            </View>
-          )}
-
-          {/* Business Hours */}
-          {business.operatingHours && (
-            <View style={styles.hoursContainer}>
-              <View style={styles.sectionHeader}>
-                <Clock size={16} color={COLORS.neutral[600]} />
-                <Text style={styles.sectionTitle}>Business Hours</Text>
-              </View>
-              
-              {Object.entries(business.operatingHours).map(([day, hours]) => (
-                <View key={day} style={styles.hourRow}>
-                  <Text style={styles.dayText}>{day.charAt(0).toUpperCase() + day.slice(1)}</Text>
-                  {hours.isOpen ? (
-                    <Text style={styles.hoursText}>{hours.open} - {hours.close}</Text>
-                  ) : (
-                    <Text style={styles.closedText}>Closed</Text>
-                  )}
-                </View>
-              ))}
-            </View>
-          )}
-
-          {/* Action Buttons */}
-          <View style={styles.actionButtons}>
-            <Button
-              title={isFollowing ? 'Following' : 'Follow'}
-              onPress={handleFollowPress}
-              variant={isFollowing ? 'outline' : 'primary'}
-              style={styles.followButton}
-            />
-            <Button
-              title="Message"
-              onPress={() => {}}
-              variant="outline"
-              style={styles.messageButton}
-            />
-          </View>
-        </View>
-
-        {/* Tabs */}
-        <View style={styles.tabsContainer}>
-          <TouchableOpacity
-            style={[styles.tab, activeTab === 'feed' && styles.activeTab]}
-            onPress={() => setActiveTab('feed')}
-          >
-            <Text
-              style={[styles.tabText, activeTab === 'feed' && styles.activeTabText]}
-            >
-              Feed
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tab, activeTab === 'products' && styles.activeTab]}
-            onPress={() => setActiveTab('products')}
-          >
-            <Text
-              style={[styles.tabText, activeTab === 'products' && styles.activeTabText]}
-            >
-              Products
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tab, activeTab === 'reviews' && styles.activeTab]}
-            onPress={() => setActiveTab('reviews')}
-          >
-            <Text
-              style={[styles.tabText, activeTab === 'reviews' && styles.activeTabText]}
-            >
-              Reviews
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tab, activeTab === 'about' && styles.activeTab]}
-            onPress={() => setActiveTab('about')}
-          >
-            <Text
-              style={[styles.tabText, activeTab === 'about' && styles.activeTabText]}
-            >
-              About
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Content based on active tab */}
-        <View style={styles.tabContent}>
-          {activeTab === 'feed' && (
-            <>
-              {/* Create Post Section */}
-              {business.ownerId === AuthService.getCurrentUser()?.username && (
-                <View style={styles.createPostContainer}>
-                  {!showCreatePost ? (
-                    <TouchableOpacity
-                      style={styles.createPostButton}
-                      onPress={() => setShowCreatePost(true)}
-                    >
-                      <Plus size={20} color={COLORS.primary[500]} />
-                      <Text style={styles.createPostText}>Create Post</Text>
-                    </TouchableOpacity>
-                  ) : (
-                    <View style={styles.createPostForm}>
-                      <View style={styles.postTypeSelector}>
-                        <TouchableOpacity
-                          style={[
-                            styles.postTypeOption,
-                            newPostData.type === 'announcement' && styles.postTypeSelected,
-                          ]}
-                          onPress={() => setNewPostData(prev => ({ ...prev, type: 'announcement' }))}
-                        >
-                          <Megaphone size={16} color={COLORS.primary[500]} />
-                          <Text style={styles.postTypeText}>Announcement</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          style={[
-                            styles.postTypeOption,
-                            newPostData.type === 'product' && styles.postTypeSelected,
-                          ]}
-                          onPress={() => setNewPostData(prev => ({ ...prev, type: 'product' }))}
-                        >
-                          <ShoppingBag size={16} color={COLORS.primary[500]} />
-                          <Text style={styles.postTypeText}>Product</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          style={[
-                            styles.postTypeOption,
-                            newPostData.type === 'promotion' && styles.postTypeSelected,
-                          ]}
-                          onPress={() => setNewPostData(prev => ({ ...prev, type: 'promotion' }))}
-                        >
-                          <Tag size={16} color={COLORS.primary[500]} />
-                          <Text style={styles.postTypeText}>Promotion</Text>
-                        </TouchableOpacity>
-                      </View>
-                      
-                      <TextInput
-                        style={styles.postTitleInput}
-                        placeholder="Post title"
-                        value={newPostData.title}
-                        onChangeText={(text) => setNewPostData(prev => ({ ...prev, title: text }))}
-                        placeholderTextColor={COLORS.neutral[400]}
-                      />
-                      
-                      <TextInput
-                        style={styles.postContentInput}
-                        placeholder="Write your post content..."
-                        value={newPostData.content}
-                        onChangeText={(text) => setNewPostData(prev => ({ ...prev, content: text }))}
-                        placeholderTextColor={COLORS.neutral[400]}
-                        multiline
-                        numberOfLines={4}
-                        textAlignVertical="top"
-                      />
-                      
-                      <View style={styles.postFormActions}>
-                        <Button
-                          title="Cancel"
-                          onPress={() => setShowCreatePost(false)}
-                          variant="outline"
-                          size="sm"
-                          style={styles.postFormButton}
-                        />
-                        <Button
-                          title="Post"
-                          onPress={handleCreatePost}
-                          variant="primary"
-                          size="sm"
-                          style={styles.postFormButton}
-                        />
-                      </View>
-                    </View>
-                  )}
-                </View>
-              )}
-
-              {/* Posts List */}
-              {posts.length > 0 ? (
-                <View style={styles.postsList}>
-                  {posts.map((post) => (
-                    <View key={post.id} style={styles.postCard}>
-                      <View style={styles.postHeader}>
-                        <View style={styles.postTypeContainer}>
-                          {renderPostTypeIcon(post.type)}
-                          <Text style={styles.postType}>
-                            {post.type.charAt(0).toUpperCase() + post.type.slice(1)}
-                          </Text>
-                        </View>
-                        <Text style={styles.postTime}>{formatTimeAgo(post.createdAt)}</Text>
-                      </View>
-                      
-                      <Text style={styles.postTitle}>{post.title}</Text>
-                      <Text style={styles.postContent}>{post.content}</Text>
-                      
-                      {post.images && post.images.length > 0 && (
-                        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.postImagesContainer}>
-                          {post.images.map((image, index) => (
-                            <Image key={index} source={{ uri: image }} style={styles.postImage} />
-                          ))}
-                        </ScrollView>
-                      )}
-                      
-                      <View style={styles.postActions}>
-                        <TouchableOpacity style={styles.postAction}>
-                          <Star size={16} color={COLORS.neutral[500]} />
-                          <Text style={styles.postActionText}>{post.likesCount}</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity style={styles.postAction}>
-                          <MessageCircle size={16} color={COLORS.neutral[500]} />
-                          <Text style={styles.postActionText}>{post.commentsCount}</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity style={styles.postAction}>
-                          <Share2 size={16} color={COLORS.neutral[500]} />
-                          <Text style={styles.postActionText}>{post.sharesCount}</Text>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  ))}
-                </View>
+            
+            <View style={styles.logoContainer}>
+              {business.logo ? (
+                <Image source={{ uri: business.logo }} style={styles.logo} />
               ) : (
-                <View style={styles.emptyState}>
-                  <Megaphone size={48} color={COLORS.neutral[400]} />
-                  <Text style={styles.emptyStateTitle}>No posts yet</Text>
-                  <Text style={styles.emptyStateDescription}>
-                    This business hasn't posted any updates yet.
-                  </Text>
+                <View style={styles.placeholderLogo}>
+                  <Cannabis size={32} color={COLORS.primary[500]} />
                 </View>
               )}
-            </>
-          )}
-
-          {activeTab === 'products' && (
-            <View style={styles.emptyState}>
-              <ShoppingBag size={48} color={COLORS.neutral[400]} />
-              <Text style={styles.emptyStateTitle}>No products yet</Text>
-              <Text style={styles.emptyStateDescription}>
-                This business hasn't added any products yet.
-              </Text>
             </View>
-          )}
+          </View>
 
-          {activeTab === 'reviews' && (
-            <View style={styles.emptyState}>
-              <Star size={48} color={COLORS.neutral[400]} />
-              <Text style={styles.emptyStateTitle}>No reviews yet</Text>
-              <Text style={styles.emptyStateDescription}>
-                Be the first to review this business!
-              </Text>
+          {/* Business Info */}
+          <View style={styles.businessInfo}>
+            <Text style={styles.businessName}>{business.name}</Text>
+            
+            <View style={styles.categoryRow}>
+              <View style={styles.categoryBadge}>
+                <Text style={styles.categoryText}>{business.category}</Text>
+              </View>
+              {business.isVerified && (
+                <View style={styles.verifiedBadge}>
+                  <Text style={styles.verifiedText}>Verified</Text>
+                </View>
+              )}
+            </View>
+
+            <Text style={styles.businessDescription}>{business.description}</Text>
+
+            {/* Stats */}
+            <View style={styles.statsContainer}>
+              <View style={styles.statItem}>
+                <Star size={20} color={COLORS.warning} />
+                <Text style={styles.statValue}>{business.averageRating.toFixed(1)}</Text>
+                <Text style={styles.statLabel}>Rating</Text>
+              </View>
+              <View style={styles.statItem}>
+                <MessageCircle size={20} color={COLORS.neutral[500]} />
+                <Text style={styles.statValue}>{business.reviewsCount}</Text>
+                <Text style={styles.statLabel}>Reviews</Text>
+              </View>
+              <View style={styles.statItem}>
+                <ShoppingBag size={20} color={COLORS.neutral[500]} />
+                <Text style={styles.statValue}>{business.productsCount}</Text>
+                <Text style={styles.statLabel}>Products</Text>
+              </View>
+              <View style={styles.statItem}>
+                <Plus size={20} color={COLORS.neutral[500]} />
+                <Text style={styles.statValue}>{formatNumber(business.followersCount)}</Text>
+                <Text style={styles.statLabel}>Followers</Text>
+              </View>
+            </View>
+
+            {/* Contact Info */}
+            {(business.address?.street || business.phone || business.email || business.website) && (
+              <View style={styles.contactInfo}>
+                {business.address?.street && (
+                  <View style={styles.contactItem}>
+                    <MapPin size={16} color={COLORS.neutral[500]} />
+                    <Text style={styles.contactText}>
+                      {business.address.street}, {business.address.city}, {business.address.state} {business.address.zipCode}
+                    </Text>
+                  </View>
+                )}
+                
+                {business.phone && (
+                  <TouchableOpacity style={styles.contactItem}>
+                    <Phone size={16} color={COLORS.neutral[500]} />
+                    <Text style={styles.contactText}>{business.phone}</Text>
+                  </TouchableOpacity>
+                )}
+                
+                {business.email && (
+                  <TouchableOpacity style={styles.contactItem}>
+                    <Mail size={16} color={COLORS.neutral[500]} />
+                    <Text style={styles.contactText}>{business.email}</Text>
+                  </TouchableOpacity>
+                )}
+                
+                {business.website && (
+                  <TouchableOpacity style={styles.contactItem}>
+                    <Globe size={16} color={COLORS.neutral[500]} />
+                    <Text style={styles.contactText}>{business.website}</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
+
+            {/* Business Hours */}
+            {business.operatingHours && (
+              <View style={styles.hoursContainer}>
+                <View style={styles.sectionHeader}>
+                  <Clock size={16} color={COLORS.neutral[600]} />
+                  <Text style={styles.sectionTitle}>Business Hours</Text>
+                </View>
+                
+                {Object.entries(business.operatingHours).map(([day, hours]) => (
+                  <View key={day} style={styles.hourRow}>
+                    <Text style={styles.dayText}>{day.charAt(0).toUpperCase() + day.slice(1)}</Text>
+                    {hours.isOpen ? (
+                      <Text style={styles.hoursText}>{hours.open} - {hours.close}</Text>
+                    ) : (
+                      <Text style={styles.closedText}>Closed</Text>
+                    )}
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {/* Action Buttons */}
+            <View style={styles.actionButtons}>
               <Button
-                title="Write a Review"
+                title={isFollowing ? 'Following' : 'Follow'}
+                onPress={handleFollowPress}
+                variant={isFollowing ? 'outline' : 'primary'}
+                style={styles.followButton}
+              />
+              <Button
+                title="Message"
                 onPress={() => {}}
                 variant="outline"
-                style={styles.emptyStateButton}
+                style={styles.messageButton}
               />
             </View>
-          )}
+          </View>
 
-          {activeTab === 'about' && (
-            <View style={styles.aboutContent}>
-              <Text style={styles.aboutTitle}>About {business.name}</Text>
-              <Text style={styles.aboutDescription}>{business.description}</Text>
-              
-              {business.tags && business.tags.length > 0 && (
-                <View style={styles.tagsSection}>
-                  <Text style={styles.tagsSectionTitle}>Tags</Text>
-                  <View style={styles.tagsContainer}>
-                    {business.tags.map((tag, index) => (
-                      <View key={index} style={styles.tag}>
-                        <Text style={styles.tagText}>{tag}</Text>
+          {/* Tabs */}
+          <View style={styles.tabsContainer}>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'feed' && styles.activeTab]}
+              onPress={() => setActiveTab('feed')}
+            >
+              <Text
+                style={[styles.tabText, activeTab === 'feed' && styles.activeTabText]}
+              >
+                Feed
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'products' && styles.activeTab]}
+              onPress={() => setActiveTab('products')}
+            >
+              <Text
+                style={[styles.tabText, activeTab === 'products' && styles.activeTabText]}
+              >
+                Products
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'reviews' && styles.activeTab]}
+              onPress={() => setActiveTab('reviews')}
+            >
+              <Text
+                style={[styles.tabText, activeTab === 'reviews' && styles.activeTabText]}
+              >
+                Reviews
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'about' && styles.activeTab]}
+              onPress={() => setActiveTab('about')}
+            >
+              <Text
+                style={[styles.tabText, activeTab === 'about' && styles.activeTabText]}
+              >
+                About
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Content based on active tab */}
+          <View style={styles.tabContent}>
+            {activeTab === 'feed' && (
+              <>
+                {/* Create Post Section */}
+                {business.ownerId === AuthService.getCurrentUser()?.username && (
+                  <View style={styles.createPostContainer}>
+                    {!showCreatePost ? (
+                      <TouchableOpacity
+                        style={styles.createPostButton}
+                        onPress={() => setShowCreatePost(true)}
+                      >
+                        <Plus size={20} color={COLORS.primary[500]} />
+                        <Text style={styles.createPostText}>Create Post</Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <View style={styles.createPostForm}>
+                        <View style={styles.postTypeSelector}>
+                          <TouchableOpacity
+                            style={[
+                              styles.postTypeOption,
+                              newPostData.type === 'announcement' && styles.postTypeSelected,
+                            ]}
+                            onPress={() => setNewPostData(prev => ({ ...prev, type: 'announcement' }))}
+                          >
+                            <Megaphone size={16} color={COLORS.primary[500]} />
+                            <Text style={styles.postTypeText}>Announcement</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={[
+                              styles.postTypeOption,
+                              newPostData.type === 'product' && styles.postTypeSelected,
+                            ]}
+                            onPress={() => setNewPostData(prev => ({ ...prev, type: 'product' }))}
+                          >
+                            <ShoppingBag size={16} color={COLORS.primary[500]} />
+                            <Text style={styles.postTypeText}>Product</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={[
+                              styles.postTypeOption,
+                              newPostData.type === 'promotion' && styles.postTypeSelected,
+                            ]}
+                            onPress={() => setNewPostData(prev => ({ ...prev, type: 'promotion' }))}
+                          >
+                            <Tag size={16} color={COLORS.primary[500]} />
+                            <Text style={styles.postTypeText}>Promotion</Text>
+                          </TouchableOpacity>
+                        </View>
+                        
+                        <TextInput
+                          style={styles.postTitleInput}
+                          placeholder="Post title"
+                          value={newPostData.title}
+                          onChangeText={(text) => setNewPostData(prev => ({ ...prev, title: text }))}
+                          placeholderTextColor={COLORS.neutral[400]}
+                        />
+                        
+                        <TextInput
+                          style={styles.postContentInput}
+                          placeholder="Write your post content..."
+                          value={newPostData.content}
+                          onChangeText={(text) => setNewPostData(prev => ({ ...prev, content: text }))}
+                          placeholderTextColor={COLORS.neutral[400]}
+                          multiline
+                          numberOfLines={4}
+                          textAlignVertical="top"
+                        />
+                        
+                        <View style={styles.postFormActions}>
+                          <Button
+                            title="Cancel"
+                            onPress={() => setShowCreatePost(false)}
+                            variant="outline"
+                            size="sm"
+                            style={styles.postFormButton}
+                          />
+                          <Button
+                            title="Post"
+                            onPress={handleCreatePost}
+                            variant="primary"
+                            size="sm"
+                            style={styles.postFormButton}
+                          />
+                        </View>
+                      </View>
+                    )}
+                  </View>
+                )}
+
+                {/* Posts List */}
+                {posts.length > 0 ? (
+                  <View style={styles.postsList}>
+                    {posts.map((post) => (
+                      <View key={post.id} style={styles.postCard}>
+                        <View style={styles.postHeader}>
+                          <View style={styles.postTypeContainer}>
+                            {renderPostTypeIcon(post.type)}
+                            <Text style={styles.postType}>
+                              {post.type.charAt(0).toUpperCase() + post.type.slice(1)}
+                            </Text>
+                          </View>
+                          <Text style={styles.postTime}>{formatTimeAgo(post.createdAt)}</Text>
+                        </View>
+                        
+                        <Text style={styles.postTitle}>{post.title}</Text>
+                        <Text style={styles.postContent}>{post.content}</Text>
+                        
+                        {post.images && post.images.length > 0 && (
+                          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.postImagesContainer}>
+                            {post.images.map((image, index) => (
+                              <Image key={index} source={{ uri: image }} style={styles.postImage} />
+                            ))}
+                          </ScrollView>
+                        )}
+                        
+                        <View style={styles.postActions}>
+                          <TouchableOpacity style={styles.postAction}>
+                            <Star size={16} color={COLORS.neutral[500]} />
+                            <Text style={styles.postActionText}>{post.likesCount}</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity style={styles.postAction}>
+                            <MessageCircle size={16} color={COLORS.neutral[500]} />
+                            <Text style={styles.postActionText}>{post.commentsCount}</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity style={styles.postAction}>
+                            <Share2 size={16} color={COLORS.neutral[500]} />
+                            <Text style={styles.postActionText}>{post.sharesCount}</Text>
+                          </TouchableOpacity>
+                        </View>
                       </View>
                     ))}
                   </View>
-                </View>
-              )}
-              
-              <View style={styles.businessDetails}>
-                <Text style={styles.businessDetailTitle}>Business Type</Text>
-                <Text style={styles.businessDetailText}>
-                  {business.businessType.charAt(0).toUpperCase() + business.businessType.slice(1)}
-                </Text>
-                
-                <Text style={styles.businessDetailTitle}>Established</Text>
-                <Text style={styles.businessDetailText}>
-                  {new Date(business.createdAt).toLocaleDateString(undefined, { 
-                    year: 'numeric', 
-                    month: 'long' 
-                  })}
-                </Text>
-                
-                {business.acceptsOrders && (
-                  <View style={styles.featureBadge}>
-                    <ShoppingBag size={14} color={COLORS.success} />
-                    <Text style={styles.featureBadgeText}>Accepts Online Orders</Text>
+                ) : (
+                  <View style={styles.emptyState}>
+                    <Megaphone size={48} color={COLORS.neutral[600]} />
+                    <Text style={styles.emptyStateTitle}>No posts yet</Text>
+                    <Text style={styles.emptyStateDescription}>
+                      This vendor hasn't posted any updates yet.
+                    </Text>
                   </View>
                 )}
-                
-                {business.hasDelivery && (
-                  <View style={styles.featureBadge}>
-                    <MapPin size={14} color={COLORS.success} />
-                    <Text style={styles.featureBadgeText}>Offers Delivery</Text>
-                  </View>
-                )}
+              </>
+            )}
+
+            {activeTab === 'products' && (
+              <View style={styles.emptyState}>
+                <ShoppingBag size={48} color={COLORS.neutral[600]} />
+                <Text style={styles.emptyStateTitle}>No products yet</Text>
+                <Text style={styles.emptyStateDescription}>
+                  This vendor hasn't added any products yet.
+                </Text>
               </View>
-            </View>
-          )}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+            )}
+
+            {activeTab === 'reviews' && (
+              <View style={styles.emptyState}>
+                <Star size={48} color={COLORS.neutral[600]} />
+                <Text style={styles.emptyStateTitle}>No reviews yet</Text>
+                <Text style={styles.emptyStateDescription}>
+                  Be the first to review this vendor!
+                </Text>
+                <Button
+                  title="Write a Review"
+                  onPress={() => {}}
+                  variant="outline"
+                  style={styles.emptyStateButton}
+                />
+              </View>
+            )}
+
+            {activeTab === 'about' && (
+              <View style={styles.aboutContent}>
+                <Text style={styles.aboutTitle}>About {business.name}</Text>
+                <Text style={styles.aboutDescription}>{business.description}</Text>
+                
+                {business.tags && business.tags.length > 0 && (
+                  <View style={styles.tagsSection}>
+                    <Text style={styles.tagsSectionTitle}>Tags</Text>
+                    <View style={styles.tagsContainer}>
+                      {business.tags.map((tag, index) => (
+                        <View key={index} style={styles.tag}>
+                          <Text style={styles.tagText}>{tag}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                )}
+                
+                <View style={styles.businessDetails}>
+                  <Text style={styles.businessDetailTitle}>Business Type</Text>
+                  <Text style={styles.businessDetailText}>
+                    {business.businessType.charAt(0).toUpperCase() + business.businessType.slice(1)}
+                  </Text>
+                  
+                  <Text style={styles.businessDetailTitle}>Established</Text>
+                  <Text style={styles.businessDetailText}>
+                    {new Date(business.createdAt).toLocaleDateString(undefined, { 
+                      year: 'numeric', 
+                      month: 'long' 
+                    })}
+                  </Text>
+                  
+                  {business.acceptsOrders && (
+                    <View style={styles.featureBadge}>
+                      <ShoppingBag size={14} color={COLORS.success} />
+                      <Text style={styles.featureBadgeText}>Accepts Online Orders</Text>
+                    </View>
+                  )}
+                  
+                  {business.hasDelivery && (
+                    <View style={styles.featureBadge}>
+                      <MapPin size={14} color={COLORS.success} />
+                      <Text style={styles.featureBadgeText}>Offers Delivery</Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+            )}
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.neutral[50],
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+  },
+  backgroundImage: {
+    flex: 1,
+    resizeMode: 'cover',
   },
   header: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    borderBottomColor: COLORS.neutral[800],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -555,7 +564,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     flex: 1,
     textAlign: 'center',
   },
@@ -585,7 +594,7 @@ const styles = StyleSheet.create({
   placeholderBanner: {
     width: '100%',
     height: 180,
-    backgroundColor: COLORS.primary[100],
+    backgroundColor: COLORS.neutral[800],
   },
   logoContainer: {
     position: 'absolute',
@@ -597,8 +606,8 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: BORDER_RADIUS.lg,
     borderWidth: 3,
-    borderColor: COLORS.white,
-    backgroundColor: COLORS.white,
+    borderColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[800],
     ...SHADOWS.md,
   },
   placeholderLogo: {
@@ -606,14 +615,14 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: BORDER_RADIUS.lg,
     borderWidth: 3,
-    borderColor: COLORS.white,
-    backgroundColor: COLORS.primary[50],
+    borderColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[800],
     justifyContent: 'center',
     alignItems: 'center',
     ...SHADOWS.md,
   },
   businessInfo: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xl + 20, // Extra space for logo
     paddingBottom: SPACING.lg,
@@ -622,7 +631,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xxl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
   },
   categoryRow: {
     flexDirection: 'row',
@@ -631,7 +640,7 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
   },
   categoryBadge: {
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: COLORS.primary[900],
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
@@ -641,7 +650,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.primary[600],
+    color: COLORS.primary[400],
   },
   verifiedBadge: {
     backgroundColor: COLORS.success + '20',
@@ -658,7 +667,7 @@ const styles = StyleSheet.create({
   businessDescription: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[500],
     lineHeight: 22,
     marginBottom: SPACING.lg,
   },
@@ -669,7 +678,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
     borderTopWidth: 1,
     borderBottomWidth: 1,
-    borderColor: COLORS.neutral[100],
+    borderColor: COLORS.neutral[800],
   },
   statItem: {
     alignItems: 'center',
@@ -678,7 +687,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     marginTop: SPACING.xs,
     marginBottom: SPACING.xs,
   },
@@ -699,7 +708,7 @@ const styles = StyleSheet.create({
   contactText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[500],
     marginLeft: SPACING.sm,
   },
   hoursContainer: {
@@ -714,7 +723,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[800],
+    color: COLORS.neutral[600],
     marginLeft: SPACING.xs,
   },
   hourRow: {
@@ -725,12 +734,12 @@ const styles = StyleSheet.create({
   dayText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[500],
   },
   hoursText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[500],
   },
   closedText: {
     fontSize: FONT_SIZES.sm,
@@ -751,9 +760,9 @@ const styles = StyleSheet.create({
   },
   tabsContainer: {
     flexDirection: 'row',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    borderBottomColor: COLORS.neutral[800],
   },
   tab: {
     flex: 1,
@@ -768,7 +777,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[500],
   },
   activeTabText: {
     color: COLORS.primary[500],
@@ -777,11 +786,13 @@ const styles = StyleSheet.create({
     paddingBottom: SPACING.xxl,
   },
   createPostContainer: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     padding: SPACING.md,
     margin: SPACING.md,
     borderRadius: BORDER_RADIUS.lg,
     ...SHADOWS.sm,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[800],
   },
   createPostButton: {
     flexDirection: 'row',
@@ -789,7 +800,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: SPACING.md,
     borderWidth: 1,
-    borderColor: COLORS.primary[200],
+    borderColor: COLORS.primary[900],
     borderStyle: 'dashed',
     borderRadius: BORDER_RADIUS.md,
   },
@@ -814,42 +825,44 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
     marginRight: SPACING.sm,
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.neutral[800],
   },
   postTypeSelected: {
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: COLORS.primary[900],
   },
   postTypeText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[500],
     marginLeft: SPACING.xs,
   },
   postTitleInput: {
     borderWidth: 1,
-    borderColor: COLORS.neutral[300],
+    borderColor: COLORS.neutral[700],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[400],
     marginBottom: SPACING.sm,
+    backgroundColor: COLORS.neutral[800],
   },
   postContentInput: {
     borderWidth: 1,
-    borderColor: COLORS.neutral[300],
+    borderColor: COLORS.neutral[700],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[400],
     height: 120,
     textAlignVertical: 'top',
     marginBottom: SPACING.md,
+    backgroundColor: COLORS.neutral[800],
   },
   postFormActions: {
     flexDirection: 'row',
@@ -863,11 +876,13 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
   },
   postCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.md,
     ...SHADOWS.sm,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[800],
   },
   postHeader: {
     flexDirection: 'row',
@@ -878,7 +893,7 @@ const styles = StyleSheet.create({
   postTypeContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: COLORS.primary[900],
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
@@ -887,7 +902,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.primary[600],
+    color: COLORS.primary[400],
     marginLeft: SPACING.xs,
   },
   postTime: {
@@ -899,13 +914,13 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.xs,
   },
   postContent: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[500],
     lineHeight: 22,
     marginBottom: SPACING.md,
   },
@@ -921,7 +936,7 @@ const styles = StyleSheet.create({
   postActions: {
     flexDirection: 'row',
     borderTopWidth: 1,
-    borderTopColor: COLORS.neutral[100],
+    borderTopColor: COLORS.neutral[800],
     paddingTop: SPACING.sm,
   },
   postAction: {
@@ -932,22 +947,24 @@ const styles = StyleSheet.create({
   postActionText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[500],
     marginLeft: SPACING.xs,
   },
   emptyState: {
     alignItems: 'center',
     justifyContent: 'center',
     padding: SPACING.xl,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     margin: SPACING.md,
     borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[800],
   },
   emptyStateTitle: {
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     marginTop: SPACING.md,
     marginBottom: SPACING.xs,
   },
@@ -962,22 +979,24 @@ const styles = StyleSheet.create({
     minWidth: 150,
   },
   aboutContent: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     padding: SPACING.lg,
     margin: SPACING.md,
     borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[800],
   },
   aboutTitle: {
     fontSize: FONT_SIZES.xl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.md,
   },
   aboutDescription: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[500],
     lineHeight: 22,
     marginBottom: SPACING.lg,
   },
@@ -988,7 +1007,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[800],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.sm,
   },
   tagsContainer: {
@@ -996,34 +1015,36 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   tag: {
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.neutral[800],
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
     marginRight: SPACING.sm,
     marginBottom: SPACING.sm,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[700],
   },
   tagText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[500],
   },
   businessDetails: {
     borderTopWidth: 1,
-    borderTopColor: COLORS.neutral[100],
+    borderTopColor: COLORS.neutral[800],
     paddingTop: SPACING.md,
   },
   businessDetailTitle: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[800],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.xs,
   },
   businessDetailText: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[500],
     marginBottom: SPACING.md,
   },
   featureBadge: {

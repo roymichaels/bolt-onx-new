@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { MapPin, Star, Users, Clock, Phone, Globe, Building } from 'lucide-react-native';
+import { MapPin, Star, Users, Clock, Phone, Globe, Cannabis } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { Business } from '@/types/business';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -41,7 +41,7 @@ export default function BusinessCard({
     const emptyStars = 5 - Math.ceil(rating);
     for (let i = 0; i < emptyStars; i++) {
       stars.push(
-        <Star key={`empty-${i}`} size={14} color={COLORS.neutral[300]} />
+        <Star key={`empty-${i}`} size={14} color={COLORS.neutral[600]} />
       );
     }
 
@@ -49,7 +49,7 @@ export default function BusinessCard({
   };
 
   const getStatusColor = () => {
-    if (!business.isOnline) return COLORS.neutral[400];
+    if (!business.isOnline) return COLORS.neutral[600];
     return COLORS.success;
   };
 
@@ -72,7 +72,7 @@ export default function BusinessCard({
               <Image source={{ uri: business.logo }} style={styles.logo} />
             ) : (
               <View style={styles.placeholderLogo}>
-                <Building size={24} color={COLORS.primary[500]} />
+                <Cannabis size={24} color={COLORS.primary[500]} />
               </View>
             )}
           </View>
@@ -96,6 +96,7 @@ export default function BusinessCard({
           {business.description}
         </Text>
 
+        {/* Stats */}
         <View style={styles.stats}>
           <View style={styles.statItem}>
             <Star size={16} color={COLORS.warning} />
@@ -171,11 +172,13 @@ export default function BusinessCard({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
     borderRadius: BORDER_RADIUS.lg,
     marginBottom: SPACING.md,
     overflow: 'hidden',
     ...SHADOWS.sm,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[800],
   },
   banner: {
     width: '100%',
@@ -184,7 +187,7 @@ const styles = StyleSheet.create({
   placeholderBanner: {
     width: '100%',
     height: 120,
-    backgroundColor: COLORS.primary[100],
+    backgroundColor: COLORS.neutral[800],
   },
   content: {
     padding: SPACING.md,
@@ -201,9 +204,9 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: BORDER_RADIUS.md,
     borderWidth: 2,
-    borderColor: COLORS.white,
+    borderColor: COLORS.neutral[900],
     marginTop: -30,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[800],
     ...SHADOWS.sm,
   },
   placeholderLogo: {
@@ -211,9 +214,9 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: BORDER_RADIUS.md,
     borderWidth: 2,
-    borderColor: COLORS.white,
+    borderColor: COLORS.neutral[900],
     marginTop: -30,
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: COLORS.neutral[800],
     justifyContent: 'center',
     alignItems: 'center',
     ...SHADOWS.sm,
@@ -225,7 +228,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
   },
   categoryRow: {
     flexDirection: 'row',
@@ -233,7 +236,7 @@ const styles = StyleSheet.create({
     marginTop: SPACING.xs,
   },
   categoryBadge: {
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: COLORS.primary[900],
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
@@ -243,7 +246,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.primary[600],
+    color: COLORS.primary[400],
   },
   verifiedBadge: {
     backgroundColor: COLORS.success + '20',
@@ -260,7 +263,7 @@ const styles = StyleSheet.create({
   description: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[500],
     lineHeight: 20,
     marginBottom: SPACING.md,
   },
@@ -276,7 +279,7 @@ const styles = StyleSheet.create({
   statText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[500],
     marginLeft: SPACING.xs,
   },
   statusDot: {
@@ -292,7 +295,7 @@ const styles = StyleSheet.create({
   addressText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[500],
     marginLeft: SPACING.xs,
   },
   tagsContainer: {
@@ -302,18 +305,20 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   tag: {
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.neutral[800],
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
     marginRight: SPACING.xs,
     marginBottom: SPACING.xs,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[700],
   },
   tagText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[500],
   },
   moreTags: {
     fontSize: FONT_SIZES.xs,
@@ -332,9 +337,11 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: BORDER_RADIUS.md,
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: COLORS.neutral[800],
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: SPACING.xs,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[700],
   },
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, FlatList } from 'react-native';
-import { Building } from 'lucide-react-native';
+import { Cannabis } from 'lucide-react-native';
 import BusinessCard from '@/components/organisms/BusinessCard/BusinessCard';
 import { Business } from '@/types/business';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
@@ -21,8 +21,8 @@ export default function BusinessList({
   onBusinessPress,
   onFollowPress,
   followingBusinessIds = [],
-  emptyTitle = 'No businesses found',
-  emptyDescription = 'There are no businesses to display at this time.',
+  emptyTitle = 'No vendors found',
+  emptyDescription = 'There are no vendors to display at this time.',
 }: BusinessListProps) {
   const renderBusinessItem = ({ item }: { item: Business }) => (
     <BusinessCard
@@ -44,7 +44,7 @@ export default function BusinessList({
       onRefresh={() => {}}
       ListEmptyComponent={
         <View style={styles.emptyContainer}>
-          <Building size={48} color={COLORS.neutral[400]} />
+          <Cannabis size={48} color={COLORS.neutral[600]} />
           <Text style={styles.emptyTitle}>{emptyTitle}</Text>
           <Text style={styles.emptyDescription}>{emptyDescription}</Text>
         </View>
@@ -62,6 +62,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: SPACING.xl,
+    backgroundColor: COLORS.neutral[900],
+    margin: SPACING.md,
+    borderRadius: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[800],
   },
   emptyTitle: {
     fontSize: FONT_SIZES.lg,

@@ -10,9 +10,9 @@ import {
   Alert,
   Platform,
 } from 'react-native';
-import { X, Building, MapPin, Globe, Phone, Mail } from 'lucide-react-native';
+import { X, Cannabis, MapPin, Globe, Phone, Mail } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS, BUSINESS_CATEGORIES } from '@/utils/constants';
 import { Business } from '@/types/business';
 
 interface CreateBusinessModalProps {
@@ -21,26 +21,12 @@ interface CreateBusinessModalProps {
   onCreateBusiness: (businessData: Partial<Business>) => Promise<void>;
 }
 
-const BUSINESS_CATEGORIES = [
-  'Retail',
-  'Restaurant',
-  'Technology',
-  'Healthcare',
-  'Beauty & Wellness',
-  'Professional Services',
-  'Education',
-  'Entertainment',
-  'Real Estate',
-  'Automotive',
-  'Other',
-];
-
 const BUSINESS_TYPES = [
   { value: 'retail', label: 'Retail Store' },
   { value: 'service', label: 'Service Provider' },
-  { value: 'restaurant', label: 'Restaurant/Food' },
-  { value: 'technology', label: 'Technology' },
-  { value: 'healthcare', label: 'Healthcare' },
+  { value: 'producer', label: 'Producer/Grower' },
+  { value: 'education', label: 'Education' },
+  { value: 'wellness', label: 'Wellness' },
   { value: 'other', label: 'Other' },
 ];
 
@@ -167,7 +153,7 @@ export default function CreateBusinessModal({
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <X size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Create Business</Text>
+          <Text style={styles.headerTitle}>Create Vendor Profile</Text>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -263,7 +249,7 @@ export default function CreateBusinessModal({
                 style={styles.input}
                 value={formData.tags}
                 onChangeText={(value) => handleInputChange('tags', value)}
-                placeholder="e.g., organic, local, handmade (comma separated)"
+                placeholder="e.g., organic, local, premium (comma separated)"
                 placeholderTextColor={COLORS.neutral[400]}
                 maxLength={200}
               />
@@ -325,6 +311,7 @@ export default function CreateBusinessModal({
           {/* Address */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Address</Text>
+            <Text style={styles.sectionSubtitle}>Optional - only visible to approved customers</Text>
             
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Street Address</Text>
@@ -425,7 +412,7 @@ export default function CreateBusinessModal({
             disabled={loading}
           />
           <Button
-            title="Create Business"
+            title="Create Vendor"
             onPress={handleSubmit}
             loading={loading}
             style={styles.createButton}
@@ -439,7 +426,7 @@ export default function CreateBusinessModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[900],
   },
   header: {
     flexDirection: 'row',
@@ -448,7 +435,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    borderBottomColor: COLORS.neutral[800],
   },
   closeButton: {
     padding: SPACING.sm,
@@ -457,7 +444,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
   },
   headerSpacer: {
     width: 40,
@@ -473,9 +460,17 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.md,
     marginTop: SPACING.lg,
+  },
+  sectionSubtitle: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    marginTop: -SPACING.sm,
+    marginBottom: SPACING.md,
+    fontStyle: 'italic',
   },
   inputGroup: {
     marginBottom: SPACING.md,
@@ -484,19 +479,19 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.xs,
   },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.neutral[300],
+    borderColor: COLORS.neutral[700],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[900],
-    backgroundColor: COLORS.white,
+    color: COLORS.neutral[400],
+    backgroundColor: COLORS.neutral[800],
     minHeight: 44,
   },
   textArea: {
@@ -507,10 +502,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: COLORS.neutral[300],
+    borderColor: COLORS.neutral[700],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[800],
     minHeight: 44,
   },
   inputWithIconText: {
@@ -518,33 +513,33 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[400],
   },
   categoryContainer: {
     flexDirection: 'row',
     paddingVertical: SPACING.xs,
   },
   categoryChip: {
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.neutral[800],
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     borderRadius: BORDER_RADIUS.full,
     marginRight: SPACING.sm,
     borderWidth: 1,
-    borderColor: COLORS.neutral[200],
+    borderColor: COLORS.neutral[700],
   },
   categoryChipSelected: {
-    backgroundColor: COLORS.primary[500],
-    borderColor: COLORS.primary[500],
+    backgroundColor: COLORS.primary[900],
+    borderColor: COLORS.primary[700],
   },
   categoryChipText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[500],
   },
   categoryChipTextSelected: {
-    color: COLORS.white,
+    color: COLORS.primary[400],
   },
   row: {
     flexDirection: 'row',
@@ -563,32 +558,32 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 4,
     borderWidth: 2,
-    borderColor: COLORS.neutral[300],
+    borderColor: COLORS.neutral[600],
     marginRight: SPACING.sm,
     justifyContent: 'center',
     alignItems: 'center',
   },
   checkboxChecked: {
     borderColor: COLORS.primary[500],
-    backgroundColor: COLORS.primary[500],
+    backgroundColor: COLORS.primary[900],
   },
   checkboxInner: {
     width: 8,
     height: 8,
     borderRadius: 2,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.primary[400],
   },
   checkboxLabel: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[500],
   },
   footer: {
     flexDirection: 'row',
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     borderTopWidth: 1,
-    borderTopColor: COLORS.neutral[200],
+    borderTopColor: COLORS.neutral[800],
     gap: SPACING.sm,
   },
   cancelButton: {
