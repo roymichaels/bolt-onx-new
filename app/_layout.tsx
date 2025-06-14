@@ -13,7 +13,7 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
-import OfflineIndicator from '@/components/organisms/OfflineIndicator/OfflineIndicator';
+import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/OfflineIndicator';
 import { View } from 'react-native';
 import { COLORS } from '@/utils/constants';
 

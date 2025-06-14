@@ -77,7 +77,7 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
         userId: currentUser.username,
         username: currentUser.username,
         fullName: currentUser.fullName,
-        avatar: currentUser.avatar,
+        avatar: currentUser.avatar || null,
         content: postText.trim(),
         image: images.length > 0 ? images[0] : undefined,
         timestamp: timestamp,
@@ -121,7 +121,7 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
             fromUser: {
               username: currentUser.username,
               fullName: currentUser.fullName,
-              avatar: currentUser.avatar,
+              avatar: currentUser.avatar || null,
             },
             isRead: false,
             createdAt: timestamp,

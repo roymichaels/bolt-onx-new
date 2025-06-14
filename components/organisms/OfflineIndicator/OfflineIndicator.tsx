@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Platform } from 'react-native';
 import { WifiOff } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
 
-export default function OfflineIndicator() {
+export function OfflineIndicator() {
   const [isOnline, setIsOnline] = useState(true);
 
   useEffect(() => {
