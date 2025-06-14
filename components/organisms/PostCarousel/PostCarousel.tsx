@@ -6,7 +6,8 @@ import {
   TouchableOpacity, 
   ScrollView, 
   Dimensions,
-  Text
+  Text,
+  Platform
 } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, BORDER_RADIUS } from '@/utils/constants';
@@ -17,8 +18,7 @@ interface PostCarouselProps {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_WIDTH = Math.min(540, width - 32); // 32 is for padding
-const IMAGE_SIZE = MAX_WIDTH;
+const MAX_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width;
 
 export default function PostCarousel({ images, onImagePress }: PostCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -30,7 +30,7 @@ export default function PostCarousel({ images, onImagePress }: PostCarouselProps
 
   const handleScroll = (event: any) => {
     const contentOffsetX = event.nativeEvent.contentOffset.x;
-    const newIndex = Math.round(contentOffsetX / IMAGE_SIZE);
+    const newIndex = Math.round(contentOffsetX / MAX_WIDTH);
     if (newIndex !== activeIndex) {
       setActiveIndex(newIndex);
     }
@@ -38,7 +38,7 @@ export default function PostCarousel({ images, onImagePress }: PostCarouselProps
 
   const scrollToIndex = (index: number) => {
     if (scrollViewRef.current) {
-      scrollViewRef.current.scrollTo({ x: index * IMAGE_SIZE, animated: true });
+      scrollViewRef.current.scrollTo({ x: index * MAX_WIDTH, animated: true });
     }
   };
 
@@ -132,10 +132,8 @@ export default function PostCarousel({ images, onImagePress }: PostCarouselProps
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    aspectRatio: 1, // Square aspect ratio
-    marginBottom: SPACING.md,
+    aspectRatio: 1, // Square aspect ratio like Instagram
     position: 'relative',
-    borderRadius: BORDER_RADIUS.md,
     overflow: 'hidden',
   },
   scrollView: {

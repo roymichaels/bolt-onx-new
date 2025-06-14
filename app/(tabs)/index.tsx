@@ -34,7 +34,7 @@ interface Post {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_POST_WIDTH = Math.min(540, width * 0.7); // 70% of screen width, max 540px
+const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width; // Full width on mobile, 90% on web up to 600px
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
@@ -343,11 +343,12 @@ export default function HomeScreen() {
     const isOwnPost = currentUser && item.username === currentUser.username;
     
     // Convert single image to array for carousel
-    const images = item.images || (item.image ? [item.image] : []);
+    const images = item.images || [];
     
     return (
       <View style={styles.postCardWrapper}>
         <View style={styles.postCard}>
+          {/* Post Header */}
           <View style={styles.postHeader}>
             <TouchableOpacity style={styles.postUser}>
               <Avatar 
@@ -395,6 +396,7 @@ export default function HomeScreen() {
             </View>
           </View>
           
+          {/* Post Content */}
           <TouchableOpacity onPress={() => handlePostPress(item)}>
             <Text style={styles.postContent}>{item.content}</Text>
             
@@ -419,13 +421,16 @@ export default function HomeScreen() {
             
             {/* Image carousel */}
             {images.length > 0 && (
-              <PostCarousel 
-                images={images} 
-                onImagePress={() => handlePostPress(item)}
-              />
+              <View style={styles.imageContainer}>
+                <PostCarousel 
+                  images={images} 
+                  onImagePress={() => handlePostPress(item)}
+                />
+              </View>
             )}
           </TouchableOpacity>
           
+          {/* Post Actions */}
           <View style={styles.postActions}>
             <TouchableOpacity 
               style={styles.postAction}
@@ -802,7 +807,7 @@ const styles = StyleSheet.create({
   },
   feedContainer: {
     paddingBottom: SPACING.xxl,
-    alignItems: 'center', // Center posts horizontally
+    width: '100%',
   },
   storiesContainer: {
     paddingVertical: SPACING.md,
@@ -913,8 +918,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
-    width: '90%',
-    maxWidth: MAX_POST_WIDTH,
+    width: Platform.OS === 'web' ? '90%' : '92%',
+    maxWidth: 600,
     alignSelf: 'center',
   },
   createPostButtonContent: {
@@ -935,20 +940,25 @@ const styles = StyleSheet.create({
   },
   postCard: {
     backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    width: '90%',
+    width: '100%',
     maxWidth: MAX_POST_WIDTH,
-    borderRadius: BORDER_RADIUS.lg,
-    borderWidth: 1,
+    borderRadius: Platform.OS === 'web' ? BORDER_RADIUS.lg : 0,
+    borderWidth: Platform.OS === 'web' ? 1 : 0,
     borderColor: COLORS.neutral[200],
-    ...SHADOWS.sm,
+    marginBottom: Platform.OS === 'web' ? SPACING.md : 8,
+    overflow: 'hidden',
+    ...Platform.select({
+      web: {
+        ...SHADOWS.sm,
+      },
+    }),
   },
   postHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
   },
   postUser: {
     flexDirection: 'row',
@@ -1012,12 +1022,14 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
+    paddingHorizontal: SPACING.lg,
     marginBottom: SPACING.md,
     lineHeight: 22,
   },
   locationContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingHorizontal: SPACING.lg,
     marginBottom: SPACING.sm,
   },
   locationText: {
@@ -1029,6 +1041,7 @@ const styles = StyleSheet.create({
   tagsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    paddingHorizontal: SPACING.lg,
     marginBottom: SPACING.md,
   },
   tagItem: {
@@ -1045,10 +1058,15 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: COLORS.primary[500],
   },
+  imageContainer: {
+    width: '100%',
+    marginBottom: SPACING.md,
+  },
   postActions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingTop: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
     borderTopWidth: 1,
     borderTopColor: COLORS.neutral[200],
   },
@@ -1073,6 +1091,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.neutral[200],
     width: '90%',
     maxWidth: MAX_POST_WIDTH,
+    alignSelf: 'center',
   },
   emptyFeedTitle: {
     fontSize: FONT_SIZES.xl,

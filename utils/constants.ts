@@ -1,22 +1,22 @@
 export const COLORS = {
   primary: {
-    50: '#1a1a1a',
-    100: '#262626',
+    50: '#e8f5fd',
+    100: '#d1ebfb',
     500: '#1DA1F2', // Twitter blue as primary color
     600: '#1A91DA',
     700: '#1681C2',
     900: '#0D4D73',
   },
   secondary: {
-    50: '#1a1a1a',
-    100: '#262626',
+    50: '#f5f8fa',
+    100: '#ebeef0',
     500: '#657786', // Twitter secondary color
     600: '#5B6B78',
     700: '#505F6A',
   },
   accent: {
-    50: '#1a1a1a',
-    100: '#262626',
+    50: '#f5f8fa',
+    100: '#ebeef0',
     500: '#E1E8ED', // Twitter accent color
     600: '#AAB8C2',
     700: '#657786',
