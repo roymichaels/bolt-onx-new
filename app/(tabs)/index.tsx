@@ -1,17 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield } from 'lucide-react-native';
+import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus } from 'lucide-react-native';
+import { router } from 'expo-router';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import { useUserBusinesses } from '@/hooks/useBusiness';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
+import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo } from '@/utils/helpers';
+import { Business } from '@/types/business';
 
 export default function HomeScreen() {
   const { currentUser, onlineUsers, allUsers, searchUsers, addUser } = useGlobalState();
+  const { userBusinesses, createBusiness } = useUserBusinesses();
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -19,6 +25,8 @@ export default function HomeScreen() {
   const [authChecked, setAuthChecked] = useState(false);
   const [userRole, setUserRole] = useState<string>('user');
   const [showRoleAccessModal, setShowRoleAccessModal] = useState(false);
+  const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
+  const [canCreateBusiness, setCanCreateBusiness] = useState(false);
   
   // Use refs to prevent infinite loops
   const roleListenerRef = useRef<any>(null);
@@ -43,6 +51,17 @@ export default function HomeScreen() {
     }
   }, [currentUser, authChecked]);
 
+  useEffect(() => {
+    // Check if user can create a business based on role
+    setCanCreateBusiness(
+      userRole === 'vendor_role' || 
+      userRole === 'superadmin' || 
+      userRole === 'internal_admin' ||
+      userRole.includes('vendor') ||
+      userRole.includes('admin')
+    );
+  }, [userRole]);
+
   const checkAuthAndLoadData = async () => {
     try {
       console.log('Home: Starting auth check...');
@@ -55,6 +74,7 @@ export default function HomeScreen() {
       
       if (!isAuthenticated) {
         console.log('Home: Not authenticated, redirecting to login');
+        router.replace('/(auth)/login');
         setAuthChecked(true);
         setLoading(false);
         return;
@@ -65,6 +85,7 @@ export default function HomeScreen() {
       
       if (!user) {
         console.log('Home: No user found, redirecting to login');
+        router.replace('/(auth)/login');
         setAuthChecked(true);
         setLoading(false);
         return;
@@ -177,7 +198,7 @@ export default function HomeScreen() {
             text: 'Open Admin Dashboard',
             onPress: () => {
               // Navigate to admin dashboard
-              // This would be implemented based on your navigation structure
+              router.push('/(tabs)/admin');
             },
           },
         ]
@@ -208,6 +229,7 @@ export default function HomeScreen() {
             }
             
             await AuthService.logout();
+            router.replace('/(auth)/login');
           },
         },
       ]
@@ -216,7 +238,13 @@ export default function HomeScreen() {
 
   const startChat = (username: string) => {
     // Navigate to messages with the specific user
-    // This would be implemented based on your navigation structure
+    router.push({
+      pathname: '/(tabs)/messages',
+      params: { 
+        chatWith: username,
+        openChat: 'true'
+      }
+    });
   };
 
   const toggleSearch = () => {
@@ -230,6 +258,22 @@ export default function HomeScreen() {
   const toggleSettings = () => {
     setShowSettings(!showSettings);
     setShowSearch(false);
+  };
+
+  const handleCreateBusiness = async (businessData: Partial<Business>) => {
+    try {
+      await createBusiness(businessData);
+      Alert.alert('Success', 'Business created successfully!');
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to create business');
+    }
+  };
+
+  const navigateToBusiness = (business: Business) => {
+    router.push({
+      pathname: '/business/[id]',
+      params: { id: business.id }
+    });
   };
 
   const filteredUsers = searchQuery.trim() 
@@ -318,6 +362,69 @@ export default function HomeScreen() {
                 <Text style={styles.statLabel}>Total Users</Text>
               </View>
             </View>
+
+            {/* My Businesses Section */}
+            {userBusinesses.length > 0 && (
+              <View style={styles.myBusinessesSection}>
+                <View style={styles.sectionHeader}>
+                  <Text style={styles.sectionTitle}>My Businesses</Text>
+                  {canCreateBusiness && (
+                    <TouchableOpacity 
+                      style={styles.addButton}
+                      onPress={() => setShowCreateBusinessModal(true)}
+                    >
+                      <Plus size={16} color={COLORS.primary[500]} />
+                    </TouchableOpacity>
+                  )}
+                </View>
+                
+                <ScrollView 
+                  horizontal 
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.businessesScrollContent}
+                >
+                  {userBusinesses.map((business) => (
+                    <TouchableOpacity 
+                      key={business.id} 
+                      style={styles.businessCard}
+                      onPress={() => navigateToBusiness(business)}
+                    >
+                      <View style={styles.businessLogo}>
+                        {business.logo ? (
+                          <View style={styles.logoImage} />
+                        ) : (
+                          <Building size={24} color={COLORS.primary[500]} />
+                        )}
+                      </View>
+                      <Text style={styles.businessName} numberOfLines={1}>
+                        {business.name}
+                      </Text>
+                      <Text style={styles.businessCategory} numberOfLines={1}>
+                        {business.category}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
+
+            {/* Business Creation CTA */}
+            {canCreateBusiness && userBusinesses.length === 0 && (
+              <View style={styles.businessCTA}>
+                <Building size={32} color={COLORS.primary[500]} />
+                <Text style={styles.businessCTATitle}>Create Your Business</Text>
+                <Text style={styles.businessCTADescription}>
+                  Set up your business profile and start connecting with customers
+                </Text>
+                <Button
+                  title="Create Business"
+                  onPress={() => setShowCreateBusinessModal(true)}
+                  variant="primary"
+                  size="md"
+                  style={styles.businessCTAButton}
+                />
+              </View>
+            )}
 
             {/* Role Access Section - Show for all users */}
             <View style={styles.roleAccessSection}>
@@ -452,7 +559,7 @@ export default function HomeScreen() {
                 style={[styles.modalButton, styles.confirmButton]}
                 onPress={() => {
                   setShowRoleAccessModal(false);
-                  // Navigate to admin dashboard
+                  router.push('/(tabs)/admin');
                 }}
               >
                 <Text style={styles.confirmButtonText}>Open Admin Dashboard</Text>
@@ -461,6 +568,13 @@ export default function HomeScreen() {
           </View>
         </View>
       )}
+
+      {/* Create Business Modal */}
+      <CreateBusinessModal
+        visible={showCreateBusinessModal}
+        onClose={() => setShowCreateBusinessModal(false)}
+        onCreateBusiness={handleCreateBusiness}
+      />
     </SafeAreaView>
   );
 }
@@ -577,6 +691,91 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[500],
     textAlign: 'center',
   },
+  myBusinessesSection: {
+    marginBottom: SPACING.lg,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: SPACING.sm,
+  },
+  sectionTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+  },
+  addButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: COLORS.primary[50],
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  businessesScrollContent: {
+    paddingRight: SPACING.lg,
+  },
+  businessCard: {
+    width: 100,
+    alignItems: 'center',
+    marginRight: SPACING.md,
+  },
+  businessLogo: {
+    width: 60,
+    height: 60,
+    borderRadius: BORDER_RADIUS.lg,
+    backgroundColor: COLORS.primary[50],
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: SPACING.xs,
+  },
+  logoImage: {
+    width: 60,
+    height: 60,
+    borderRadius: BORDER_RADIUS.lg,
+    backgroundColor: COLORS.primary[100],
+  },
+  businessName: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[800],
+    textAlign: 'center',
+  },
+  businessCategory: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    textAlign: 'center',
+  },
+  businessCTA: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.lg,
+    borderRadius: BORDER_RADIUS.lg,
+    alignItems: 'center',
+    marginBottom: SPACING.lg,
+    ...SHADOWS.sm,
+  },
+  businessCTATitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+    marginTop: SPACING.sm,
+    marginBottom: SPACING.xs,
+  },
+  businessCTADescription: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    textAlign: 'center',
+    marginBottom: SPACING.md,
+  },
+  businessCTAButton: {
+    minWidth: 200,
+  },
   roleAccessSection: {
     marginBottom: SPACING.lg,
   },
@@ -642,18 +841,6 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginBottom: SPACING.md,
     ...SHADOWS.sm,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  sectionTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[900],
   },
   searchResultsCount: {
     fontSize: FONT_SIZES.sm,
