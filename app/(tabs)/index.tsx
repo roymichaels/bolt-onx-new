@@ -47,6 +47,7 @@ export default function HomeScreen() {
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [newPostContent, setNewPostContent] = useState('');
   const [newPostImage, setNewPostImage] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   
   // Use refs to prevent infinite loops
   const roleListenerRef = useRef<any>(null);
