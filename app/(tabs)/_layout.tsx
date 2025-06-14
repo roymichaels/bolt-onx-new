@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Chrome as Home, Search, MessageCircle, Shield, Building } from 'lucide-react-native';
+import { Chrome as Home, Search, MessageCircle, Shield, Building, Leaf } from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS } from '@/utils/constants';
@@ -26,9 +26,9 @@ export default function TabLayout() {
         tabBarActiveTintColor: COLORS.primary[500],
         tabBarInactiveTintColor: COLORS.neutral[400],
         tabBarStyle: {
-          backgroundColor: COLORS.white,
+          backgroundColor: COLORS.neutral[900],
           borderTopWidth: 1,
-          borderTopColor: COLORS.neutral[200],
+          borderTopColor: COLORS.neutral[800],
           paddingTop: 8,
           paddingBottom: 8,
           height: 60,
@@ -72,9 +72,9 @@ export default function TabLayout() {
       <Tabs.Screen
         name="businesses"
         options={{
-          title: 'Businesses',
+          title: 'Vendors',
           tabBarIcon: ({ size, color }) => (
-            <Building size={size} color={color} />
+            <Leaf size={size} color={color} />
           ),
         }}
       />
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: COLORS.white,
+    borderColor: COLORS.neutral[900],
   },
   badge: {
     position: 'absolute',
