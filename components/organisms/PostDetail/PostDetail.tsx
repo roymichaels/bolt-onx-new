@@ -319,6 +319,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.sm,
+    z-index: 1000,
   },
   postOptionsText: {
     fontSize: FONT_SIZES.sm,
