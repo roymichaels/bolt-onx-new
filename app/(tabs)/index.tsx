@@ -390,7 +390,7 @@ export default function HomeScreen() {
       fullName: currentUser.fullName,
       avatar: currentUser.avatar || null,
       content: newPostContent.trim(),
-      image: newPostImage.trim() || undefined,
+      image: newPostImage.trim() || null,
       timestamp,
       likes: 0,
       comments: 0

@@ -74,7 +74,12 @@ export function usePosts() {
       if (postData && postData.content && isMounted.current) {
         console.log('usePosts: Real-time update for post:', postId);
         
-        const post = { ...postData, id: postId };
+        const post = { 
+          ...postData, 
+          id: postId,
+          avatar: postData.avatar || null, // Ensure null instead of undefined
+          image: postData.image || null, // Ensure null instead of undefined
+        };
         
         setPosts(prev => {
           // Check if post already exists
@@ -111,9 +116,9 @@ export function usePosts() {
         userId: currentUser.username,
         username: currentUser.username,
         fullName: currentUser.fullName,
-        avatar: currentUser.avatar,
+        avatar: currentUser.avatar || null, // Ensure null instead of undefined
         content: content.trim(),
-        image,
+        image: image || null, // Ensure null instead of undefined
       });
       
       return post;

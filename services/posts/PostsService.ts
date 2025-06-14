@@ -6,9 +6,9 @@ export interface Post {
   userId: string;
   username: string;
   fullName: string;
-  avatar?: string;
+  avatar?: string | null;
   content: string;
-  image?: string;
+  image?: string | null;
   timestamp: string;
   likes: number;
   comments: number;
@@ -30,9 +30,9 @@ export class PostsService {
       userId: postData.userId!,
       username: postData.username!,
       fullName: postData.fullName!,
-      avatar: postData.avatar,
+      avatar: postData.avatar || null, // Ensure null instead of undefined
       content: postData.content!,
-      image: postData.image,
+      image: postData.image || null, // Ensure null instead of undefined
       timestamp: timestamp,
       likes: 0,
       comments: 0,
@@ -80,6 +80,8 @@ export class PostsService {
           posts.push({
             ...postData,
             id: postId,
+            avatar: postData.avatar || null, // Ensure null instead of undefined
+            image: postData.image || null, // Ensure null instead of undefined
           });
         }
       });
@@ -103,6 +105,8 @@ export class PostsService {
           posts.push({
             ...postData,
             id: postId,
+            avatar: postData.avatar || null, // Ensure null instead of undefined
+            image: postData.image || null, // Ensure null instead of undefined
           });
         }
       });
@@ -179,6 +183,8 @@ export class PostsService {
         callback({
           ...postData,
           id: postId,
+          avatar: postData.avatar || null, // Ensure null instead of undefined
+          image: postData.image || null, // Ensure null instead of undefined
         });
       }
     });
