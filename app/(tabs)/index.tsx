@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, StyleSheet, Text, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Users, MessageCircle, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2 } from 'lucide-react-native';
+import { Users, MessageCircle, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoreHorizontal, Trash2 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -357,7 +357,7 @@ export default function HomeScreen() {
                   style={styles.postOptionsButton}
                   onPress={() => setShowPostOptions(showPostOptions === item.id ? null : item.id)}
                 >
-                  <MoreVertical size={16} color={COLORS.neutral[300]} />
+                  <MoreHorizontal size={16} color={COLORS.neutral[300]} />
                 </TouchableOpacity>
               )}
               
@@ -487,7 +487,7 @@ export default function HomeScreen() {
       />
 
       <FlatList
-        data={posts}
+        data={posts.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())}
         renderItem={renderPost}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
@@ -818,7 +818,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       web: {
-        ...SHADOWS.sm,
+        shadowColor: COLORS.black,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 2,
       },
     }),
   },
@@ -869,10 +873,14 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
     width: 120,
-    zIndex: 10,
+    zIndex: 100,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
-    ...SHADOWS.md,
+    shadowColor: COLORS.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 4,
   },
   postOptionsItem: {
     flexDirection: 'row',

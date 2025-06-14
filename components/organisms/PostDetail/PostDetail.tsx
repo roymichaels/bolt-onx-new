@@ -8,7 +8,7 @@ import {
   ScrollView,
   Dimensions
 } from 'react-native';
-import { Heart, MessageSquare, Repeat2, Bookmark, X, MapPin, MoveVertical as MoreVertical, CreditCard as Edit2, Trash2 } from 'lucide-react-native';
+import { Heart, MessageSquare, Repeat2, Bookmark, X, MapPin, MoreHorizontal, Edit2, Trash2 } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 import CommentSection from '@/components/ui/CommentSection';
@@ -108,7 +108,7 @@ export default function PostDetail({
                       style={styles.postOptionsButton}
                       onPress={() => setShowOptions(!showOptions)}
                     >
-                      <MoreVertical size={16} color={COLORS.neutral[300]} />
+                      <MoreHorizontal size={16} color={COLORS.neutral[300]} />
                     </TouchableOpacity>
                   )}
                   
@@ -303,15 +303,20 @@ const styles = StyleSheet.create({
   },
   postOptionsMenu: {
     position: 'absolute',
-    top: 24,
-    right: 0,
+    top: -10,
+    right: 24,
     backgroundColor: COLORS.white,
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
     width: 120,
-    zIndex: 10,
+    zIndex: 100,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
+    shadowColor: COLORS.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 4,
   },
   postOptionsItem: {
     flexDirection: 'row',
