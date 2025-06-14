@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   View, 
   Text, 
@@ -30,36 +30,70 @@ import { useGlobalState } from '@/hooks/useGlobalState';
 import { generateId } from '@/utils/helpers';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { uploadImageToPinata, compressImage } from '@/services/pinata';
+import Avatar from '@/components/ui/Avatar';
+
+interface Post {
+  id: string;
+  username: string;
+  fullName: string;
+  avatar?: string;
+  content: string;
+  image?: string;
+  timestamp: string;
+  likes: number;
+  comments: number;
+  isLiked: boolean;
+}
 
 interface CreatePostModalProps {
   visible: boolean;
   onClose: () => void;
   onPostCreated?: () => void;
+  editMode?: boolean;
+  postToEdit?: Post | null;
 }
 
-export default function CreatePostModal({ visible, onClose, onPostCreated }: CreatePostModalProps) {
+export default function CreatePostModal({ 
+  visible, 
+  onClose, 
+  onPostCreated,
+  editMode = false,
+  postToEdit = null
+}: CreatePostModalProps) {
   const { currentUser } = useGlobalState();
   const [postText, setPostText] = useState('');
-  const [images, setImages] = useState<string[]>([]);
+  const [imageUrl, setImageUrl] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [privacy, setPrivacy] = useState<'public' | 'friends' | 'private'>('public');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMounted = useRef(true);
 
-  React.useEffect(() => {
+  // Set initial values when editing a post
+  useEffect(() => {
+    if (editMode && postToEdit && visible) {
+      setPostText(postToEdit.content);
+      setImageUrl(postToEdit.image || '');
+    } else if (!editMode && visible) {
+      // Reset form when opening for new post
+      setPostText('');
+      setImageUrl('');
+      setPrivacy('public');
+    }
+  }, [editMode, postToEdit, visible]);
+
+  useEffect(() => {
     return () => {
       isMounted.current = false;
     };
   }, []);
 
-  const handlePostSubmit = async () => {
+  const handleSubmit = async () => {
     if (!postText.trim() || !currentUser || isSubmitting) return;
 
     setIsSubmitting(true);
     
     try {
-      const postId = generateId();
       const timestamp = new Date().toISOString();
       
       // Extract hashtags and mentions
@@ -69,100 +103,116 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
       const hashtags = Array.from(postText.matchAll(hashtagRegex), m => m[1]);
       const mentions = Array.from(postText.matchAll(mentionRegex), m => m[1]);
       
-      console.log('Creating post with ID:', postId);
-      
-      // Create post object
-      const post = {
-        id: postId,
-        userId: currentUser.username,
-        username: currentUser.username,
-        fullName: currentUser.fullName,
-        avatar: currentUser.avatar || null,
-        content: postText.trim(),
-        image: images.length > 0 ? images[0] : undefined,
-        timestamp: timestamp,
-        likes: 0,
-        comments: 0,
-        shares: 0,
-        isLiked: false,
-        hashtags,
-        mentions,
-        visibility: privacy,
-      };
-      
-      // Store in Gun.js
-      await new Promise<void>((resolve) => {
-        gun.get('onx_posts').get(postId).put(post, (ack) => {
-          console.log('Post saved to Gun.js:', ack);
-          resolve();
-        });
-      });
-      
-      // Update user's post count
-      await new Promise<void>((resolve) => {
-        gun.get('onx_users').get(currentUser.username).once((userData) => {
-          if (userData) {
-            const currentCount = userData.postsCount || 0;
-            gun.get('onx_users').get(currentUser.username).get('postsCount').put(currentCount + 1);
-          }
-          resolve();
-        });
-      });
-      
-      // Process mentions (notify mentioned users)
-      if (mentions.length > 0) {
-        mentions.forEach(username => {
-          const notificationId = generateId();
-          const notification = {
-            id: notificationId,
-            type: 'mention',
-            title: `${currentUser.fullName} mentioned you in a post`,
-            content: postText.length > 100 ? postText.substring(0, 97) + '...' : postText,
-            fromUser: {
-              username: currentUser.username,
-              fullName: currentUser.fullName,
-              avatar: currentUser.avatar || null,
-            },
-            isRead: false,
-            createdAt: timestamp,
-            postId: postId,
-          };
-          
-          gun.get('onx_notifications').get(username).get(notificationId).put(notification);
-        });
-      }
-      
-      // Process hashtags (add to trending)
-      if (hashtags.length > 0) {
-        hashtags.forEach(tag => {
-          gun.get('onx_hashtags').get(tag).once((tagData) => {
-            const updatedTag = {
-              tag,
-              count: (tagData?.count || 0) + 1,
-              lastUsed: timestamp,
-            };
-            gun.get('onx_hashtags').get(tag).put(updatedTag);
-          });
-        });
-      }
-      
-      console.log('Post created successfully');
-      
-      // Clear form
-      if (isMounted.current) {
-        setPostText('');
-        setImages([]);
-        setIsSubmitting(false);
+      if (editMode && postToEdit) {
+        // Update existing post
+        console.log('Updating post:', postToEdit.id);
         
-        // Close modal and notify parent component
-        onClose();
-        onPostCreated?.();
+        const updatedPost = {
+          content: postText.trim(),
+          image: imageUrl || null,
+          updatedAt: timestamp,
+          hashtags,
+          mentions,
+          visibility: privacy,
+        };
+        
+        // Update in Gun.js
+        gun.get('onx_posts').get(postToEdit.id).put(updatedPost, (ack) => {
+          if (ack.err) {
+            console.error('Error updating post:', ack.err);
+            Alert.alert('Error', 'Failed to update post. Please try again.');
+            return;
+          }
+          
+          console.log('Post updated successfully');
+          
+          // Clear form and close modal
+          if (isMounted.current) {
+            setPostText('');
+            setImageUrl('');
+            setIsSubmitting(false);
+            onClose();
+            onPostCreated?.();
+          }
+        });
+      } else {
+        // Create new post
+        const postId = generateId();
+        console.log('Creating new post:', postId);
+        
+        const post = {
+          id: postId,
+          userId: currentUser.username,
+          username: currentUser.username,
+          fullName: currentUser.fullName,
+          avatar: currentUser.avatar || null,
+          content: postText.trim(),
+          image: imageUrl || null,
+          timestamp,
+          likes: 0,
+          comments: 0,
+          shares: 0,
+          hashtags,
+          mentions,
+          visibility: privacy,
+        };
+        
+        // Store in Gun.js
+        gun.get('onx_posts').get(postId).put(post, (ack) => {
+          if (ack.err) {
+            console.error('Error creating post:', ack.err);
+            Alert.alert('Error', 'Failed to create post. Please try again.');
+            return;
+          }
+          
+          console.log('Post created successfully');
+          
+          // Update user's post count
+          gun.get('onx_users').get(currentUser.username).once((userData) => {
+            if (userData) {
+              const currentCount = userData.postsCount || 0;
+              gun.get('onx_users').get(currentUser.username).get('postsCount').put(currentCount + 1);
+            }
+          });
+          
+          // Process mentions (notify mentioned users)
+          if (mentions.length > 0) {
+            mentions.forEach(username => {
+              const notificationId = generateId();
+              const notification = {
+                id: notificationId,
+                type: 'mention',
+                title: `${currentUser.fullName} mentioned you in a post`,
+                content: postText.length > 100 ? postText.substring(0, 97) + '...' : postText,
+                fromUser: {
+                  username: currentUser.username,
+                  fullName: currentUser.fullName,
+                  avatar: currentUser.avatar || null,
+                },
+                isRead: false,
+                createdAt: timestamp,
+                postId,
+              };
+              
+              gun.get('onx_notifications').get(username).get(notificationId).put(notification);
+            });
+          }
+          
+          // Clear form and close modal
+          if (isMounted.current) {
+            setPostText('');
+            setImageUrl('');
+            setIsSubmitting(false);
+            onClose();
+            onPostCreated?.();
+          }
+        });
       }
     } catch (error) {
-      console.error('Error creating post:', error);
+      console.error(editMode ? 'Error updating post:' : 'Error creating post:', error);
       if (isMounted.current) {
         setIsSubmitting(false);
-        Alert.alert('Error', 'Failed to create post. Please try again.');
+        Alert.alert('Error', editMode ? 'Failed to update post. Please try again.' : 'Failed to create post. Please try again.');
       }
     }
   };
@@ -175,7 +225,7 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
       }
     } else {
       // Mobile implementation would use expo-image-picker
-      console.log('Image picker not available in web preview');
+      Alert.alert('Camera', 'Camera functionality not available in web preview');
     }
   };
 
@@ -193,11 +243,11 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
       const imageUrl = await uploadImageToPinata(compressedFile);
       
       if (imageUrl && isMounted.current) {
-        setImages(prev => [...prev, imageUrl]);
+        setImageUrl(imageUrl);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Image upload error:', error);
-      Alert.alert('Error', 'Failed to upload image. Please try again.');
+      Alert.alert('Error', error.message || 'Failed to upload image. Please try again.');
     } finally {
       if (isMounted.current) {
         setIsUploading(false);
@@ -209,9 +259,9 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
     }
   };
 
-  const removeImage = (index: number) => {
+  const removeImage = () => {
     if (isMounted.current) {
-      setImages(prev => prev.filter((_, i) => i !== index));
+      setImageUrl('');
     }
   };
 
@@ -248,13 +298,24 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
   };
 
   const handleClose = () => {
-    if (postText.trim() || images.length > 0) {
+    if (postText.trim() || imageUrl) {
       // Ask for confirmation if there's unsaved content
-      if (confirm('Discard post? Your changes will be lost.')) {
-        setPostText('');
-        setImages([]);
-        onClose();
-      }
+      Alert.alert(
+        'Discard Changes',
+        'Are you sure you want to discard your changes?',
+        [
+          { text: 'Keep Editing', style: 'cancel' },
+          { 
+            text: 'Discard', 
+            style: 'destructive',
+            onPress: () => {
+              setPostText('');
+              setImageUrl('');
+              onClose();
+            }
+          }
+        ]
+      );
     } else {
       onClose();
     }
@@ -274,24 +335,18 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Create Post</Text>
+            <Text style={styles.modalTitle}>{editMode ? 'Edit Post' : 'Create Post'}</Text>
             <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
               <X size={24} color={COLORS.neutral[300]} />
             </TouchableOpacity>
           </View>
           
           <View style={styles.userInfo}>
-            <View style={styles.avatarContainer}>
-              {currentUser.avatar ? (
-                <Image source={{ uri: currentUser.avatar }} style={styles.avatar} />
-              ) : (
-                <View style={styles.avatarPlaceholder}>
-                  <Text style={styles.avatarText}>
-                    {currentUser.fullName.charAt(0).toUpperCase()}
-                  </Text>
-                </View>
-              )}
-            </View>
+            <Avatar
+              source={currentUser.avatar}
+              name={currentUser.fullName}
+              size="md"
+            />
             
             <View style={styles.userDetails}>
               <Text style={styles.userName}>{currentUser.fullName}</Text>
@@ -315,27 +370,44 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
               value={postText}
               onChangeText={setPostText}
               maxLength={500}
-              autoFocus
+              autoFocus={!editMode}
             />
             
-            {images.length > 0 && (
-              <ScrollView 
-                horizontal 
-                showsHorizontalScrollIndicator={false}
-                style={styles.imagesContainer}
-              >
-                {images.map((image, index) => (
-                  <View key={index} style={styles.imageWrapper}>
-                    <Image source={{ uri: image }} style={styles.imagePreview} />
-                    <TouchableOpacity 
-                      style={styles.removeImageButton}
-                      onPress={() => removeImage(index)}
-                    >
-                      <X size={16} color={COLORS.white} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </ScrollView>
+            {imageUrl ? (
+              <View style={styles.imageWrapper}>
+                <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
+                <TouchableOpacity 
+                  style={styles.removeImageButton}
+                  onPress={removeImage}
+                >
+                  <X size={16} color={COLORS.white} />
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={styles.imageInputContainer}>
+                <TextInput
+                  style={styles.imageInput}
+                  placeholder="Image URL (optional)"
+                  placeholderTextColor={COLORS.neutral[300]}
+                  value={imageUrl}
+                  onChangeText={setImageUrl}
+                />
+                <Text style={styles.orText}>OR</Text>
+                <TouchableOpacity 
+                  style={styles.uploadButton}
+                  onPress={handleImageUpload}
+                  disabled={isUploading}
+                >
+                  {isUploading ? (
+                    <ActivityIndicator size="small" color={COLORS.white} />
+                  ) : (
+                    <>
+                      <ImageIcon size={16} color={COLORS.white} />
+                      <Text style={styles.uploadButtonText}>Upload Image</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
             )}
             
             {postText.length > 0 && (
@@ -350,13 +422,9 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
               <TouchableOpacity 
                 style={styles.actionButton}
                 onPress={handleImageUpload}
-                disabled={isUploading}
+                disabled={isUploading || !!imageUrl}
               >
-                {isUploading ? (
-                  <ActivityIndicator size="small" color={COLORS.primary[500]} />
-                ) : (
-                  <ImageIcon size={20} color={COLORS.primary[500]} />
-                )}
+                <ImageIcon size={20} color={imageUrl ? COLORS.neutral[300] : COLORS.primary[500]} />
               </TouchableOpacity>
               
               <TouchableOpacity style={styles.actionButton}>
@@ -381,7 +449,7 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
                 styles.postButton, 
                 (!postText.trim() || isSubmitting) && styles.postButtonDisabled
               ]}
-              onPress={handlePostSubmit}
+              onPress={handleSubmit}
               disabled={!postText.trim() || isSubmitting}
             >
               {isSubmitting ? (
@@ -389,7 +457,7 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
               ) : (
                 <>
                   <Send size={16} color={COLORS.white} />
-                  <Text style={styles.postButtonText}>Post</Text>
+                  <Text style={styles.postButtonText}>{editMode ? 'Update' : 'Post'}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -450,30 +518,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: SPACING.md,
   },
-  avatarContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-  },
-  avatarPlaceholder: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: COLORS.primary[500],
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarText: {
-    color: COLORS.white,
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-  },
   userDetails: {
     marginLeft: SPACING.sm,
   },
@@ -512,29 +556,66 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
     marginBottom: SPACING.sm,
   },
-  imagesContainer: {
-    flexDirection: 'row',
+  imageInputContainer: {
+    marginBottom: SPACING.md,
+  },
+  imageInput: {
+    backgroundColor: COLORS.neutral[100],
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.md,
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
     marginBottom: SPACING.sm,
   },
+  orText: {
+    textAlign: 'center',
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+    marginVertical: SPACING.xs,
+  },
+  uploadButton: {
+    backgroundColor: COLORS.primary[500],
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  uploadButtonText: {
+    color: COLORS.white,
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    marginLeft: SPACING.xs,
+  },
   imageWrapper: {
+    marginBottom: SPACING.md,
     position: 'relative',
-    marginRight: SPACING.sm,
   },
   imagePreview: {
-    width: 100,
-    height: 100,
+    width: '100%',
+    height: 200,
     borderRadius: BORDER_RADIUS.md,
   },
   removeImageButton: {
     position: 'absolute',
-    top: 5,
-    right: 5,
+    top: 10,
+    right: 10,
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    borderRadius: 12,
-    width: 24,
-    height: 24,
+    borderRadius: 15,
+    width: 30,
+    height: 30,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  charCount: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+    textAlign: 'right',
+    marginTop: SPACING.xs,
   },
   footer: {
     flexDirection: 'row',
@@ -572,12 +653,5 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
     marginLeft: SPACING.xs,
-  },
-  charCount: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-    textAlign: 'right',
-    marginTop: SPACING.xs,
   },
 });

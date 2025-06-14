@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { PostsService, Post } from '@/services/posts/PostsService';
 import { useGlobalState } from './useGlobalState';
 import { gun } from '@/services/gun';
+import { Alert } from 'react-native';
 
 export function usePosts() {
   const { currentUser } = useGlobalState();
@@ -25,6 +26,8 @@ export function usePosts() {
   useEffect(() => {
     if (currentUser) {
       loadPosts();
+      loadLikedPosts();
+      loadBookmarkedPosts();
       setupRealTimeListener();
     }
   }, [currentUser]);
@@ -37,20 +40,9 @@ export function usePosts() {
       console.log('usePosts: Loading all posts');
       const allPosts = await PostsService.getAllPosts();
       
-      // Check which posts are liked by the current user
-      const likedIds: string[] = [];
-      for (const post of allPosts) {
-        const isLiked = await PostsService.isPostLiked(post.id, currentUser.username);
-        if (isLiked) {
-          likedIds.push(post.id);
-          post.isLiked = true;
-        }
-      }
-      
       if (isMounted.current) {
         console.log('usePosts: Setting', allPosts.length, 'posts');
         setPosts(allPosts);
-        setLikedPostIds(likedIds);
         setLoading(false);
       }
     } catch (error) {
@@ -58,6 +50,72 @@ export function usePosts() {
       if (isMounted.current) {
         setLoading(false);
       }
+    }
+  };
+
+  const loadLikedPosts = async () => {
+    if (!currentUser) return;
+    
+    try {
+      console.log('usePosts: Loading liked posts');
+      
+      // Get all post IDs that the user has liked
+      const likedIds: string[] = [];
+      
+      gun.get('onx_post_likes').map().once((likesData, postId) => {
+        if (likesData) {
+          gun.get('onx_post_likes').get(postId).get(currentUser.username).once((likeData) => {
+            if (likeData) {
+              likedIds.push(postId);
+              
+              // Update post in state if it exists
+              setPosts(prev => prev.map(post => 
+                post.id === postId ? { ...post, isLiked: true } : post
+              ));
+            }
+          });
+        }
+      });
+      
+      setTimeout(() => {
+        if (isMounted.current) {
+          console.log('usePosts: Found', likedIds.length, 'liked posts');
+          setLikedPostIds(likedIds);
+        }
+      }, 500);
+    } catch (error) {
+      console.error('Error loading liked posts:', error);
+    }
+  };
+
+  const loadBookmarkedPosts = async () => {
+    if (!currentUser) return;
+    
+    try {
+      console.log('usePosts: Loading bookmarked posts');
+      
+      // Get all post IDs that the user has bookmarked
+      const bookmarkedIds: string[] = [];
+      
+      gun.get('onx_bookmarks').get(currentUser.username).map().once((bookmarkData, postId) => {
+        if (bookmarkData) {
+          bookmarkedIds.push(postId);
+          
+          // Update post in state if it exists
+          setPosts(prev => prev.map(post => 
+            post.id === postId ? { ...post, isBookmarked: true } : post
+          ));
+        }
+      });
+      
+      setTimeout(() => {
+        if (isMounted.current) {
+          console.log('usePosts: Found', bookmarkedIds.length, 'bookmarked posts');
+          setBookmarkedPostIds(bookmarkedIds);
+        }
+      }, 500);
+    } catch (error) {
+      console.error('Error loading bookmarked posts:', error);
     }
   };
 
@@ -79,6 +137,8 @@ export function usePosts() {
           id: postId,
           avatar: postData.avatar || null, // Ensure null instead of undefined
           image: postData.image || null, // Ensure null instead of undefined
+          isLiked: likedPostIds.includes(postId),
+          isBookmarked: bookmarkedPostIds.includes(postId)
         };
         
         setPosts(prev => {
@@ -125,6 +185,85 @@ export function usePosts() {
     } catch (error) {
       console.error('Error creating post:', error);
       return null;
+    }
+  };
+
+  const updatePost = async (postId: string, content: string, image?: string): Promise<boolean> => {
+    if (!currentUser || !content.trim()) return false;
+    
+    try {
+      const timestamp = new Date().toISOString();
+      
+      const updatedPost = {
+        content: content.trim(),
+        image: image || null, // Ensure null instead of undefined
+        updatedAt: timestamp
+      };
+      
+      return new Promise((resolve) => {
+        gun.get('onx_posts').get(postId).put(updatedPost, (ack) => {
+          if (ack.err) {
+            console.error('Error updating post:', ack.err);
+            resolve(false);
+            return;
+          }
+          
+          console.log('Post updated successfully');
+          resolve(true);
+        });
+      });
+    } catch (error) {
+      console.error('Error updating post:', error);
+      return false;
+    }
+  };
+
+  const deletePost = async (postId: string): Promise<boolean> => {
+    if (!currentUser) return false;
+    
+    try {
+      // Check if post exists and belongs to current user
+      const post = posts.find(p => p.id === postId);
+      
+      if (!post) {
+        console.error('Post not found:', postId);
+        return false;
+      }
+      
+      if (post.username !== currentUser.username) {
+        console.error('Cannot delete post: not the owner');
+        Alert.alert('Error', 'You can only delete your own posts');
+        return false;
+      }
+      
+      // Delete post from Gun.js
+      gun.get('onx_posts').get(postId).put(null, (ack) => {
+        if (ack.err) {
+          console.error('Error deleting post:', ack.err);
+          Alert.alert('Error', 'Failed to delete post. Please try again.');
+          return;
+        }
+        
+        console.log('Post deleted successfully');
+        
+        // Update user's post count
+        gun.get('onx_users').get(currentUser.username).once((userData) => {
+          if (userData && userData.postsCount) {
+            const currentCount = userData.postsCount;
+            gun.get('onx_users').get(currentUser.username).get('postsCount').put(Math.max(0, currentCount - 1));
+          }
+        });
+        
+        // Remove post from state
+        if (isMounted.current) {
+          setPosts(prev => prev.filter(p => p.id !== postId));
+        }
+      });
+      
+      return true;
+    } catch (error) {
+      console.error('Error deleting post:', error);
+      return false;
     }
   };
 
@@ -201,6 +340,8 @@ export function usePosts() {
     likedPostIds,
     bookmarkedPostIds,
     createPost,
+    updatePost,
+    deletePost,
     likePost,
     bookmarkPost,
     refresh: loadPosts,

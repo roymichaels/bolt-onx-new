@@ -10,6 +10,7 @@ export interface Post {
   content: string;
   image?: string | null;
   timestamp: string;
+  updatedAt?: string;
   likes: number;
   comments: number;
   shares?: number;
@@ -34,10 +35,12 @@ export class PostsService {
       content: postData.content!,
       image: postData.image || null, // Ensure null instead of undefined
       timestamp: timestamp,
+      updatedAt: timestamp,
       likes: 0,
       comments: 0,
       shares: 0,
       isLiked: false,
+      isBookmarked: false,
       hashtags: postData.hashtags || [],
       mentions: postData.mentions || [],
       visibility: postData.visibility || 'public',
@@ -116,6 +119,45 @@ export class PostsService {
           new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
         ));
       }, 500);
+    });
+  }
+  
+  static async updatePost(postId: string, updates: Partial<Post>): Promise<boolean> {
+    console.log('PostsService: Updating post:', postId);
+    
+    return new Promise((resolve, reject) => {
+      const updatedData = {
+        ...updates,
+        updatedAt: new Date().toISOString(),
+      };
+      
+      gun.get('onx_posts').get(postId).put(updatedData, (ack) => {
+        if (ack.err) {
+          console.error('PostsService: Error updating post:', ack.err);
+          reject(new Error(ack.err));
+          return;
+        }
+        
+        console.log('PostsService: Post updated successfully');
+        resolve(true);
+      });
+    });
+  }
+  
+  static async deletePost(postId: string): Promise<boolean> {
+    console.log('PostsService: Deleting post:', postId);
+    
+    return new Promise((resolve, reject) => {
+      gun.get('onx_posts').get(postId).put(null, (ack) => {
+        if (ack.err) {
+          console.error('PostsService: Error deleting post:', ack.err);
+          reject(new Error(ack.err));
+          return;
+        }
+        
+        console.log('PostsService: Post deleted successfully');
+        resolve(true);
+      });
     });
   }
   
