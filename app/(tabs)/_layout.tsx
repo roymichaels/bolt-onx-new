@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Search, MessageCircle, User } from 'lucide-react-native';
+import { Chrome as Home, Search, MessageCircle, Shield } from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS } from '@/utils/constants';
@@ -17,7 +17,7 @@ function TabBarBadge({ count }: { count: number }) {
 }
 
 export default function TabLayout() {
-  const { totalUnreadCount } = useGlobalState();
+  const { totalUnreadCount, currentUser } = useGlobalState();
 
   return (
     <Tabs
@@ -40,6 +40,15 @@ export default function TabLayout() {
         },
       }}>
       <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ size, color }) => (
+            <Home size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="discovery"
         options={{
           title: 'Discover',
@@ -57,6 +66,15 @@ export default function TabLayout() {
               <MessageCircle size={size} color={color} />
               <TabBarBadge count={totalUnreadCount} />
             </View>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="admin"
+        options={{
+          title: 'Admin',
+          tabBarIcon: ({ size, color }) => (
+            <Shield size={size} color={color} />
           ),
         }}
       />

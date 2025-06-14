@@ -8,10 +8,9 @@ import {
   ScrollView, 
   TextInput,
   Alert,
-  Platform,
-  Switch
+  Platform
 } from 'react-native';
-import { X, Camera, Upload, Briefcase } from 'lucide-react-native';
+import { X, Camera, Upload } from 'lucide-react-native';
 import Avatar from './Avatar';
 import Button from './Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -27,11 +26,6 @@ interface EditProfileModalProps {
     location: string;
     avatar?: string;
     interests: string[];
-    isBusiness?: boolean;
-    businessName?: string;
-    businessDescription?: string;
-    businessCategory?: string;
-    businessWebsite?: string;
   };
 }
 
@@ -47,17 +41,12 @@ export default function EditProfileModal({
     location: currentData.location || '',
     avatar: currentData.avatar || '',
     interests: currentData.interests?.join(', ') || '',
-    isBusiness: currentData.isBusiness || false,
-    businessName: currentData.businessName || '',
-    businessDescription: currentData.businessDescription || '',
-    businessCategory: currentData.businessCategory || '',
-    businessWebsite: currentData.businessWebsite || '',
   });
   const [loading, setLoading] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleInputChange = (field: string, value: string | boolean) => {
+  const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -105,11 +94,6 @@ export default function EditProfileModal({
       return;
     }
 
-    if (formData.isBusiness && !formData.businessName.trim()) {
-      Alert.alert('Error', 'Business name is required for business accounts');
-      return;
-    }
-
     setLoading(true);
     
     try {
@@ -122,11 +106,6 @@ export default function EditProfileModal({
           .split(',')
           .map(interest => interest.trim())
           .filter(interest => interest.length > 0),
-        isBusiness: formData.isBusiness,
-        businessName: formData.isBusiness ? formData.businessName.trim() : undefined,
-        businessDescription: formData.isBusiness ? formData.businessDescription.trim() : undefined,
-        businessCategory: formData.isBusiness ? formData.businessCategory.trim() : undefined,
-        businessWebsite: formData.isBusiness ? formData.businessWebsite.trim() : undefined,
       };
 
       await onSave(profileData);
@@ -189,27 +168,6 @@ export default function EditProfileModal({
             )}
           </View>
 
-          {/* Business Account Toggle */}
-          <View style={styles.businessSection}>
-            <View style={styles.businessToggle}>
-              <View style={styles.businessToggleContent}>
-                <Briefcase size={24} color={COLORS.primary[500]} />
-                <View style={styles.businessToggleText}>
-                  <Text style={styles.businessToggleTitle}>Business Account</Text>
-                  <Text style={styles.businessToggleDescription}>
-                    Switch to a business account to access business features
-                  </Text>
-                </View>
-              </View>
-              <Switch
-                value={formData.isBusiness}
-                onValueChange={(value) => handleInputChange('isBusiness', value)}
-                trackColor={{ false: COLORS.neutral[300], true: COLORS.primary[500] }}
-                thumbColor={COLORS.white}
-              />
-            </View>
-          </View>
-
           {/* Form Fields */}
           <View style={styles.formSection}>
             <View style={styles.inputGroup}>
@@ -261,64 +219,6 @@ export default function EditProfileModal({
                 Separate interests with commas
               </Text>
             </View>
-
-            {/* Business Fields */}
-            {formData.isBusiness && (
-              <>
-                <View style={styles.businessFieldsHeader}>
-                  <Text style={styles.businessFieldsTitle}>Business Information</Text>
-                </View>
-
-                <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Business Name</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={formData.businessName}
-                    onChangeText={(value) => handleInputChange('businessName', value)}
-                    placeholder="Enter your business name"
-                    placeholderTextColor={COLORS.neutral[400]}
-                  />
-                </View>
-
-                <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Business Description</Text>
-                  <TextInput
-                    style={[styles.input, styles.textArea]}
-                    value={formData.businessDescription}
-                    onChangeText={(value) => handleInputChange('businessDescription', value)}
-                    placeholder="Describe your business..."
-                    placeholderTextColor={COLORS.neutral[400]}
-                    multiline
-                    numberOfLines={4}
-                    textAlignVertical="top"
-                  />
-                </View>
-
-                <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Business Category</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={formData.businessCategory}
-                    onChangeText={(value) => handleInputChange('businessCategory', value)}
-                    placeholder="e.g., Technology, Retail, Consulting"
-                    placeholderTextColor={COLORS.neutral[400]}
-                  />
-                </View>
-
-                <View style={styles.inputGroup}>
-                  <Text style={styles.label}>Website</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={formData.businessWebsite}
-                    onChangeText={(value) => handleInputChange('businessWebsite', value)}
-                    placeholder="https://your-website.com"
-                    placeholderTextColor={COLORS.neutral[400]}
-                    autoCapitalize="none"
-                    keyboardType="url"
-                  />
-                </View>
-              </>
-            )}
           </View>
         </ScrollView>
 
@@ -394,55 +294,8 @@ const styles = StyleSheet.create({
     color: COLORS.primary[600],
     marginLeft: SPACING.xs,
   },
-  businessSection: {
-    marginBottom: SPACING.lg,
-    paddingBottom: SPACING.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[100],
-  },
-  businessToggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: COLORS.primary[50],
-    padding: SPACING.md,
-    borderRadius: BORDER_RADIUS.lg,
-  },
-  businessToggleContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  businessToggleText: {
-    marginLeft: SPACING.sm,
-    flex: 1,
-  },
-  businessToggleTitle: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[900],
-  },
-  businessToggleDescription: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    marginTop: 2,
-  },
   formSection: {
     paddingBottom: SPACING.xl,
-  },
-  businessFieldsHeader: {
-    marginBottom: SPACING.md,
-    paddingTop: SPACING.md,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.neutral[100],
-  },
-  businessFieldsTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[900],
   },
   inputGroup: {
     marginBottom: SPACING.lg,
