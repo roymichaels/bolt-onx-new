@@ -300,7 +300,8 @@ const styles = StyleSheet.create({
   },
   postOptionsButton: {
     padding: SPACING.xs,
-  },
+    z-index: 1000,
+      },
   postOptionsMenu: {
     position: 'absolute',
     top: 24,
