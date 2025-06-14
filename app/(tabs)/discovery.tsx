@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -24,6 +24,7 @@ interface DiscoveryUser {
 }
 
 export default function DiscoveryScreen() {
+  const isMounted = useRef(true);
   const { currentUser, allUsers, searchUsers } = useGlobalState();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<DiscoveryUser[]>([]);
@@ -35,12 +36,16 @@ export default function DiscoveryScreen() {
   useEffect(() => {
     checkAuthAndLoadData();
     loadSearchHistory();
+
+    return () => {
+      isMounted.current = false;
+    };
   }, []);
 
   useEffect(() => {
-    if (searchQuery.length >= 3) {
+    if (searchQuery.length >= 3 && isMounted.current) {
       performSearch();
-    } else {
+    } else if (isMounted.current) {
       setSearchResults([]);
     }
   }, [searchQuery]);
@@ -57,14 +62,14 @@ export default function DiscoveryScreen() {
     if (!currentUser) return;
     
     gun.get('onx_search_history').get(currentUser.username).once((historyData) => {
-      if (historyData && historyData.searches) {
+      if (historyData && historyData.searches && isMounted.current) {
         setSearchHistory(historyData.searches.slice(0, 10)); // Keep last 10 searches
       }
     });
   };
 
   const saveSearchToHistory = (query: string) => {
-    if (!currentUser || query.length < 3) return;
+    if (!currentUser || query.length < 3 || !isMounted.current) return;
 
     const updatedHistory = [query, ...searchHistory.filter(h => h !== query)].slice(0, 10);
     setSearchHistory(updatedHistory);
@@ -76,15 +81,19 @@ export default function DiscoveryScreen() {
   };
 
   const performSearch = () => {
-    if (searchQuery.length < 3) return;
+    if (searchQuery.length < 3 || !isMounted.current) return;
 
     setLoading(true);
     const results = searchUsers(searchQuery);
-    setSearchResults(results);
-    setLoading(false);
+    if (isMounted.current) {
+      setSearchResults(results);
+      setLoading(false);
+    }
   };
 
   const handleSearchFocus = () => {
+    if (!isMounted.current) return;
+    
     setIsSearchFocused(true);
     if (searchQuery.length === 0) {
       setShowSearchHistory(true);
@@ -92,26 +101,34 @@ export default function DiscoveryScreen() {
   };
 
   const handleSearchBlur = () => {
+    if (!isMounted.current) return;
+    
     setIsSearchFocused(false);
     setTimeout(() => {
-      setShowSearchHistory(false);
+      if (isMounted.current) {
+        setShowSearchHistory(false);
+      }
     }, 200);
   };
 
   const handleSearchSubmit = () => {
-    if (searchQuery.length >= 3) {
+    if (searchQuery.length >= 3 && isMounted.current) {
       saveSearchToHistory(searchQuery);
       setShowSearchHistory(false);
     }
   };
 
   const selectHistoryItem = (query: string) => {
+    if (!isMounted.current) return;
+    
     setSearchQuery(query);
     setShowSearchHistory(false);
     performSearch();
   };
 
   const clearSearchHistory = () => {
+    if (!isMounted.current) return;
+    
     setSearchHistory([]);
     if (currentUser) {
       gun.get('onx_search_history').get(currentUser.username).put({
@@ -230,7 +247,11 @@ export default function DiscoveryScreen() {
             style={styles.searchInput}
             placeholder="Search people... (min 3 characters)"
             value={searchQuery}
-            onChangeText={setSearchQuery}
+            onChangeText={(text) => {
+              if (isMounted.current) {
+                setSearchQuery(text);
+              }
+            }}
             onFocus={handleSearchFocus}
             onBlur={handleSearchBlur}
             onSubmitEditing={handleSearchSubmit}
@@ -238,7 +259,14 @@ export default function DiscoveryScreen() {
             returnKeyType="search"
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')} activeOpacity={0.7}>
+            <TouchableOpacity 
+              onPress={() => {
+                if (isMounted.current) {
+                  setSearchQuery('');
+                }
+              }} 
+              activeOpacity={0.7}
+            >
               <X size={20} color={COLORS.neutral[400]} />
             </TouchableOpacity>
           )}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -13,6 +13,7 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { Business } from '@/types/business';
 
 export default function BusinessesScreen() {
+  const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
   const { businesses, loading, searchBusinesses } = useBusinesses();
   const { userBusinesses, loading: userBusinessesLoading, createBusiness } = useUserBusinesses();
@@ -34,23 +35,29 @@ export default function BusinessesScreen() {
 
   useEffect(() => {
     checkAuthAndLoadData();
+
+    return () => {
+      isMounted.current = false;
+    };
   }, []);
 
   useEffect(() => {
-    if (currentUser) {
+    if (currentUser && isMounted.current) {
       loadUserRole();
     }
   }, [currentUser]);
 
   useEffect(() => {
     // Check if user can create a business based on role
-    setCanCreateBusiness(
-      userRole === 'vendor_role' || 
-      userRole === 'superadmin' || 
-      userRole === 'internal_admin' ||
-      userRole.includes('vendor') ||
-      userRole.includes('admin')
-    );
+    if (isMounted.current) {
+      setCanCreateBusiness(
+        userRole === 'vendor_role' || 
+        userRole === 'superadmin' || 
+        userRole === 'internal_admin' ||
+        userRole.includes('vendor') ||
+        userRole.includes('admin')
+      );
+    }
   }, [userRole]);
 
   const checkAuthAndLoadData = async () => {
@@ -64,8 +71,10 @@ export default function BusinessesScreen() {
   const loadUserRole = async () => {
     try {
       const role = await AuthService.getUserRole();
-      setUserRole(role);
-      console.log('Businesses: User role loaded:', role);
+      if (isMounted.current) {
+        setUserRole(role);
+        console.log('Businesses: User role loaded:', role);
+      }
     } catch (error) {
       console.error('Businesses: Error loading user role:', error);
     }
@@ -79,6 +88,8 @@ export default function BusinessesScreen() {
   };
 
   const handleFollowPress = (business: Business) => {
+    if (!isMounted.current) return;
+    
     // Toggle following status locally for immediate feedback
     if (followingBusinessIds.includes(business.id)) {
       setFollowingBusinessIds(prev => prev.filter(id => id !== business.id));
@@ -90,7 +101,7 @@ export default function BusinessesScreen() {
   };
 
   const handleCreateBusiness = async (businessData: Partial<Business>) => {
-    if (!currentUser) return;
+    if (!currentUser || !isMounted.current) return;
     
     try {
       await createBusiness(businessData);
@@ -101,6 +112,8 @@ export default function BusinessesScreen() {
   };
 
   const toggleSearch = () => {
+    if (!isMounted.current) return;
+    
     setShowSearch(!showSearch);
     if (showSearch) {
       setSearchQuery('');
@@ -119,7 +132,11 @@ export default function BusinessesScreen() {
         styles.categoryItem, 
         selectedCategory === item.id && styles.categoryItemSelected
       ]}
-      onPress={() => setSelectedCategory(selectedCategory === item.id ? null : item.id)}
+      onPress={() => {
+        if (isMounted.current) {
+          setSelectedCategory(selectedCategory === item.id ? null : item.id);
+        }
+      }}
     >
       <item.icon size={20} color={selectedCategory === item.id ? COLORS.white : COLORS.primary[500]} />
       <Text style={[
@@ -144,7 +161,11 @@ export default function BusinessesScreen() {
           {canCreateBusiness && (
             <TouchableOpacity 
               style={styles.actionButton} 
-              onPress={() => setShowCreateModal(true)} 
+              onPress={() => {
+                if (isMounted.current) {
+                  setShowCreateModal(true);
+                }
+              }} 
               activeOpacity={0.7}
             >
               <Plus size={24} color={COLORS.primary[500]} />
@@ -170,7 +191,11 @@ export default function BusinessesScreen() {
             style={styles.searchInput}
             placeholder="Search vendors..."
             value={searchQuery}
-            onChangeText={setSearchQuery}
+            onChangeText={(text) => {
+              if (isMounted.current) {
+                setSearchQuery(text);
+              }
+            }}
             placeholderTextColor={COLORS.neutral[400]}
             autoFocus
           />
@@ -216,7 +241,11 @@ export default function BusinessesScreen() {
             {canCreateBusiness && (
               <TouchableOpacity 
                 style={styles.addBusinessCard}
-                onPress={() => setShowCreateModal(true)}
+                onPress={() => {
+                  if (isMounted.current) {
+                    setShowCreateModal(true);
+                  }
+                }}
               >
                 <View style={styles.addBusinessIcon}>
                   <Plus size={20} color={COLORS.primary[500]} />
@@ -238,7 +267,11 @@ export default function BusinessesScreen() {
           </Text>
           <Button
             title="Create Vendor Profile"
-            onPress={() => setShowCreateModal(true)}
+            onPress={() => {
+              if (isMounted.current) {
+                setShowCreateModal(true);
+              }
+            }}
             variant="primary"
             style={styles.createBusinessButton}
           />
@@ -270,7 +303,11 @@ export default function BusinessesScreen() {
       {/* Create Business Modal */}
       <CreateBusinessModal
         visible={showCreateModal}
-        onClose={() => setShowCreateModal(false)}
+        onClose={() => {
+          if (isMounted.current) {
+            setShowCreateModal(false);
+          }
+        }}
         onCreateBusiness={handleCreateBusiness}
       />
     </SafeAreaView>

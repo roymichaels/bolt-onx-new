@@ -1,5 +1,5 @@
 import 'gun/sea';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -24,6 +24,7 @@ if (__DEV__) {
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const isMounted = useRef(true);
   useFrameworkReady();
 
   const [fontsLoaded, fontError] = useFonts({
@@ -46,6 +47,10 @@ export default function RootLayout() {
     };
     
     initializeAuth();
+
+    return () => {
+      isMounted.current = false;
+    };
   }, []);
 
   useEffect(() => {

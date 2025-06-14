@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Modal, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Settings, MapPin, Calendar, LogOut, CreditCard as Edit } from 'lucide-react-native';
@@ -20,6 +20,7 @@ interface UserStats {
 }
 
 export default function ProfileScreen() {
+  const isMounted = useRef(true);
   const { currentUser, setCurrentUser } = useGlobalState();
   const [userProfile, setUserProfile] = useState<any>(null);
   const [userStats, setUserStats] = useState<UserStats>({
@@ -35,17 +36,21 @@ export default function ProfileScreen() {
   const [privateProfile, setPrivateProfile] = useState(false);
 
   useEffect(() => {
-    if (currentUser) {
+    if (currentUser && isMounted.current) {
       loadUserProfile();
       loadUserStats();
     }
+
+    return () => {
+      isMounted.current = false;
+    };
   }, [currentUser]);
 
   const loadUserProfile = () => {
     if (!currentUser) return;
 
     gun.get('onx_users').get(currentUser.username).on((userData) => {
-      if (userData) {
+      if (userData && isMounted.current) {
         console.log('Profile: Loaded user data:', userData);
         setUserProfile({
           ...userData,
@@ -56,7 +61,9 @@ export default function ProfileScreen() {
         setNotificationsEnabled(userData.notificationsEnabled !== false);
         setPrivateProfile(userData.isPrivate === true);
       }
-      setLoading(false);
+      if (isMounted.current) {
+        setLoading(false);
+      }
     });
   };
 
@@ -73,7 +80,7 @@ export default function ProfileScreen() {
 
     // Load followers count
     gun.get('onx_followers').get(currentUser.username).map().once((followerData, followerId) => {
-      if (followerData && followerData.status === 'follower') {
+      if (followerData && followerData.status === 'follower' && isMounted.current) {
         stats.followersCount++;
         setUserStats({ ...stats });
       }
@@ -81,7 +88,7 @@ export default function ProfileScreen() {
 
     // Load following count
     gun.get('onx_connections').get(currentUser.username).map().once((connectionData, targetUserId) => {
-      if (connectionData && connectionData.status === 'following') {
+      if (connectionData && connectionData.status === 'following' && isMounted.current) {
         stats.followingCount++;
         setUserStats({ ...stats });
       }
@@ -89,7 +96,7 @@ export default function ProfileScreen() {
 
     // Load posts count
     gun.get('onx_posts').map().once((postData, postId) => {
-      if (postData && postData.userId === currentUser.username) {
+      if (postData && postData.userId === currentUser.username && isMounted.current) {
         stats.postsCount++;
         setUserStats({ ...stats });
       }
@@ -97,9 +104,9 @@ export default function ProfileScreen() {
 
     // Load communities count (if communities feature is enabled)
     gun.get('onx_community_members').map().once((communityData, communityId) => {
-      if (communityData) {
+      if (communityData && isMounted.current) {
         gun.get('onx_community_members').get(communityId).get(currentUser.username).once((memberData) => {
-          if (memberData && memberData.role) {
+          if (memberData && memberData.role && isMounted.current) {
             stats.communitiesCount++;
             setUserStats({ ...stats });
           }
@@ -109,7 +116,7 @@ export default function ProfileScreen() {
   };
 
   const handleSaveProfile = async (profileData: any) => {
-    if (!currentUser) return;
+    if (!currentUser || !isMounted.current) return;
 
     try {
       const updatedData = {
@@ -124,7 +131,9 @@ export default function ProfileScreen() {
       gun.get('onx_users').get(currentUser.username).put(updatedData);
       
       // Update local state
-      setUserProfile(updatedData);
+      if (isMounted.current) {
+        setUserProfile(updatedData);
+      }
       
       // Update global state if avatar changed
       if (profileData.avatar !== currentUser.avatar) {
@@ -147,6 +156,8 @@ export default function ProfileScreen() {
   };
 
   const handleNotificationToggle = (value: boolean) => {
+    if (!isMounted.current) return;
+    
     setNotificationsEnabled(value);
     if (currentUser) {
       gun.get('onx_users').get(currentUser.username).get('notificationsEnabled').put(value);
@@ -154,6 +165,8 @@ export default function ProfileScreen() {
   };
 
   const handlePrivacyToggle = (value: boolean) => {
+    if (!isMounted.current) return;
+    
     setPrivateProfile(value);
     if (currentUser) {
       gun.get('onx_users').get(currentUser.username).get('isPrivate').put(value);
@@ -186,6 +199,8 @@ export default function ProfileScreen() {
   };
 
   const toggleSettings = () => {
+    if (!isMounted.current) return;
+    
     setShowSettings(!showSettings);
   };
 
@@ -219,7 +234,11 @@ export default function ProfileScreen() {
             />
             <TouchableOpacity 
               style={styles.editAvatarButton}
-              onPress={() => setShowEditModal(true)}
+              onPress={() => {
+                if (isMounted.current) {
+                  setShowEditModal(true);
+                }
+              }}
               activeOpacity={0.7}
             >
               <Edit size={16} color={COLORS.white} />
@@ -268,7 +287,11 @@ export default function ProfileScreen() {
 
           <Button
             title="Edit Profile"
-            onPress={() => setShowEditModal(true)}
+            onPress={() => {
+              if (isMounted.current) {
+                setShowEditModal(true);
+              }
+            }}
             variant="outline"
             size="md"
             style={styles.editButton}
@@ -295,12 +318,20 @@ export default function ProfileScreen() {
         visible={showSettings}
         transparent
         animationType="fade"
-        onRequestClose={() => setShowSettings(false)}
+        onRequestClose={() => {
+          if (isMounted.current) {
+            setShowSettings(false);
+          }
+        }}
       >
         <TouchableOpacity 
           style={styles.modalOverlay} 
           activeOpacity={1} 
-          onPress={() => setShowSettings(false)}
+          onPress={() => {
+            if (isMounted.current) {
+              setShowSettings(false);
+            }
+          }}
         >
           <View style={styles.settingsModal}>
             <Text style={styles.settingsTitle}>Settings</Text>
@@ -336,7 +367,11 @@ export default function ProfileScreen() {
       {/* Edit Profile Modal */}
       <EditProfileModal
         visible={showEditModal}
-        onClose={() => setShowEditModal(false)}
+        onClose={() => {
+          if (isMounted.current) {
+            setShowEditModal(false);
+          }
+        }}
         onSave={handleSaveProfile}
         currentData={{
           fullName: userProfile.fullName || '',

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -27,6 +27,7 @@ interface UserProfile {
 }
 
 export default function UserProfileScreen() {
+  const isMounted = useRef(true);
   const { username } = useLocalSearchParams<{ username: string }>();
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -35,6 +36,10 @@ export default function UserProfileScreen() {
 
   useEffect(() => {
     checkAuthAndLoadProfile();
+
+    return () => {
+      isMounted.current = false;
+    };
   }, [username]);
 
   const checkAuthAndLoadProfile = async () => {
@@ -45,9 +50,11 @@ export default function UserProfileScreen() {
     }
     
     const user = await AuthService.getCurrentUser();
-    setCurrentUser(user);
+    if (isMounted.current) {
+      setCurrentUser(user);
+    }
     
-    if (user && username) {
+    if (user && username && isMounted.current) {
       loadUserProfile();
       checkFollowStatus();
     }
@@ -57,7 +64,7 @@ export default function UserProfileScreen() {
     if (!username) return;
 
     gun.get('onx_users').get(username).once((userData) => {
-      if (userData) {
+      if (userData && isMounted.current) {
         setUserProfile({
           username,
           fullName: userData.fullName || username,
@@ -73,7 +80,9 @@ export default function UserProfileScreen() {
           postsCount: userData.postsCount || 0,
         });
       }
-      setLoading(false);
+      if (isMounted.current) {
+        setLoading(false);
+      }
     });
   };
 
@@ -81,12 +90,14 @@ export default function UserProfileScreen() {
     if (!currentUser || !username) return;
 
     gun.get('onx_connections').get(currentUser.username).get(username).once((connectionData) => {
-      setIsFollowing(connectionData?.status === 'following');
+      if (isMounted.current) {
+        setIsFollowing(connectionData?.status === 'following');
+      }
     });
   };
 
   const handleFollow = () => {
-    if (!currentUser || !username) return;
+    if (!currentUser || !username || !isMounted.current) return;
 
     const newFollowStatus = !isFollowing;
     

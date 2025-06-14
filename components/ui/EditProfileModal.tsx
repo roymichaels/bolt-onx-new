@@ -38,6 +38,7 @@ export default function EditProfileModal({
   onSave, 
   currentData 
 }: EditProfileModalProps) {
+  const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
   const [formData, setFormData] = useState({
     fullName: currentData.fullName || '',
@@ -50,7 +51,15 @@ export default function EditProfileModal({
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  React.useEffect(() => {
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
   const handleInputChange = (field: string, value: string) => {
+    if (!isMounted.current) return;
+    
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -68,7 +77,7 @@ export default function EditProfileModal({
 
   const handleFileSelect = async (event: any) => {
     const file = event.target.files[0];
-    if (!file) return;
+    if (!file || !isMounted.current) return;
 
     try {
       setUploadingAvatar(true);
@@ -82,7 +91,7 @@ export default function EditProfileModal({
       // Upload to Pinata
       const imageUrl = await uploadImageToPinata(compressedFile);
       
-      if (imageUrl) {
+      if (imageUrl && isMounted.current) {
         setFormData(prev => ({ ...prev, avatar: imageUrl }));
         
         // Update avatar in Gun.js immediately for real-time updates
@@ -98,7 +107,9 @@ export default function EditProfileModal({
       console.error('Avatar upload error:', error);
       Alert.alert('Error', error.message || 'Failed to upload image');
     } finally {
-      setUploadingAvatar(false);
+      if (isMounted.current) {
+        setUploadingAvatar(false);
+      }
       // Clear the file input
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
@@ -107,7 +118,7 @@ export default function EditProfileModal({
   };
 
   const handleSave = async () => {
-    if (!formData.fullName.trim()) {
+    if (!formData.fullName.trim() || !isMounted.current) {
       Alert.alert('Error', 'Full name is required');
       return;
     }
@@ -134,16 +145,22 @@ export default function EditProfileModal({
         console.log('Avatar updated in EditProfileModal');
       }
       
-      onClose();
+      if (isMounted.current) {
+        onClose();
+      }
     } catch (error) {
       console.error('Save profile error:', error);
       Alert.alert('Error', 'Failed to save profile. Please try again.');
     } finally {
-      setLoading(false);
+      if (isMounted.current) {
+        setLoading(false);
+      }
     }
   };
 
   const handleClose = () => {
+    if (!isMounted.current) return;
+    
     // Reset form data to original values when closing
     setFormData({
       fullName: currentData.fullName || '',

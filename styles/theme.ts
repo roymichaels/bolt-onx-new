@@ -1,6 +1,6 @@
 // Theme System - Light and Dark themes using design tokens
 
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from './tokens';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 
 export interface Theme {
   colors: typeof COLORS;

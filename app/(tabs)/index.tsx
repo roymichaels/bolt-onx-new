@@ -54,6 +54,7 @@ const MOCK_POSTS = [
 ];
 
 export default function HomeScreen() {
+  const isMounted = useRef(true);
   const { currentUser, onlineUsers, allUsers, searchUsers, addUser } = useGlobalState();
   const { userBusinesses, createBusiness } = useUserBusinesses();
   
@@ -79,6 +80,7 @@ export default function HomeScreen() {
     
     // Cleanup on unmount
     return () => {
+      isMounted.current = false;
       if (roleListenerRef.current) {
         roleListenerRef.current.off();
         roleListenerRef.current = null;
@@ -87,7 +89,7 @@ export default function HomeScreen() {
   }, []);
 
   useEffect(() => {
-    if (currentUser && authChecked) {
+    if (currentUser && authChecked && isMounted.current) {
       loadUsers();
       loadUserRole();
     }
@@ -95,13 +97,15 @@ export default function HomeScreen() {
 
   useEffect(() => {
     // Check if user can create a business based on role
-    setCanCreateBusiness(
-      userRole === 'vendor_role' || 
-      userRole === 'superadmin' || 
-      userRole === 'internal_admin' ||
-      userRole.includes('vendor') ||
-      userRole.includes('admin')
-    );
+    if (isMounted.current) {
+      setCanCreateBusiness(
+        userRole === 'vendor_role' || 
+        userRole === 'superadmin' || 
+        userRole === 'internal_admin' ||
+        userRole.includes('vendor') ||
+        userRole.includes('admin')
+      );
+    }
   }, [userRole]);
 
   const checkAuthAndLoadData = async () => {
@@ -117,8 +121,10 @@ export default function HomeScreen() {
       if (!isAuthenticated) {
         console.log('Home: Not authenticated, redirecting to login');
         router.replace('/(auth)/login');
-        setAuthChecked(true);
-        setLoading(false);
+        if (isMounted.current) {
+          setAuthChecked(true);
+          setLoading(false);
+        }
         return;
       }
       
@@ -128,18 +134,24 @@ export default function HomeScreen() {
       if (!user) {
         console.log('Home: No user found, redirecting to login');
         router.replace('/(auth)/login');
-        setAuthChecked(true);
-        setLoading(false);
+        if (isMounted.current) {
+          setAuthChecked(true);
+          setLoading(false);
+        }
         return;
       }
       
-      setAuthChecked(true);
-      setLoading(false);
+      if (isMounted.current) {
+        setAuthChecked(true);
+        setLoading(false);
+      }
       console.log('Home: Auth check complete, user authenticated');
     } catch (error) {
       console.error('Home: Error checking auth:', error);
-      setAuthChecked(true);
-      setLoading(false);
+      if (isMounted.current) {
+        setAuthChecked(true);
+        setLoading(false);
+      }
     }
   };
 
@@ -158,7 +170,7 @@ export default function HomeScreen() {
     gun.get('onx_admin_roles').get(currentUser.username).once((roleData) => {
       console.log('Home: Initial role check result:', roleData);
       
-      if (roleData && roleData.role) {
+      if (roleData && roleData.role && isMounted.current) {
         const role = roleData.role;
         console.log('Home: Found existing role:', role);
         
@@ -168,7 +180,7 @@ export default function HomeScreen() {
           setUserRole(role);
           AuthService.updateUserRole(role);
         }
-      } else {
+      } else if (isMounted.current) {
         console.log('Home: No role found, defaulting to user');
         if (lastRoleRef.current !== 'user') {
           lastRoleRef.current = 'user';
@@ -189,7 +201,7 @@ export default function HomeScreen() {
       
       // Debounce updates to prevent rapid changes
       updateTimeout = setTimeout(() => {
-        if (roleData && roleData.role && roleData.role !== lastRoleRef.current) {
+        if (roleData && roleData.role && roleData.role !== lastRoleRef.current && isMounted.current) {
           console.log('Home: Role updated via real-time listener:', roleData.role);
           lastRoleRef.current = roleData.role;
           setUserRole(roleData.role);
@@ -206,7 +218,7 @@ export default function HomeScreen() {
     
     // Listen for all users from Gun.js with proper scoping
     gun.get('onx_users').map().on((userData, username) => {
-      if (userData && username !== currentUser.username) {
+      if (userData && username !== currentUser.username && isMounted.current) {
         const userInfo = {
           username,
           fullName: userData.fullName || username,
@@ -239,7 +251,9 @@ export default function HomeScreen() {
           style: 'destructive',
           onPress: async () => {
             console.log('Home: Logging out...');
-            setLoading(true);
+            if (isMounted.current) {
+              setLoading(true);
+            }
             
             // Clean up listeners before logout
             if (roleListenerRef.current) {
@@ -256,6 +270,8 @@ export default function HomeScreen() {
   };
 
   const toggleSearch = () => {
+    if (!isMounted.current) return;
+    
     setShowSearch(!showSearch);
     setShowSettings(false);
     if (showSearch) {
@@ -264,6 +280,8 @@ export default function HomeScreen() {
   };
 
   const toggleSettings = () => {
+    if (!isMounted.current) return;
+    
     setShowSettings(!showSettings);
     setShowSearch(false);
   };
@@ -285,6 +303,8 @@ export default function HomeScreen() {
   };
 
   const handleLikePost = (postId: string) => {
+    if (!isMounted.current) return;
+    
     if (likedPosts.includes(postId)) {
       setLikedPosts(likedPosts.filter(id => id !== postId));
       setPosts(posts.map(post => 
@@ -299,6 +319,8 @@ export default function HomeScreen() {
   };
 
   const handleBookmarkPost = (postId: string) => {
+    if (!isMounted.current) return;
+    
     if (bookmarkedPosts.includes(postId)) {
       setBookmarkedPosts(bookmarkedPosts.filter(id => id !== postId));
     } else {
@@ -425,7 +447,11 @@ export default function HomeScreen() {
             style={styles.searchInput}
             placeholder="Search users..."
             value={searchQuery}
-            onChangeText={setSearchQuery}
+            onChangeText={(text) => {
+              if (isMounted.current) {
+                setSearchQuery(text);
+              }
+            }}
             placeholderTextColor={COLORS.neutral[400]}
             autoFocus
           />
@@ -485,7 +511,11 @@ export default function HomeScreen() {
                     {canCreateBusiness && (
                       <TouchableOpacity 
                         style={styles.addButton}
-                        onPress={() => setShowCreateBusinessModal(true)}
+                        onPress={() => {
+                          if (isMounted.current) {
+                            setShowCreateBusinessModal(true);
+                          }
+                        }}
                       >
                         <Plus size={16} color={COLORS.primary[500]} />
                       </TouchableOpacity>
@@ -529,7 +559,11 @@ export default function HomeScreen() {
       {/* Create Business Modal */}
       <CreateBusinessModal
         visible={showCreateBusinessModal}
-        onClose={() => setShowCreateBusinessModal(false)}
+        onClose={() => {
+          if (isMounted.current) {
+            setShowCreateBusinessModal(false);
+          }
+        }}
         onCreateBusiness={handleCreateBusiness}
       />
     </SafeAreaView>

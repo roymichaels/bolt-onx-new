@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -27,6 +27,7 @@ import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 import { BusinessPost } from '@/types/business';
 
 export default function BusinessScreen() {
+  const isMounted = useRef(true);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { 
     business, 
@@ -48,6 +49,10 @@ export default function BusinessScreen() {
 
   useEffect(() => {
     checkAuth();
+
+    return () => {
+      isMounted.current = false;
+    };
   }, []);
 
   const checkAuth = async () => {
@@ -66,19 +71,21 @@ export default function BusinessScreen() {
   };
 
   const handleCreatePost = async () => {
-    if (!newPostData.title.trim() || !newPostData.content.trim()) {
+    if (!newPostData.title.trim() || !newPostData.content.trim() || !isMounted.current) {
       // Show error
       return;
     }
 
     try {
       await createPost(newPostData);
-      setNewPostData({
-        type: 'announcement',
-        title: '',
-        content: '',
-      });
-      setShowCreatePost(false);
+      if (isMounted.current) {
+        setNewPostData({
+          type: 'announcement',
+          title: '',
+          content: '',
+        });
+        setShowCreatePost(false);
+      }
     } catch (error) {
       console.error('Error creating post:', error);
     }
@@ -272,7 +279,11 @@ export default function BusinessScreen() {
           <View style={styles.tabsContainer}>
             <TouchableOpacity
               style={[styles.tab, activeTab === 'feed' && styles.activeTab]}
-              onPress={() => setActiveTab('feed')}
+              onPress={() => {
+                if (isMounted.current) {
+                  setActiveTab('feed');
+                }
+              }}
             >
               <Text
                 style={[styles.tabText, activeTab === 'feed' && styles.activeTabText]}
@@ -282,7 +293,11 @@ export default function BusinessScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.tab, activeTab === 'products' && styles.activeTab]}
-              onPress={() => setActiveTab('products')}
+              onPress={() => {
+                if (isMounted.current) {
+                  setActiveTab('products');
+                }
+              }}
             >
               <Text
                 style={[styles.tabText, activeTab === 'products' && styles.activeTabText]}
@@ -292,7 +307,11 @@ export default function BusinessScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.tab, activeTab === 'reviews' && styles.activeTab]}
-              onPress={() => setActiveTab('reviews')}
+              onPress={() => {
+                if (isMounted.current) {
+                  setActiveTab('reviews');
+                }
+              }}
             >
               <Text
                 style={[styles.tabText, activeTab === 'reviews' && styles.activeTabText]}
@@ -302,7 +321,11 @@ export default function BusinessScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.tab, activeTab === 'about' && styles.activeTab]}
-              onPress={() => setActiveTab('about')}
+              onPress={() => {
+                if (isMounted.current) {
+                  setActiveTab('about');
+                }
+              }}
             >
               <Text
                 style={[styles.tabText, activeTab === 'about' && styles.activeTabText]}
@@ -322,7 +345,11 @@ export default function BusinessScreen() {
                     {!showCreatePost ? (
                       <TouchableOpacity
                         style={styles.createPostButton}
-                        onPress={() => setShowCreatePost(true)}
+                        onPress={() => {
+                          if (isMounted.current) {
+                            setShowCreatePost(true);
+                          }
+                        }}
                       >
                         <Plus size={20} color={COLORS.primary[500]} />
                         <Text style={styles.createPostText}>Create Post</Text>
@@ -335,7 +362,11 @@ export default function BusinessScreen() {
                               styles.postTypeOption,
                               newPostData.type === 'announcement' && styles.postTypeSelected,
                             ]}
-                            onPress={() => setNewPostData(prev => ({ ...prev, type: 'announcement' }))}
+                            onPress={() => {
+                              if (isMounted.current) {
+                                setNewPostData(prev => ({ ...prev, type: 'announcement' }));
+                              }
+                            }}
                           >
                             <Megaphone size={16} color={COLORS.primary[500]} />
                             <Text style={styles.postTypeText}>Announcement</Text>
@@ -345,7 +376,11 @@ export default function BusinessScreen() {
                               styles.postTypeOption,
                               newPostData.type === 'product' && styles.postTypeSelected,
                             ]}
-                            onPress={() => setNewPostData(prev => ({ ...prev, type: 'product' }))}
+                            onPress={() => {
+                              if (isMounted.current) {
+                                setNewPostData(prev => ({ ...prev, type: 'product' }));
+                              }
+                            }}
                           >
                             <ShoppingBag size={16} color={COLORS.primary[500]} />
                             <Text style={styles.postTypeText}>Product</Text>
@@ -355,7 +390,11 @@ export default function BusinessScreen() {
                               styles.postTypeOption,
                               newPostData.type === 'promotion' && styles.postTypeSelected,
                             ]}
-                            onPress={() => setNewPostData(prev => ({ ...prev, type: 'promotion' }))}
+                            onPress={() => {
+                              if (isMounted.current) {
+                                setNewPostData(prev => ({ ...prev, type: 'promotion' }));
+                              }
+                            }}
                           >
                             <Tag size={16} color={COLORS.primary[500]} />
                             <Text style={styles.postTypeText}>Promotion</Text>
@@ -366,7 +405,11 @@ export default function BusinessScreen() {
                           style={styles.postTitleInput}
                           placeholder="Post title"
                           value={newPostData.title}
-                          onChangeText={(text) => setNewPostData(prev => ({ ...prev, title: text }))}
+                          onChangeText={(text) => {
+                            if (isMounted.current) {
+                              setNewPostData(prev => ({ ...prev, title: text }));
+                            }
+                          }}
                           placeholderTextColor={COLORS.neutral[400]}
                         />
                         
@@ -374,7 +417,11 @@ export default function BusinessScreen() {
                           style={styles.postContentInput}
                           placeholder="Write your post content..."
                           value={newPostData.content}
-                          onChangeText={(text) => setNewPostData(prev => ({ ...prev, content: text }))}
+                          onChangeText={(text) => {
+                            if (isMounted.current) {
+                              setNewPostData(prev => ({ ...prev, content: text }));
+                            }
+                          }}
                           placeholderTextColor={COLORS.neutral[400]}
                           multiline
                           numberOfLines={4}
@@ -384,7 +431,11 @@ export default function BusinessScreen() {
                         <View style={styles.postFormActions}>
                           <Button
                             title="Cancel"
-                            onPress={() => setShowCreatePost(false)}
+                            onPress={() => {
+                              if (isMounted.current) {
+                                setShowCreatePost(false);
+                              }
+                            }}
                             variant="outline"
                             size="sm"
                             style={styles.postFormButton}

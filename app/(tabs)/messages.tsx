@@ -65,6 +65,7 @@ interface ChatListItem {
 }
 
 export default function MessagesScreen() {
+  const isMounted = useRef(true);
   const { chatWith, openChat } = useLocalSearchParams<{ chatWith?: string; openChat?: string }>();
   const { currentUser, searchUsers, updateChat, getChat, chats, markChatAsRead, incrementUnreadCount, allUsers } = useGlobalState();
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
@@ -86,10 +87,25 @@ export default function MessagesScreen() {
 
   useEffect(() => {
     checkAuthAndLoadData();
+
+    return () => {
+      isMounted.current = false;
+      if (messageListenerRef.current) {
+        messageListenerRef.current.off();
+        messageListenerRef.current = null;
+      }
+      if (chatListenerRef.current) {
+        chatListenerRef.current.off();
+        chatListenerRef.current = null;
+      }
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
-    if (currentUser) {
+    if (currentUser && isMounted.current) {
       loadAllChats();
       loadGroupChats();
     }
@@ -97,13 +113,13 @@ export default function MessagesScreen() {
 
   useEffect(() => {
     // Handle direct chat opening from discovery
-    if (chatWith && openChat === 'true') {
+    if (chatWith && openChat === 'true' && isMounted.current) {
       selectDirectChat(chatWith);
     }
   }, [chatWith, openChat]);
 
   useEffect(() => {
-    if (selectedChat && currentUser) {
+    if (selectedChat && currentUser && isMounted.current) {
       if (selectedChatType === 'direct') {
         loadDirectChatData();
         loadDirectMessages();
@@ -116,7 +132,7 @@ export default function MessagesScreen() {
         ? getChatId(currentUser.username, selectedChat)
         : selectedChat;
       markChatAsRead(chatId);
-    } else {
+    } else if (isMounted.current) {
       setMessages([]);
       setChatUser(null);
       setGroupChat(null);
@@ -155,11 +171,11 @@ export default function MessagesScreen() {
     chatListenerRef.current = gun.get('onx_chats').map();
     
     chatListenerRef.current.on((chatData: any, chatId: string) => {
-      if (chatData && chatId && chatId.includes(currentUser.username)) {
+      if (chatData && chatId && chatId.includes(currentUser.username) && isMounted.current) {
         console.log('Found direct chat:', chatId);
         
         gun.get('onx_chats').get(chatId).map().once((messageData: any, messageId: string) => {
-          if (messageData && messageData.text) {
+          if (messageData && messageData.text && isMounted.current) {
             const existingChat = getChat(chatId);
             const isNewerMessage = !existingChat?.lastMessage || 
               messageData.timestamp > existingChat.lastMessage.timestamp;
@@ -186,7 +202,7 @@ export default function MessagesScreen() {
     console.log('Loading group chats for user:', currentUser.username);
 
     gun.get('onx_group_chats').map().on((groupData: any, groupId: string) => {
-      if (groupData && groupData.members && groupData.members.includes(currentUser.username)) {
+      if (groupData && groupData.members && groupData.members.includes(currentUser.username) && isMounted.current) {
         console.log('Found group chat:', groupData.name);
         
         setGroupChats(prev => {
@@ -201,7 +217,7 @@ export default function MessagesScreen() {
     if (!selectedChat) return;
     
     gun.get('onx_users').get(selectedChat).once((userData) => {
-      if (userData) {
+      if (userData && isMounted.current) {
         setChatUser({
           username: selectedChat,
           fullName: userData.fullName || selectedChat,
@@ -216,7 +232,7 @@ export default function MessagesScreen() {
     if (!selectedChat) return;
     
     gun.get('onx_group_chats').get(selectedChat).once((groupData) => {
-      if (groupData) {
+      if (groupData && isMounted.current) {
         setGroupChat(groupData);
       }
     });
@@ -233,12 +249,14 @@ export default function MessagesScreen() {
     const chatId = getChatId(currentUser.username, selectedChat);
     console.log('Loading direct messages for chat:', chatId);
     
-    setMessages([]);
+    if (isMounted.current) {
+      setMessages([]);
+    }
     
     messageListenerRef.current = gun.get('onx_chats').get(chatId).map();
     
     messageListenerRef.current.on((messageData: any, messageId: string) => {
-      if (messageData && messageData.text && messageData.chatId === chatId) {
+      if (messageData && messageData.text && messageData.chatId === chatId && isMounted.current) {
         console.log('Received direct message for chat:', chatId, 'messageId:', messageId);
         
         setMessages(prev => {
@@ -271,12 +289,14 @@ export default function MessagesScreen() {
 
     console.log('Loading group messages for chat:', selectedChat);
     
-    setMessages([]);
+    if (isMounted.current) {
+      setMessages([]);
+    }
     
     messageListenerRef.current = gun.get('onx_group_messages').get(selectedChat).map();
     
     messageListenerRef.current.on((messageData: any, messageId: string) => {
-      if (messageData && messageData.text && messageData.groupId === selectedChat) {
+      if (messageData && messageData.text && messageData.groupId === selectedChat && isMounted.current) {
         console.log('Received group message for chat:', selectedChat, 'messageId:', messageId);
         
         setMessages(prev => {
@@ -304,7 +324,7 @@ export default function MessagesScreen() {
   };
 
   const sendMessage = () => {
-    if (!messageText.trim() || !selectedChat || !currentUser) return;
+    if (!messageText.trim() || !selectedChat || !currentUser || !isMounted.current) return;
 
     const messageId = generateId();
     const timestamp = Date.now();
@@ -368,7 +388,7 @@ export default function MessagesScreen() {
         {
           text: 'Create',
           onPress: (groupName) => {
-            if (groupName && groupName.trim() && currentUser) {
+            if (groupName && groupName.trim() && currentUser && isMounted.current) {
               const groupId = generateId();
               const groupData = {
                 id: groupId,
@@ -407,6 +427,8 @@ export default function MessagesScreen() {
   };
 
   const selectDirectChat = (username: string) => {
+    if (!isMounted.current) return;
+    
     console.log('Selecting direct chat with:', username);
     setSelectedChat(username);
     setSelectedChatType('direct');
@@ -417,6 +439,8 @@ export default function MessagesScreen() {
   };
 
   const selectGroupChat = (groupId: string) => {
+    if (!isMounted.current) return;
+    
     console.log('Selecting group chat:', groupId);
     setSelectedChat(groupId);
     setSelectedChatType('group');
@@ -424,6 +448,8 @@ export default function MessagesScreen() {
   };
 
   const goBack = () => {
+    if (!isMounted.current) return;
+    
     setSelectedChat(null);
     setSelectedChatType('direct');
     setMessages([]);
@@ -436,6 +462,8 @@ export default function MessagesScreen() {
   };
 
   const toggleSearch = () => {
+    if (!isMounted.current) return;
+    
     setShowSearch(!showSearch);
     if (showSearch) {
       setSearchQuery('');
@@ -443,6 +471,8 @@ export default function MessagesScreen() {
   };
 
   const handleTyping = (text: string) => {
+    if (!isMounted.current) return;
+    
     setMessageText(text);
     
     if (!isTyping && text.trim()) {
@@ -454,7 +484,9 @@ export default function MessagesScreen() {
     }
     
     typingTimeoutRef.current = setTimeout(() => {
-      setIsTyping(false);
+      if (isMounted.current) {
+        setIsTyping(false);
+      }
     }, 1000);
   };
 
@@ -713,7 +745,11 @@ export default function MessagesScreen() {
               style={styles.searchInput}
               placeholder="Search users..."
               value={searchQuery}
-              onChangeText={setSearchQuery}
+              onChangeText={(text) => {
+                if (isMounted.current) {
+                  setSearchQuery(text);
+                }
+              }}
               placeholderTextColor={COLORS.neutral[400]}
               autoFocus
             />

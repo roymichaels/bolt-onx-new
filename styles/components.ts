@@ -1,7 +1,7 @@
 // Component Style Utilities - Reusable style patterns
 
 import { StyleSheet } from 'react-native';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from './tokens';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 
 // Common component styles
 export const componentStyles = StyleSheet.create({
