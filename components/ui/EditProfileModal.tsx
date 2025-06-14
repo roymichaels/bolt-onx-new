@@ -8,13 +8,14 @@ import {
   ScrollView, 
   TextInput,
   Alert,
-  Platform
+  Platform,
+  ActivityIndicator
 } from 'react-native';
 import { X, Camera, Upload } from 'lucide-react-native';
 import Avatar from './Avatar';
 import Button from './Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
-import { uploadImageToPinata, validateFileForPinata } from '@/services/pinata';
+import { uploadImageToPinata, validateFileForPinata, compressImage } from '@/services/pinata';
 
 interface EditProfileModalProps {
   visible: boolean;
@@ -69,11 +70,14 @@ export default function EditProfileModal({
     try {
       setUploadingAvatar(true);
       
+      // Compress image before upload to reduce file size
+      const compressedFile = await compressImage(file, 512, 0.8);
+      
       // Validate file
-      await validateFileForPinata(file);
+      await validateFileForPinata(compressedFile);
       
       // Upload to Pinata
-      const imageUrl = await uploadImageToPinata(file);
+      const imageUrl = await uploadImageToPinata(compressedFile);
       
       if (imageUrl) {
         setFormData(prev => ({ ...prev, avatar: imageUrl }));
@@ -82,9 +86,14 @@ export default function EditProfileModal({
         Alert.alert('Error', 'Failed to upload image. Please try again.');
       }
     } catch (error: any) {
+      console.error('Avatar upload error:', error);
       Alert.alert('Error', error.message || 'Failed to upload image');
     } finally {
       setUploadingAvatar(false);
+      // Clear the file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
@@ -111,10 +120,23 @@ export default function EditProfileModal({
       await onSave(profileData);
       onClose();
     } catch (error) {
+      console.error('Save profile error:', error);
       Alert.alert('Error', 'Failed to save profile. Please try again.');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleClose = () => {
+    // Reset form data to original values when closing
+    setFormData({
+      fullName: currentData.fullName || '',
+      bio: currentData.bio || '',
+      location: currentData.location || '',
+      avatar: currentData.avatar || '',
+      interests: currentData.interests?.join(', ') || '',
+    });
+    onClose();
   };
 
   return (
@@ -122,11 +144,11 @@ export default function EditProfileModal({
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+          <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <X size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Edit Profile</Text>
@@ -142,12 +164,12 @@ export default function EditProfileModal({
               size="xl"
             />
             <TouchableOpacity 
-              style={styles.avatarButton}
+              style={[styles.avatarButton, uploadingAvatar && styles.avatarButtonDisabled]}
               onPress={handleAvatarUpload}
               disabled={uploadingAvatar}
             >
               {uploadingAvatar ? (
-                <Upload size={20} color={COLORS.primary[500]} />
+                <ActivityIndicator size="small" color={COLORS.primary[500]} />
               ) : (
                 <Camera size={20} color={COLORS.primary[500]} />
               )}
@@ -171,13 +193,14 @@ export default function EditProfileModal({
           {/* Form Fields */}
           <View style={styles.formSection}>
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Full Name</Text>
+              <Text style={styles.label}>Full Name *</Text>
               <TextInput
                 style={styles.input}
                 value={formData.fullName}
                 onChangeText={(value) => handleInputChange('fullName', value)}
                 placeholder="Enter your full name"
                 placeholderTextColor={COLORS.neutral[400]}
+                maxLength={50}
               />
             </View>
 
@@ -192,7 +215,11 @@ export default function EditProfileModal({
                 multiline
                 numberOfLines={4}
                 textAlignVertical="top"
+                maxLength={500}
               />
+              <Text style={styles.characterCount}>
+                {formData.bio.length}/500
+              </Text>
             </View>
 
             <View style={styles.inputGroup}>
@@ -203,6 +230,7 @@ export default function EditProfileModal({
                 onChangeText={(value) => handleInputChange('location', value)}
                 placeholder="Where are you located?"
                 placeholderTextColor={COLORS.neutral[400]}
+                maxLength={100}
               />
             </View>
 
@@ -214,9 +242,10 @@ export default function EditProfileModal({
                 onChangeText={(value) => handleInputChange('interests', value)}
                 placeholder="Technology, Design, Photography (comma separated)"
                 placeholderTextColor={COLORS.neutral[400]}
+                maxLength={200}
               />
               <Text style={styles.helperText}>
-                Separate interests with commas
+                Separate interests with commas (max 10 interests)
               </Text>
             </View>
           </View>
@@ -225,15 +254,17 @@ export default function EditProfileModal({
         <View style={styles.footer}>
           <Button
             title="Cancel"
-            onPress={onClose}
+            onPress={handleClose}
             variant="outline"
             style={styles.cancelButton}
+            disabled={loading || uploadingAvatar}
           />
           <Button
             title="Save Changes"
             onPress={handleSave}
             loading={loading}
             style={styles.saveButton}
+            disabled={uploadingAvatar}
           />
         </View>
       </View>
@@ -286,6 +317,10 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     backgroundColor: COLORS.primary[50],
     borderRadius: BORDER_RADIUS.full,
+    minHeight: 40,
+  },
+  avatarButtonDisabled: {
+    opacity: 0.6,
   },
   avatarButtonText: {
     fontSize: FONT_SIZES.sm,
@@ -317,6 +352,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[900],
     backgroundColor: COLORS.white,
+    minHeight: 44,
   },
   textArea: {
     height: 100,
@@ -327,6 +363,13 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[500],
     marginTop: SPACING.xs,
+  },
+  characterCount: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[400],
+    marginTop: SPACING.xs,
+    textAlign: 'right',
   },
   footer: {
     flexDirection: 'row',

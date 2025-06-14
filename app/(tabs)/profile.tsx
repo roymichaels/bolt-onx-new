@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Modal, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Settings, MapPin, Calendar, LogOut, CreditCard as Edit } from 'lucide-react-native';
+import { Settings, MapPin, Calendar, LogOut, Edit } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
@@ -46,6 +46,7 @@ export default function ProfileScreen() {
 
     gun.get('onx_users').get(currentUser.username).on((userData) => {
       if (userData) {
+        console.log('Profile: Loaded user data:', userData);
         setUserProfile({
           ...userData,
           joinedAt: userData.createdAt || new Date().toISOString(),
@@ -62,33 +63,45 @@ export default function ProfileScreen() {
   const loadUserStats = () => {
     if (!currentUser) return;
 
+    // Initialize stats
+    let stats = {
+      followersCount: 0,
+      followingCount: 0,
+      postsCount: 0,
+      communitiesCount: 0,
+    };
+
     // Load followers count
     gun.get('onx_followers').get(currentUser.username).map().once((followerData, followerId) => {
       if (followerData && followerData.status === 'follower') {
-        setUserStats(prev => ({ ...prev, followersCount: prev.followersCount + 1 }));
+        stats.followersCount++;
+        setUserStats({ ...stats });
       }
     });
 
     // Load following count
     gun.get('onx_connections').get(currentUser.username).map().once((connectionData, targetUserId) => {
       if (connectionData && connectionData.status === 'following') {
-        setUserStats(prev => ({ ...prev, followingCount: prev.followingCount + 1 }));
+        stats.followingCount++;
+        setUserStats({ ...stats });
       }
     });
 
     // Load posts count
     gun.get('onx_posts').map().once((postData, postId) => {
       if (postData && postData.userId === currentUser.username) {
-        setUserStats(prev => ({ ...prev, postsCount: prev.postsCount + 1 }));
+        stats.postsCount++;
+        setUserStats({ ...stats });
       }
     });
 
-    // Load communities count
+    // Load communities count (if communities feature is enabled)
     gun.get('onx_community_members').map().once((communityData, communityId) => {
       if (communityData) {
         gun.get('onx_community_members').get(communityId).get(currentUser.username).once((memberData) => {
           if (memberData && memberData.role) {
-            setUserStats(prev => ({ ...prev, communitiesCount: prev.communitiesCount + 1 }));
+            stats.communitiesCount++;
+            setUserStats({ ...stats });
           }
         });
       }
@@ -104,6 +117,8 @@ export default function ProfileScreen() {
         ...profileData,
         updatedAt: new Date().toISOString(),
       };
+
+      console.log('Profile: Saving updated data:', updatedData);
 
       // Update in Gun.js
       gun.get('onx_users').get(currentUser.username).put(updatedData);
@@ -183,11 +198,20 @@ export default function ProfileScreen() {
 
         {/* Profile Info */}
         <View style={styles.profileSection}>
-          <Avatar
-            source={userProfile.avatar}
-            name={userProfile.fullName}
-            size="xl"
-          />
+          <View style={styles.avatarContainer}>
+            <Avatar
+              source={userProfile.avatar}
+              name={userProfile.fullName}
+              size="xl"
+            />
+            <TouchableOpacity 
+              style={styles.editAvatarButton}
+              onPress={() => setShowEditModal(true)}
+              activeOpacity={0.7}
+            >
+              <Edit size={16} color={COLORS.white} />
+            </TouchableOpacity>
+          </View>
           
           <Text style={styles.fullName}>{userProfile.fullName}</Text>
           <Text style={styles.username}>@{userProfile.username || currentUser?.username}</Text>
@@ -225,7 +249,7 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.stat}>
               <Text style={styles.statNumber}>{formatNumber(userStats.communitiesCount)}</Text>
-              <Text style={styles.statLabel}>Communities</Text>
+              <Text style={styles.statLabel}>Groups</Text>
             </View>
           </View>
 
@@ -348,6 +372,22 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     borderRadius: BORDER_RADIUS.lg,
     ...SHADOWS.sm,
+  },
+  avatarContainer: {
+    position: 'relative',
+  },
+  editAvatarButton: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: COLORS.primary[500],
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 3,
+    borderColor: COLORS.white,
   },
   fullName: {
     fontSize: FONT_SIZES.xxl,
