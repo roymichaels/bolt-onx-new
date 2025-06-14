@@ -20,7 +20,7 @@ interface UserStats {
 }
 
 export default function ProfileScreen() {
-  const { currentUser } = useGlobalState();
+  const { currentUser, setCurrentUser } = useGlobalState();
   const [userProfile, setUserProfile] = useState<any>(null);
   const [userStats, setUserStats] = useState<UserStats>({
     followersCount: 0,
@@ -125,6 +125,19 @@ export default function ProfileScreen() {
       
       // Update local state
       setUserProfile(updatedData);
+      
+      // Update global state if avatar changed
+      if (profileData.avatar !== currentUser.avatar) {
+        const updatedUser = {
+          ...currentUser,
+          avatar: profileData.avatar,
+          fullName: profileData.fullName
+        };
+        setCurrentUser(updatedUser);
+        
+        // Update in storage via AuthService
+        await AuthService.updateUserProfile(updatedUser);
+      }
       
       Alert.alert('Success', 'Profile updated successfully!');
     } catch (error) {
