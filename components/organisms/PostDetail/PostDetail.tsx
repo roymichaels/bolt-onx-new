@@ -8,7 +8,7 @@ import {
   ScrollView,
   Dimensions
 } from 'react-native';
-import { Heart, MessageSquare, Repeat2, Bookmark, X, MapPin, MoveVertical as MoreVertical, CreditCard as Edit2, Trash2 } from 'lucide-react-native';
+import { Heart, MessageSquare, Bookmark, X, MapPin, MoveVertical as MoreVertical, CreditCard as Edit2, Trash2 } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 import CommentSection from '@/components/ui/CommentSection';
@@ -239,6 +239,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
     backgroundColor: COLORS.white,
+    zIndex: 10,
   },
   closeButton: {
     padding: SPACING.xs,
@@ -368,7 +369,6 @@ const styles = StyleSheet.create({
   },
   postActions: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     paddingTop: SPACING.sm,
     borderTopWidth: 1,
     borderTopColor: COLORS.neutral[200],
@@ -376,6 +376,7 @@ const styles = StyleSheet.create({
   postAction: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginRight: SPACING.lg,
   },
   postActionText: {
     fontSize: FONT_SIZES.sm,

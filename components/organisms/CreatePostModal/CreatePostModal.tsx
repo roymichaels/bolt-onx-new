@@ -655,6 +655,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
+    zIndex: 1,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -663,6 +664,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
+    zIndex: 10,
   },
   modalTitle: {
     fontSize: FONT_SIZES.lg,
@@ -672,11 +674,13 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     padding: SPACING.xs,
+    zIndex: 10,
   },
   userInfo: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: SPACING.md,
+    zIndex: 5,
   },
   userDetails: {
     marginLeft: SPACING.sm,
@@ -786,7 +790,7 @@ const styles = StyleSheet.create({
     height: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 1000,
+    zIndex: 100,
   },
   navButton: {
     position: 'absolute',
@@ -798,7 +802,7 @@ const styles = StyleSheet.create({
     height: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 1000,
+    zIndex: 100,
   },
   prevButton: {
     left: 10,
@@ -865,6 +869,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.neutral[200],
     padding: SPACING.md,
+    zIndex: 5,
   },
   actions: {
     flexDirection: 'row',
@@ -884,6 +889,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     borderRadius: BORDER_RADIUS.full,
+    zIndex: 5,
   },
   postButtonDisabled: {
     opacity: 0.5,

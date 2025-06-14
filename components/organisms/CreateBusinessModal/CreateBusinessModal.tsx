@@ -10,10 +10,10 @@ import {
   Alert,
   Platform,
 } from 'react-native';
-import { X, Building, MapPin, Globe, Phone, Mail, Cannabis, Pill } from 'lucide-react-native';
+import { X, Store, MapPin, Globe, Phone, Mail, Cannabis, Pill } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { Business } from '@/types/business';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 
 interface CreateBusinessModalProps {
   visible: boolean;
@@ -85,15 +85,15 @@ export default function CreateBusinessModal({
 
   const validateForm = () => {
     if (!formData.name.trim()) {
-      Alert.alert('Error', 'Vendor name is required');
+      Alert.alert('Error', 'Business name is required');
       return false;
     }
     if (!formData.description.trim()) {
-      Alert.alert('Error', 'Vendor description is required');
+      Alert.alert('Error', 'Business description is required');
       return false;
     }
     if (!formData.category) {
-      Alert.alert('Error', 'Please select a vendor category');
+      Alert.alert('Error', 'Please select a business category');
       return false;
     }
     return true;
@@ -124,7 +124,7 @@ export default function CreateBusinessModal({
       await onCreateBusiness(businessData);
       handleClose();
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to create vendor profile');
+      Alert.alert('Error', error.message || 'Failed to create business profile');
     } finally {
       setLoading(false);
     }
@@ -161,7 +161,7 @@ export default function CreateBusinessModal({
       case 'mushrooms':
         return <Pill size={16} color={COLORS.primary[500]} />;
       default:
-        return <Building size={16} color={COLORS.primary[500]} />;
+        return <Store size={16} color={COLORS.primary[500]} />;
     }
   };
 
@@ -177,7 +177,7 @@ export default function CreateBusinessModal({
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <X size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Create Vendor Profile</Text>
+          <Text style={styles.headerTitle}>Create Business Profile</Text>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -187,12 +187,12 @@ export default function CreateBusinessModal({
             <Text style={styles.sectionTitle}>Basic Information</Text>
             
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Vendor Name *</Text>
+              <Text style={styles.label}>Business Name *</Text>
               <TextInput
                 style={styles.input}
                 value={formData.name}
                 onChangeText={(value) => handleInputChange('name', value)}
-                placeholder="Enter your vendor name"
+                placeholder="Enter your business name"
                 placeholderTextColor={COLORS.neutral[400]}
                 maxLength={100}
               />
@@ -204,7 +204,7 @@ export default function CreateBusinessModal({
                 style={[styles.input, styles.textArea]}
                 value={formData.description}
                 onChangeText={(value) => handleInputChange('description', value)}
-                placeholder="Describe your vendor profile..."
+                placeholder="Describe your business profile..."
                 placeholderTextColor={COLORS.neutral[400]}
                 multiline
                 numberOfLines={4}
@@ -242,7 +242,7 @@ export default function CreateBusinessModal({
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Vendor Type</Text>
+              <Text style={styles.label}>Business Type</Text>
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 <View style={styles.categoryContainer}>
                   {BUSINESS_TYPES.map((type) => (
@@ -309,7 +309,7 @@ export default function CreateBusinessModal({
                   style={styles.inputWithIconText}
                   value={formData.email}
                   onChangeText={(value) => handleInputChange('email', value)}
-                  placeholder="vendor@example.com"
+                  placeholder="business@example.com"
                   placeholderTextColor={COLORS.neutral[400]}
                   autoCapitalize="none"
                   keyboardType="email-address"
@@ -403,7 +403,7 @@ export default function CreateBusinessModal({
 
           {/* Business Features */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Vendor Features</Text>
+            <Text style={styles.sectionTitle}>Business Features</Text>
             
             <TouchableOpacity
               style={styles.checkboxRow}
@@ -436,7 +436,7 @@ export default function CreateBusinessModal({
             disabled={loading}
           />
           <Button
-            title="Create Vendor"
+            title="Create Profile"
             onPress={handleSubmit}
             loading={loading}
             style={styles.createButton}

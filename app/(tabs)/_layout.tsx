@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Chrome as Home, Search, MessageCircle, Building, User } from 'lucide-react-native';
+import { Chrome as Home, Search, MessageCircle, LayoutDashboard, User } from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, BORDER_RADIUS } from '@/utils/constants';
@@ -70,11 +70,11 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="businesses"
+        name="dashboard"
         options={{
-          title: 'Vendors',
+          title: 'Dashboard',
           tabBarIcon: ({ size, color }) => (
-            <Building size={size} color={color} />
+            <LayoutDashboard size={size} color={color} />
           ),
         }}
       />

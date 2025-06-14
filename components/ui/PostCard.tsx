@@ -317,7 +317,6 @@ const styles = StyleSheet.create({
   },
   postActions: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     borderTopWidth: 1,
@@ -326,6 +325,7 @@ const styles = StyleSheet.create({
   postAction: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginRight: SPACING.lg,
   },
   postActionText: {
     fontSize: FONT_SIZES.sm,

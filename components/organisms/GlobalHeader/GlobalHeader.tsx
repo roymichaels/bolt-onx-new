@@ -118,7 +118,6 @@ export function GlobalHeader({
             <Image 
               source={{ uri: 'https://red-definite-wolf-677.mypinata.cloud/ipfs/bafybeievbzwm42sruzv6szl3eltcnhtzdca473536y5txzdswpr3expxrq' }} 
               style={styles.logo} 
-              resizeMode="contain"
             />
             {currentUser && (
               <View style={styles.welcomeContainer}>
@@ -217,8 +216,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   logo: {
-    width: 32,
-    height: 32,
+    width: 100,
+    height: 50,
     marginRight: SPACING.sm,
   },
   welcomeContainer: {
