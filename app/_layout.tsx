@@ -54,26 +54,30 @@ export default function RootLayout() {
     
     initializeAuth();
 
-    // Set up global event listener for profile modal
+    // Set up global event listener for profile modal - only on web platform
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      const handleOpenProfileModal = (event) => {
+        const userData = event.detail;
+        if (userData && isMounted.current) {
+          setProfileUser(userData);
+          setShowProfileModal(true);
+        }
+      };
+      
       window.addEventListener('openProfileModal', handleOpenProfileModal);
+      
+      return () => {
+        isMounted.current = false;
+        if (Platform.OS === 'web' && typeof window !== 'undefined') {
+          window.removeEventListener('openProfileModal', handleOpenProfileModal);
+        }
+      };
     }
-
+    
     return () => {
       isMounted.current = false;
-      if (Platform.OS === 'web' && typeof window !== 'undefined') {
-        window.removeEventListener('openProfileModal', handleOpenProfileModal);
-      }
     };
   }, []);
-
-  const handleOpenProfileModal = (event: any) => {
-    const userData = event.detail;
-    if (userData && isMounted.current) {
-      setProfileUser(userData);
-      setShowProfileModal(true);
-    }
-  };
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
@@ -89,12 +93,8 @@ export default function RootLayout() {
     <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
       <OfflineIndicator />
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Group>
-          <Stack.Screen name="(auth)" />
-        </Stack.Group>
-        <Stack.Group>
-          <Stack.Screen name="(tabs)" />
-        </Stack.Group>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
         <Stack.Screen name="+not-found" />
       </Stack>
       <StatusBar style="light" />

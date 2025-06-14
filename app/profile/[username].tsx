@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, MessageCircle, Calendar, MapPin, UserPlus, UserCheck } from 'lucide-react-native';
@@ -236,9 +236,9 @@ export default function UserProfileScreen() {
 
           <View style={styles.actionButtons}>
             <Button
-              title={isFollowing ? 'Following' : 'Follow'}
+              title={isFollowing ? "Following" : "Follow"}
               onPress={handleFollow}
-              variant={isFollowing ? 'outline' : 'primary'}
+              variant={isFollowing ? "outline" : "primary"}
               size="md"
               style={styles.followButton}
             />
