@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform } from 'react-native';
-import { BarChart3, Users, MessageCircle, Building, Flag, ChevronRight } from 'lucide-react-native';
+import { ChartBar as BarChart3, Users, MessageCircle, Building, Flag, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 import { formatTimeAgo } from '@/utils/helpers';
