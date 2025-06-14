@@ -1,15 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Image, ScrollView, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile } from 'lucide-react-native';
+import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, Edit2, MoreVertical, Trash2 } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useUserBusinesses } from '@/hooks/useBusiness';
+import { usePosts } from '@/hooks/usePosts';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
+import CreatePostModal from '@/components/organisms/CreatePostModal/CreatePostModal';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
@@ -31,6 +33,7 @@ export default function HomeScreen() {
   const isMounted = useRef(true);
   const { currentUser, setCurrentUser, allUsers, searchUsers, addUser } = useGlobalState();
   const { userBusinesses, createBusiness } = useUserBusinesses();
+  const { posts, loading: postsLoading, likedPostIds, bookmarkedPostIds, createPost, likePost, bookmarkPost, deletePost, refresh: refreshPosts } = usePosts();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
@@ -41,17 +44,14 @@ export default function HomeScreen() {
   const [showRoleAccessModal, setShowRoleAccessModal] = useState(false);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [canCreateBusiness, setCanCreateBusiness] = useState(false);
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [likedPosts, setLikedPosts] = useState<string[]>([]);
-  const [bookmarkedPosts, setBookmarkedPosts] = useState<string[]>([]);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
-  const [newPostContent, setNewPostContent] = useState('');
-  const [newPostImage, setNewPostImage] = useState('');
+  const [showEditPostModal, setShowEditPostModal] = useState(false);
+  const [showPostOptions, setShowPostOptions] = useState<string | null>(null);
+  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   
   // Use refs to prevent infinite loops
   const roleListenerRef = useRef<any>(null);
   const lastRoleRef = useRef<string>('user');
-  const postsListenerRef = useRef<any>(null);
 
   useEffect(() => {
     checkAuthAndLoadData();
@@ -63,10 +63,6 @@ export default function HomeScreen() {
         roleListenerRef.current.off();
         roleListenerRef.current = null;
       }
-      if (postsListenerRef.current) {
-        postsListenerRef.current.off();
-        postsListenerRef.current = null;
-      }
     };
   }, []);
 
@@ -74,7 +70,7 @@ export default function HomeScreen() {
     if (currentUser && authChecked && isMounted.current) {
       loadUsers();
       loadUserRole();
-      loadPosts();
+      refreshPosts();
     }
   }, [currentUser, authChecked]);
 
@@ -138,6 +134,32 @@ export default function HomeScreen() {
     }
   };
 
+  const loadUsers = () => {
+    if (!currentUser) return;
+
+    console.log('Home: Loading users for:', currentUser.username);
+    
+    // Listen for all users from Gun.js with proper scoping
+    gun.get('onx_users').map().on((userData, username) => {
+      if (userData && username !== currentUser.username && isMounted.current) {
+        const userInfo = {
+          username,
+          fullName: userData.fullName || username,
+          avatar: userData.avatar,
+          lastSeen: userData.lastSeen || new Date().toISOString(),
+          isOnline: userData.isOnline || false,
+          bio: userData.bio || `Hello! I'm ${userData.fullName || username}. Nice to meet you!`,
+          interests: userData.interests || ['Cannabis', 'Wellness'],
+          location: userData.location || 'Earth',
+          joinedAt: userData.createdAt || new Date().toISOString(),
+          role: userData.adminRole || 'user',
+        };
+
+        addUser(userInfo);
+      }
+    });
+  };
+
   const loadUserRole = () => {
     if (!currentUser) return;
 
@@ -194,82 +216,6 @@ export default function HomeScreen() {
     });
   };
 
-  const loadUsers = () => {
-    if (!currentUser) return;
-
-    console.log('Home: Loading users for:', currentUser.username);
-    
-    // Listen for all users from Gun.js with proper scoping
-    gun.get('onx_users').map().on((userData, username) => {
-      if (userData && username !== currentUser.username && isMounted.current) {
-        const userInfo = {
-          username,
-          fullName: userData.fullName || username,
-          avatar: userData.avatar,
-          lastSeen: userData.lastSeen || new Date().toISOString(),
-          isOnline: userData.isOnline || false,
-          bio: userData.bio || `Hello! I'm ${userData.fullName || username}. Nice to meet you!`,
-          interests: userData.interests || ['Cannabis', 'Wellness'],
-          location: userData.location || 'Earth',
-          joinedAt: userData.createdAt || new Date().toISOString(),
-          role: userData.adminRole || 'user',
-        };
-
-        addUser(userInfo);
-      }
-    });
-  };
-
-  const loadPosts = () => {
-    if (!currentUser) return;
-    
-    console.log('Home: Loading posts...');
-    
-    // Clean up previous listener
-    if (postsListenerRef.current) {
-      postsListenerRef.current.off();
-      postsListenerRef.current = null;
-    }
-    
-    // Set up real-time listener for posts
-    postsListenerRef.current = gun.get('onx_posts').map();
-    
-    postsListenerRef.current.on((postData: any, postId: string) => {
-      if (postData && postData.content && isMounted.current) {
-        console.log('Home: Received post:', postId);
-        
-        // Find user info for the post
-        const user = allUsers.find(u => u.username === postData.username) || {
-          username: postData.username,
-          fullName: postData.fullName || postData.username,
-          avatar: postData.avatar
-        };
-        
-        const post: Post = {
-          id: postId,
-          username: postData.username,
-          fullName: user.fullName,
-          avatar: user.avatar,
-          content: postData.content,
-          image: postData.image,
-          timestamp: postData.timestamp,
-          likes: postData.likes || 0,
-          comments: postData.comments || 0,
-          isLiked: likedPosts.includes(postId)
-        };
-        
-        setPosts(prev => {
-          // Remove existing post with same ID if it exists
-          const filtered = prev.filter(p => p.id !== postId);
-          // Add the new/updated post
-          return [post, ...filtered].sort((a, b) => 
-            new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-          );
-        });
-      }
-    });
-  };
-
   const handleLogout = async () => {
     Alert.alert(
       'Sign Out',
@@ -292,11 +238,6 @@ export default function HomeScreen() {
             if (roleListenerRef.current) {
               roleListenerRef.current.off();
               roleListenerRef.current = null;
-            }
-            
-            if (postsListenerRef.current) {
-              postsListenerRef.current.off();
-              postsListenerRef.current = null;
             }
             
             await AuthService.logout();
@@ -342,90 +283,49 @@ export default function HomeScreen() {
 
   const handleLikePost = (postId: string) => {
     if (!isMounted.current || !currentUser) return;
-    
-    const post = posts.find(p => p.id === postId);
-    if (!post) return;
-    
-    const isLiked = likedPosts.includes(postId);
-    const newLikeCount = isLiked ? Math.max(0, post.likes - 1) : post.likes + 1;
-    
-    // Update local state for immediate feedback
-    if (isLiked) {
-      setLikedPosts(likedPosts.filter(id => id !== postId));
-    } else {
-      setLikedPosts([...likedPosts, postId]);
-    }
-    
-    // Update post in Gun.js
-    gun.get('onx_posts').get(postId).get('likes').put(newLikeCount);
-    
-    // Update local posts state
-    setPosts(posts.map(post => 
-      post.id === postId ? {...post, likes: newLikeCount, isLiked: !isLiked} : post
-    ));
+    likePost(postId);
   };
 
   const handleBookmarkPost = (postId: string) => {
-    if (!isMounted.current) return;
-    
-    if (bookmarkedPosts.includes(postId)) {
-      setBookmarkedPosts(bookmarkedPosts.filter(id => id !== postId));
-    } else {
-      setBookmarkedPosts([...bookmarkedPosts, postId]);
-    }
+    if (!isMounted.current || !currentUser) return;
+    bookmarkPost(postId);
   };
 
-  const handleCreatePost = () => {
-    if (!currentUser || !newPostContent.trim() || !isMounted.current) {
-      Alert.alert('Error', 'Please enter some content for your post');
-      return;
-    }
+  const handleEditPost = (post: Post) => {
+    if (!isMounted.current || !currentUser) return;
     
-    const postId = generateId();
-    const timestamp = new Date().toISOString();
+    setSelectedPost(post);
+    setShowPostOptions(null);
+    setShowEditPostModal(true);
+  };
+
+  const handleDeletePost = (postId: string) => {
+    if (!isMounted.current || !currentUser) return;
     
-    const postData = {
-      id: postId,
-      username: currentUser.username,
-      fullName: currentUser.fullName,
-      avatar: currentUser.avatar || null,
-      content: newPostContent.trim(),
-      image: newPostImage.trim() || null,
-      timestamp,
-      likes: 0,
-      comments: 0
-    };
-    
-    console.log('Home: Creating new post:', postId);
-    
-    // Store post in Gun.js
-    gun.get('onx_posts').get(postId).put(postData, (ack) => {
-      if (ack.err) {
-        console.error('Error creating post:', ack.err);
-        Alert.alert('Error', 'Failed to create post. Please try again.');
-        return;
-      }
-      
-      console.log('Post created successfully:', postId);
-      
-      // Update user's post count
-      gun.get('onx_users').get(currentUser.username).once((userData) => {
-        if (userData) {
-          const currentCount = userData.postsCount || 0;
-          gun.get('onx_users').get(currentUser.username).get('postsCount').put(currentCount + 1);
-        }
-      });
-      
-      // Clear form and close modal
-      setNewPostContent('');
-      setNewPostImage('');
-      setShowCreatePostModal(false);
-    });
+    Alert.alert(
+      'Delete Post',
+      'Are you sure you want to delete this post? This action cannot be undone.',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            deletePost(postId);
+            setShowPostOptions(null);
+          },
+        },
+      ]
+    );
   };
 
   const renderPost = ({ item }: { item: Post }) => {
-    const isLiked = likedPosts.includes(item.id) || item.isLiked;
-    const isBookmarked = bookmarkedPosts.includes(item.id);
+    const isLiked = likedPostIds.includes(item.id) || item.isLiked;
+    const isBookmarked = bookmarkedPostIds.includes(item.id);
+    const isOwnPost = currentUser && item.username === currentUser.username;
     
     return (
       <View style={styles.postCard}>
@@ -441,7 +341,39 @@ export default function HomeScreen() {
               <Text style={styles.postUserHandle}>@{item.username}</Text>
             </View>
           </TouchableOpacity>
-          <Text style={styles.postTime}>{formatTimeAgo(item.timestamp)}</Text>
+          
+          <View style={styles.postHeaderRight}>
+            <Text style={styles.postTime}>{formatTimeAgo(item.timestamp)}</Text>
+            
+            {isOwnPost && (
+              <TouchableOpacity 
+                style={styles.postOptionsButton}
+                onPress={() => setShowPostOptions(showPostOptions === item.id ? null : item.id)}
+              >
+                <MoreVertical size={16} color={COLORS.neutral[300]} />
+              </TouchableOpacity>
+            )}
+            
+            {showPostOptions === item.id && (
+              <View style={styles.postOptionsMenu}>
+                <TouchableOpacity 
+                  style={styles.postOptionsItem}
+                  onPress={() => handleEditPost(item)}
+                >
+                  <Edit2 size={16} color={COLORS.primary[500]} />
+                  <Text style={styles.postOptionsText}>Edit</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity 
+                  style={styles.postOptionsItem}
+                  onPress={() => handleDeletePost(item.id)}
+                >
+                  <Trash2 size={16} color={COLORS.error} />
+                  <Text style={[styles.postOptionsText, { color: COLORS.error }]}>Delete</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
         </View>
         
         <Text style={styles.postContent}>{item.content}</Text>
@@ -461,19 +393,21 @@ export default function HomeScreen() {
           >
             <Heart 
               size={20} 
-              color={isLiked ? COLORS.error : COLORS.neutral[500]} 
+              color={isLiked ? COLORS.error : COLORS.neutral[300]} 
               fill={isLiked ? COLORS.error : 'transparent'}
             />
-            <Text style={styles.postActionText}>{item.likes}</Text>
+            <Text style={[styles.postActionText, isLiked && { color: COLORS.error }]}>
+              {item.likes}
+            </Text>
           </TouchableOpacity>
           
           <TouchableOpacity style={styles.postAction}>
-            <MessageSquare size={20} color={COLORS.neutral[500]} />
+            <MessageSquare size={20} color={COLORS.neutral[300]} />
             <Text style={styles.postActionText}>{item.comments}</Text>
           </TouchableOpacity>
           
           <TouchableOpacity style={styles.postAction}>
-            <Repeat2 size={20} color={COLORS.neutral[500]} />
+            <Repeat2 size={20} color={COLORS.neutral[300]} />
           </TouchableOpacity>
           
           <TouchableOpacity 
@@ -482,7 +416,7 @@ export default function HomeScreen() {
           >
             <Bookmark 
               size={20} 
-              color={COLORS.neutral[500]} 
+              color={isBookmarked ? COLORS.primary[500] : COLORS.neutral[300]} 
               fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
             />
           </TouchableOpacity>
@@ -521,9 +455,9 @@ export default function HomeScreen() {
             activeOpacity={0.7}
           >
             {showSearch ? (
-              <X size={24} color={COLORS.neutral[600]} />
+              <X size={24} color={COLORS.neutral[300]} />
             ) : (
-              <Search size={24} color={COLORS.neutral[600]} />
+              <Search size={24} color={COLORS.neutral[300]} />
             )}
           </TouchableOpacity>
           <TouchableOpacity 
@@ -531,7 +465,7 @@ export default function HomeScreen() {
             onPress={toggleSettings} 
             activeOpacity={0.7}
           >
-            <Settings size={24} color={COLORS.neutral[600]} />
+            <Settings size={24} color={COLORS.neutral[300]} />
           </TouchableOpacity>
         </View>
       </View>
@@ -547,7 +481,7 @@ export default function HomeScreen() {
                 setSearchQuery(text);
               }
             }}
-            placeholderTextColor={COLORS.neutral[400]}
+            placeholderTextColor={COLORS.neutral[300]}
             autoFocus
           />
         </View>
@@ -568,6 +502,8 @@ export default function HomeScreen() {
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.feedContainer}
+        refreshing={postsLoading}
+        onRefresh={refreshPosts}
         ListHeaderComponent={
           !showSearch && !showSettings ? (
             <>
@@ -697,78 +633,28 @@ export default function HomeScreen() {
       />
 
       {/* Create Post Modal */}
-      <Modal
+      <CreatePostModal
         visible={showCreatePostModal}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setShowCreatePostModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.createPostModal}>
-            <View style={styles.createPostHeader}>
-              <Text style={styles.createPostTitle}>Create Post</Text>
-              <TouchableOpacity 
-                onPress={() => setShowCreatePostModal(false)}
-                style={styles.createPostCloseButton}
-              >
-                <X size={24} color={COLORS.neutral[600]} />
-              </TouchableOpacity>
-            </View>
-            
-            <View style={styles.createPostUser}>
-              <Avatar
-                source={currentUser.avatar}
-                name={currentUser.fullName}
-                size="sm"
-              />
-              <Text style={styles.createPostUserName}>{currentUser.fullName}</Text>
-            </View>
-            
-            <TextInput
-              style={styles.createPostInput}
-              placeholder="What's on your mind?"
-              placeholderTextColor={COLORS.neutral[400]}
-              multiline
-              value={newPostContent}
-              onChangeText={setNewPostContent}
-              autoFocus
-            />
-            
-            <TextInput
-              style={styles.createPostImageInput}
-              placeholder="Image URL (optional)"
-              placeholderTextColor={COLORS.neutral[400]}
-              value={newPostImage}
-              onChangeText={setNewPostImage}
-            />
-            
-            <View style={styles.createPostActions}>
-              <TouchableOpacity style={styles.createPostAction}>
-                <ImageIcon size={20} color={COLORS.primary[500]} />
-                <Text style={styles.createPostActionText}>Photo</Text>
-              </TouchableOpacity>
-              
-              <TouchableOpacity style={styles.createPostAction}>
-                <MapPin size={20} color={COLORS.primary[500]} />
-                <Text style={styles.createPostActionText}>Location</Text>
-              </TouchableOpacity>
-              
-              <TouchableOpacity style={styles.createPostAction}>
-                <Smile size={20} color={COLORS.primary[500]} />
-                <Text style={styles.createPostActionText}>Feeling</Text>
-              </TouchableOpacity>
-            </View>
-            
-            <Button
-              title="Post"
-              onPress={handleCreatePost}
-              variant="primary"
-              style={styles.createPostButton}
-              disabled={!newPostContent.trim()}
-            />
-          </View>
-        </View>
-      </Modal>
+        onClose={() => setShowCreatePostModal(false)}
+        onPostCreated={() => {
+          refreshPosts();
+        }}
+      />
+
+      {/* Edit Post Modal */}
+      <CreatePostModal
+        visible={showEditPostModal}
+        onClose={() => {
+          setShowEditPostModal(false);
+          setSelectedPost(null);
+        }}
+        onPostCreated={() => {
+          refreshPosts();
+          setSelectedPost(null);
+        }}
+        editMode={true}
+        postToEdit={selectedPost}
+      />
     </SafeAreaView>
   );
 }
@@ -800,7 +686,7 @@ const styles = StyleSheet.create({
   headerSubtitle: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
     marginTop: 2,
   },
   headerActions: {
@@ -825,7 +711,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
   },
   settingsContainer: {
     backgroundColor: COLORS.neutral[100],
@@ -854,7 +740,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
   },
   feedContainer: {
     paddingBottom: SPACING.xxl,
@@ -892,7 +778,7 @@ const styles = StyleSheet.create({
   storyUsername: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
     textAlign: 'center',
   },
   myBusinessesSection: {
@@ -910,7 +796,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
   },
   addButton: {
     width: 28,
@@ -947,13 +833,13 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     textAlign: 'center',
   },
   businessCategory: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
     textAlign: 'center',
   },
   createPostButton: {
@@ -976,7 +862,7 @@ const styles = StyleSheet.create({
   createPostPlaceholder: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
     marginLeft: SPACING.md,
   },
   postCard: {
@@ -1003,22 +889,57 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
   },
   postUserHandle: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
+  },
+  postHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    position: 'relative',
   },
   postTime: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
+    marginRight: SPACING.xs,
+  },
+  postOptionsButton: {
+    padding: SPACING.xs,
+  },
+  postOptionsMenu: {
+    position: 'absolute',
+    top: 24,
+    right: 0,
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.xs,
+    width: 120,
+    ...SHADOWS.md,
+    zIndex: 10,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
+  },
+  postOptionsItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.sm,
+  },
+  postOptionsText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+    marginLeft: SPACING.sm,
   },
   postContent: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.md,
     lineHeight: 22,
   },
@@ -1040,7 +961,7 @@ const styles = StyleSheet.create({
   postActionText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
     marginLeft: SPACING.xs,
   },
   modalOverlay: {
@@ -1070,7 +991,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
   },
   createPostCloseButton: {
     padding: SPACING.sm,
@@ -1084,7 +1005,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     marginLeft: SPACING.sm,
   },
   createPostInput: {
@@ -1093,7 +1014,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     minHeight: 120,
     textAlignVertical: 'top',
     marginBottom: SPACING.md,
@@ -1104,7 +1025,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.md,
   },
   createPostActions: {
@@ -1144,13 +1065,13 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.sm,
   },
   emptyFeedText: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
     textAlign: 'center',
     marginBottom: SPACING.lg,
   },
