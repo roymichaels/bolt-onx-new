@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { PostsService } from '@/services/posts/PostsService';
 import { Post } from '@/types';
 import { useGlobalState } from './useGlobalState';
@@ -8,13 +8,18 @@ export function usePosts() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [likedPosts, setLikedPosts] = useState<string[]>([]);
-  const [bookmarkedPosts, setBookmarkedPosts] = useState<string[]>([]);
+  const [likedPostIds, setLikedPostIds] = useState<string[]>([]);
+  const [bookmarkedPostIds, setBookmarkedPostIds] = useState<string[]>([]);
+  const isMounted = useRef(true);
 
   useEffect(() => {
+    isMounted.current = true;
     if (currentUser) {
       loadPosts();
     }
+    return () => {
+      isMounted.current = false;
+    };
   }, [currentUser]);
 
   const loadPosts = async () => {
@@ -25,17 +30,21 @@ export function usePosts() {
     try {
       const allPosts = await PostsService.getPosts();
       
+      // Initialize arrays to store liked and bookmarked post IDs
+      const likedIds: string[] = [];
+      const bookmarkedIds: string[] = [];
+      
       // Mark posts as liked/bookmarked
       const updatedPosts = await Promise.all(allPosts.map(async (post) => {
         const isLiked = await PostsService.isPostLiked(post.id, currentUser.username);
         const isBookmarked = await PostsService.isPostBookmarked(post.id, currentUser.username);
         
         if (isLiked) {
-          setLikedPosts(prev => [...prev, post.id]);
+          likedIds.push(post.id);
         }
         
         if (isBookmarked) {
-          setBookmarkedPosts(prev => [...prev, post.id]);
+          bookmarkedIds.push(post.id);
         }
         
         return {
@@ -45,12 +54,20 @@ export function usePosts() {
         };
       }));
       
-      setPosts(updatedPosts);
+      if (isMounted.current) {
+        setPosts(updatedPosts);
+        setLikedPostIds(likedIds);
+        setBookmarkedPostIds(bookmarkedIds);
+      }
     } catch (err: any) {
       console.error('Error loading posts:', err);
-      setError(err.message || 'Failed to load posts');
+      if (isMounted.current) {
+        setError(err.message || 'Failed to load posts');
+      }
     } finally {
-      setLoading(false);
+      if (isMounted.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -61,28 +78,24 @@ export function usePosts() {
     try {
       const post = await PostsService.createPost({
         userId: currentUser.username,
+        username: currentUser.username,
+        fullName: currentUser.fullName,
+        avatar: currentUser.avatar,
         content,
         images,
         tags,
         location
       });
       
-      // Add user data to the post
-      const postWithUser = {
-        ...post,
-        user: {
-          id: currentUser.id,
-          username: currentUser.username,
-          fullName: currentUser.fullName,
-          avatar: currentUser.avatar
-        }
-      };
-      
-      setPosts(prev => [postWithUser, ...prev]);
-      return postWithUser;
+      if (isMounted.current) {
+        setPosts(prev => [post, ...prev]);
+      }
+      return post;
     } catch (err: any) {
       console.error('Error creating post:', err);
-      setError(err.message || 'Failed to create post');
+      if (isMounted.current) {
+        setError(err.message || 'Failed to create post');
+      }
       return null;
     }
   };
@@ -91,28 +104,36 @@ export function usePosts() {
     if (!currentUser) return;
     
     try {
-      const isLiked = likedPosts.includes(postId);
+      const isLiked = likedPostIds.includes(postId);
       
       if (isLiked) {
         await PostsService.unlikePost(postId, currentUser.username);
-        setLikedPosts(prev => prev.filter(id => id !== postId));
+        if (isMounted.current) {
+          setLikedPostIds(prev => prev.filter(id => id !== postId));
+        }
       } else {
         await PostsService.likePost(postId, currentUser.username);
-        setLikedPosts(prev => [...prev, postId]);
+        if (isMounted.current) {
+          setLikedPostIds(prev => [...prev, postId]);
+        }
       }
       
-      setPosts(prev => prev.map(post => 
-        post.id === postId 
-          ? { 
-              ...post, 
-              isLiked: !isLiked,
-              likesCount: isLiked ? Math.max(0, post.likesCount - 1) : post.likesCount + 1 
-            }
-          : post
-      ));
+      if (isMounted.current) {
+        setPosts(prev => prev.map(post => 
+          post.id === postId 
+            ? { 
+                ...post, 
+                isLiked: !isLiked,
+                likesCount: isLiked ? Math.max(0, post.likesCount - 1) : post.likesCount + 1 
+              }
+            : post
+        ));
+      }
     } catch (err: any) {
       console.error('Error toggling like:', err);
-      setError(err.message || 'Failed to like/unlike post');
+      if (isMounted.current) {
+        setError(err.message || 'Failed to like/unlike post');
+      }
     }
   };
 
@@ -120,24 +141,32 @@ export function usePosts() {
     if (!currentUser) return;
     
     try {
-      const isBookmarked = bookmarkedPosts.includes(postId);
+      const isBookmarked = bookmarkedPostIds.includes(postId);
       
       if (isBookmarked) {
         await PostsService.unbookmarkPost(postId, currentUser.username);
-        setBookmarkedPosts(prev => prev.filter(id => id !== postId));
+        if (isMounted.current) {
+          setBookmarkedPostIds(prev => prev.filter(id => id !== postId));
+        }
       } else {
         await PostsService.bookmarkPost(postId, currentUser.username);
-        setBookmarkedPosts(prev => [...prev, postId]);
+        if (isMounted.current) {
+          setBookmarkedPostIds(prev => [...prev, postId]);
+        }
       }
       
-      setPosts(prev => prev.map(post => 
-        post.id === postId 
-          ? { ...post, isBookmarked: !isBookmarked }
-          : post
-      ));
+      if (isMounted.current) {
+        setPosts(prev => prev.map(post => 
+          post.id === postId 
+            ? { ...post, isBookmarked: !isBookmarked }
+            : post
+        ));
+      }
     } catch (err: any) {
       console.error('Error toggling bookmark:', err);
-      setError(err.message || 'Failed to bookmark/unbookmark post');
+      if (isMounted.current) {
+        setError(err.message || 'Failed to bookmark/unbookmark post');
+      }
     }
   };
 
@@ -146,10 +175,14 @@ export function usePosts() {
     
     try {
       await PostsService.deletePost(postId);
-      setPosts(prev => prev.filter(post => post.id !== postId));
+      if (isMounted.current) {
+        setPosts(prev => prev.filter(post => post.id !== postId));
+      }
     } catch (err: any) {
       console.error('Error deleting post:', err);
-      setError(err.message || 'Failed to delete post');
+      if (isMounted.current) {
+        setError(err.message || 'Failed to delete post');
+      }
     }
   };
 
@@ -157,189 +190,12 @@ export function usePosts() {
     posts,
     loading,
     error,
+    likedPostIds,
+    bookmarkedPostIds,
     createPost,
     likePost,
     bookmarkPost,
     deletePost,
     refresh: loadPosts,
-  };
-}
-
-export function useUserPosts(username?: string) {
-  const { currentUser } = useGlobalState();
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [likedPosts, setLikedPosts] = useState<string[]>([]);
-  const [bookmarkedPosts, setBookmarkedPosts] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (currentUser && username) {
-      loadUserPosts();
-    }
-  }, [currentUser, username]);
-
-  const loadUserPosts = async () => {
-    if (!currentUser) return;
-    
-    const targetUsername = username || currentUser.username;
-    
-    setLoading(true);
-    setError(null);
-    try {
-      const userPosts = await PostsService.getUserPosts(targetUsername);
-      
-      // Mark posts as liked/bookmarked
-      const updatedPosts = await Promise.all(userPosts.map(async (post) => {
-        const isLiked = await PostsService.isPostLiked(post.id, currentUser.username);
-        const isBookmarked = await PostsService.isPostBookmarked(post.id, currentUser.username);
-        
-        if (isLiked) {
-          setLikedPosts(prev => [...prev, post.id]);
-        }
-        
-        if (isBookmarked) {
-          setBookmarkedPosts(prev => [...prev, post.id]);
-        }
-        
-        return {
-          ...post,
-          isLiked,
-          isBookmarked
-        };
-      }));
-      
-      setPosts(updatedPosts);
-    } catch (err: any) {
-      console.error('Error loading user posts:', err);
-      setError(err.message || 'Failed to load posts');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const likePost = async (postId: string) => {
-    if (!currentUser) return;
-    
-    try {
-      const isLiked = likedPosts.includes(postId);
-      
-      if (isLiked) {
-        await PostsService.unlikePost(postId, currentUser.username);
-        setLikedPosts(prev => prev.filter(id => id !== postId));
-      } else {
-        await PostsService.likePost(postId, currentUser.username);
-        setLikedPosts(prev => [...prev, postId]);
-      }
-      
-      setPosts(prev => prev.map(post => 
-        post.id === postId 
-          ? { 
-              ...post, 
-              isLiked: !isLiked,
-              likesCount: isLiked ? Math.max(0, post.likesCount - 1) : post.likesCount + 1 
-            }
-          : post
-      ));
-    } catch (err: any) {
-      console.error('Error toggling like:', err);
-      setError(err.message || 'Failed to like/unlike post');
-    }
-  };
-
-  const bookmarkPost = async (postId: string) => {
-    if (!currentUser) return;
-    
-    try {
-      const isBookmarked = bookmarkedPosts.includes(postId);
-      
-      if (isBookmarked) {
-        await PostsService.unbookmarkPost(postId, currentUser.username);
-        setBookmarkedPosts(prev => prev.filter(id => id !== postId));
-      } else {
-        await PostsService.bookmarkPost(postId, currentUser.username);
-        setBookmarkedPosts(prev => [...prev, postId]);
-      }
-      
-      setPosts(prev => prev.map(post => 
-        post.id === postId 
-          ? { ...post, isBookmarked: !isBookmarked }
-          : post
-      ));
-    } catch (err: any) {
-      console.error('Error toggling bookmark:', err);
-      setError(err.message || 'Failed to bookmark/unbookmark post');
-    }
-  };
-
-  const deletePost = async (postId: string) => {
-    if (!currentUser) return;
-    
-    try {
-      await PostsService.deletePost(postId);
-      setPosts(prev => prev.filter(post => post.id !== postId));
-    } catch (err: any) {
-      console.error('Error deleting post:', err);
-      setError(err.message || 'Failed to delete post');
-    }
-  };
-
-  return {
-    posts,
-    loading,
-    error,
-    likePost,
-    bookmarkPost,
-    deletePost,
-    refresh: loadUserPosts,
-  };
-}
-
-export function useBookmarkedPosts() {
-  const { currentUser } = useGlobalState();
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (currentUser) {
-      loadBookmarkedPosts();
-    }
-  }, [currentUser]);
-
-  const loadBookmarkedPosts = async () => {
-    if (!currentUser) return;
-    
-    setLoading(true);
-    setError(null);
-    try {
-      const bookmarkedPosts = await PostsService.getBookmarkedPosts(currentUser.username);
-      setPosts(bookmarkedPosts);
-    } catch (err: any) {
-      console.error('Error loading bookmarked posts:', err);
-      setError(err.message || 'Failed to load bookmarked posts');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const unbookmarkPost = async (postId: string) => {
-    if (!currentUser) return;
-    
-    try {
-      await PostsService.unbookmarkPost(postId, currentUser.username);
-      setPosts(prev => prev.filter(post => post.id !== postId));
-    } catch (err: any) {
-      console.error('Error unbookmarking post:', err);
-      setError(err.message || 'Failed to unbookmark post');
-    }
-  };
-
-  return {
-    posts,
-    loading,
-    error,
-    unbookmarkPost,
-    refresh: loadBookmarkedPosts,
   };
 }

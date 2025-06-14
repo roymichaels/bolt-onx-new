@@ -37,7 +37,7 @@ import Avatar from '@/components/ui/Avatar';
 import { PostsService } from '@/services/posts/PostsService';
 import EmojiPicker from '@/components/ui/EmojiPicker';
 import LocationPicker from '@/components/ui/LocationPicker';
-import TagPicker from '../../ui/TagPicker';
+import TagPicker from '@/components/ui/TagPicker';
 
 interface Post {
   id: string;
@@ -166,10 +166,9 @@ export default function CreatePostModal({
           fullName: currentUser.fullName,
           avatar: currentUser.avatar || null,
           content: postText.trim(),
-          images: images.length > 0 ? images : null,
-          location: location || null,
-          tags: tags.length > 0 ? tags : null,
-          visibility: privacy,
+          images: images.length > 0 ? images : undefined,
+          tags: tags.length > 0 ? tags : undefined,
+          location: location || undefined,
         });
         
         if (post) {

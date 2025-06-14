@@ -34,7 +34,7 @@ interface Post {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_POST_WIDTH = Math.min(540, width - 32); // 32 is for padding
+const MAX_POST_WIDTH = Math.min(540, width * 0.7); // 70% of screen width, max 540px
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
@@ -338,8 +338,8 @@ export default function HomeScreen() {
   };
 
   const renderPost = ({ item }: { item: Post }) => {
-    const isLiked = likedPostIds.includes(item.id) || item.isLiked;
-    const isBookmarked = bookmarkedPostIds.includes(item.id);
+    const isLiked = likedPostIds && likedPostIds.includes(item.id) || item.isLiked;
+    const isBookmarked = bookmarkedPostIds && bookmarkedPostIds.includes(item.id);
     const isOwnPost = currentUser && item.username === currentUser.username;
     
     // Convert single image to array for carousel
@@ -710,7 +710,7 @@ export default function HomeScreen() {
           onBookmark={handleBookmarkPost}
           onEdit={handleEditPost}
           onDelete={handleDeletePost}
-          isBookmarked={bookmarkedPostIds.includes(selectedPost.id)}
+          isBookmarked={bookmarkedPostIds && bookmarkedPostIds.includes(selectedPost.id)}
         />
       )}
     </SafeAreaView>
