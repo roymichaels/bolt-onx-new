@@ -1,55 +1,117 @@
-import React from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
-import { WifiOff, Wifi, RefreshCw } from 'lucide-react-native';
-import { Text } from '@/components/atoms/Text/Text';
-import { useOfflineSync } from '@/hooks/useOfflineSync';
-import { COLORS, SPACING, BORDER_RADIUS } from '@/styles/tokens';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, Animated } from 'react-native';
+import { Wifi, WifiOff, RefreshCw } from 'lucide-react-native';
+import { offlineSyncService } from '@/services/offlineSync';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 
-export function OfflineIndicator() {
-  const { isOnline, pendingOperations, forceSync } = useOfflineSync();
+interface OfflineIndicatorProps {
+  style?: any;
+}
 
-  if (isOnline && pendingOperations === 0) {
-    return null; // Don't show anything when online and synced
+export default function OfflineIndicator({ style }: OfflineIndicatorProps) {
+  const [isOnline, setIsOnline] = useState(true);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [queueCount, setQueueCount] = useState(0);
+  const [fadeAnim] = useState(new Animated.Value(0));
+
+  useEffect(() => {
+    // Listen for network status changes
+    const unsubscribeNetwork = offlineSyncService.onNetworkStatusChange((online) => {
+      setIsOnline(online);
+      
+      if (online) {
+        // Fade in when coming online
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }).start();
+        
+        // Fade out after 3 seconds
+        setTimeout(() => {
+          Animated.timing(fadeAnim, {
+            toValue: 0,
+            duration: 300,
+            useNativeDriver: true,
+          }).start();
+        }, 3000);
+      } else {
+        // Show immediately when offline
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 300,
+          useNativeDriver: true,
+        }).start();
+      }
+    });
+
+    // Listen for sync status changes
+    const unsubscribeSync = offlineSyncService.onSyncStatusChange((syncing, count) => {
+      setIsSyncing(syncing);
+      setQueueCount(count);
+    });
+
+    return () => {
+      unsubscribeNetwork();
+      unsubscribeSync();
+    };
+  }, [fadeAnim]);
+
+  const getIndicatorStyle = () => {
+    if (!isOnline) {
+      return [styles.indicator, styles.offline];
+    } else if (isSyncing) {
+      return [styles.indicator, styles.syncing];
+    } else {
+      return [styles.indicator, styles.online];
+    }
+  };
+
+  const getIcon = () => {
+    if (!isOnline) {
+      return <WifiOff size={16} color={COLORS.white} />;
+    } else if (isSyncing) {
+      return <RefreshCw size={16} color={COLORS.white} />;
+    } else {
+      return <Wifi size={16} color={COLORS.white} />;
+    }
+  };
+
+  const getText = () => {
+    if (!isOnline) {
+      return queueCount > 0 ? `Offline (${queueCount} pending)` : 'Offline';
+    } else if (isSyncing) {
+      return queueCount > 0 ? `Syncing (${queueCount} left)` : 'Syncing...';
+    } else {
+      return 'Online';
+    }
+  };
+
+  // Don't show indicator if online and not syncing (unless just came online)
+  if (isOnline && !isSyncing && fadeAnim._value === 0) {
+    return null;
   }
 
   return (
-    <View style={[
-      styles.container,
-      !isOnline ? styles.offline : styles.syncing
-    ]}>
-      <View style={styles.content}>
-        {!isOnline ? (
-          <WifiOff size={16} color={COLORS.white} />
-        ) : (
-          <Wifi size={16} color={COLORS.white} />
-        )}
-        
-        <Text variant="caption" color={COLORS.white} style={styles.text}>
-          {!isOnline 
-            ? 'Offline' 
-            : `Syncing ${pendingOperations} items...`
-          }
-        </Text>
-        
-        {pendingOperations > 0 && (
-          <TouchableOpacity onPress={forceSync} style={styles.syncButton}>
-            <RefreshCw size={14} color={COLORS.white} />
-          </TouchableOpacity>
-        )}
-      </View>
-    </View>
+    <Animated.View style={[getIndicatorStyle(), { opacity: fadeAnim }, style]}>
+      {getIcon()}
+      <Text style={styles.text}>{getText()}</Text>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 1000,
-    paddingVertical: SPACING.xs,
+  indicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.full,
+    position: 'absolute',
+    top: SPACING.md,
+    left: SPACING.md,
+    right: SPACING.md,
+    zIndex: 1000,
   },
   offline: {
     backgroundColor: COLORS.error,
@@ -57,17 +119,14 @@ const styles = StyleSheet.create({
   syncing: {
     backgroundColor: COLORS.warning,
   },
-  content: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+  online: {
+    backgroundColor: COLORS.success,
   },
   text: {
-    marginLeft: SPACING.xs,
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
     fontWeight: '500',
-  },
-  syncButton: {
-    marginLeft: SPACING.sm,
-    padding: SPACING.xs,
+    color: COLORS.white,
+    marginLeft: SPACING.xs,
   },
 });
