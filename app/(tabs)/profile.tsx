@@ -11,19 +11,13 @@ import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatNumber, formatTimeAgo } from '@/utils/helpers';
-
-interface UserStats {
-  followersCount: number;
-  followingCount: number;
-  postsCount: number;
-  communitiesCount: number;
-}
+import TopBar from '@/components/ui/TopBar';
 
 export default function ProfileScreen() {
   const isMounted = useRef(true);
   const { currentUser, setCurrentUser } = useGlobalState();
   const [userProfile, setUserProfile] = useState<any>(null);
-  const [userStats, setUserStats] = useState<UserStats>({
+  const [userStats, setUserStats] = useState<any>({
     followersCount: 0,
     followingCount: 0,
     postsCount: 0,
@@ -207,6 +201,7 @@ export default function ProfileScreen() {
   if (loading || !userProfile) {
     return (
       <SafeAreaView style={styles.container}>
+        <TopBar title="Profile" />
         <View style={styles.loadingContainer}>
           <Text style={styles.loadingText}>Loading profile...</Text>
         </View>
@@ -216,171 +211,174 @@ export default function ProfileScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.settingsButton} onPress={toggleSettings} activeOpacity={0.7}>
-            <Settings size={24} color={COLORS.neutral[300]} />
-          </TouchableOpacity>
-        </View>
+      <TopBar title="Profile" />
+      <View style={styles.content}>
+        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          {/* Header */}
+          <View style={styles.header}>
+            <TouchableOpacity style={styles.settingsButton} onPress={toggleSettings} activeOpacity={0.7}>
+              <Settings size={24} color={COLORS.neutral[300]} />
+            </TouchableOpacity>
+          </View>
 
-        {/* Profile Info */}
-        <View style={styles.profileSection}>
-          <View style={styles.avatarContainer}>
-            <Avatar
-              source={userProfile.avatar}
-              name={userProfile.fullName}
-              size="xl"
-            />
-            <TouchableOpacity 
-              style={styles.editAvatarButton}
+          {/* Profile Info */}
+          <View style={styles.profileSection}>
+            <View style={styles.avatarContainer}>
+              <Avatar
+                source={userProfile.avatar}
+                name={userProfile.fullName}
+                size="xl"
+              />
+              <TouchableOpacity 
+                style={styles.editAvatarButton}
+                onPress={() => {
+                  if (isMounted.current) {
+                    setShowEditModal(true);
+                  }
+                }}
+                activeOpacity={0.7}
+              >
+                <Edit size={16} color={COLORS.white} />
+              </TouchableOpacity>
+            </View>
+            
+            <Text style={styles.fullName}>{userProfile.fullName}</Text>
+            <Text style={styles.username}>@{userProfile.username || currentUser?.username}</Text>
+
+            {userProfile.location && (
+              <View style={styles.locationContainer}>
+                <MapPin size={16} color={COLORS.neutral[300]} />
+                <Text style={styles.location}>{userProfile.location}</Text>
+              </View>
+            )}
+
+            <View style={styles.joinedContainer}>
+              <Calendar size={16} color={COLORS.neutral[300]} />
+              <Text style={styles.joinedText}>
+                Joined {formatTimeAgo(userProfile.joinedAt)}
+              </Text>
+            </View>
+
+            {userProfile.bio && (
+              <Text style={styles.bio}>{userProfile.bio}</Text>
+            )}
+
+            <View style={styles.stats}>
+              <View style={styles.stat}>
+                <Text style={styles.statNumber}>{formatNumber(userStats.followersCount)}</Text>
+                <Text style={styles.statLabel}>Followers</Text>
+              </View>
+              <View style={styles.stat}>
+                <Text style={styles.statNumber}>{formatNumber(userStats.followingCount)}</Text>
+                <Text style={styles.statLabel}>Following</Text>
+              </View>
+              <View style={styles.stat}>
+                <Text style={styles.statNumber}>{formatNumber(userStats.postsCount)}</Text>
+                <Text style={styles.statLabel}>Posts</Text>
+              </View>
+              <View style={styles.stat}>
+                <Text style={styles.statNumber}>{formatNumber(userStats.communitiesCount)}</Text>
+                <Text style={styles.statLabel}>Groups</Text>
+              </View>
+            </View>
+
+            <Button
+              title="Edit Profile"
               onPress={() => {
                 if (isMounted.current) {
                   setShowEditModal(true);
                 }
               }}
-              activeOpacity={0.7}
-            >
-              <Edit size={16} color={COLORS.white} />
-            </TouchableOpacity>
+              variant="outline"
+              size="md"
+              style={styles.editButton}
+            />
           </View>
-          
-          <Text style={styles.fullName}>{userProfile.fullName}</Text>
-          <Text style={styles.username}>@{userProfile.username || currentUser?.username}</Text>
 
-          {userProfile.location && (
-            <View style={styles.locationContainer}>
-              <MapPin size={16} color={COLORS.neutral[300]} />
-              <Text style={styles.location}>{userProfile.location}</Text>
+          {/* Interests */}
+          {userProfile.interests && userProfile.interests.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Interests</Text>
+              <View style={styles.interests}>
+                {userProfile.interests.map((interest: string, index: number) => (
+                  <View key={index} style={styles.interestTag}>
+                    <Text style={styles.interestText}>{interest}</Text>
+                  </View>
+                ))}
+              </View>
             </View>
           )}
+        </ScrollView>
 
-          <View style={styles.joinedContainer}>
-            <Calendar size={16} color={COLORS.neutral[300]} />
-            <Text style={styles.joinedText}>
-              Joined {formatTimeAgo(userProfile.joinedAt)}
-            </Text>
-          </View>
-
-          {userProfile.bio && (
-            <Text style={styles.bio}>{userProfile.bio}</Text>
-          )}
-
-          <View style={styles.stats}>
-            <View style={styles.stat}>
-              <Text style={styles.statNumber}>{formatNumber(userStats.followersCount)}</Text>
-              <Text style={styles.statLabel}>Followers</Text>
-            </View>
-            <View style={styles.stat}>
-              <Text style={styles.statNumber}>{formatNumber(userStats.followingCount)}</Text>
-              <Text style={styles.statLabel}>Following</Text>
-            </View>
-            <View style={styles.stat}>
-              <Text style={styles.statNumber}>{formatNumber(userStats.postsCount)}</Text>
-              <Text style={styles.statLabel}>Posts</Text>
-            </View>
-            <View style={styles.stat}>
-              <Text style={styles.statNumber}>{formatNumber(userStats.communitiesCount)}</Text>
-              <Text style={styles.statLabel}>Groups</Text>
-            </View>
-          </View>
-
-          <Button
-            title="Edit Profile"
-            onPress={() => {
-              if (isMounted.current) {
-                setShowEditModal(true);
-              }
-            }}
-            variant="outline"
-            size="md"
-            style={styles.editButton}
-          />
-        </View>
-
-        {/* Interests */}
-        {userProfile.interests && userProfile.interests.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Interests</Text>
-            <View style={styles.interests}>
-              {userProfile.interests.map((interest: string, index: number) => (
-                <View key={index} style={styles.interestTag}>
-                  <Text style={styles.interestText}>{interest}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-      </ScrollView>
-
-      {/* Settings Modal */}
-      <Modal
-        visible={showSettings}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
-          if (isMounted.current) {
-            setShowSettings(false);
-          }
-        }}
-      >
-        <TouchableOpacity 
-          style={styles.modalOverlay} 
-          activeOpacity={1} 
-          onPress={() => {
+        {/* Settings Modal */}
+        <Modal
+          visible={showSettings}
+          transparent
+          animationType="fade"
+          onRequestClose={() => {
             if (isMounted.current) {
               setShowSettings(false);
             }
           }}
         >
-          <View style={styles.settingsModal}>
-            <Text style={styles.settingsTitle}>Settings</Text>
-            
-            <View style={styles.settingItem}>
-              <Text style={styles.settingLabel}>Push Notifications</Text>
-              <Switch
-                value={notificationsEnabled}
-                onValueChange={handleNotificationToggle}
-                trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
-                thumbColor={COLORS.white}
-              />
+          <TouchableOpacity 
+            style={styles.modalOverlay} 
+            activeOpacity={1} 
+            onPress={() => {
+              if (isMounted.current) {
+                setShowSettings(false);
+              }
+            }}
+          >
+            <View style={styles.settingsModal}>
+              <Text style={styles.settingsTitle}>Settings</Text>
+              
+              <View style={styles.settingItem}>
+                <Text style={styles.settingLabel}>Push Notifications</Text>
+                <Switch
+                  value={notificationsEnabled}
+                  onValueChange={handleNotificationToggle}
+                  trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
+                  thumbColor={COLORS.white}
+                />
+              </View>
+
+              <View style={styles.settingItem}>
+                <Text style={styles.settingLabel}>Private Profile</Text>
+                <Switch
+                  value={privateProfile}
+                  onValueChange={handlePrivacyToggle}
+                  trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
+                  thumbColor={COLORS.white}
+                />
+              </View>
+
+              <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.7}>
+                <LogOut size={20} color={COLORS.error} />
+                <Text style={styles.logoutText}>Sign Out</Text>
+              </TouchableOpacity>
             </View>
+          </TouchableOpacity>
+        </Modal>
 
-            <View style={styles.settingItem}>
-              <Text style={styles.settingLabel}>Private Profile</Text>
-              <Switch
-                value={privateProfile}
-                onValueChange={handlePrivacyToggle}
-                trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
-                thumbColor={COLORS.white}
-              />
-            </View>
-
-            <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.7}>
-              <LogOut size={20} color={COLORS.error} />
-              <Text style={styles.logoutText}>Sign Out</Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-      </Modal>
-
-      {/* Edit Profile Modal */}
-      <EditProfileModal
-        visible={showEditModal}
-        onClose={() => {
-          if (isMounted.current) {
-            setShowEditModal(false);
-          }
-        }}
-        onSave={handleSaveProfile}
-        currentData={{
-          fullName: userProfile.fullName || '',
-          bio: userProfile.bio || '',
-          location: userProfile.location || '',
-          avatar: userProfile.avatar,
-          interests: userProfile.interests || [],
-        }}
-      />
+        {/* Edit Profile Modal */}
+        <EditProfileModal
+          visible={showEditModal}
+          onClose={() => {
+            if (isMounted.current) {
+              setShowEditModal(false);
+            }
+          }}
+          onSave={handleSaveProfile}
+          currentData={{
+            fullName: userProfile.fullName || '',
+            bio: userProfile.bio || '',
+            location: userProfile.location || '',
+            avatar: userProfile.avatar,
+            interests: userProfile.interests || [],
+          }}
+        />
+      </View>
     </SafeAreaView>
   );
 }
@@ -389,6 +387,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.neutral[50],
+  },
+  content: {
+    flex: 1,
+    paddingTop: SPACING.md,
   },
   scrollContent: {
     paddingBottom: SPACING.xxl,
