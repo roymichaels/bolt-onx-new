@@ -2,22 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, FlatList, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { 
-  BarChart3, 
-  Users, 
-  MessageSquare, 
-  Heart, 
-  Bookmark, 
-  Building, 
-  Plus, 
-  ArrowUpRight, 
-  Settings, 
-  Store, 
-  ShoppingBag, 
-  Star, 
-  Megaphone,
-  Calendar
-} from 'lucide-react-native';
+import { ChartBar as BarChart3, Users, MessageSquare, Heart, Bookmark, Building, Plus, ArrowUpRight, Settings, Store, ShoppingBag, Star, Megaphone, Calendar } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useUserBusinesses } from '@/hooks/useBusiness';
