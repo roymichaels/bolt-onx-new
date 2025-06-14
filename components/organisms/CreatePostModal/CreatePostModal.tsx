@@ -32,7 +32,7 @@ import Avatar from '@/components/ui/Avatar';
 import { PostsService } from '@/services/posts/PostsService';
 import EmojiPicker from '@/components/ui/EmojiPicker';
 import LocationPicker from '@/components/ui/LocationPicker';
-import TagPicker from '@/components/ui/TagPicker';
+import TagPicker from '../../ui/TagPicker';
 
 interface Post {
   id: string;
