@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Send, ArrowLeft, Phone, Video, MoveVertical as MoreVertical, Users, Plus } from 'lucide-react-native';
+import { Send, ArrowLeft, Phone, Video, MoveVertical as MoreVertical, Users, Plus, MessageCircle as MessageIcon } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -677,6 +677,37 @@ export default function MessagesScreen() {
     );
   };
 
+  // Prepare the combined chat list
+  const combinedChatList = [
+    ...chats.map(chat => {
+      const otherUsername = chat.chatId.split('_').find(u => u !== currentUser?.username);
+      const user = allUsers.find(u => u.username === otherUsername);
+      
+      if (!otherUsername || !user) return null;
+      
+      return {
+        id: chat.chatId,
+        type: 'direct' as const,
+        name: user.fullName,
+        avatar: user.avatar,
+        isOnline: user.isOnline,
+        lastMessage: chat.lastMessage,
+        unreadCount: chat.unreadCount,
+        updatedAt: chat.updatedAt,
+      };
+    }).filter((chat): chat is ChatListItem => chat !== null),
+    ...groupChats.map(group => ({
+      id: group.id,
+      type: 'group' as const,
+      name: group.name,
+      avatar: group.avatar,
+      members: group.members,
+      lastMessage: group.lastMessage,
+      unreadCount: group.unreadCount || 0,
+      updatedAt: group.createdAt,
+    }))
+  ].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+
   if (!selectedChat) {
     return (
       <SafeAreaView style={styles.container}>
@@ -837,9 +868,6 @@ export default function MessagesScreen() {
     </SafeAreaView>
   );
 }
-
-// Import MessageIcon from lucide-react-native
-import { MessageCircle as MessageIcon } from 'lucide-react-native';
 
 const styles = StyleSheet.create({
   container: {

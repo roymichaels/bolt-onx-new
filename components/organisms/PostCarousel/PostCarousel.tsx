@@ -18,7 +18,7 @@ interface PostCarouselProps {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width;
+const MAX_WIDTH = Platform.OS === 'web' ? Math.min(1200, width * 0.6) : width;
 
 export default function PostCarousel({ images, onImagePress }: PostCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -135,6 +135,12 @@ const styles = StyleSheet.create({
     aspectRatio: 1, // Square aspect ratio like Instagram
     position: 'relative',
     overflow: 'hidden',
+    ...Platform.select({
+      web: {
+        maxWidth: MAX_WIDTH,
+        alignSelf: 'center',
+      }
+    })
   },
   scrollView: {
     width: '100%',
