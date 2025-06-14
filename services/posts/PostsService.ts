@@ -1,266 +1,243 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
-
-export interface Post {
-  id: string;
-  userId: string;
-  username: string;
-  fullName: string;
-  avatar?: string | null;
-  content: string;
-  images?: string[] | null;
-  location?: string | null;
-  tags?: string[] | null;
-  timestamp: string;
-  updatedAt?: string;
-  likes: number;
-  comments: number;
-  shares?: number;
-  isLiked?: boolean;
-  isBookmarked?: boolean;
-  visibility?: 'public' | 'friends' | 'private';
-}
+import { Post, User } from '@/types';
 
 export class PostsService {
-  static async createPost(postData: Partial<Post>): Promise<Post> {
-    const postId = generateId();
-    const timestamp = new Date().toISOString();
-    
-    const post: Post = {
-      id: postId,
-      userId: postData.userId!,
-      username: postData.username!,
-      fullName: postData.fullName!,
-      avatar: postData.avatar || null, // Ensure null instead of undefined
-      content: postData.content!,
-      images: postData.images || null, // Ensure null instead of undefined
-      location: postData.location || null,
-      tags: postData.tags || null,
-      timestamp: timestamp,
-      updatedAt: timestamp,
-      likes: 0,
-      comments: 0,
-      shares: 0,
-      isLiked: false,
-      isBookmarked: false,
-      visibility: postData.visibility || 'public',
-    };
-    
-    // Extract hashtags and mentions but don't store them directly in the post object
-    // This avoids the Gun.js error with arrays
-    const hashtagRegex = /#(\w+)/g;
-    const mentionRegex = /@(\w+)/g;
-    
-    const hashtags = Array.from(postData.content!.matchAll(hashtagRegex), m => m[1]);
-    const mentions = Array.from(postData.content!.matchAll(mentionRegex), m => m[1]);
-    
-    console.log('PostsService: Creating post with ID:', postId);
-    
-    return new Promise((resolve, reject) => {
-      gun.get('onx_posts').get(postId).put(post, (ack) => {
-        if (ack.err) {
-          console.error('PostsService: Error creating post:', ack.err);
-          reject(new Error(ack.err));
-          return;
-        }
-        
-        console.log('PostsService: Post created successfully');
-        
-        // Process hashtags separately
-        if (hashtags.length > 0) {
-          hashtags.forEach(tag => {
-            gun.get('onx_hashtags').get(tag).once((tagData) => {
-              gun.get('onx_hashtags').get(tag).put({
-                tag,
-                count: (tagData?.count || 0) + 1,
-                lastUsed: timestamp,
-              });
-            });
-          });
-        }
-        
-        // Process mentions separately
-        if (mentions.length > 0) {
-          mentions.forEach(username => {
-            const notificationId = generateId();
-            const notification = {
-              id: notificationId,
-              type: 'mention',
-              title: `${post.fullName} mentioned you in a post`,
-              content: post.content.length > 100 ? post.content.substring(0, 97) + '...' : post.content,
-              fromUser: {
-                username: post.username,
-                fullName: post.fullName,
-                avatar: post.avatar,
-              },
-              isRead: false,
-              createdAt: timestamp,
-              postId,
-            };
-            
-            gun.get('onx_notifications').get(username).get(notificationId).put(notification);
-          });
-        }
-        
-        // Update user's post count
-        gun.get('onx_users').get(post.userId).once((userData) => {
-          if (userData) {
-            const currentCount = userData.postsCount || 0;
-            gun.get('onx_users').get(post.userId).get('postsCount').put(currentCount + 1);
-          }
+  static async createPost(data: {
+    userId: string;
+    content: string;
+    images?: string[];
+    tags?: string[];
+    location?: string;
+  }): Promise<Post> {
+    try {
+      console.log('PostsService: Creating post for user:', data.userId);
+      
+      const postId = generateId();
+      
+      // Create post object with all required fields
+      const post = {
+        id: postId,
+        userId: data.userId,
+        content: data.content,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        likesCount: 0,
+        commentsCount: 0,
+        sharesCount: 0,
+        isLiked: false,
+        isBookmarked: false
+      };
+      
+      // Gun.js doesn't handle arrays well, so we need to store them differently
+      // For images, we'll store them as individual key-value pairs
+      const postNode = gun.get('onx_posts').get(postId);
+      
+      // First put the basic post data
+      postNode.put(post);
+      
+      // Then add images if they exist
+      if (data.images && data.images.length > 0) {
+        data.images.forEach((image, index) => {
+          postNode.get('images').get(`${index}`).put(image);
         });
-        
-        resolve(post);
+      }
+      
+      // Add tags if they exist
+      if (data.tags && data.tags.length > 0) {
+        data.tags.forEach((tag, index) => {
+          postNode.get('tags').get(`${index}`).put(tag);
+        });
+      }
+      
+      // Add location if it exists
+      if (data.location) {
+        postNode.get('location').put(data.location);
+      }
+      
+      // Update user's post count
+      gun.get('onx_users').get(data.userId).once((userData) => {
+        if (userData) {
+          const currentCount = userData.postsCount || 0;
+          gun.get('onx_users').get(data.userId).get('postsCount').put(currentCount + 1);
+        }
       });
-    });
+      
+      console.log('PostsService: Post created successfully:', postId);
+      
+      // Return the post with the arrays included for the client
+      return {
+        ...post,
+        images: data.images || [],
+        tags: data.tags || [],
+        location: data.location,
+        user: { id: data.userId, username: data.userId } as User // Minimal user info
+      };
+    } catch (error) {
+      console.error('PostsService: Error creating post:', error);
+      throw error;
+    }
   }
-  
-  static async getAllPosts(): Promise<Post[]> {
-    console.log('PostsService: Getting all posts');
-    
+
+  static async getPosts(): Promise<Post[]> {
     return new Promise((resolve) => {
       const posts: Post[] = [];
       
       gun.get('onx_posts').map().once((postData, postId) => {
-        if (postData && postData.content) {
-          console.log('PostsService: Found post:', postId);
-          posts.push({
+        if (postData && postData.userId) {
+          // Get basic post data
+          const post: any = {
             ...postData,
             id: postId,
-            avatar: postData.avatar || null, // Ensure null instead of undefined
-            images: postData.images || null, // Ensure null instead of undefined
-            location: postData.location || null,
-            tags: postData.tags || null,
+            images: [],
+            tags: []
+          };
+          
+          // We'll collect all posts first, then resolve after a timeout
+          posts.push(post);
+          
+          // Get images
+          gun.get('onx_posts').get(postId).get('images').map().once((imageUrl, imageIndex) => {
+            if (imageUrl && typeof imageUrl === 'string') {
+              post.images.push(imageUrl);
+            }
+          });
+          
+          // Get tags
+          gun.get('onx_posts').get(postId).get('tags').map().once((tag, tagIndex) => {
+            if (tag && typeof tag === 'string') {
+              post.tags.push(tag);
+            }
+          });
+          
+          // Get user info
+          gun.get('onx_users').get(post.userId).once((userData) => {
+            if (userData) {
+              post.user = {
+                id: post.userId,
+                username: post.userId,
+                fullName: userData.fullName || post.userId,
+                avatar: userData.avatar
+              };
+            } else {
+              post.user = {
+                id: post.userId,
+                username: post.userId,
+                fullName: post.userId
+              };
+            }
           });
         }
       });
       
-      // Give some time for Gun.js to fetch all posts
+      // Give some time for all the data to be collected
       setTimeout(() => {
-        console.log('PostsService: Returning', posts.length, 'posts');
         resolve(posts.sort((a, b) => 
-          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         ));
       }, 500);
     });
   }
-  
+
   static async getUserPosts(userId: string): Promise<Post[]> {
     return new Promise((resolve) => {
       const posts: Post[] = [];
       
       gun.get('onx_posts').map().once((postData, postId) => {
         if (postData && postData.userId === userId) {
-          posts.push({
+          // Get basic post data
+          const post: any = {
             ...postData,
             id: postId,
-            avatar: postData.avatar || null, // Ensure null instead of undefined
-            images: postData.images || null, // Ensure null instead of undefined
-            location: postData.location || null,
-            tags: postData.tags || null,
+            images: [],
+            tags: []
+          };
+          
+          // We'll collect all posts first, then resolve after a timeout
+          posts.push(post);
+          
+          // Get images
+          gun.get('onx_posts').get(postId).get('images').map().once((imageUrl, imageIndex) => {
+            if (imageUrl && typeof imageUrl === 'string') {
+              post.images.push(imageUrl);
+            }
+          });
+          
+          // Get tags
+          gun.get('onx_posts').get(postId).get('tags').map().once((tag, tagIndex) => {
+            if (tag && typeof tag === 'string') {
+              post.tags.push(tag);
+            }
+          });
+          
+          // Get user info
+          gun.get('onx_users').get(userId).once((userData) => {
+            if (userData) {
+              post.user = {
+                id: userId,
+                username: userId,
+                fullName: userData.fullName || userId,
+                avatar: userData.avatar
+              };
+            } else {
+              post.user = {
+                id: userId,
+                username: userId,
+                fullName: userId
+              };
+            }
           });
         }
       });
       
+      // Give some time for all the data to be collected
       setTimeout(() => {
         resolve(posts.sort((a, b) => 
-          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         ));
       }, 500);
     });
   }
-  
-  static async updatePost(postId: string, updates: Partial<Post>): Promise<boolean> {
-    console.log('PostsService: Updating post:', postId);
-    
-    return new Promise((resolve, reject) => {
-      // Create a clean update object without arrays (which cause issues in Gun.js)
-      const cleanUpdates = {
-        content: updates.content,
-        images: updates.images,
-        location: updates.location,
-        tags: updates.tags,
-        updatedAt: new Date().toISOString(),
-        visibility: updates.visibility,
-      };
-      
-      gun.get('onx_posts').get(postId).put(cleanUpdates, (ack) => {
-        if (ack.err) {
-          console.error('PostsService: Error updating post:', ack.err);
-          reject(new Error(ack.err));
-          return;
-        }
-        
-        console.log('PostsService: Post updated successfully');
-        resolve(true);
-      });
-    });
-  }
-  
-  static async deletePost(postId: string): Promise<boolean> {
-    console.log('PostsService: Deleting post:', postId);
-    
-    return new Promise((resolve, reject) => {
-      gun.get('onx_posts').get(postId).put(null, (ack) => {
-        if (ack.err) {
-          console.error('PostsService: Error deleting post:', ack.err);
-          reject(new Error(ack.err));
-          return;
-        }
-        
-        console.log('PostsService: Post deleted successfully');
-        resolve(true);
-      });
-    });
-  }
-  
+
   static async likePost(postId: string, userId: string): Promise<void> {
-    console.log('PostsService: Toggling like for post:', postId, 'by user:', userId);
-    
-    return new Promise((resolve, reject) => {
-      // Check if user already liked the post
-      gun.get('onx_post_likes').get(postId).get(userId).once((likeData) => {
-        if (likeData) {
-          console.log('PostsService: User already liked post, removing like');
-          // Unlike the post
-          gun.get('onx_post_likes').get(postId).get(userId).put(null, (ack) => {
-            if (ack.err) {
-              console.error('PostsService: Error removing like:', ack.err);
-              reject(new Error(ack.err));
-              return;
-            }
-            
-            // Decrement like count
-            gun.get('onx_posts').get(postId).get('likes').once((likes) => {
-              const newCount = Math.max(0, (likes || 0) - 1);
-              gun.get('onx_posts').get(postId).get('likes').put(newCount);
-              resolve();
-            });
-          });
-        } else {
-          console.log('PostsService: User has not liked post, adding like');
-          // Like the post
-          gun.get('onx_post_likes').get(postId).get(userId).put({
-            userId,
-            timestamp: new Date().toISOString(),
-          }, (ack) => {
-            if (ack.err) {
-              console.error('PostsService: Error adding like:', ack.err);
-              reject(new Error(ack.err));
-              return;
-            }
-            
-            // Increment like count
-            gun.get('onx_posts').get(postId).get('likes').once((likes) => {
-              gun.get('onx_posts').get(postId).get('likes').put((likes || 0) + 1);
-              resolve();
-            });
-          });
+    try {
+      // Store the like
+      gun.get('onx_post_likes').get(postId).get(userId).put({
+        userId,
+        createdAt: new Date().toISOString()
+      });
+      
+      // Update like count
+      gun.get('onx_posts').get(postId).once((postData) => {
+        if (postData) {
+          const currentLikes = postData.likesCount || 0;
+          gun.get('onx_posts').get(postId).get('likesCount').put(currentLikes + 1);
         }
       });
-    });
+    } catch (error) {
+      console.error('PostsService: Error liking post:', error);
+      throw error;
+    }
   }
-  
+
+  static async unlikePost(postId: string, userId: string): Promise<void> {
+    try {
+      // Remove the like
+      gun.get('onx_post_likes').get(postId).get(userId).put(null);
+      
+      // Update like count
+      gun.get('onx_posts').get(postId).once((postData) => {
+        if (postData) {
+          const currentLikes = postData.likesCount || 0;
+          gun.get('onx_posts').get(postId).get('likesCount').put(Math.max(0, currentLikes - 1));
+        }
+      });
+    } catch (error) {
+      console.error('PostsService: Error unliking post:', error);
+      throw error;
+    }
+  }
+
   static async isPostLiked(postId: string, userId: string): Promise<boolean> {
     return new Promise((resolve) => {
       gun.get('onx_post_likes').get(postId).get(userId).once((likeData) => {
@@ -268,27 +245,155 @@ export class PostsService {
       });
     });
   }
-  
-  static onPostsUpdate(callback: (post: Post) => void): () => void {
-    console.log('PostsService: Setting up real-time post listener');
-    
-    const listener = gun.get('onx_posts').map().on((postData, postId) => {
-      if (postData && postData.content) {
-        console.log('PostsService: Real-time update for post:', postId);
-        callback({
-          ...postData,
-          id: postId,
-          avatar: postData.avatar || null, // Ensure null instead of undefined
-          images: postData.images || null, // Ensure null instead of undefined
-          location: postData.location || null,
-          tags: postData.tags || null,
-        });
-      }
+
+  static async bookmarkPost(postId: string, userId: string): Promise<void> {
+    try {
+      gun.get('onx_bookmarks').get(userId).get(postId).put({
+        postId,
+        createdAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('PostsService: Error bookmarking post:', error);
+      throw error;
+    }
+  }
+
+  static async unbookmarkPost(postId: string, userId: string): Promise<void> {
+    try {
+      gun.get('onx_bookmarks').get(userId).get(postId).put(null);
+    } catch (error) {
+      console.error('PostsService: Error unbookmarking post:', error);
+      throw error;
+    }
+  }
+
+  static async isPostBookmarked(postId: string, userId: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      gun.get('onx_bookmarks').get(userId).get(postId).once((bookmarkData) => {
+        resolve(!!bookmarkData);
+      });
     });
-    
-    return () => {
-      console.log('PostsService: Removing real-time post listener');
-      listener.off();
-    };
+  }
+
+  static async getBookmarkedPosts(userId: string): Promise<Post[]> {
+    return new Promise((resolve) => {
+      const bookmarkedPostIds: string[] = [];
+      
+      // First get all bookmarked post IDs
+      gun.get('onx_bookmarks').get(userId).map().once((bookmarkData, postId) => {
+        if (bookmarkData) {
+          bookmarkedPostIds.push(postId);
+        }
+      });
+      
+      // Wait a bit for all bookmarked post IDs to be collected
+      setTimeout(() => {
+        if (bookmarkedPostIds.length === 0) {
+          resolve([]);
+          return;
+        }
+        
+        const posts: Post[] = [];
+        let loadedCount = 0;
+        
+        // For each bookmarked post ID, get the post data
+        bookmarkedPostIds.forEach(postId => {
+          gun.get('onx_posts').get(postId).once((postData) => {
+            loadedCount++;
+            
+            if (postData && postData.userId) {
+              // Get basic post data
+              const post: any = {
+                ...postData,
+                id: postId,
+                images: [],
+                tags: [],
+                isBookmarked: true
+              };
+              
+              posts.push(post);
+              
+              // Get images
+              gun.get('onx_posts').get(postId).get('images').map().once((imageUrl, imageIndex) => {
+                if (imageUrl && typeof imageUrl === 'string') {
+                  post.images.push(imageUrl);
+                }
+              });
+              
+              // Get tags
+              gun.get('onx_posts').get(postId).get('tags').map().once((tag, tagIndex) => {
+                if (tag && typeof tag === 'string') {
+                  post.tags.push(tag);
+                }
+              });
+              
+              // Get user info
+              gun.get('onx_users').get(post.userId).once((userData) => {
+                if (userData) {
+                  post.user = {
+                    id: post.userId,
+                    username: post.userId,
+                    fullName: userData.fullName || post.userId,
+                    avatar: userData.avatar
+                  };
+                } else {
+                  post.user = {
+                    id: post.userId,
+                    username: post.userId,
+                    fullName: post.userId
+                  };
+                }
+              });
+            }
+            
+            // When all posts are loaded, resolve
+            if (loadedCount === bookmarkedPostIds.length) {
+              resolve(posts.sort((a, b) => 
+                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+              ));
+            }
+          });
+        });
+        
+        // Failsafe: if some posts don't load, resolve after a timeout
+        setTimeout(() => {
+          if (posts.length < bookmarkedPostIds.length) {
+            resolve(posts.sort((a, b) => 
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            ));
+          }
+        }, 1000);
+      }, 300);
+    });
+  }
+
+  static async deletePost(postId: string): Promise<void> {
+    try {
+      // Get the post data first to update user's post count
+      gun.get('onx_posts').get(postId).once((postData) => {
+        if (postData && postData.userId) {
+          // Update user's post count
+          gun.get('onx_users').get(postData.userId).once((userData) => {
+            if (userData) {
+              const currentCount = userData.postsCount || 0;
+              gun.get('onx_users').get(postData.userId).get('postsCount').put(Math.max(0, currentCount - 1));
+            }
+          });
+          
+          // Delete the post
+          gun.get('onx_posts').get(postId).put(null);
+          
+          // Delete associated data
+          gun.get('onx_post_likes').get(postId).put(null);
+          gun.get('onx_comments').get(postId).put(null);
+          
+          // Note: We can't easily delete all bookmarks pointing to this post
+          // as Gun.js doesn't support querying across users
+        }
+      });
+    } catch (error) {
+      console.error('PostsService: Error deleting post:', error);
+      throw error;
+    }
   }
 }

@@ -1,14 +1,6 @@
-import React, { useState } from 'react';
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  TouchableOpacity, 
-  Modal, 
-  FlatList, 
-  TextInput 
-} from 'react-native';
-import { X, Hash, Plus } from 'lucide-react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, FlatList } from 'react-native';
+import { X, Plus, Tag } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, MOCK_INTERESTS } from '@/utils/constants';
 
 interface TagPickerProps {
@@ -16,154 +8,172 @@ interface TagPickerProps {
   onClose: () => void;
   onTagsSelected: (tags: string[]) => void;
   selectedTags: string[];
+  title?: string;
+  suggestedTags?: string[];
 }
 
 export default function TagPicker({ 
   visible, 
   onClose, 
-  onTagsSelected,
-  selectedTags = []
+  onTagsSelected, 
+  selectedTags = [],
+  title = 'Select Tags',
+  suggestedTags = MOCK_INTERESTS
 }: TagPickerProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [tags, setTags] = useState<string[]>(selectedTags);
+  const [localSelectedTags, setLocalSelectedTags] = useState<string[]>([]);
   const [customTag, setCustomTag] = useState('');
 
-  // Use MOCK_INTERESTS as suggested tags
-  const suggestedTags = MOCK_INTERESTS.filter(tag => 
-    !tags.includes(tag) && 
-    (searchQuery ? tag.toLowerCase().includes(searchQuery.toLowerCase()) : true)
-  );
-
-  const handleAddTag = (tag: string) => {
-    if (!tags.includes(tag)) {
-      const newTags = [...tags, tag];
-      setTags(newTags);
+  useEffect(() => {
+    if (visible) {
+      setLocalSelectedTags([...selectedTags]);
+      setSearchQuery('');
+      setCustomTag('');
     }
-  };
+  }, [visible, selectedTags]);
 
-  const handleRemoveTag = (tag: string) => {
-    setTags(tags.filter(t => t !== tag));
+  const handleTagPress = (tag: string) => {
+    setLocalSelectedTags(prev => {
+      if (prev.includes(tag)) {
+        return prev.filter(t => t !== tag);
+      } else {
+        return [...prev, tag];
+      }
+    });
   };
 
   const handleAddCustomTag = () => {
-    if (customTag.trim() && !tags.includes(customTag.trim())) {
-      const newTags = [...tags, customTag.trim()];
-      setTags(newTags);
+    if (customTag.trim() && !localSelectedTags.includes(customTag.trim())) {
+      setLocalSelectedTags(prev => [...prev, customTag.trim()]);
       setCustomTag('');
     }
   };
 
   const handleSave = () => {
-    onTagsSelected(tags);
+    onTagsSelected(localSelectedTags);
+    onClose();
   };
 
-  const renderTagItem = ({ item }: { item: string }) => (
-    <TouchableOpacity 
-      style={styles.tagItem} 
-      onPress={() => handleAddTag(item)}
-    >
-      <Hash size={16} color={COLORS.neutral[300]} />
-      <Text style={styles.tagText}>{item}</Text>
-    </TouchableOpacity>
+  const filteredTags = suggestedTags.filter(tag => 
+    tag.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const renderSelectedTagItem = ({ item }: { item: string }) => (
-    <View style={styles.selectedTagItem}>
-      <Text style={styles.selectedTagText}>#{item}</Text>
-      <TouchableOpacity 
-        style={styles.removeTagButton}
-        onPress={() => handleRemoveTag(item)}
+  const renderTag = ({ item }: { item: string }) => (
+    <TouchableOpacity
+      style={[
+        styles.tag,
+        localSelectedTags.includes(item) && styles.selectedTag
+      ]}
+      onPress={() => handleTagPress(item)}
+    >
+      <Text 
+        style={[
+          styles.tagText,
+          localSelectedTags.includes(item) && styles.selectedTagText
+        ]}
       >
-        <X size={14} color={COLORS.neutral[300]} />
-      </TouchableOpacity>
-    </View>
+        {item}
+      </Text>
+      {localSelectedTags.includes(item) && (
+        <X size={14} color={COLORS.white} style={styles.tagIcon} />
+      )}
+    </TouchableOpacity>
   );
 
   return (
     <Modal
       visible={visible}
-      transparent={true}
+      transparent
       animationType="slide"
       onRequestClose={onClose}
     >
       <View style={styles.modalOverlay}>
-        <View style={styles.container}>
+        <View style={styles.modalContent}>
           <View style={styles.header}>
-            <Text style={styles.title}>Add Tags</Text>
+            <Text style={styles.title}>{title}</Text>
             <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-              <X size={24} color={COLORS.neutral[300]} />
+              <X size={24} color={COLORS.neutral[600]} />
             </TouchableOpacity>
           </View>
-          
+
           <View style={styles.searchContainer}>
             <TextInput
               style={styles.searchInput}
-              placeholder="Search or create a tag"
-              placeholderTextColor={COLORS.neutral[300]}
+              placeholder="Search tags..."
               value={searchQuery}
               onChangeText={setSearchQuery}
-              autoFocus
+              placeholderTextColor={COLORS.neutral[400]}
             />
           </View>
-          
-          {/* Custom tag input */}
+
+          <View style={styles.selectedTagsContainer}>
+            <Text style={styles.sectionTitle}>Selected Tags ({localSelectedTags.length})</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.selectedTagsRow}>
+                {localSelectedTags.length > 0 ? (
+                  localSelectedTags.map((tag, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      style={styles.selectedTagChip}
+                      onPress={() => handleTagPress(tag)}
+                    >
+                      <Text style={styles.selectedTagChipText}>{tag}</Text>
+                      <X size={14} color={COLORS.primary[500]} />
+                    </TouchableOpacity>
+                  ))
+                ) : (
+                  <Text style={styles.noTagsText}>No tags selected</Text>
+                )}
+              </View>
+            </ScrollView>
+          </View>
+
           <View style={styles.customTagContainer}>
             <TextInput
               style={styles.customTagInput}
-              placeholder="Create a custom tag"
-              placeholderTextColor={COLORS.neutral[300]}
+              placeholder="Add custom tag..."
               value={customTag}
               onChangeText={setCustomTag}
+              placeholderTextColor={COLORS.neutral[400]}
               onSubmitEditing={handleAddCustomTag}
             />
             <TouchableOpacity 
               style={[
-                styles.addCustomTagButton,
-                !customTag.trim() && styles.addCustomTagButtonDisabled
+                styles.customTagButton,
+                !customTag.trim() && styles.disabledButton
               ]}
               onPress={handleAddCustomTag}
               disabled={!customTag.trim()}
             >
-              <Plus size={16} color={COLORS.white} />
+              <Plus size={20} color={COLORS.white} />
             </TouchableOpacity>
           </View>
-          
-          {/* Selected tags */}
-          {tags.length > 0 && (
-            <View style={styles.selectedTagsContainer}>
-              <Text style={styles.sectionTitle}>Selected Tags</Text>
-              <FlatList
-                data={tags}
-                renderItem={renderSelectedTagItem}
-                keyExtractor={(item) => item}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.selectedTagsList}
-              />
-            </View>
-          )}
-          
-          {/* Suggested tags */}
-          <View style={styles.suggestedTagsContainer}>
-            <Text style={styles.sectionTitle}>Suggested Tags</Text>
-            <FlatList
-              data={suggestedTags}
-              renderItem={renderTagItem}
-              keyExtractor={(item) => item}
-              numColumns={2}
-              style={styles.suggestedTagsList}
-              ListEmptyComponent={
-                <Text style={styles.emptyText}>No suggested tags found</Text>
-              }
-            />
-          </View>
-          
+
+          <Text style={styles.sectionTitle}>Suggested Tags</Text>
+          <FlatList
+            data={filteredTags}
+            renderItem={renderTag}
+            keyExtractor={(item) => item}
+            numColumns={3}
+            style={styles.tagsList}
+            contentContainerStyle={styles.tagsListContent}
+            ListEmptyComponent={
+              <Text style={styles.noTagsText}>No matching tags found</Text>
+            }
+          />
+
           <View style={styles.footer}>
+            <TouchableOpacity 
+              style={styles.cancelButton}
+              onPress={onClose}
+            >
+              <Text style={styles.cancelButtonText}>Cancel</Text>
+            </TouchableOpacity>
             <TouchableOpacity 
               style={styles.saveButton}
               onPress={handleSave}
             >
-              <Text style={styles.saveButtonText}>Save Tags</Text>
+              <Text style={styles.saveButtonText}>Save</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -175,14 +185,14 @@ export default function TagPicker({
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
-  container: {
-    backgroundColor: COLORS.white,
+  modalContent: {
+    backgroundColor: COLORS.neutral[100],
     borderTopLeftRadius: BORDER_RADIUS.lg,
     borderTopRightRadius: BORDER_RADIUS.lg,
-    maxHeight: '70%',
+    height: '80%',
   },
   header: {
     flexDirection: 'row',
@@ -207,13 +217,54 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.neutral[200],
   },
   searchInput: {
-    backgroundColor: COLORS.neutral[100],
-    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.neutral[200],
+    borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[700],
+  },
+  selectedTagsContainer: {
+    padding: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+  },
+  sectionTitle: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
     color: COLORS.neutral[600],
+    marginBottom: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+  },
+  selectedTagsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  selectedTagChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.primary[50],
+    borderRadius: BORDER_RADIUS.full,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    marginRight: SPACING.sm,
+    marginBottom: SPACING.xs,
+  },
+  selectedTagChipText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[600],
+    marginRight: SPACING.xs,
+  },
+  noTagsText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[400],
+    fontStyle: 'italic',
+    padding: SPACING.md,
   },
   customTagContainer: {
     flexDirection: 'row',
@@ -224,98 +275,79 @@ const styles = StyleSheet.create({
   },
   customTagInput: {
     flex: 1,
-    backgroundColor: COLORS.neutral[100],
-    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.neutral[200],
+    borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
     marginRight: SPACING.sm,
   },
-  addCustomTagButton: {
+  customTagButton: {
     backgroundColor: COLORS.primary[500],
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.sm,
   },
-  addCustomTagButtonDisabled: {
+  disabledButton: {
     backgroundColor: COLORS.neutral[300],
   },
-  selectedTagsContainer: {
+  tagsList: {
+    flex: 1,
+  },
+  tagsListContent: {
     padding: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
   },
-  sectionTitle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[300],
-    marginBottom: SPACING.sm,
-  },
-  selectedTagsList: {
-    maxHeight: 50,
-  },
-  selectedTagItem: {
+  tag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.primary[500] + '10',
+    backgroundColor: COLORS.neutral[200],
+    borderRadius: BORDER_RADIUS.full,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
-    borderRadius: BORDER_RADIUS.full,
-    marginRight: SPACING.sm,
-  },
-  selectedTagText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.primary[500],
-  },
-  removeTagButton: {
-    marginLeft: SPACING.xs,
-    padding: 2,
-  },
-  suggestedTagsContainer: {
-    padding: SPACING.md,
-    flex: 1,
-  },
-  suggestedTagsList: {
-    flex: 1,
-  },
-  tagItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.sm,
-    borderRadius: BORDER_RADIUS.md,
     margin: SPACING.xs,
     flex: 1,
+    justifyContent: 'center',
+  },
+  selectedTag: {
+    backgroundColor: COLORS.primary[500],
   },
   tagText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
+    textAlign: 'center',
+  },
+  selectedTagText: {
+    color: COLORS.white,
+  },
+  tagIcon: {
     marginLeft: SPACING.xs,
   },
-  emptyText: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-    textAlign: 'center',
-    padding: SPACING.lg,
-  },
   footer: {
+    flexDirection: 'row',
     padding: SPACING.md,
     borderTopWidth: 1,
     borderTopColor: COLORS.neutral[200],
   },
+  cancelButton: {
+    flex: 1,
+    backgroundColor: COLORS.neutral[200],
+    borderRadius: BORDER_RADIUS.md,
+    paddingVertical: SPACING.sm,
+    marginRight: SPACING.sm,
+    alignItems: 'center',
+  },
+  cancelButtonText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+  },
   saveButton: {
+    flex: 1,
     backgroundColor: COLORS.primary[500],
-    borderRadius: BORDER_RADIUS.full,
+    borderRadius: BORDER_RADIUS.md,
     paddingVertical: SPACING.sm,
     alignItems: 'center',
   },

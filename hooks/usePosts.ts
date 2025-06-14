@@ -1,34 +1,19 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { PostsService, Post } from '@/services/posts/PostsService';
+import { useState, useEffect, useCallback } from 'react';
+import { PostsService } from '@/services/posts/PostsService';
+import { Post } from '@/types';
 import { useGlobalState } from './useGlobalState';
-import { gun } from '@/services/gun';
-import { Alert } from 'react-native';
 
 export function usePosts() {
   const { currentUser } = useGlobalState();
   const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [likedPostIds, setLikedPostIds] = useState<string[]>([]);
-  const [bookmarkedPostIds, setBookmarkedPostIds] = useState<string[]>([]);
-  const isMounted = useRef(true);
-  const listenerRef = useRef<any>(null);
-
-  useEffect(() => {
-    return () => {
-      isMounted.current = false;
-      if (listenerRef.current) {
-        listenerRef.current();
-        listenerRef.current = null;
-      }
-    };
-  }, []);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [likedPosts, setLikedPosts] = useState<string[]>([]);
+  const [bookmarkedPosts, setBookmarkedPosts] = useState<string[]>([]);
 
   useEffect(() => {
     if (currentUser) {
       loadPosts();
-      loadLikedPosts();
-      loadBookmarkedPosts();
-      setupRealTimeListener();
     }
   }, [currentUser]);
 
@@ -36,222 +21,69 @@ export function usePosts() {
     if (!currentUser) return;
     
     setLoading(true);
+    setError(null);
     try {
-      console.log('usePosts: Loading all posts');
-      const allPosts = await PostsService.getAllPosts();
+      const allPosts = await PostsService.getPosts();
       
-      if (isMounted.current) {
-        console.log('usePosts: Setting', allPosts.length, 'posts');
-        setPosts(allPosts);
-        setLoading(false);
-      }
-    } catch (error) {
-      console.error('Error loading posts:', error);
-      if (isMounted.current) {
-        setLoading(false);
-      }
-    }
-  };
-
-  const loadLikedPosts = async () => {
-    if (!currentUser) return;
-    
-    try {
-      console.log('usePosts: Loading liked posts');
-      
-      // Get all post IDs that the user has liked
-      const likedIds: string[] = [];
-      
-      gun.get('onx_post_likes').map().once((likesData, postId) => {
-        if (likesData) {
-          gun.get('onx_post_likes').get(postId).get(currentUser.username).once((likeData) => {
-            if (likeData) {
-              likedIds.push(postId);
-              
-              // Update post in state if it exists
-              setPosts(prev => prev.map(post => 
-                post.id === postId ? { ...post, isLiked: true } : post
-              ));
-            }
-          });
-        }
-      });
-      
-      setTimeout(() => {
-        if (isMounted.current) {
-          console.log('usePosts: Found', likedIds.length, 'liked posts');
-          setLikedPostIds(likedIds);
-        }
-      }, 500);
-    } catch (error) {
-      console.error('Error loading liked posts:', error);
-    }
-  };
-
-  const loadBookmarkedPosts = async () => {
-    if (!currentUser) return;
-    
-    try {
-      console.log('usePosts: Loading bookmarked posts');
-      
-      // Get all post IDs that the user has bookmarked
-      const bookmarkedIds: string[] = [];
-      
-      gun.get('onx_bookmarks').get(currentUser.username).map().once((bookmarkData, postId) => {
-        if (bookmarkData) {
-          bookmarkedIds.push(postId);
-          
-          // Update post in state if it exists
-          setPosts(prev => prev.map(post => 
-            post.id === postId ? { ...post, isBookmarked: true } : post
-          ));
-        }
-      });
-      
-      setTimeout(() => {
-        if (isMounted.current) {
-          console.log('usePosts: Found', bookmarkedIds.length, 'bookmarked posts');
-          setBookmarkedPostIds(bookmarkedIds);
-        }
-      }, 500);
-    } catch (error) {
-      console.error('Error loading bookmarked posts:', error);
-    }
-  };
-
-  const setupRealTimeListener = () => {
-    // Clean up previous listener if exists
-    if (listenerRef.current) {
-      listenerRef.current();
-    }
-    
-    console.log('usePosts: Setting up real-time listener');
-    
-    // Direct Gun.js subscription for more reliable updates
-    const postsListener = gun.get('onx_posts').map().on((postData, postId) => {
-      if (postData && postData.content && isMounted.current) {
-        console.log('usePosts: Real-time update for post:', postId);
+      // Mark posts as liked/bookmarked
+      const updatedPosts = await Promise.all(allPosts.map(async (post) => {
+        const isLiked = await PostsService.isPostLiked(post.id, currentUser.username);
+        const isBookmarked = await PostsService.isPostBookmarked(post.id, currentUser.username);
         
-        const post = { 
-          ...postData, 
-          id: postId,
-          avatar: postData.avatar || null, // Ensure null instead of undefined
-          images: postData.images || null, // Ensure null instead of undefined
-          location: postData.location || null,
-          tags: postData.tags || null,
-          isLiked: likedPostIds.includes(postId),
-          isBookmarked: bookmarkedPostIds.includes(postId)
+        if (isLiked) {
+          setLikedPosts(prev => [...prev, post.id]);
+        }
+        
+        if (isBookmarked) {
+          setBookmarkedPosts(prev => [...prev, post.id]);
+        }
+        
+        return {
+          ...post,
+          isLiked,
+          isBookmarked
         };
-        
-        setPosts(prev => {
-          // Check if post already exists
-          const exists = prev.some(p => p.id === postId);
-          
-          if (exists) {
-            // Update existing post
-            return prev.map(p => p.id === postId ? post : p)
-              .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-          } else {
-            // Add new post
-            return [post, ...prev]
-              .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-          }
-        });
-      }
-    });
-    
-    listenerRef.current = () => postsListener.off();
-    
-    return () => {
-      if (listenerRef.current) {
-        listenerRef.current();
-        listenerRef.current = null;
-      }
-    };
+      }));
+      
+      setPosts(updatedPosts);
+    } catch (err: any) {
+      console.error('Error loading posts:', err);
+      setError(err.message || 'Failed to load posts');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const createPost = async (content: string, images?: string[], location?: string, tags?: string[]): Promise<Post | null> => {
-    if (!currentUser || !content.trim()) return null;
+  const createPost = async (content: string, images?: string[], tags?: string[], location?: string) => {
+    if (!currentUser) return null;
     
+    setError(null);
     try {
       const post = await PostsService.createPost({
         userId: currentUser.username,
-        username: currentUser.username,
-        fullName: currentUser.fullName,
-        avatar: currentUser.avatar || null, // Ensure null instead of undefined
-        content: content.trim(),
-        images: images || null, // Ensure null instead of undefined
-        location: location || null,
-        tags: tags || null,
+        content,
+        images,
+        tags,
+        location
       });
       
-      return post;
-    } catch (error) {
-      console.error('Error creating post:', error);
-      return null;
-    }
-  };
-
-  const updatePost = async (postId: string, content: string, images?: string[], location?: string, tags?: string[]): Promise<boolean> => {
-    if (!currentUser || !content.trim()) return false;
-    
-    try {
-      return await PostsService.updatePost(postId, {
-        content: content.trim(),
-        images: images || null, // Ensure null instead of undefined
-        location: location || null,
-        tags: tags || null,
-      });
-    } catch (error) {
-      console.error('Error updating post:', error);
-      return false;
-    }
-  };
-
-  const deletePost = async (postId: string): Promise<boolean> => {
-    if (!currentUser) return false;
-    
-    try {
-      // Check if post exists and belongs to current user
-      const post = posts.find(p => p.id === postId);
-      
-      if (!post) {
-        console.error('Post not found:', postId);
-        return false;
-      }
-      
-      if (post.username !== currentUser.username) {
-        console.error('Cannot delete post: not the owner');
-        Alert.alert('Error', 'You can only delete your own posts');
-        return false;
-      }
-      
-      // Delete post from Gun.js
-      const success = await PostsService.deletePost(postId);
-      
-      if (success) {
-        console.log('Post deleted successfully');
-        
-        // Update user's post count
-        gun.get('onx_users').get(currentUser.username).once((userData) => {
-          if (userData && userData.postsCount) {
-            const currentCount = userData.postsCount;
-            gun.get('onx_users').get(currentUser.username).get('postsCount').put(Math.max(0, currentCount - 1));
-          }
-        });
-        
-        // Remove post from state
-        if (isMounted.current) {
-          setPosts(prev => prev.filter(p => p.id !== postId));
+      // Add user data to the post
+      const postWithUser = {
+        ...post,
+        user: {
+          id: currentUser.id,
+          username: currentUser.username,
+          fullName: currentUser.fullName,
+          avatar: currentUser.avatar
         }
-        
-        return true;
-      } else {
-        throw new Error('Failed to delete post');
-      }
-    } catch (error) {
-      console.error('Error deleting post:', error);
-      return false;
+      };
+      
+      setPosts(prev => [postWithUser, ...prev]);
+      return postWithUser;
+    } catch (err: any) {
+      console.error('Error creating post:', err);
+      setError(err.message || 'Failed to create post');
+      return null;
     }
   };
 
@@ -259,79 +91,255 @@ export function usePosts() {
     if (!currentUser) return;
     
     try {
-      console.log('usePosts: Liking post:', postId);
+      const isLiked = likedPosts.includes(postId);
       
-      // Optimistic update
-      const isCurrentlyLiked = likedPostIds.includes(postId);
-      
-      if (isCurrentlyLiked) {
-        setLikedPostIds(prev => prev.filter(id => id !== postId));
-        setPosts(prev => prev.map(post => 
-          post.id === postId 
-            ? { ...post, likes: Math.max(0, post.likes - 1), isLiked: false }
-            : post
-        ));
+      if (isLiked) {
+        await PostsService.unlikePost(postId, currentUser.username);
+        setLikedPosts(prev => prev.filter(id => id !== postId));
       } else {
-        setLikedPostIds(prev => [...prev, postId]);
-        setPosts(prev => prev.map(post => 
-          post.id === postId 
-            ? { ...post, likes: post.likes + 1, isLiked: true }
-            : post
-        ));
+        await PostsService.likePost(postId, currentUser.username);
+        setLikedPosts(prev => [...prev, postId]);
       }
       
-      // Perform actual update
-      await PostsService.likePost(postId, currentUser.username);
-    } catch (error) {
-      console.error('Error liking post:', error);
-      // Revert optimistic update on error
-      loadPosts();
+      setPosts(prev => prev.map(post => 
+        post.id === postId 
+          ? { 
+              ...post, 
+              isLiked: !isLiked,
+              likesCount: isLiked ? Math.max(0, post.likesCount - 1) : post.likesCount + 1 
+            }
+          : post
+      ));
+    } catch (err: any) {
+      console.error('Error toggling like:', err);
+      setError(err.message || 'Failed to like/unlike post');
     }
   };
 
-  const bookmarkPost = (postId: string) => {
+  const bookmarkPost = async (postId: string) => {
     if (!currentUser) return;
     
-    console.log('usePosts: Bookmarking post:', postId);
-    
-    const isCurrentlyBookmarked = bookmarkedPostIds.includes(postId);
-    
-    if (isCurrentlyBookmarked) {
-      setBookmarkedPostIds(prev => prev.filter(id => id !== postId));
+    try {
+      const isBookmarked = bookmarkedPosts.includes(postId);
+      
+      if (isBookmarked) {
+        await PostsService.unbookmarkPost(postId, currentUser.username);
+        setBookmarkedPosts(prev => prev.filter(id => id !== postId));
+      } else {
+        await PostsService.bookmarkPost(postId, currentUser.username);
+        setBookmarkedPosts(prev => [...prev, postId]);
+      }
+      
       setPosts(prev => prev.map(post => 
         post.id === postId 
-          ? { ...post, isBookmarked: false }
+          ? { ...post, isBookmarked: !isBookmarked }
           : post
       ));
-      
-      // Remove from bookmarks in Gun.js
-      gun.get('onx_bookmarks').get(currentUser.username).get(postId).put(null);
-    } else {
-      setBookmarkedPostIds(prev => [...prev, postId]);
-      setPosts(prev => prev.map(post => 
-        post.id === postId 
-          ? { ...post, isBookmarked: true }
-          : post
-      ));
-      
-      // Add to bookmarks in Gun.js
-      gun.get('onx_bookmarks').get(currentUser.username).get(postId).put({
-        postId,
-        timestamp: new Date().toISOString(),
-      });
+    } catch (err: any) {
+      console.error('Error toggling bookmark:', err);
+      setError(err.message || 'Failed to bookmark/unbookmark post');
+    }
+  };
+
+  const deletePost = async (postId: string) => {
+    if (!currentUser) return;
+    
+    try {
+      await PostsService.deletePost(postId);
+      setPosts(prev => prev.filter(post => post.id !== postId));
+    } catch (err: any) {
+      console.error('Error deleting post:', err);
+      setError(err.message || 'Failed to delete post');
     }
   };
 
   return {
     posts,
     loading,
-    likedPostIds,
-    bookmarkedPostIds,
+    error,
     createPost,
-    updatePost,
-    deletePost,
     likePost,
     bookmarkPost,
+    deletePost,
     refresh: loadPosts,
+  };
+}
+
+export function useUserPosts(username?: string) {
+  const { currentUser } = useGlobalState();
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [likedPosts, setLikedPosts] = useState<string[]>([]);
+  const [bookmarkedPosts, setBookmarkedPosts] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (currentUser && username) {
+      loadUserPosts();
+    }
+  }, [currentUser, username]);
+
+  const loadUserPosts = async () => {
+    if (!currentUser) return;
+    
+    const targetUsername = username || currentUser.username;
+    
+    setLoading(true);
+    setError(null);
+    try {
+      const userPosts = await PostsService.getUserPosts(targetUsername);
+      
+      // Mark posts as liked/bookmarked
+      const updatedPosts = await Promise.all(userPosts.map(async (post) => {
+        const isLiked = await PostsService.isPostLiked(post.id, currentUser.username);
+        const isBookmarked = await PostsService.isPostBookmarked(post.id, currentUser.username);
+        
+        if (isLiked) {
+          setLikedPosts(prev => [...prev, post.id]);
+        }
+        
+        if (isBookmarked) {
+          setBookmarkedPosts(prev => [...prev, post.id]);
+        }
+        
+        return {
+          ...post,
+          isLiked,
+          isBookmarked
+        };
+      }));
+      
+      setPosts(updatedPosts);
+    } catch (err: any) {
+      console.error('Error loading user posts:', err);
+      setError(err.message || 'Failed to load posts');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const likePost = async (postId: string) => {
+    if (!currentUser) return;
+    
+    try {
+      const isLiked = likedPosts.includes(postId);
+      
+      if (isLiked) {
+        await PostsService.unlikePost(postId, currentUser.username);
+        setLikedPosts(prev => prev.filter(id => id !== postId));
+      } else {
+        await PostsService.likePost(postId, currentUser.username);
+        setLikedPosts(prev => [...prev, postId]);
+      }
+      
+      setPosts(prev => prev.map(post => 
+        post.id === postId 
+          ? { 
+              ...post, 
+              isLiked: !isLiked,
+              likesCount: isLiked ? Math.max(0, post.likesCount - 1) : post.likesCount + 1 
+            }
+          : post
+      ));
+    } catch (err: any) {
+      console.error('Error toggling like:', err);
+      setError(err.message || 'Failed to like/unlike post');
+    }
+  };
+
+  const bookmarkPost = async (postId: string) => {
+    if (!currentUser) return;
+    
+    try {
+      const isBookmarked = bookmarkedPosts.includes(postId);
+      
+      if (isBookmarked) {
+        await PostsService.unbookmarkPost(postId, currentUser.username);
+        setBookmarkedPosts(prev => prev.filter(id => id !== postId));
+      } else {
+        await PostsService.bookmarkPost(postId, currentUser.username);
+        setBookmarkedPosts(prev => [...prev, postId]);
+      }
+      
+      setPosts(prev => prev.map(post => 
+        post.id === postId 
+          ? { ...post, isBookmarked: !isBookmarked }
+          : post
+      ));
+    } catch (err: any) {
+      console.error('Error toggling bookmark:', err);
+      setError(err.message || 'Failed to bookmark/unbookmark post');
+    }
+  };
+
+  const deletePost = async (postId: string) => {
+    if (!currentUser) return;
+    
+    try {
+      await PostsService.deletePost(postId);
+      setPosts(prev => prev.filter(post => post.id !== postId));
+    } catch (err: any) {
+      console.error('Error deleting post:', err);
+      setError(err.message || 'Failed to delete post');
+    }
+  };
+
+  return {
+    posts,
+    loading,
+    error,
+    likePost,
+    bookmarkPost,
+    deletePost,
+    refresh: loadUserPosts,
+  };
+}
+
+export function useBookmarkedPosts() {
+  const { currentUser } = useGlobalState();
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (currentUser) {
+      loadBookmarkedPosts();
+    }
+  }, [currentUser]);
+
+  const loadBookmarkedPosts = async () => {
+    if (!currentUser) return;
+    
+    setLoading(true);
+    setError(null);
+    try {
+      const bookmarkedPosts = await PostsService.getBookmarkedPosts(currentUser.username);
+      setPosts(bookmarkedPosts);
+    } catch (err: any) {
+      console.error('Error loading bookmarked posts:', err);
+      setError(err.message || 'Failed to load bookmarked posts');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const unbookmarkPost = async (postId: string) => {
+    if (!currentUser) return;
+    
+    try {
+      await PostsService.unbookmarkPost(postId, currentUser.username);
+      setPosts(prev => prev.filter(post => post.id !== postId));
+    } catch (err: any) {
+      console.error('Error unbookmarking post:', err);
+      setError(err.message || 'Failed to unbookmark post');
+    }
+  };
+
+  return {
+    posts,
+    loading,
+    error,
+    unbookmarkPost,
+    refresh: loadBookmarkedPosts,
   };
 }
