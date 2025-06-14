@@ -17,7 +17,6 @@ import {
 import { 
   Image as ImageIcon, 
   X, 
-  Camera, 
   Send, 
   Smile, 
   MapPin, 
@@ -397,53 +396,7 @@ export default function CreatePostModal({
             style={styles.scrollContent}
             ref={scrollViewRef}
           >
-            <TextInput
-              ref={textInputRef}
-              style={styles.input}
-              placeholder={`What's on your mind, ${currentUser.fullName.split(' ')[0]}?`}
-              placeholderTextColor={COLORS.neutral[300]}
-              multiline
-              value={postText}
-              onChangeText={setPostText}
-              maxLength={500}
-              autoFocus={!editMode}
-              onSelectionChange={(event) => {
-                setCursorPosition(event.nativeEvent.selection.start);
-              }}
-            />
-            
-            {/* Location display */}
-            {location ? (
-              <View style={styles.locationContainer}>
-                <MapPin size={16} color={COLORS.primary[500]} />
-                <Text style={styles.locationText}>{location}</Text>
-                <TouchableOpacity 
-                  style={styles.removeButton}
-                  onPress={() => setLocation('')}
-                >
-                  <X size={14} color={COLORS.neutral[300]} />
-                </TouchableOpacity>
-              </View>
-            ) : null}
-            
-            {/* Tags display */}
-            {tags.length > 0 ? (
-              <View style={styles.tagsContainer}>
-                {tags.map((tag, index) => (
-                  <View key={index} style={styles.tagItem}>
-                    <Text style={styles.tagText}>#{tag}</Text>
-                    <TouchableOpacity 
-                      style={styles.removeTagButton}
-                      onPress={() => setTags(tags.filter((_, i) => i !== index))}
-                    >
-                      <X size={12} color={COLORS.neutral[300]} />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-            
-            {/* Image carousel */}
+            {/* Image carousel - Instagram style: images first */}
             {images.length > 0 && (
               <View style={styles.imagesContainer}>
                 <View style={styles.imageWrapper}>
@@ -509,6 +462,52 @@ export default function CreatePostModal({
                 )}
               </View>
             )}
+            
+            <TextInput
+              ref={textInputRef}
+              style={styles.input}
+              placeholder={`What's on your mind, ${currentUser.fullName.split(' ')[0]}?`}
+              placeholderTextColor={COLORS.neutral[300]}
+              multiline
+              value={postText}
+              onChangeText={setPostText}
+              maxLength={500}
+              autoFocus={!editMode}
+              onSelectionChange={(event) => {
+                setCursorPosition(event.nativeEvent.selection.start);
+              }}
+            />
+            
+            {/* Location display */}
+            {location ? (
+              <View style={styles.locationContainer}>
+                <MapPin size={16} color={COLORS.primary[500]} />
+                <Text style={styles.locationText}>{location}</Text>
+                <TouchableOpacity 
+                  style={styles.removeButton}
+                  onPress={() => setLocation('')}
+                >
+                  <X size={14} color={COLORS.neutral[300]} />
+                </TouchableOpacity>
+              </View>
+            ) : null}
+            
+            {/* Tags display */}
+            {tags.length > 0 ? (
+              <View style={styles.tagsContainer}>
+                {tags.map((tag, index) => (
+                  <View key={index} style={styles.tagItem}>
+                    <Text style={styles.tagText}>#{tag}</Text>
+                    <TouchableOpacity 
+                      style={styles.removeTagButton}
+                      onPress={() => setTags(tags.filter((_, i) => i !== index))}
+                    >
+                      <X size={12} color={COLORS.neutral[300]} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            ) : null}
             
             {/* Image upload section */}
             {images.length === 0 && (
@@ -787,6 +786,7 @@ const styles = StyleSheet.create({
     height: 30,
     justifyContent: 'center',
     alignItems: 'center',
+    zIndex: 1000,
   },
   navButton: {
     position: 'absolute',
@@ -798,6 +798,7 @@ const styles = StyleSheet.create({
     height: 30,
     justifyContent: 'center',
     alignItems: 'center',
+    zIndex: 1000,
   },
   prevButton: {
     left: 10,

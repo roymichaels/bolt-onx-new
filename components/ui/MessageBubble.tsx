@@ -1,0 +1,218 @@
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import Avatar from '@/components/ui/Avatar';
+
+interface MessageBubbleProps {
+  message: {
+    id: string;
+    text: string;
+    sender: string;
+    senderName: string;
+    timestamp: number;
+    type?: 'text' | 'system';
+    isDelivered?: boolean;
+    isRead?: boolean;
+  };
+  isOwnMessage: boolean;
+  showAvatar?: boolean;
+  showName?: boolean;
+  showTime?: boolean;
+  onPress?: () => void;
+}
+
+export default function MessageBubble({
+  message,
+  isOwnMessage,
+  showAvatar = true,
+  showName = false,
+  showTime = true,
+  onPress
+}: MessageBubbleProps) {
+  const isSystemMessage = message.type === 'system';
+  
+  if (isSystemMessage) {
+    return (
+      <View style={styles.systemMessageContainer}>
+        <Text style={styles.systemMessageText}>{message.text}</Text>
+        <Text style={styles.systemMessageTime}>
+          {formatMessageTime(message.timestamp)}
+        </Text>
+      </View>
+    );
+  }
+  
+  return (
+    <View style={[
+      styles.messageContainer, 
+      isOwnMessage && styles.ownMessageContainer,
+      !showTime && styles.groupedMessage
+    ]}>
+      {!isOwnMessage && showAvatar && (
+        <Avatar
+          source={undefined}
+          name={message.senderName}
+          size="sm"
+          style={styles.messageAvatar}
+        />
+      )}
+      {!isOwnMessage && !showAvatar && <View style={styles.avatarSpacer} />}
+      
+      <TouchableOpacity 
+        style={[
+          styles.messageBubble, 
+          isOwnMessage && styles.ownMessageBubble,
+          !showTime && styles.groupedBubble
+        ]}
+        onPress={onPress}
+        activeOpacity={onPress ? 0.7 : 1}
+      >
+        {showName && (
+          <Text style={styles.senderName}>{message.senderName}</Text>
+        )}
+        <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
+          {message.text}
+        </Text>
+        {showTime && (
+          <View style={styles.messageFooter}>
+            <Text style={[styles.messageTime, isOwnMessage && styles.ownMessageTime]}>
+              {formatMessageTime(message.timestamp)}
+            </Text>
+            {isOwnMessage && (
+              <View style={styles.messageStatus}>
+                <View style={[styles.checkMark, message.isDelivered && styles.delivered]} />
+                <View style={[styles.checkMark, styles.secondCheck, message.isRead && styles.read]} />
+              </View>
+            )}
+          </View>
+        )}
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+// Helper function to format message time
+function formatMessageTime(timestamp: number): string {
+  const date = new Date(timestamp);
+  const now = new Date();
+  const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
+  
+  if (diffInHours < 24) {
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } else {
+    return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+}
+
+const styles = StyleSheet.create({
+  messageContainer: {
+    flexDirection: 'row',
+    marginBottom: SPACING.md,
+    alignItems: 'flex-end',
+  },
+  ownMessageContainer: {
+    justifyContent: 'flex-end',
+    flexDirection: 'row-reverse',
+  },
+  groupedMessage: {
+    marginBottom: SPACING.xs,
+  },
+  systemMessageContainer: {
+    alignItems: 'center',
+    marginVertical: SPACING.sm,
+  },
+  systemMessageText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    fontStyle: 'italic',
+  },
+  systemMessageTime: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[400],
+    marginTop: SPACING.xs,
+  },
+  messageAvatar: {
+    marginRight: SPACING.xs,
+  },
+  avatarSpacer: {
+    width: 32 + SPACING.xs,
+  },
+  messageBubble: {
+    backgroundColor: COLORS.white,
+    padding: SPACING.sm,
+    borderRadius: BORDER_RADIUS.lg,
+    maxWidth: '75%',
+    borderBottomLeftRadius: 4,
+    shadowColor: COLORS.black,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  ownMessageBubble: {
+    backgroundColor: COLORS.primary[500],
+    borderBottomLeftRadius: BORDER_RADIUS.lg,
+    borderBottomRightRadius: 4,
+  },
+  groupedBubble: {
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
+  },
+  senderName: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[600],
+    marginBottom: SPACING.xs,
+  },
+  messageText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[900],
+    lineHeight: 20,
+  },
+  ownMessageText: {
+    color: COLORS.white,
+  },
+  messageFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: SPACING.xs,
+  },
+  messageTime: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+  },
+  ownMessageTime: {
+    color: COLORS.white,
+    opacity: 0.8,
+  },
+  messageStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: SPACING.xs,
+  },
+  checkMark: {
+    width: 12,
+    height: 6,
+    borderBottomWidth: 2,
+    borderRightWidth: 2,
+    borderColor: COLORS.white,
+    opacity: 0.6,
+    transform: [{ rotate: '45deg' }],
+  },
+  secondCheck: {
+    marginLeft: -6,
+  },
+  delivered: {
+    opacity: 0.8,
+  },
+  read: {
+    borderColor: COLORS.success,
+    opacity: 1,
+  },
+});

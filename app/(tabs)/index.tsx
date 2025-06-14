@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView } from 'react-native';
+import { View, FlatList, StyleSheet, Text, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2 } from 'lucide-react-native';
+import { Users, MessageCircle, LogOut, Building, Plus, Heart, MessageSquare, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -13,7 +13,8 @@ import Button from '@/components/ui/Button';
 import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
 import CreatePostModal from '@/components/organisms/CreatePostModal/CreatePostModal';
 import PostDetail from '@/components/organisms/PostDetail/PostDetail';
-import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
+import PostCard from '@/components/ui/PostCard';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
@@ -40,10 +41,9 @@ export default function HomeScreen() {
   const isMounted = useRef(true);
   const { currentUser, setCurrentUser, allUsers, searchUsers, addUser } = useGlobalState();
   const { userBusinesses, createBusiness } = useUserBusinesses();
-  const { posts, loading: postsLoading, likedPostIds, bookmarkedPostIds, createPost, likePost, bookmarkPost, deletePost, refresh: refreshPosts } = usePosts();
+  const { posts, loading: postsLoading, likedPostIds, bookmarkedPostIds, createPost, updatePost, likePost, bookmarkPost, deletePost, refresh: refreshPosts } = usePosts();
   
   const [searchQuery, setSearchQuery] = useState('');
-  const [showSearch, setShowSearch] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
@@ -53,7 +53,6 @@ export default function HomeScreen() {
   const [canCreateBusiness, setCanCreateBusiness] = useState(false);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [showEditPostModal, setShowEditPostModal] = useState(false);
-  const [showPostOptions, setShowPostOptions] = useState<string | null>(null);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const [showPostDetail, setShowPostDetail] = useState(false);
   
@@ -256,21 +255,14 @@ export default function HomeScreen() {
     );
   };
 
-  const toggleSearch = () => {
-    if (!isMounted.current) return;
-    
-    setShowSearch(!showSearch);
-    setShowSettings(false);
-    if (showSearch) {
-      setSearchQuery('');
-    }
+  const handleSearch = (query: string) => {
+    setSearchQuery(query);
   };
 
   const toggleSettings = () => {
     if (!isMounted.current) return;
     
     setShowSettings(!showSettings);
-    setShowSearch(false);
   };
 
   const handleCreateBusiness = async (businessData: Partial<Business>) => {
@@ -305,7 +297,6 @@ export default function HomeScreen() {
     if (!isMounted.current || !currentUser) return;
     
     setSelectedPost(post);
-    setShowPostOptions(null);
     setShowEditPostModal(true);
   };
 
@@ -325,7 +316,6 @@ export default function HomeScreen() {
           style: 'destructive',
           onPress: () => {
             deletePost(postId);
-            setShowPostOptions(null);
           },
         },
       ]
@@ -335,143 +325,6 @@ export default function HomeScreen() {
   const handlePostPress = (post: Post) => {
     setSelectedPost(post);
     setShowPostDetail(true);
-  };
-
-  const renderPost = ({ item }: { item: Post }) => {
-    const isLiked = likedPostIds && likedPostIds.includes(item.id) || item.isLiked;
-    const isBookmarked = bookmarkedPostIds && bookmarkedPostIds.includes(item.id);
-    const isOwnPost = currentUser && item.username === currentUser.username;
-    
-    // Convert single image to array for carousel
-    const images = item.images || [];
-    
-    return (
-      <View style={styles.postCardWrapper}>
-        <View style={styles.postCard}>
-          {/* Post Header */}
-          <View style={styles.postHeader}>
-            <TouchableOpacity style={styles.postUser}>
-              <Avatar 
-                source={item.avatar} 
-                name={item.fullName} 
-                size="md" 
-              />
-              <View style={styles.postUserInfo}>
-                <Text style={styles.postUserName}>{item.fullName}</Text>
-                <Text style={styles.postUserHandle}>@{item.username}</Text>
-              </View>
-            </TouchableOpacity>
-            
-            <View style={styles.postHeaderRight}>
-              <Text style={styles.postTime}>{formatTimeAgo(item.timestamp)}</Text>
-              
-              {isOwnPost && (
-                <TouchableOpacity 
-                  style={styles.postOptionsButton}
-                  onPress={() => setShowPostOptions(showPostOptions === item.id ? null : item.id)}
-                >
-                  <MoreVertical size={16} color={COLORS.neutral[300]} />
-                </TouchableOpacity>
-              )}
-              
-              {showPostOptions === item.id && (
-                <View style={styles.postOptionsMenu}>
-                  <TouchableOpacity 
-                    style={styles.postOptionsItem}
-                    onPress={() => handleEditPost(item)}
-                  >
-                    <Edit2 size={16} color={COLORS.primary[500]} />
-                    <Text style={styles.postOptionsText}>Edit</Text>
-                  </TouchableOpacity>
-                  
-                  <TouchableOpacity 
-                    style={styles.postOptionsItem}
-                    onPress={() => handleDeletePost(item.id)}
-                  >
-                    <Trash2 size={16} color={COLORS.error} />
-                    <Text style={[styles.postOptionsText, { color: COLORS.error }]}>Delete</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-            </View>
-          </View>
-          
-          {/* Images first, like Instagram */}
-          {images.length > 0 && (
-            <View style={styles.imageContainer}>
-              <PostCarousel 
-                images={images} 
-                onImagePress={() => handlePostPress(item)}
-              />
-            </View>
-          )}
-          
-          {/* Post Content */}
-          <TouchableOpacity onPress={() => handlePostPress(item)}>
-            <Text style={styles.postContent}>{item.content}</Text>
-            
-            {/* Location display */}
-            {item.location && (
-              <View style={styles.locationContainer}>
-                <MapPin size={16} color={COLORS.primary[500]} />
-                <Text style={styles.locationText}>{item.location}</Text>
-              </View>
-            )}
-            
-            {/* Tags display */}
-            {item.tags && item.tags.length > 0 && (
-              <View style={styles.tagsContainer}>
-                {item.tags.map((tag, index) => (
-                  <View key={index} style={styles.tagItem}>
-                    <Text style={styles.tagText}>#{tag}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-          </TouchableOpacity>
-          
-          {/* Post Actions */}
-          <View style={styles.postActions}>
-            <TouchableOpacity 
-              style={styles.postAction}
-              onPress={() => handleLikePost(item.id)}
-            >
-              <Heart 
-                size={20} 
-                color={isLiked ? COLORS.error : COLORS.neutral[300]} 
-                fill={isLiked ? COLORS.error : 'transparent'}
-              />
-              <Text style={[styles.postActionText, isLiked && { color: COLORS.error }]}>
-                {item.likes}
-              </Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.postAction}
-              onPress={() => handlePostPress(item)}
-            >
-              <MessageSquare size={20} color={COLORS.neutral[300]} />
-              <Text style={styles.postActionText}>{item.comments}</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity style={styles.postAction}>
-              <Repeat2 size={20} color={COLORS.neutral[300]} />
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              style={styles.postAction}
-              onPress={() => handleBookmarkPost(item.id)}
-            >
-              <Bookmark 
-                size={20} 
-                color={isBookmarked ? COLORS.primary[500] : COLORS.neutral[300]} 
-                fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    );
   };
 
   // Show loading while checking auth
@@ -492,49 +345,11 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerContent}>
-          <Text style={styles.headerTitle}>UNDERGROUND</Text>
-          <Text style={styles.headerSubtitle}>Welcome back, {currentUser?.fullName}</Text>
-        </View>
-        <View style={styles.headerActions}>
-          <TouchableOpacity 
-            style={styles.actionButton} 
-            onPress={toggleSearch} 
-            activeOpacity={0.7}
-          >
-            {showSearch ? (
-              <X size={24} color={COLORS.neutral[300]} />
-            ) : (
-              <Search size={24} color={COLORS.neutral[300]} />
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={styles.actionButton} 
-            onPress={toggleSettings} 
-            activeOpacity={0.7}
-          >
-            <Settings size={24} color={COLORS.neutral[300]} />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {showSearch && (
-        <View style={styles.searchContainer}>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search users..."
-            value={searchQuery}
-            onChangeText={(text) => {
-              if (isMounted.current) {
-                setSearchQuery(text);
-              }
-            }}
-            placeholderTextColor={COLORS.neutral[300]}
-            autoFocus
-          />
-        </View>
-      )}
+      <GlobalHeader 
+        title="UNDERGROUND"
+        subtitle={`Welcome back, ${currentUser?.fullName}`}
+        onSearch={handleSearch}
+      />
 
       {showSettings && (
         <View style={styles.settingsContainer}>
@@ -547,14 +362,25 @@ export default function HomeScreen() {
 
       <FlatList
         data={posts}
-        renderItem={renderPost}
+        renderItem={({ item }) => (
+          <PostCard
+            post={item}
+            currentUsername={currentUser.username}
+            onLike={handleLikePost}
+            onComment={handlePostPress}
+            onBookmark={handleBookmarkPost}
+            onEdit={handleEditPost}
+            onDelete={handleDeletePost}
+            isBookmarked={bookmarkedPostIds && bookmarkedPostIds.includes(item.id)}
+          />
+        )}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.feedContainer}
         refreshing={postsLoading}
         onRefresh={refreshPosts}
         ListHeaderComponent={
-          !showSearch && !showSettings ? (
+          !searchQuery ? (
             <>
               {/* Stories Section */}
               <View style={styles.storiesContainer}>
@@ -653,7 +479,7 @@ export default function HomeScreen() {
           ) : null
         }
         ListEmptyComponent={
-          !showSearch && !showSettings ? (
+          !searchQuery ? (
             <View style={styles.emptyFeedContainer}>
               <Text style={styles.emptyFeedTitle}>No posts yet</Text>
               <Text style={styles.emptyFeedText}>
@@ -726,55 +552,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.neutral[50],
-  },
-  header: {
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  headerContent: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontSize: FONT_SIZES.xxl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.primary[500],
-  },
-  headerSubtitle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-    marginTop: 2,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  actionButton: {
-    padding: SPACING.sm,
-    marginLeft: SPACING.xs,
-  },
-  searchContainer: {
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-  },
-  searchInput: {
-    backgroundColor: COLORS.neutral[200],
-    borderRadius: BORDER_RADIUS.lg,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
   },
   settingsContainer: {
     backgroundColor: COLORS.neutral[100],
@@ -932,154 +709,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[300],
     marginLeft: SPACING.md,
-  },
-  postCardWrapper: {
-    width: '100%',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  postCard: {
-    backgroundColor: COLORS.neutral[100],
-    width: '100%',
-    maxWidth: MAX_POST_WIDTH,
-    borderRadius: Platform.OS === 'web' ? BORDER_RADIUS.lg : 0,
-    borderWidth: Platform.OS === 'web' ? 1 : 0,
-    borderColor: COLORS.neutral[200],
-    marginBottom: Platform.OS === 'web' ? SPACING.md : 8,
-    overflow: 'hidden',
-    ...Platform.select({
-      web: {
-        ...SHADOWS.sm,
-      },
-    }),
-  },
-  postHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-  },
-  postUser: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  postUserInfo: {
-    marginLeft: SPACING.sm,
-  },
-  postUserName: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
-  },
-  postUserHandle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-  },
-  postHeaderRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    position: 'relative',
-  },
-  postTime: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-    marginRight: SPACING.xs,
-  },
-  postOptionsButton: {
-    padding: SPACING.xs,
-    zIndex: 1,
-  },
-  postOptionsMenu: {
-    position: 'absolute',
-    top: 24,
-    right: 0,
-    backgroundColor: COLORS.white,
-    borderRadius: BORDER_RADIUS.md,
-    padding: SPACING.xs,
-    width: 120,
-    zIndex: 10,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
-    ...SHADOWS.md,
-  },
-  postOptionsItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.sm,
-  },
-  postOptionsText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[600],
-    marginLeft: SPACING.sm,
-  },
-  postContent: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    paddingHorizontal: SPACING.lg,
-    marginBottom: SPACING.md,
-    lineHeight: 22,
-  },
-  locationContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: SPACING.lg,
-    marginBottom: SPACING.sm,
-  },
-  locationText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.primary[500],
-    marginLeft: SPACING.xs,
-  },
-  tagsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: SPACING.lg,
-    marginBottom: SPACING.md,
-  },
-  tagItem: {
-    backgroundColor: COLORS.primary[500] + '10',
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    borderRadius: BORDER_RADIUS.full,
-    marginRight: SPACING.xs,
-    marginBottom: SPACING.xs,
-  },
-  tagText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.primary[500],
-  },
-  imageContainer: {
-    width: '100%',
-    marginBottom: SPACING.md,
-  },
-  postActions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.neutral[200],
-  },
-  postAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  postActionText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-    marginLeft: SPACING.xs,
   },
   emptyFeedContainer: {
     padding: SPACING.xl,

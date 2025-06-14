@@ -192,10 +192,6 @@ export default function PostDetail({
                   <Text style={styles.postActionText}>{commentCount}</Text>
                 </TouchableOpacity>
                 
-                <TouchableOpacity style={styles.postAction}>
-                  <Repeat2 size={20} color={COLORS.neutral[300]} />
-                </TouchableOpacity>
-                
                 <TouchableOpacity 
                   style={styles.postAction}
                   onPress={() => onBookmark(post.id)}
@@ -312,7 +308,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
     width: 120,
-    zIndex: 10,
+    zIndex: 1000,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
   },
