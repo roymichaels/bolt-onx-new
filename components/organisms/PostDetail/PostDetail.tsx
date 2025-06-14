@@ -142,7 +142,13 @@ export default function PostDetail({
                 </View>
               </View>
               
-              <Text style={styles.postContent}>{post.content}</Text>
+              
+              {images.length > 0 && (
+                <View style={styles.carouselContainer}>
+                  <PostCarousel images={images} />
+                </View>
+              )}
+                            <Text style={styles.postContent}>{post.content}</Text>
               
               {post.location && (
                 <View style={styles.locationContainer}>
@@ -160,13 +166,7 @@ export default function PostDetail({
                   ))}
                 </View>
               )}
-              
-              {images.length > 0 && (
-                <View style={styles.carouselContainer}>
-                  <PostCarousel images={images} />
-                </View>
-              )}
-              
+
               <View style={styles.postActions}>
                 <TouchableOpacity 
                   style={styles.postAction}
