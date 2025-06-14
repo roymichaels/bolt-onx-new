@@ -126,11 +126,24 @@ export default function DiscoveryScreen() {
     }
   };
 
-  const openProfile = (username: string) => {
-    router.push({
-      pathname: '/profile/[username]',
-      params: { username }
-    });
+  const handleUserPress = (user: DiscoveryUser) => {
+    // Dispatch event to open user profile modal
+    if (typeof window !== 'undefined') {
+      const event = new CustomEvent('openProfileModal', {
+        detail: {
+          username: user.username,
+          fullName: user.fullName,
+          avatar: user.avatar,
+          bio: user.bio,
+          interests: user.interests,
+          location: user.location,
+          isOnline: user.isOnline,
+          lastSeen: user.lastSeen,
+          joinedAt: user.joinedAt
+        }
+      });
+      window.dispatchEvent(event);
+    }
   };
 
   const startDirectChat = (username: string) => {
@@ -148,7 +161,7 @@ export default function DiscoveryScreen() {
     <View style={styles.userCard}>
       <TouchableOpacity 
         style={styles.userHeader}
-        onPress={() => openProfile(item.username)}
+        onPress={() => handleUserPress(item)}
         activeOpacity={0.7}
       >
         <Avatar
@@ -171,14 +184,14 @@ export default function DiscoveryScreen() {
       </TouchableOpacity>
 
       {item.bio && (
-        <TouchableOpacity onPress={() => openProfile(item.username)} activeOpacity={0.7}>
+        <TouchableOpacity onPress={() => handleUserPress(item)} activeOpacity={0.7}>
           <Text style={styles.bio}>{item.bio}</Text>
         </TouchableOpacity>
       )}
 
       <TouchableOpacity 
         style={styles.interests}
-        onPress={() => openProfile(item.username)}
+        onPress={() => handleUserPress(item)}
         activeOpacity={0.7}
       >
         {item.interests.slice(0, 3).map((interest, index) => (
@@ -194,7 +207,7 @@ export default function DiscoveryScreen() {
       <View style={styles.userActions}>
         <Button
           title="View Profile"
-          onPress={() => openProfile(item.username)}
+          onPress={() => handleUserPress(item)}
           variant="outline"
           size="sm"
           style={styles.profileButton}

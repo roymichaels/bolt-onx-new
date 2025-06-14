@@ -354,7 +354,7 @@ export default function DashboardScreen() {
 
   // Render sidebar for larger screens
   const renderSidebar = () => (
-    <View style={styles.sidebar}>
+    <ScrollView style={styles.sidebar}>
       {getMenuItems().map((item) => (
         <TouchableOpacity
           key={item.id}
@@ -378,7 +378,7 @@ export default function DashboardScreen() {
           </Text>
         </TouchableOpacity>
       ))}
-    </View>
+    </ScrollView>
   );
 
   // Render top tabs for mobile screens

@@ -1,15 +1,16 @@
 import React from 'react';
-import { View, Image, Text, StyleSheet } from 'react-native';
+import { View, Image, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { COLORS, BORDER_RADIUS, FONT_SIZES } from '@/utils/constants';
 import { getInitials } from '@/utils/helpers';
 
 interface AvatarProps {
-  source?: string;
+  source?: string | null;
   name?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showOnlineStatus?: boolean;
   isOnline?: boolean;
   style?: any;
+  onPress?: () => void;
 }
 
 export default function Avatar({
@@ -19,11 +20,12 @@ export default function Avatar({
   showOnlineStatus = false,
   isOnline = false,
   style,
+  onPress,
 }: AvatarProps) {
   const containerStyle = [styles.container, styles[size], style];
   const initialsStyle = [styles.initials, styles[`${size}Text`]];
-
-  return (
+  
+  const content = (
     <View style={containerStyle}>
       {source ? (
         <Image source={{ uri: source }} style={styles.image} />
@@ -35,6 +37,16 @@ export default function Avatar({
       )}
     </View>
   );
+  
+  if (onPress) {
+    return (
+      <TouchableOpacity onPress={onPress} activeOpacity={0.7}>
+        {content}
+      </TouchableOpacity>
+    );
+  }
+  
+  return content;
 }
 
 const styles = StyleSheet.create({

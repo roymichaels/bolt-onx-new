@@ -302,29 +302,37 @@ export default function HomeScreen() {
 
   const handleDeletePost = (postId: string) => {
     if (!isMounted.current || !currentUser) return;
-    
-    Alert.alert(
-      'Delete Post',
-      'Are you sure you want to delete this post? This action cannot be undone.',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {
-            deletePost(postId);
-          },
-        },
-      ]
-    );
+    deletePost(postId);
   };
 
   const handlePostPress = (post: Post) => {
     setSelectedPost(post);
     setShowPostDetail(true);
+  };
+  
+  const handleUserPress = (username: string) => {
+    // Find the user in allUsers
+    const user = allUsers.find(u => u.username === username);
+    
+    if (user) {
+      // Dispatch event to open user profile modal
+      if (typeof window !== 'undefined') {
+        const event = new CustomEvent('openProfileModal', {
+          detail: {
+            username: user.username,
+            fullName: user.fullName,
+            avatar: user.avatar,
+            role: user.role || 'user',
+            isOnline: user.isOnline,
+            lastSeen: user.lastSeen,
+            joinedAt: user.joinedAt,
+            interests: user.interests || ['Cannabis', 'Wellness'],
+            location: user.location
+          }
+        });
+        window.dispatchEvent(event);
+      }
+    }
   };
 
   // Show loading while checking auth
@@ -372,6 +380,7 @@ export default function HomeScreen() {
             onEdit={handleEditPost}
             onDelete={handleDeletePost}
             isBookmarked={bookmarkedPostIds && bookmarkedPostIds.includes(item.id)}
+            onUserPress={handleUserPress}
           />
         )}
         keyExtractor={(item) => item.id}
@@ -393,7 +402,11 @@ export default function HomeScreen() {
                   </TouchableOpacity>
                   
                   {allUsers.filter(user => user.isOnline).slice(0, 10).map((user, index) => (
-                    <TouchableOpacity key={index} style={styles.storyItem}>
+                    <TouchableOpacity 
+                      key={index} 
+                      style={styles.storyItem}
+                      onPress={() => handleUserPress(user.username)}
+                    >
                       <View style={[styles.storyAvatar, styles.storyAvatarActive]}>
                         <Avatar
                           source={user.avatar}

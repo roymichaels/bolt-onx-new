@@ -33,6 +33,7 @@ interface PostCardProps {
   onEdit?: (post: Post) => void;
   onDelete?: (postId: string) => void;
   isBookmarked: boolean;
+  onUserPress?: (username: string) => void;
 }
 
 const { width } = Dimensions.get('window');
@@ -46,7 +47,8 @@ export default function PostCard({
   onBookmark,
   onEdit,
   onDelete,
-  isBookmarked
+  isBookmarked,
+  onUserPress
 }: PostCardProps) {
   const [showOptions, setShowOptions] = useState(false);
   
@@ -55,13 +57,35 @@ export default function PostCard({
   
   // Use timestamp if available, otherwise fall back to createdAt
   const displayDate = post.timestamp || post.createdAt;
+
+  const handleUserPress = () => {
+    if (onUserPress) {
+      onUserPress(post.username);
+    } else {
+      // Dispatch event to open user profile modal
+      if (typeof window !== 'undefined') {
+        const event = new CustomEvent('openProfileModal', {
+          detail: {
+            username: post.username,
+            fullName: post.fullName,
+            avatar: post.avatar,
+            isOnline: false,
+            lastSeen: new Date().toISOString(),
+            joinedAt: post.createdAt,
+            interests: ['Cannabis', 'Wellness']
+          }
+        });
+        window.dispatchEvent(event);
+      }
+    }
+  };
   
   return (
     <View style={styles.postCardWrapper}>
       <View style={styles.postCard}>
         {/* Post Header */}
         <View style={styles.postHeader}>
-          <TouchableOpacity style={styles.postUser}>
+          <TouchableOpacity style={styles.postUser} onPress={handleUserPress}>
             <Avatar 
               source={post.avatar} 
               name={post.fullName} 

@@ -73,6 +73,24 @@ export default function PostDetail({
   
   // Use timestamp if available, otherwise fall back to createdAt
   const displayDate = post.timestamp || post.createdAt;
+  
+  const handleUserPress = () => {
+    // Dispatch event to open user profile modal
+    if (typeof window !== 'undefined') {
+      const event = new CustomEvent('openProfileModal', {
+        detail: {
+          username: post.username,
+          fullName: post.fullName,
+          avatar: post.avatar,
+          isOnline: false,
+          lastSeen: new Date().toISOString(),
+          joinedAt: post.createdAt,
+          interests: ['Cannabis', 'Wellness']
+        }
+      });
+      window.dispatchEvent(event);
+    }
+  };
 
   return (
     <Modal
@@ -94,7 +112,7 @@ export default function PostDetail({
           <ScrollView style={styles.scrollContent}>
             <View style={styles.postContainer}>
               <View style={styles.postHeader}>
-                <TouchableOpacity style={styles.postUser}>
+                <TouchableOpacity style={styles.postUser} onPress={handleUserPress}>
                   <Avatar 
                     source={post.avatar} 
                     name={post.fullName} 

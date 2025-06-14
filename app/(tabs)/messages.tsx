@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Send, ArrowLeft, Phone, Video, MoveVertical as MoreVertical, Users, Plus, MessageCircle as MessageIcon } from 'lucide-react-native';
@@ -494,6 +494,24 @@ export default function MessagesScreen() {
       }
     }, 1000);
   };
+  
+  const handleUserPress = (user: any) => {
+    // Dispatch event to open user profile modal
+    if (typeof window !== 'undefined') {
+      const event = new CustomEvent('openProfileModal', {
+        detail: {
+          username: user.username,
+          fullName: user.fullName,
+          avatar: user.avatar,
+          isOnline: user.isOnline,
+          lastSeen: user.lastSeen,
+          joinedAt: user.joinedAt || new Date().toISOString(),
+          interests: user.interests || ['Cannabis', 'Wellness']
+        }
+      });
+      window.dispatchEvent(event);
+    }
+  };
 
   const renderUserItem = ({ item }: { item: any }) => (
     <TouchableOpacity
@@ -507,6 +525,7 @@ export default function MessagesScreen() {
         size="md"
         showOnlineStatus
         isOnline={item.isOnline}
+        onPress={() => handleUserPress(item)}
       />
       <View style={styles.userItemInfo}>
         <Text style={styles.userItemName}>{item.fullName}</Text>
@@ -515,72 +534,82 @@ export default function MessagesScreen() {
     </TouchableOpacity>
   );
 
-  const renderChatItem = ({ item }: { item: ChatListItem }) => (
-    <TouchableOpacity
-      style={[styles.chatItem, selectedChat === item.id && styles.selectedChatItem]}
-      onPress={() => item.type === 'direct' 
-        ? selectDirectChat(item.id.split('_').find(u => u !== currentUser?.username) || '')
-        : selectGroupChat(item.id)
-      }
-      activeOpacity={0.7}
-    >
-      <View style={styles.chatItemLeft}>
-        {item.type === 'group' ? (
-          <View style={styles.groupAvatarContainer}>
-            <Users size={24} color={COLORS.primary[500]} />
-          </View>
-        ) : (
-          <Avatar
-            source={item.avatar}
-            name={item.name}
-            size="md"
-            showOnlineStatus
-            isOnline={item.isOnline}
-          />
-        )}
-      </View>
-      
-      <View style={styles.chatItemInfo}>
-        <View style={styles.chatItemHeader}>
-          <Text style={[
-            styles.chatItemName,
-            item.unreadCount > 0 && styles.unreadChatName
-          ]}>
-            {item.name}
-          </Text>
-          {item.type === 'group' && (
-            <Users size={14} color={COLORS.neutral[400]} style={styles.groupIcon} />
+  const renderChatItem = ({ item }: { item: ChatListItem }) => {
+    // Find the other user in direct chats
+    let chatUser;
+    if (item.type === 'direct' && currentUser) {
+      const otherUsername = item.id.split('_').find(u => u !== currentUser.username);
+      chatUser = allUsers.find(u => u.username === otherUsername);
+    }
+    
+    return (
+      <TouchableOpacity
+        style={[styles.chatItem, selectedChat === item.id && styles.selectedChatItem]}
+        onPress={() => item.type === 'direct' 
+          ? selectDirectChat(item.id.split('_').find(u => u !== currentUser?.username) || '')
+          : selectGroupChat(item.id)
+        }
+        activeOpacity={0.7}
+      >
+        <View style={styles.chatItemLeft}>
+          {item.type === 'group' ? (
+            <View style={styles.groupAvatarContainer}>
+              <Users size={24} color={COLORS.primary[500]} />
+            </View>
+          ) : (
+            <Avatar
+              source={chatUser?.avatar}
+              name={item.name}
+              size="md"
+              showOnlineStatus
+              isOnline={item.isOnline}
+              onPress={() => chatUser && handleUserPress(chatUser)}
+            />
           )}
-          {item.lastMessage && (
-            <Text style={styles.chatItemTime}>
-              {formatChatTime(item.lastMessage.timestamp)}
+        </View>
+        
+        <View style={styles.chatItemInfo}>
+          <View style={styles.chatItemHeader}>
+            <Text style={[
+              styles.chatItemName,
+              item.unreadCount > 0 && styles.unreadChatName
+            ]}>
+              {item.name}
+            </Text>
+            {item.type === 'group' && (
+              <Users size={14} color={COLORS.neutral[400]} style={styles.groupIcon} />
+            )}
+            {item.lastMessage && (
+              <Text style={styles.chatItemTime}>
+                {formatChatTime(item.lastMessage.timestamp)}
+              </Text>
+            )}
+          </View>
+          {item.lastMessage ? (
+            <Text style={[
+              styles.chatItemLastMessage,
+              item.unreadCount > 0 && styles.unreadLastMessage
+            ]} numberOfLines={1}>
+              {item.lastMessage.sender === currentUser?.username ? 'You: ' : 
+               item.type === 'group' && item.lastMessage.sender !== 'system' ? `${item.lastMessage.sender}: ` : ''}
+              {item.lastMessage.text}
+            </Text>
+          ) : (
+            <Text style={styles.chatItemNoMessage}>
+              {item.type === 'group' ? 'Group created' : 'No messages yet'}
             </Text>
           )}
         </View>
-        {item.lastMessage ? (
-          <Text style={[
-            styles.chatItemLastMessage,
-            item.unreadCount > 0 && styles.unreadLastMessage
-          ]} numberOfLines={1}>
-            {item.lastMessage.sender === currentUser?.username ? 'You: ' : 
-             item.type === 'group' && item.lastMessage.sender !== 'system' ? `${item.lastMessage.sender}: ` : ''}
-            {item.lastMessage.text}
-          </Text>
-        ) : (
-          <Text style={styles.chatItemNoMessage}>
-            {item.type === 'group' ? 'Group created' : 'No messages yet'}
-          </Text>
+        {item.unreadCount > 0 && (
+          <View style={styles.unreadBadge}>
+            <Text style={styles.unreadBadgeText}>
+              {item.unreadCount > 99 ? '99+' : item.unreadCount.toString()}
+            </Text>
+          </View>
         )}
-      </View>
-      {item.unreadCount > 0 && (
-        <View style={styles.unreadBadge}>
-          <Text style={styles.unreadBadgeText}>
-            {item.unreadCount > 99 ? '99+' : item.unreadCount.toString()}
-          </Text>
-        </View>
-      )}
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   // Prepare the combined chat list
   const combinedChatList = [
@@ -690,6 +719,7 @@ export default function MessagesScreen() {
               size="sm"
               showOnlineStatus
               isOnline={chatUser?.isOnline}
+              onPress={() => chatUser && handleUserPress(chatUser)}
             />
           ) : (
             <View style={styles.groupAvatarContainer}>
