@@ -52,8 +52,12 @@ export default function RootLayout() {
   return (
     <>
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(tabs)" />
+        <Stack.Group>
+          <Stack.Screen name="(auth)" />
+        </Stack.Group>
+        <Stack.Group>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Group>
         <Stack.Screen name="+not-found" />
       </Stack>
       <StatusBar style="auto" />

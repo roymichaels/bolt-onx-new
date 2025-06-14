@@ -1,4 +1,4 @@
-import Gun from 'gun/gun';
+import Gun from 'gun';
 import 'gun/sea';
 
 // Use community relay peers for all environments to avoid localhost connection issues
