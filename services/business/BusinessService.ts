@@ -1,7 +1,6 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
-import { seaService } from '@/services/sea';
 
 export class BusinessService {
   // Business CRUD Operations
@@ -51,7 +50,7 @@ export class BusinessService {
       },
     };
 
-    // Store business data directly without encryption for now
+    // Store business data directly in Gun.js
     console.log('BusinessService: Storing business in Gun.js:', business.id);
     gun.get('onx_businesses').get(business.id).put(business);
 
