@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Users, Shield, Settings, ChartBar as BarChart3, UserCheck, UserX, Ban, Crown, Search, Filter, MoveVertical as MoreVertical, Eye, MessageCircle, Calendar, MapPin, ChevronDown, GripVertical } from 'lucide-react-native';
 import { router } from 'expo-router';
