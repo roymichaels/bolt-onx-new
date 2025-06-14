@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Platform } from 'react-native';
 import { WifiOff } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
 
@@ -7,8 +7,8 @@ export default function OfflineIndicator() {
   const [isOnline, setIsOnline] = useState(true);
 
   useEffect(() => {
-    // For web environment
-    if (typeof window !== 'undefined') {
+    // For web environment only
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof navigator !== 'undefined') {
       const handleOnline = () => setIsOnline(true);
       const handleOffline = () => setIsOnline(false);
       
@@ -27,7 +27,7 @@ export default function OfflineIndicator() {
     }
     
     // For native environment, we would use NetInfo from react-native-community
-    // But since we're focusing on web, we'll just return a cleanup function
+    // But for now, just assume we're online
     return () => {};
   }, []);
 

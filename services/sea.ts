@@ -160,7 +160,7 @@ class SEAService {
       }
 
       // Handle case where Gun.SEA is not fully initialized yet
-      if (!gun.SEA || !gun.SEA.decrypt) {
+      if (!gun.SEA || typeof gun.SEA.decrypt !== 'function') {
         console.warn('SEA: Gun.SEA.decrypt not available yet, returning data as-is');
         return encryptedData;
       }

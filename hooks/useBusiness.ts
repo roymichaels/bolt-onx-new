@@ -25,8 +25,9 @@ export function useBusiness(businessId?: string) {
     
     setLoading(true);
     try {
+      console.log("useBusiness: Loading business data for ID:", businessId);
       const businessData = await BusinessService.getBusiness(businessId);
-      console.log("Business data loaded:", businessData ? "success" : "not found");
+      console.log("useBusiness: Business data loaded:", businessData ? "success" : "not found");
       setBusiness(businessData);
     } catch (error) {
       console.error('Error loading business:', error);
@@ -212,7 +213,9 @@ export function useUserBusinesses() {
     
     setLoading(true);
     try {
+      console.log("useUserBusinesses: Loading businesses for user:", currentUser.username);
       const businesses = await BusinessService.getUserBusinesses(currentUser.username);
+      console.log("useUserBusinesses: Loaded businesses:", businesses.length);
       setUserBusinesses(businesses);
     } catch (error) {
       console.error('Error loading user businesses:', error);
@@ -225,11 +228,13 @@ export function useUserBusinesses() {
     if (!currentUser) return;
     
     try {
+      console.log("useUserBusinesses: Creating new business");
       const newBusiness = await BusinessService.createBusiness({
         ...businessData,
         ownerId: currentUser.username,
         ownerName: currentUser.fullName,
       });
+      console.log("useUserBusinesses: Business created:", newBusiness.id);
       setUserBusinesses(prev => [newBusiness, ...prev]);
       return newBusiness;
     } catch (error) {

@@ -6,6 +6,8 @@ import { seaService } from '@/services/sea';
 export class BusinessService {
   // Business CRUD Operations
   static async createBusiness(businessData: Partial<Business>): Promise<Business> {
+    console.log('BusinessService: Creating business with data:', businessData.name);
+    
     const business: Business = {
       id: generateId(),
       name: businessData.name!,
@@ -49,10 +51,12 @@ export class BusinessService {
       },
     };
 
-    // Store business data
+    // Store business data directly without encryption for now
+    console.log('BusinessService: Storing business in Gun.js:', business.id);
     gun.get('onx_businesses').get(business.id).put(business);
 
     // Add to owner's business list
+    console.log('BusinessService: Adding business to owner list:', business.ownerId);
     gun.get('onx_user_businesses').get(business.ownerId).get(business.id).put({
       businessId: business.id,
       role: 'owner',
@@ -69,13 +73,17 @@ export class BusinessService {
       });
     });
 
-    console.log('BusinessService: Created business:', business.name);
+    console.log('BusinessService: Business created successfully:', business.id);
     return business;
   }
 
   static async getBusiness(businessId: string): Promise<Business | null> {
+    console.log('BusinessService: Getting business:', businessId);
+    
     return new Promise((resolve) => {
       gun.get('onx_businesses').get(businessId).once((businessData) => {
+        console.log('BusinessService: Business data received:', businessData ? 'found' : 'not found');
+        
         if (!businessData) {
           resolve(null);
           return;
@@ -120,27 +128,62 @@ export class BusinessService {
   }
 
   static async getUserBusinesses(userId: string): Promise<Business[]> {
+    console.log('BusinessService: Getting businesses for user:', userId);
+    
     return new Promise((resolve) => {
       const businesses: Business[] = [];
+      const businessIds = new Set<string>();
       
+      // First get all business IDs owned by the user
       gun.get('onx_user_businesses').get(userId).map().once((businessRef, businessId) => {
         if (businessRef) {
+          businessIds.add(businessId);
+        }
+      });
+      
+      // Wait a bit for all business IDs to be collected
+      setTimeout(() => {
+        console.log('BusinessService: Found business IDs:', Array.from(businessIds));
+        
+        // If no businesses found, resolve with empty array
+        if (businessIds.size === 0) {
+          resolve([]);
+          return;
+        }
+        
+        // For each business ID, get the business data
+        let loadedCount = 0;
+        businessIds.forEach(businessId => {
           gun.get('onx_businesses').get(businessId).once((businessData) => {
+            loadedCount++;
+            
             if (businessData) {
               businesses.push({
                 ...businessData,
                 id: businessId,
               });
             }
+            
+            // When all businesses are loaded, resolve
+            if (loadedCount === businessIds.size) {
+              console.log('BusinessService: Loaded all businesses:', businesses.length);
+              resolve(businesses.sort((a, b) => 
+                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+              ));
+            }
           });
-        }
-      });
-
-      setTimeout(() => {
-        resolve(businesses.sort((a, b) => 
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        ));
-      }, 500);
+        });
+        
+        // Failsafe: if some businesses don't load, resolve after a timeout
+        setTimeout(() => {
+          if (businesses.length < businessIds.size) {
+            console.log('BusinessService: Timeout reached, resolving with partial data:', businesses.length);
+            resolve(businesses.sort((a, b) => 
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            ));
+          }
+        }, 1000);
+      }, 300);
     });
   }
 
