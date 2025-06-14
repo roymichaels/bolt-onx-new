@@ -1,25 +1,26 @@
 // Atoms
-export { Text } from './atoms/Text/Text';
-export { Button } from './atoms/Button/Button';
-export { Input } from './atoms/Input/Input';
-export { LoadingSpinner } from './atoms/LoadingSpinner/LoadingSpinner';
-export { ErrorMessage } from './atoms/ErrorMessage/ErrorMessage';
-export { EmptyState } from './atoms/EmptyState/EmptyState';
+export { default as Text } from './atoms/Text/Text';
+export { default as Icon } from './atoms/Icon/Icon';
+export { default as Touchable } from './atoms/Touchable/Touchable';
+export { default as Container } from './atoms/Container/Container';
 
 // Molecules
-export { UserInfo } from './molecules/UserInfo/UserInfo';
-export { MessageBubble } from './molecules/MessageBubble/MessageBubble';
-export { StatusBadge } from './molecules/StatusBadge/StatusBadge';
-export { StatCard } from './molecules/StatCard/StatCard';
+export { default as UserInfo } from './molecules/UserInfo/UserInfo';
+export { default as StatusBadge } from './molecules/StatusBadge/StatusBadge';
+export { default as StatCard } from './molecules/StatCard/StatCard';
+export { default as MessageBubble } from './molecules/MessageBubble/MessageBubble';
+export { default as OfflineIndicator } from './molecules/OfflineIndicator/OfflineIndicator';
 
 // Organisms
-export { UserCard } from './organisms/UserCard/UserCard';
-export { ChatList } from './organisms/ChatList/ChatList';
+export { default as UserCard } from './organisms/UserCard/UserCard';
+export { default as ChatList } from './organisms/ChatList/ChatList';
+export { default as StorageInfo } from './organisms/StorageInfo/StorageInfo';
 
 // Templates
-export { AuthTemplate } from './templates/AuthTemplate/AuthTemplate';
-export { MainTemplate } from './templates/MainTemplate/MainTemplate';
+export { default as AuthTemplate } from './templates/AuthTemplate/AuthTemplate';
+export { default as MainTemplate } from './templates/MainTemplate/MainTemplate';
 
-// UI Components (legacy)
+// UI Components (existing)
 export { default as Avatar } from './ui/Avatar';
-export { default as EditProfileModal } from './ui/EditProfileModal';
+export { default as Button } from './ui/Button';
+export { default as Input } from './ui/Input';

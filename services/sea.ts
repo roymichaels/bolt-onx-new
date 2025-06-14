@@ -14,9 +14,19 @@ class SEAService {
     return SEAService.instance;
   }
 
+  // Check if SEA is available
+  private isSEAAvailable(): boolean {
+    return typeof gun !== 'undefined' && gun.SEA && typeof gun.SEA.encrypt === 'function';
+  }
+
   // Initialize user's cryptographic key pair
   async initializeUser(username: string, password: string): Promise<boolean> {
     try {
+      if (!this.isSEAAvailable()) {
+        console.warn('SEA: Gun.SEA not available, skipping encryption');
+        return false;
+      }
+
       // Create or retrieve user's key pair
       const pair = await gun.SEA.pair();
       this.userPair = pair;
@@ -36,6 +46,11 @@ class SEAService {
   // Authenticate user and load their key pair
   async authenticateUser(username: string, password: string): Promise<boolean> {
     try {
+      if (!this.isSEAAvailable()) {
+        console.warn('SEA: Gun.SEA not available, skipping authentication');
+        return false;
+      }
+
       // Retrieve encrypted key pair
       const encryptedPair = await new Promise((resolve) => {
         gun.get('onx_user_keys').get(username).once(resolve);
@@ -66,6 +81,11 @@ class SEAService {
   // Encrypt sensitive data
   async encryptData(data: any, recipientPublicKey?: string): Promise<string | null> {
     try {
+      if (!this.isSEAAvailable()) {
+        console.warn('SEA: Gun.SEA not available, returning plain data');
+        return JSON.stringify(data);
+      }
+
       if (!this.userPair) {
         console.error('SEA: User not authenticated');
         return null;
@@ -86,6 +106,15 @@ class SEAService {
   // Decrypt sensitive data
   async decryptData(encryptedData: string, senderPublicKey?: string): Promise<any> {
     try {
+      if (!this.isSEAAvailable()) {
+        console.warn('SEA: Gun.SEA not available, attempting to parse as JSON');
+        try {
+          return JSON.parse(encryptedData);
+        } catch {
+          return encryptedData;
+        }
+      }
+
       if (!this.userPair) {
         console.error('SEA: User not authenticated');
         return null;
@@ -106,6 +135,11 @@ class SEAService {
   // Sign data for verification
   async signData(data: any): Promise<string | null> {
     try {
+      if (!this.isSEAAvailable()) {
+        console.warn('SEA: Gun.SEA not available, skipping signing');
+        return JSON.stringify(data);
+      }
+
       if (!this.userPair) {
         console.error('SEA: User not authenticated');
         return null;
@@ -122,6 +156,15 @@ class SEAService {
   // Verify signed data
   async verifyData(signedData: string, publicKey: string): Promise<any> {
     try {
+      if (!this.isSEAAvailable()) {
+        console.warn('SEA: Gun.SEA not available, skipping verification');
+        try {
+          return JSON.parse(signedData);
+        } catch {
+          return signedData;
+        }
+      }
+
       const verified = await gun.SEA.verify(signedData, publicKey);
       return verified;
     } catch (error) {
@@ -152,6 +195,11 @@ class SEAService {
   // Store user's public key for others to find
   async storePublicKey(username: string): Promise<void> {
     try {
+      if (!this.isSEAAvailable()) {
+        console.warn('SEA: Gun.SEA not available, skipping public key storage');
+        return;
+      }
+
       if (!this.userPair) {
         console.error('SEA: User not authenticated');
         return;
@@ -201,6 +249,11 @@ class SEAService {
   // Encrypt sensitive user data (like admin roles, personal info)
   async encryptSensitiveUserData(data: any, username: string): Promise<string | null> {
     try {
+      if (!this.isSEAAvailable()) {
+        console.warn('SEA: Gun.SEA not available, returning plain data');
+        return typeof data === 'string' ? data : JSON.stringify(data);
+      }
+
       // Use a combination of user's key and a system salt for extra security
       const systemSalt = 'onx_system_salt_2024';
       const combinedKey = username + systemSalt;
@@ -215,13 +268,18 @@ class SEAService {
   // Decrypt sensitive user data
   async decryptSensitiveUserData(encryptedData: string, username: string): Promise<any> {
     try {
+      if (!this.isSEAAvailable()) {
+        console.warn('SEA: Gun.SEA not available, returning data as-is');
+        return encryptedData;
+      }
+
       const systemSalt = 'onx_system_salt_2024';
       const combinedKey = username + systemSalt;
       
       return await gun.SEA.decrypt(encryptedData, combinedKey);
     } catch (error) {
       console.error('SEA: Error decrypting sensitive user data:', error);
-      return null;
+      return encryptedData; // Return original data if decryption fails
     }
   }
 
