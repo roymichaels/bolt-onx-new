@@ -98,7 +98,7 @@ export default function CreatePostModal({
       setTags(postToEdit.tags || []);
       
       // Handle images
-      if (postToEdit.images && postToEdit.images.length > 0) {
+      if (postToEdit.images && Array.isArray(postToEdit.images) && postToEdit.images.length > 0) {
         setImages(postToEdit.images);
       } else if (postToEdit.image) {
         setImages([postToEdit.image]);
@@ -787,6 +787,7 @@ const styles = StyleSheet.create({
     height: 30,
     justifyContent: 'center',
     alignItems: 'center',
+    zIndex: 10,
   },
   navButton: {
     position: 'absolute',
@@ -798,6 +799,7 @@ const styles = StyleSheet.create({
     height: 30,
     justifyContent: 'center',
     alignItems: 'center',
+    zIndex: 10,
   },
   prevButton: {
     left: 10,

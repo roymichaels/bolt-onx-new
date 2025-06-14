@@ -132,7 +132,7 @@ export function usePosts() {
     if (!currentUser) return;
     
     try {
-      const isLiked = likedPostIds.includes(postId);
+      const isLiked = likedPostIds && Array.isArray(likedPostIds) && likedPostIds.includes(postId);
       
       if (isLiked) {
         await PostsService.unlikePost(postId, currentUser.username);
@@ -169,7 +169,7 @@ export function usePosts() {
     if (!currentUser) return;
     
     try {
-      const isBookmarked = bookmarkedPostIds.includes(postId);
+      const isBookmarked = bookmarkedPostIds && Array.isArray(bookmarkedPostIds) && bookmarkedPostIds.includes(postId);
       
       if (isBookmarked) {
         await PostsService.unbookmarkPost(postId, currentUser.username);
