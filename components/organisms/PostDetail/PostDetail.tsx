@@ -300,8 +300,8 @@ const styles = StyleSheet.create({
   },
   postOptionsButton: {
     padding: SPACING.xs,
-    z-index: 1000,
-      },
+    zIndex: 1000,
+  },
   postOptionsMenu: {
     position: 'absolute',
     top: 24,
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.sm,
-    z-index: 1000,
+    zIndex: 1000,
   },
   postOptionsText: {
     fontSize: FONT_SIZES.sm,
