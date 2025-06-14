@@ -1,27 +1,36 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, Alert, Platform, Image, ScrollView } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Image, ScrollView, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark } from 'lucide-react-native';
+import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useUserBusinesses } from '@/hooks/useBusiness';
-import { usePosts } from '@/hooks/usePosts';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
-import CreatePostModal from '@/components/organisms/CreatePostModal/CreatePostModal';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
-import { formatTimeAgo } from '@/utils/helpers';
+import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
-import { Post } from '@/services/posts/PostsService';
+
+interface Post {
+  id: string;
+  username: string;
+  fullName: string;
+  avatar?: string;
+  content: string;
+  image?: string;
+  timestamp: string;
+  likes: number;
+  comments: number;
+  isLiked: boolean;
+}
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
-  const { currentUser, onlineUsers, allUsers, searchUsers, addUser } = useGlobalState();
+  const { currentUser, setCurrentUser, allUsers, searchUsers, addUser } = useGlobalState();
   const { userBusinesses, createBusiness } = useUserBusinesses();
-  const { posts, loading: postsLoading, likePost, bookmarkPost, refresh: refreshPosts } = usePosts();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
@@ -31,12 +40,18 @@ export default function HomeScreen() {
   const [userRole, setUserRole] = useState<string>('user');
   const [showRoleAccessModal, setShowRoleAccessModal] = useState(false);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
-  const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [canCreateBusiness, setCanCreateBusiness] = useState(false);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [likedPosts, setLikedPosts] = useState<string[]>([]);
+  const [bookmarkedPosts, setBookmarkedPosts] = useState<string[]>([]);
+  const [showCreatePostModal, setShowCreatePostModal] = useState(false);
+  const [newPostContent, setNewPostContent] = useState('');
+  const [newPostImage, setNewPostImage] = useState('');
   
   // Use refs to prevent infinite loops
   const roleListenerRef = useRef<any>(null);
   const lastRoleRef = useRef<string>('user');
+  const postsListenerRef = useRef<any>(null);
 
   useEffect(() => {
     checkAuthAndLoadData();
@@ -48,6 +63,10 @@ export default function HomeScreen() {
         roleListenerRef.current.off();
         roleListenerRef.current = null;
       }
+      if (postsListenerRef.current) {
+        postsListenerRef.current.off();
+        postsListenerRef.current = null;
+      }
     };
   }, []);
 
@@ -55,6 +74,7 @@ export default function HomeScreen() {
     if (currentUser && authChecked && isMounted.current) {
       loadUsers();
       loadUserRole();
+      loadPosts();
     }
   }, [currentUser, authChecked]);
 
@@ -200,6 +220,56 @@ export default function HomeScreen() {
     });
   };
 
+  const loadPosts = () => {
+    if (!currentUser) return;
+    
+    console.log('Home: Loading posts...');
+    
+    // Clean up previous listener
+    if (postsListenerRef.current) {
+      postsListenerRef.current.off();
+      postsListenerRef.current = null;
+    }
+    
+    // Set up real-time listener for posts
+    postsListenerRef.current = gun.get('onx_posts').map();
+    
+    postsListenerRef.current.on((postData: any, postId: string) => {
+      if (postData && postData.content && isMounted.current) {
+        console.log('Home: Received post:', postId);
+        
+        // Find user info for the post
+        const user = allUsers.find(u => u.username === postData.username) || {
+          username: postData.username,
+          fullName: postData.fullName || postData.username,
+          avatar: postData.avatar
+        };
+        
+        const post: Post = {
+          id: postId,
+          username: postData.username,
+          fullName: user.fullName,
+          avatar: user.avatar,
+          content: postData.content,
+          image: postData.image,
+          timestamp: postData.timestamp,
+          likes: postData.likes || 0,
+          comments: postData.comments || 0,
+          isLiked: likedPosts.includes(postId)
+        };
+        
+        setPosts(prev => {
+          // Remove existing post with same ID if it exists
+          const filtered = prev.filter(p => p.id !== postId);
+          // Add the new/updated post
+          return [post, ...filtered].sort((a, b) => 
+            new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+          );
+        });
+      }
+    });
+  };
+
   const handleLogout = async () => {
     Alert.alert(
       'Sign Out',
@@ -222,6 +292,11 @@ export default function HomeScreen() {
             if (roleListenerRef.current) {
               roleListenerRef.current.off();
               roleListenerRef.current = null;
+            }
+            
+            if (postsListenerRef.current) {
+              postsListenerRef.current.off();
+              postsListenerRef.current = null;
             }
             
             await AuthService.logout();
@@ -266,20 +341,83 @@ export default function HomeScreen() {
   };
 
   const handleLikePost = (postId: string) => {
-    if (!isMounted.current) return;
-    likePost(postId);
+    if (!isMounted.current || !currentUser) return;
+    
+    const post = posts.find(p => p.id === postId);
+    if (!post) return;
+    
+    const isLiked = likedPosts.includes(postId);
+    const newLikeCount = isLiked ? Math.max(0, post.likes - 1) : post.likes + 1;
+    
+    // Update local state for immediate feedback
+    if (isLiked) {
+      setLikedPosts(likedPosts.filter(id => id !== postId));
+    } else {
+      setLikedPosts([...likedPosts, postId]);
+    }
+    
+    // Update post in Gun.js
+    gun.get('onx_posts').get(postId).get('likes').put(newLikeCount);
+    
+    // Update local posts state
+    setPosts(posts.map(post => 
+      post.id === postId ? {...post, likes: newLikeCount, isLiked: !isLiked} : post
+    ));
   };
 
   const handleBookmarkPost = (postId: string) => {
     if (!isMounted.current) return;
-    bookmarkPost(postId);
+    
+    if (bookmarkedPosts.includes(postId)) {
+      setBookmarkedPosts(bookmarkedPosts.filter(id => id !== postId));
+    } else {
+      setBookmarkedPosts([...bookmarkedPosts, postId]);
+    }
   };
 
-  const handlePostCreated = () => {
-    refreshPosts();
+  const handleCreatePost = () => {
+    if (!currentUser || !newPostContent.trim() || !isMounted.current) {
+      Alert.alert('Error', 'Please enter some content for your post');
+      return;
+    }
+    
+    const postId = generateId();
+    const timestamp = new Date().toISOString();
+    
+    const postData = {
+      id: postId,
+      username: currentUser.username,
+      fullName: currentUser.fullName,
+      avatar: currentUser.avatar,
+      content: newPostContent.trim(),
+      image: newPostImage.trim() || undefined,
+      timestamp,
+      likes: 0,
+      comments: 0
+    };
+    
+    console.log('Home: Creating new post:', postId);
+    
+    // Store post in Gun.js
+    gun.get('onx_posts').get(postId).put(postData);
+    
+    // Update user's post count
+    gun.get('onx_users').get(currentUser.username).get('postsCount').once((count) => {
+      gun.get('onx_users').get(currentUser.username).get('postsCount').put((count || 0) + 1);
+    });
+    
+    // Clear form and close modal
+    setNewPostContent('');
+    setNewPostImage('');
+    setShowCreatePostModal(false);
+    
+    // No need to update local state as the real-time listener will handle it
   };
 
   const renderPost = ({ item }: { item: Post }) => {
+    const isLiked = likedPosts.includes(item.id) || item.isLiked;
+    const isBookmarked = bookmarkedPosts.includes(item.id);
+    
     return (
       <View style={styles.postCard}>
         <View style={styles.postHeader}>
@@ -314,20 +452,19 @@ export default function HomeScreen() {
           >
             <Heart 
               size={20} 
-              color={item.isLiked ? COLORS.error : COLORS.neutral[300]} 
-              fill={item.isLiked ? COLORS.error : 'transparent'}
+              color={isLiked ? COLORS.error : COLORS.neutral[500]} 
+              fill={isLiked ? COLORS.error : 'transparent'}
             />
             <Text style={styles.postActionText}>{item.likes}</Text>
           </TouchableOpacity>
           
           <TouchableOpacity style={styles.postAction}>
-            <MessageSquare size={20} color={COLORS.neutral[300]} />
+            <MessageSquare size={20} color={COLORS.neutral[500]} />
             <Text style={styles.postActionText}>{item.comments}</Text>
           </TouchableOpacity>
           
           <TouchableOpacity style={styles.postAction}>
-            <Repeat2 size={20} color={COLORS.neutral[300]} />
-            <Text style={styles.postActionText}>{item.shares || 0}</Text>
+            <Repeat2 size={20} color={COLORS.neutral[500]} />
           </TouchableOpacity>
           
           <TouchableOpacity 
@@ -336,8 +473,8 @@ export default function HomeScreen() {
           >
             <Bookmark 
               size={20} 
-              color={COLORS.neutral[300]} 
-              fill={item.isBookmarked ? COLORS.primary[500] : 'transparent'}
+              color={COLORS.neutral[500]} 
+              fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
             />
           </TouchableOpacity>
         </View>
@@ -375,9 +512,9 @@ export default function HomeScreen() {
             activeOpacity={0.7}
           >
             {showSearch ? (
-              <X size={24} color={COLORS.neutral[300]} />
+              <X size={24} color={COLORS.neutral[600]} />
             ) : (
-              <Search size={24} color={COLORS.neutral[300]} />
+              <Search size={24} color={COLORS.neutral[600]} />
             )}
           </TouchableOpacity>
           <TouchableOpacity 
@@ -385,7 +522,7 @@ export default function HomeScreen() {
             onPress={toggleSettings} 
             activeOpacity={0.7}
           >
-            <Settings size={24} color={COLORS.neutral[300]} />
+            <Settings size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
         </View>
       </View>
@@ -401,7 +538,7 @@ export default function HomeScreen() {
                 setSearchQuery(text);
               }
             }}
-            placeholderTextColor={COLORS.neutral[300]}
+            placeholderTextColor={COLORS.neutral[400]}
             autoFocus
           />
         </View>
@@ -422,8 +559,6 @@ export default function HomeScreen() {
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.feedContainer}
-        refreshing={postsLoading}
-        onRefresh={refreshPosts}
         ListHeaderComponent={
           !showSearch && !showSettings ? (
             <>
@@ -437,7 +572,7 @@ export default function HomeScreen() {
                     <Text style={styles.storyUsername}>Add Story</Text>
                   </TouchableOpacity>
                   
-                  {onlineUsers.slice(0, 10).map((user, index) => (
+                  {allUsers.filter(user => user.isOnline).slice(0, 10).map((user, index) => (
                     <TouchableOpacity key={index} style={styles.storyItem}>
                       <View style={[styles.storyAvatar, styles.storyAvatarActive]}>
                         <Avatar
@@ -502,33 +637,42 @@ export default function HomeScreen() {
                   </ScrollView>
                 </View>
               )}
-              
+
               {/* Create Post Button */}
               <TouchableOpacity 
                 style={styles.createPostButton}
                 onPress={() => setShowCreatePostModal(true)}
               >
                 <View style={styles.createPostButtonContent}>
-                  <Plus size={20} color={COLORS.primary[500]} />
-                  <Text style={styles.createPostButtonText}>Create Post</Text>
+                  <Avatar
+                    source={currentUser.avatar}
+                    name={currentUser.fullName}
+                    size="sm"
+                  />
+                  <Text style={styles.createPostPlaceholder}>
+                    What's on your mind?
+                  </Text>
                 </View>
+                <Plus size={20} color={COLORS.primary[500]} />
               </TouchableOpacity>
             </>
           ) : null
         }
         ListEmptyComponent={
-          !postsLoading && (
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>No posts yet</Text>
-              <Text style={styles.emptySubtext}>Be the first to post something!</Text>
-              <Button 
-                title="Create Post" 
+          !showSearch && !showSettings ? (
+            <View style={styles.emptyFeedContainer}>
+              <Text style={styles.emptyFeedTitle}>No posts yet</Text>
+              <Text style={styles.emptyFeedText}>
+                Be the first to share something with the community!
+              </Text>
+              <Button
+                title="Create Post"
                 onPress={() => setShowCreatePostModal(true)}
                 variant="primary"
-                style={styles.emptyButton}
+                style={styles.emptyFeedButton}
               />
             </View>
-          )
+          ) : null
         }
       />
 
@@ -542,17 +686,80 @@ export default function HomeScreen() {
         }}
         onCreateBusiness={handleCreateBusiness}
       />
-      
+
       {/* Create Post Modal */}
-      <CreatePostModal
+      <Modal
         visible={showCreatePostModal}
-        onClose={() => {
-          if (isMounted.current) {
-            setShowCreatePostModal(false);
-          }
-        }}
-        onPostCreated={handlePostCreated}
-      />
+        animationType="slide"
+        transparent={true}
+        onRequestClose={() => setShowCreatePostModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.createPostModal}>
+            <View style={styles.createPostHeader}>
+              <Text style={styles.createPostTitle}>Create Post</Text>
+              <TouchableOpacity 
+                onPress={() => setShowCreatePostModal(false)}
+                style={styles.createPostCloseButton}
+              >
+                <X size={24} color={COLORS.neutral[600]} />
+              </TouchableOpacity>
+            </View>
+            
+            <View style={styles.createPostUser}>
+              <Avatar
+                source={currentUser.avatar}
+                name={currentUser.fullName}
+                size="sm"
+              />
+              <Text style={styles.createPostUserName}>{currentUser.fullName}</Text>
+            </View>
+            
+            <TextInput
+              style={styles.createPostInput}
+              placeholder="What's on your mind?"
+              placeholderTextColor={COLORS.neutral[400]}
+              multiline
+              value={newPostContent}
+              onChangeText={setNewPostContent}
+              autoFocus
+            />
+            
+            <TextInput
+              style={styles.createPostImageInput}
+              placeholder="Image URL (optional)"
+              placeholderTextColor={COLORS.neutral[400]}
+              value={newPostImage}
+              onChangeText={setNewPostImage}
+            />
+            
+            <View style={styles.createPostActions}>
+              <TouchableOpacity style={styles.createPostAction}>
+                <ImageIcon size={20} color={COLORS.primary[500]} />
+                <Text style={styles.createPostActionText}>Photo</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity style={styles.createPostAction}>
+                <MapPin size={20} color={COLORS.primary[500]} />
+                <Text style={styles.createPostActionText}>Location</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity style={styles.createPostAction}>
+                <Smile size={20} color={COLORS.primary[500]} />
+                <Text style={styles.createPostActionText}>Feeling</Text>
+              </TouchableOpacity>
+            </View>
+            
+            <Button
+              title="Post"
+              onPress={handleCreatePost}
+              variant="primary"
+              style={styles.createPostButton}
+              disabled={!newPostContent.trim()}
+            />
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -563,7 +770,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.neutral[50],
   },
   header: {
-    backgroundColor: COLORS.neutral[50],
+    backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
@@ -584,7 +791,7 @@ const styles = StyleSheet.create({
   headerSubtitle: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
+    color: COLORS.neutral[600],
     marginTop: 2,
   },
   headerActions: {
@@ -596,23 +803,23 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.xs,
   },
   searchContainer: {
-    backgroundColor: COLORS.neutral[50],
+    backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
   },
   searchInput: {
-    backgroundColor: COLORS.neutral[100],
-    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.neutral[200],
+    borderRadius: BORDER_RADIUS.lg,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
   },
   settingsContainer: {
-    backgroundColor: COLORS.neutral[50],
+    backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
@@ -638,7 +845,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
+    color: COLORS.neutral[600],
   },
   feedContainer: {
     paddingBottom: SPACING.xxl,
@@ -647,7 +854,6 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
-    backgroundColor: COLORS.neutral[50],
   },
   storyItem: {
     alignItems: 'center',
@@ -669,25 +875,21 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.neutral[200],
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: SPACING.xs,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
-    borderStyle: 'dashed',
   },
   storyUsername: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
-    color: COLORS.neutral[300],
+    color: COLORS.neutral[600],
     textAlign: 'center',
   },
   myBusinessesSection: {
     marginBottom: SPACING.lg,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.md,
-    backgroundColor: COLORS.neutral[50],
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -699,21 +901,18 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
   },
   addButton: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.neutral[200],
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
   },
   businessesScrollContent: {
     paddingRight: SPACING.lg,
-    paddingBottom: SPACING.md,
   },
   businessCard: {
     width: 100,
@@ -724,12 +923,10 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.neutral[200],
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: SPACING.xs,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[200],
   },
   logoImage: {
     width: 60,
@@ -741,43 +938,40 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
     textAlign: 'center',
   },
   businessCategory: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
+    color: COLORS.neutral[500],
     textAlign: 'center',
   },
   createPostButton: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
-    marginHorizontal: SPACING.md,
-    marginVertical: SPACING.sm,
+    padding: SPACING.md,
+    marginHorizontal: SPACING.lg,
+    marginVertical: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
-    shadowColor: COLORS.black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
   },
   createPostButtonContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: SPACING.md,
+    flex: 1,
   },
-  createPostButtonText: {
+  createPostPlaceholder: {
     fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.primary[500],
-    marginLeft: SPACING.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    marginLeft: SPACING.md,
   },
   postCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
     paddingHorizontal: SPACING.lg,
@@ -798,24 +992,24 @@ const styles = StyleSheet.create({
   },
   postUserName: {
     fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[700],
   },
   postUserHandle: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
+    color: COLORS.neutral[500],
   },
   postTime: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
+    color: COLORS.neutral[500],
   },
   postContent: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[700],
     marginBottom: SPACING.md,
     lineHeight: 22,
   },
@@ -829,8 +1023,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingTop: SPACING.sm,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.neutral[200],
   },
   postAction: {
     flexDirection: 'row',
@@ -839,31 +1031,121 @@ const styles = StyleSheet.create({
   postActionText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
+    color: COLORS.neutral[500],
     marginLeft: SPACING.xs,
   },
-  emptyContainer: {
+  modalOverlay: {
     flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: SPACING.xl,
-    marginTop: SPACING.xl,
   },
-  emptyText: {
+  createPostModal: {
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    width: '90%',
+    maxWidth: 500,
+    padding: SPACING.lg,
+    ...SHADOWS.lg,
+  },
+  createPostHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+    paddingBottom: SPACING.sm,
+  },
+  createPostTitle: {
     fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[700],
+  },
+  createPostCloseButton: {
+    padding: SPACING.sm,
+  },
+  createPostUser: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: SPACING.md,
+  },
+  createPostUserName: {
+    fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[300],
-    marginBottom: SPACING.sm,
+    color: COLORS.neutral[700],
+    marginLeft: SPACING.sm,
   },
-  emptySubtext: {
+  createPostInput: {
+    backgroundColor: COLORS.neutral[100],
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.md,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-    marginBottom: SPACING.lg,
-    textAlign: 'center',
+    color: COLORS.neutral[700],
+    minHeight: 120,
+    textAlignVertical: 'top',
+    marginBottom: SPACING.md,
   },
-  emptyButton: {
+  createPostImageInput: {
+    backgroundColor: COLORS.neutral[100],
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.md,
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[700],
+    marginBottom: SPACING.md,
+  },
+  createPostActions: {
+    flexDirection: 'row',
+    marginBottom: SPACING.md,
+  },
+  createPostAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.neutral[100],
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: BORDER_RADIUS.full,
+    marginRight: SPACING.sm,
+  },
+  createPostActionText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[500],
+    marginLeft: SPACING.xs,
+  },
+  createPostButton: {
+    marginTop: SPACING.sm,
+  },
+  emptyFeedContainer: {
+    padding: SPACING.xl,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.neutral[100],
+    margin: SPACING.lg,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
+  },
+  emptyFeedTitle: {
+    fontSize: FONT_SIZES.xl,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[700],
+    marginBottom: SPACING.sm,
+  },
+  emptyFeedText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    textAlign: 'center',
+    marginBottom: SPACING.lg,
+  },
+  emptyFeedButton: {
     minWidth: 150,
-  }
+  },
 });
