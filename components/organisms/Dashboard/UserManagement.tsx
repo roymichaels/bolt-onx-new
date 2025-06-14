@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, Alert, Platform } from 'react-native';
-import { UserIcon, Search, Filter, ChevronRight, ShieldCheck, Ban, EyeOff } from 'lucide-react-native';
+import { User as UserIcon, Search, Filter, ChevronRight, ShieldCheck, Ban, EyeOff } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
