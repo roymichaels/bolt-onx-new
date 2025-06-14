@@ -159,6 +159,12 @@ class SEAService {
         return encryptedData;
       }
 
+      // Handle case where Gun.SEA is not fully initialized yet
+      if (!gun.SEA || !gun.SEA.decrypt) {
+        console.warn('SEA: Gun.SEA.decrypt not available yet, returning data as-is');
+        return encryptedData;
+      }
+
       const systemSalt = 'onx_system_salt_2024';
       const combinedKey = username + systemSalt;
       
@@ -166,6 +172,26 @@ class SEAService {
     } catch (error) {
       console.error('SEA: Error decrypting sensitive user data:', error);
       return encryptedData; // Return original data if decryption fails
+    }
+  }
+
+  // Store user's public key for others to find
+  async storePublicKey(username: string): Promise<void> {
+    try {
+      if (!this.isSEAAvailable()) {
+        console.warn('SEA: Gun.SEA not available, skipping public key storage');
+        return;
+      }
+
+      if (!this.userPair) {
+        console.error('SEA: User not authenticated');
+        return;
+      }
+
+      gun.get('onx_public_keys').get(username).put(this.userPair.pub);
+      console.log('SEA: Public key stored for user:', username);
+    } catch (error) {
+      console.error('SEA: Error storing public key:', error);
     }
   }
 
