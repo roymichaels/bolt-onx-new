@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Chrome as Home, Search, MessageCircle, Shield } from 'lucide-react-native';
+import { Chrome as Home, Search, MessageCircle, Shield, Package } from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS } from '@/utils/constants';
@@ -54,6 +54,15 @@ export default function TabLayout() {
           title: 'Discover',
           tabBarIcon: ({ size, color }) => (
             <Search size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="posts"
+        options={{
+          title: 'Posts',
+          tabBarIcon: ({ size, color }) => (
+            <Package size={size} color={color} />
           ),
         }}
       />

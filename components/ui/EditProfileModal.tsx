@@ -8,9 +8,11 @@ import {
   ScrollView, 
   TextInput,
   Alert,
-  Platform
+  Platform,
+  ActionSheetIOS
 } from 'react-native';
-import { X, Camera, Upload } from 'lucide-react-native';
+import { X, Camera, Upload, Image as ImageIcon } from 'lucide-react-native';
+import * as ImagePicker from 'expo-image-picker';
 import Avatar from './Avatar';
 import Button from './Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -50,15 +52,138 @@ export default function EditProfileModal({
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleAvatarUpload = async () => {
-    if (Platform.OS === 'web') {
-      // Web implementation
+  const requestPermissions = async () => {
+    if (Platform.OS !== 'web') {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert('Permission needed', 'Please grant permission to access your photo library');
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const showImagePickerOptions = () => {
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          options: ['Cancel', 'Take Photo', 'Choose from Library'],
+          cancelButtonIndex: 0,
+        },
+        (buttonIndex) => {
+          if (buttonIndex === 1) {
+            openCamera();
+          } else if (buttonIndex === 2) {
+            openImagePicker();
+          }
+        }
+      );
+    } else if (Platform.OS === 'android') {
+      Alert.alert(
+        'Select Image',
+        'Choose an option',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Take Photo', onPress: openCamera },
+          { text: 'Choose from Library', onPress: openImagePicker },
+        ]
+      );
+    } else {
+      // Web - use file input
       if (fileInputRef.current) {
         fileInputRef.current.click();
       }
-    } else {
-      // Mobile implementation would use expo-image-picker
-      Alert.alert('Camera', 'Camera functionality not available in web preview');
+    }
+  };
+
+  const openCamera = async () => {
+    const hasPermission = await requestPermissions();
+    if (!hasPermission) return;
+
+    try {
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        await uploadImage(result.assets[0]);
+      }
+    } catch (error) {
+      Alert.alert('Error', 'Failed to open camera');
+    }
+  };
+
+  const openImagePicker = async () => {
+    const hasPermission = await requestPermissions();
+    if (!hasPermission) return;
+
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        await uploadImage(result.assets[0]);
+      }
+    } catch (error) {
+      Alert.alert('Error', 'Failed to open image picker');
+    }
+  };
+
+  const uploadImage = async (asset: ImagePicker.ImagePickerAsset) => {
+    try {
+      setUploadingAvatar(true);
+
+      let imageUrl: string | null = null;
+
+      if (Platform.OS === 'web') {
+        // For web, we need to convert the URI to a File object
+        const response = await fetch(asset.uri);
+        const blob = await response.blob();
+        const file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' });
+        
+        await validateFileForPinata(file);
+        imageUrl = await uploadImageToPinata(file);
+      } else {
+        // For mobile, create a FormData object
+        const formData = new FormData();
+        formData.append('file', {
+          uri: asset.uri,
+          type: 'image/jpeg',
+          name: 'avatar.jpg',
+        } as any);
+
+        // Upload to Pinata using fetch
+        const response = await fetch('https://api.pinata.cloud/pinning/pinFileToIPFS', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySW5mb3JtYXRpb24iOnsiaWQiOiI1NTQ3MTEzOS1hOWUzLTQxZTgtYTVlZS0xMmFlZDdjODYzMWIiLCJlbWFpbCI6InJveW1pY2hhZWxzZG90Y29tQHBtLm1lIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInBpbl9wb2xpY3kiOnsicmVnaW9ucyI6W3siZGVzaXJlZFJlcGxpY2F0aW9uQ291bnQiOjEsImlkIjoiRlJBMSJ9LHsiZGVzaXJlZFJlcGxpY2F0aW9uQ291bnQiOjEsImlkIjoiTllDMSJ9XSwidmVyc2lvbiI6MX0sIm1mYV9lbmFibGVkIjpmYWxzZSwic3RhdHVzIjoiQUNUSVZFIn0sImF1dGhlbnRpY2F0aW9uVHlwZSI6InNjb3BlZEtleSIsInNjb3BlZEtleUtleSI6IjdhZWY0ZDlkYjc0ZTY4YjJkYWE5Iiwic2NvcGVkS2V5U2VjcmV0IjoiZTE1YjgwNGQ1OTRlZmYyOTFkZjYxYjkzYWNkYzRhNjBiN2VlODMxODgzNTM5MjNmZTc3MWZkMTc0YThkNTAxNyIsImV4cCI6MTc3ODQ0MzI2NH0.vORfX1_OuoMyweixAVwEGdd969ji3vYzIzw1VtDsxU8`,
+          },
+          body: formData,
+        });
+
+        const result = await response.json();
+        if (result.IpfsHash) {
+          imageUrl = `https://gateway.pinata.cloud/ipfs/${result.IpfsHash}`;
+        }
+      }
+
+      if (imageUrl) {
+        setFormData(prev => ({ ...prev, avatar: imageUrl }));
+        Alert.alert('Success', 'Avatar uploaded successfully!');
+      } else {
+        Alert.alert('Error', 'Failed to upload image. Please try again.');
+      }
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to upload image');
+    } finally {
+      setUploadingAvatar(false);
     }
   };
 
@@ -69,10 +194,7 @@ export default function EditProfileModal({
     try {
       setUploadingAvatar(true);
       
-      // Validate file
       await validateFileForPinata(file);
-      
-      // Upload to Pinata
       const imageUrl = await uploadImageToPinata(file);
       
       if (imageUrl) {
@@ -143,7 +265,7 @@ export default function EditProfileModal({
             />
             <TouchableOpacity 
               style={styles.avatarButton}
-              onPress={handleAvatarUpload}
+              onPress={showImagePickerOptions}
               disabled={uploadingAvatar}
             >
               {uploadingAvatar ? (
