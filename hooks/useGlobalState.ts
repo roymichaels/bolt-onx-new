@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { globalState } from '@/services/globalState';
 import { AuthUser } from '@/types';
 
@@ -27,6 +27,7 @@ interface ChatInfo {
 }
 
 export function useGlobalState() {
+  const isMountedRef = useRef(false);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(globalState.getCurrentUser());
   const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>(globalState.getOnlineUsers());
   const [allUsers, setAllUsers] = useState<OnlineUser[]>(globalState.getAllUsers());
@@ -34,15 +35,22 @@ export function useGlobalState() {
   const [chats, setChats] = useState<ChatInfo[]>(globalState.getAllChats());
 
   useEffect(() => {
+    isMountedRef.current = true;
+    
     const unsubscribe = globalState.subscribe(() => {
-      setCurrentUser(globalState.getCurrentUser());
-      setOnlineUsers(globalState.getOnlineUsers());
-      setAllUsers(globalState.getAllUsers());
-      setTotalUnreadCount(globalState.getTotalUnreadCount());
-      setChats(globalState.getAllChats());
+      if (isMountedRef.current) {
+        setCurrentUser(globalState.getCurrentUser());
+        setOnlineUsers(globalState.getOnlineUsers());
+        setAllUsers(globalState.getAllUsers());
+        setTotalUnreadCount(globalState.getTotalUnreadCount());
+        setChats(globalState.getAllChats());
+      }
     });
 
-    return unsubscribe;
+    return () => {
+      isMountedRef.current = false;
+      unsubscribe();
+    };
   }, []);
 
   return {
