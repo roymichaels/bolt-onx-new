@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { AuthService } from '@/services/auth/AuthService';
+import { AuthService } from '@/services/auth';
 import { AuthUser, ApiResponse } from '@/types';
 
 export function useAuth() {

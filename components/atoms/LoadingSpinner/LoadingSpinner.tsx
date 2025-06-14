@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { Text } from '../Text/Text';
-import { COLORS, SPACING } from '@/styles/tokens';
+import { COLORS, SPACING } from '@/utils/constants';
 
 interface LoadingSpinnerProps {
   size?: 'small' | 'large';
