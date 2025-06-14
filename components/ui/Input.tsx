@@ -23,7 +23,7 @@ export default function Input({ label, error, helperText, style, ...props }: Inp
         ]}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        placeholderTextColor={COLORS.neutral[400]}
+        placeholderTextColor={COLORS.neutral[300]}
         {...props}
       />
       {error && <Text style={styles.errorText}>{error}</Text>}
@@ -45,14 +45,14 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.neutral[300],
+    borderColor: COLORS.neutral[200],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    backgroundColor: COLORS.neutral[100],
-    color: COLORS.neutral[700],
+    backgroundColor: COLORS.neutral[50],
+    color: COLORS.neutral[600],
     minHeight: 44,
   },
   inputFocused: {
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   helperText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
     marginTop: SPACING.xs,
   },
 });

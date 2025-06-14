@@ -220,7 +220,7 @@ export default function ProfileScreen() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity style={styles.settingsButton} onPress={toggleSettings} activeOpacity={0.7}>
-            <Settings size={24} color={COLORS.neutral[600]} />
+            <Settings size={24} color={COLORS.neutral[300]} />
           </TouchableOpacity>
         </View>
 
@@ -250,13 +250,13 @@ export default function ProfileScreen() {
 
           {userProfile.location && (
             <View style={styles.locationContainer}>
-              <MapPin size={16} color={COLORS.neutral[500]} />
+              <MapPin size={16} color={COLORS.neutral[300]} />
               <Text style={styles.location}>{userProfile.location}</Text>
             </View>
           )}
 
           <View style={styles.joinedContainer}>
-            <Calendar size={16} color={COLORS.neutral[500]} />
+            <Calendar size={16} color={COLORS.neutral[300]} />
             <Text style={styles.joinedText}>
               Joined {formatTimeAgo(userProfile.joinedAt)}
             </Text>
@@ -341,7 +341,7 @@ export default function ProfileScreen() {
               <Switch
                 value={notificationsEnabled}
                 onValueChange={handleNotificationToggle}
-                trackColor={{ false: COLORS.neutral[300], true: COLORS.primary[500] }}
+                trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
                 thumbColor={COLORS.white}
               />
             </View>
@@ -351,7 +351,7 @@ export default function ProfileScreen() {
               <Switch
                 value={privateProfile}
                 onValueChange={handlePrivacyToggle}
-                trackColor={{ false: COLORS.neutral[300], true: COLORS.primary[500] }}
+                trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
                 thumbColor={COLORS.white}
               />
             </View>
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
   },
   header: {
     flexDirection: 'row',
@@ -441,13 +441,13 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xxl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     marginTop: SPACING.md,
   },
   username: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
     marginBottom: SPACING.sm,
   },
   locationContainer: {
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
   location: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
     marginLeft: SPACING.xs,
   },
   joinedContainer: {
@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
   joinedText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
     marginLeft: SPACING.xs,
   },
   bio: {
@@ -497,17 +497,18 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
   },
   statLabel: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
     textTransform: 'uppercase',
     marginTop: SPACING.xs,
   },
   editButton: {
     alignSelf: 'stretch',
+    borderColor: COLORS.primary[500],
   },
   section: {
     backgroundColor: COLORS.white,
@@ -521,7 +522,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.md,
   },
   interests: {
@@ -529,7 +530,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   interestTag: {
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: COLORS.primary[500] + '10',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     borderRadius: BORDER_RADIUS.full,
@@ -540,7 +541,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.primary[600],
+    color: COLORS.primary[500],
   },
   modalOverlay: {
     flex: 1,
@@ -560,7 +561,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.lg,
     textAlign: 'center',
   },
@@ -575,7 +576,7 @@ const styles = StyleSheet.create({
   settingLabel: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
   },
   logoutButton: {
     flexDirection: 'row',

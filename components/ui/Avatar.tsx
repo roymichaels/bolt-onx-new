@@ -39,7 +39,7 @@ export default function Avatar({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.neutral[200],
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.full,
     alignItems: 'center',
     justifyContent: 'center',
@@ -95,12 +95,12 @@ const styles = StyleSheet.create({
     height: 12,
     borderRadius: BORDER_RADIUS.full,
     borderWidth: 2,
-    borderColor: COLORS.neutral[50],
+    borderColor: COLORS.white,
   },
   online: {
     backgroundColor: COLORS.success,
   },
   offline: {
-    backgroundColor: COLORS.neutral[400],
+    backgroundColor: COLORS.neutral[300],
   },
 });

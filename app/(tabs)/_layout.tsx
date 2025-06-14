@@ -24,11 +24,11 @@ export default function TabLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary[500],
-        tabBarInactiveTintColor: COLORS.neutral[400],
+        tabBarInactiveTintColor: COLORS.neutral[300],
         tabBarStyle: {
-          backgroundColor: COLORS.neutral[50],
+          backgroundColor: COLORS.white,
           borderTopWidth: 1,
-          borderTopColor: COLORS.neutral[200],
+          borderTopColor: COLORS.neutral[100],
           paddingTop: 8,
           paddingBottom: 8,
           height: 60,

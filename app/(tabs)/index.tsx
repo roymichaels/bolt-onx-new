@@ -14,44 +14,21 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/con
 import { formatTimeAgo } from '@/utils/helpers';
 import { Business } from '@/types/business';
 
-// Mock posts for the feed
-const MOCK_POSTS = [
-  {
-    id: '1',
-    username: 'greenthumb420',
-    fullName: 'Green Thumb',
-    avatar: 'https://images.pexels.com/photos/1674752/pexels-photo-1674752.jpeg?auto=compress&cs=tinysrgb&w=150',
-    content: 'Just harvested my first indoor grow! Blue Dream looking 🔥 #homegrown #cannabis',
-    image: 'https://images.pexels.com/photos/606506/pexels-photo-606506.jpeg?auto=compress&cs=tinysrgb&w=600',
-    timestamp: '2024-01-20T14:30:00Z',
-    likes: 124,
-    comments: 18,
-    isLiked: false,
-  },
-  {
-    id: '2',
-    username: 'psychonaut',
-    fullName: 'Mind Explorer',
-    avatar: 'https://images.pexels.com/photos/1681010/pexels-photo-1681010.jpeg?auto=compress&cs=tinysrgb&w=150',
-    content: 'Microdosing has completely changed my approach to creativity and problem-solving. Anyone else experiencing similar benefits? #microdosing #wellness',
-    timestamp: '2024-01-20T12:15:00Z',
-    likes: 89,
-    comments: 32,
-    isLiked: true,
-  },
-  {
-    id: '3',
-    username: 'cbdadvocate',
-    fullName: 'CBD Wellness',
-    avatar: 'https://images.pexels.com/photos/1587009/pexels-photo-1587009.jpeg?auto=compress&cs=tinysrgb&w=150',
-    content: 'New research shows promising results for CBD in treating anxiety disorders. The future of natural medicine is looking bright! #CBD #research #naturalhealing',
-    image: 'https://images.pexels.com/photos/6692038/pexels-photo-6692038.jpeg?auto=compress&cs=tinysrgb&w=600',
-    timestamp: '2024-01-20T10:45:00Z',
-    likes: 256,
-    comments: 45,
-    isLiked: false,
-  },
-];
+// Post interface for the feed
+interface Post {
+  id: string;
+  username: string;
+  fullName: string;
+  avatar?: string;
+  content: string;
+  image?: string;
+  timestamp: string;
+  likes: number;
+  comments: number;
+  shares?: number;
+  isLiked: boolean;
+  isBookmarked?: boolean;
+}
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
@@ -67,7 +44,7 @@ export default function HomeScreen() {
   const [showRoleAccessModal, setShowRoleAccessModal] = useState(false);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [canCreateBusiness, setCanCreateBusiness] = useState(false);
-  const [posts, setPosts] = useState<typeof MOCK_POSTS>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
   const [likedPosts, setLikedPosts] = useState<string[]>([]);
   const [bookmarkedPosts, setBookmarkedPosts] = useState<string[]>([]);
   
@@ -239,10 +216,80 @@ export default function HomeScreen() {
   };
 
   const loadPosts = () => {
-    // In a real app, this would fetch posts from the database
-    // For now, we'll use the mock data
+    if (!currentUser || !isMounted.current) return;
+    
+    setLoading(true);
+    
+    // In a real app, this would fetch posts from Gun.js
+    // For now, we'll generate dynamic posts based on users in the system
+    const dynamicPosts: Post[] = [];
+    
+    // Create posts from online users
+    onlineUsers.forEach((user, index) => {
+      if (dynamicPosts.length < 10) { // Limit to 10 posts for performance
+        const postContent = [
+          "Just shared some thoughts on the latest developments in our community. What do you all think?",
+          "Had an amazing experience at the local meetup yesterday. Met so many like-minded people!",
+          "Working on something exciting. Can't wait to share it with everyone soon!",
+          "Just discovered an incredible new strain that's perfect for creativity and focus.",
+          "Question for the community: What's your favorite method of consumption and why?",
+          "Sharing my journey with plant medicine and how it's transformed my approach to wellness.",
+          "The future of natural medicine is looking brighter every day. So many exciting developments!"
+        ];
+        
+        const randomImages = [
+          "https://images.pexels.com/photos/606506/pexels-photo-606506.jpeg?auto=compress&cs=tinysrgb&w=600",
+          "https://images.pexels.com/photos/6692038/pexels-photo-6692038.jpeg?auto=compress&cs=tinysrgb&w=600",
+          "https://images.pexels.com/photos/7667731/pexels-photo-7667731.jpeg?auto=compress&cs=tinysrgb&w=600",
+          "https://images.pexels.com/photos/1466434/pexels-photo-1466434.jpeg?auto=compress&cs=tinysrgb&w=600"
+        ];
+        
+        // Create a post with random content
+        const post: Post = {
+          id: `post_${user.username}_${index}`,
+          username: user.username,
+          fullName: user.fullName,
+          avatar: user.avatar,
+          content: postContent[Math.floor(Math.random() * postContent.length)],
+          image: Math.random() > 0.5 ? randomImages[Math.floor(Math.random() * randomImages.length)] : undefined,
+          timestamp: new Date(Date.now() - Math.floor(Math.random() * 86400000)).toISOString(), // Random time in last 24h
+          likes: Math.floor(Math.random() * 200),
+          comments: Math.floor(Math.random() * 50),
+          shares: Math.floor(Math.random() * 30),
+          isLiked: Math.random() > 0.7,
+        };
+        
+        dynamicPosts.push(post);
+      }
+    });
+    
+    // Add a post from the current user
+    if (currentUser) {
+      dynamicPosts.push({
+        id: `post_${currentUser.username}_0`,
+        username: currentUser.username,
+        fullName: currentUser.fullName,
+        avatar: currentUser.avatar,
+        content: "Just joined this amazing community! Looking forward to connecting with everyone.",
+        timestamp: new Date().toISOString(),
+        likes: 0,
+        comments: 0,
+        isLiked: false,
+      });
+    }
+    
+    // Sort by timestamp (newest first)
+    dynamicPosts.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    
+    // Initialize liked posts
+    const initialLikedPosts = dynamicPosts
+      .filter(post => post.isLiked)
+      .map(post => post.id);
+    
     if (isMounted.current) {
-      setPosts(MOCK_POSTS);
+      setPosts(dynamicPosts);
+      setLikedPosts(initialLikedPosts);
+      setLoading(false);
     }
   };
 
@@ -337,7 +384,7 @@ export default function HomeScreen() {
     }
   };
 
-  const renderPost = ({ item }: { item: typeof MOCK_POSTS[0] }) => {
+  const renderPost = ({ item }: { item: Post }) => {
     const isLiked = likedPosts.includes(item.id) || item.isLiked;
     const isBookmarked = bookmarkedPosts.includes(item.id);
     
@@ -375,19 +422,20 @@ export default function HomeScreen() {
           >
             <Heart 
               size={20} 
-              color={isLiked ? COLORS.error : COLORS.neutral[500]} 
+              color={isLiked ? COLORS.error : COLORS.neutral[300]} 
               fill={isLiked ? COLORS.error : 'transparent'}
             />
             <Text style={styles.postActionText}>{item.likes}</Text>
           </TouchableOpacity>
           
           <TouchableOpacity style={styles.postAction}>
-            <MessageSquare size={20} color={COLORS.neutral[500]} />
+            <MessageSquare size={20} color={COLORS.neutral[300]} />
             <Text style={styles.postActionText}>{item.comments}</Text>
           </TouchableOpacity>
           
           <TouchableOpacity style={styles.postAction}>
-            <Repeat2 size={20} color={COLORS.neutral[500]} />
+            <Repeat2 size={20} color={COLORS.neutral[300]} />
+            <Text style={styles.postActionText}>{item.shares || 0}</Text>
           </TouchableOpacity>
           
           <TouchableOpacity 
@@ -396,7 +444,7 @@ export default function HomeScreen() {
           >
             <Bookmark 
               size={20} 
-              color={COLORS.neutral[500]} 
+              color={COLORS.neutral[300]} 
               fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
             />
           </TouchableOpacity>
@@ -435,9 +483,9 @@ export default function HomeScreen() {
             activeOpacity={0.7}
           >
             {showSearch ? (
-              <X size={24} color={COLORS.neutral[600]} />
+              <X size={24} color={COLORS.neutral[300]} />
             ) : (
-              <Search size={24} color={COLORS.neutral[600]} />
+              <Search size={24} color={COLORS.neutral[300]} />
             )}
           </TouchableOpacity>
           <TouchableOpacity 
@@ -445,7 +493,7 @@ export default function HomeScreen() {
             onPress={toggleSettings} 
             activeOpacity={0.7}
           >
-            <Settings size={24} color={COLORS.neutral[600]} />
+            <Settings size={24} color={COLORS.neutral[300]} />
           </TouchableOpacity>
         </View>
       </View>
@@ -461,7 +509,7 @@ export default function HomeScreen() {
                 setSearchQuery(text);
               }
             }}
-            placeholderTextColor={COLORS.neutral[400]}
+            placeholderTextColor={COLORS.neutral[300]}
             autoFocus
           />
         </View>
@@ -585,11 +633,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.neutral[50],
   },
   header: {
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.white,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    borderBottomColor: COLORS.neutral[100],
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -606,7 +654,7 @@ const styles = StyleSheet.create({
   headerSubtitle: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
     marginTop: 2,
   },
   headerActions: {
@@ -618,27 +666,27 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.xs,
   },
   searchContainer: {
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.white,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    borderBottomColor: COLORS.neutral[100],
   },
   searchInput: {
-    backgroundColor: COLORS.neutral[200],
-    borderRadius: BORDER_RADIUS.lg,
+    backgroundColor: COLORS.neutral[50],
+    borderRadius: BORDER_RADIUS.full,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
   },
   settingsContainer: {
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.white,
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    borderBottomColor: COLORS.neutral[100],
   },
   settingsItem: {
     flexDirection: 'row',
@@ -660,7 +708,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
   },
   feedContainer: {
     paddingBottom: SPACING.xxl,
@@ -668,7 +716,8 @@ const styles = StyleSheet.create({
   storiesContainer: {
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    borderBottomColor: COLORS.neutral[100],
+    backgroundColor: COLORS.white,
   },
   storyItem: {
     alignItems: 'center',
@@ -690,21 +739,25 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: COLORS.neutral[200],
+    backgroundColor: COLORS.neutral[50],
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: SPACING.xs,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[100],
+    borderStyle: 'dashed',
   },
   storyUsername: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
     textAlign: 'center',
   },
   myBusinessesSection: {
     marginBottom: SPACING.lg,
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.md,
+    backgroundColor: COLORS.white,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -716,18 +769,21 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
   },
   addButton: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: COLORS.neutral[200],
+    backgroundColor: COLORS.neutral[50],
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLORS.neutral[100],
   },
   businessesScrollContent: {
     paddingRight: SPACING.lg,
+    paddingBottom: SPACING.md,
   },
   businessCard: {
     width: 100,
@@ -738,10 +794,12 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: COLORS.neutral[200],
+    backgroundColor: COLORS.neutral[50],
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: SPACING.xs,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[100],
   },
   logoImage: {
     width: 60,
@@ -753,19 +811,19 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     textAlign: 'center',
   },
   businessCategory: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
     textAlign: 'center',
   },
   postCard: {
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.white,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    borderBottomColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
   },
@@ -784,24 +842,24 @@ const styles = StyleSheet.create({
   },
   postUserName: {
     fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[700],
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[600],
   },
   postUserHandle: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
   },
   postTime: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
   },
   postContent: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.md,
     lineHeight: 22,
   },
@@ -823,7 +881,7 @@ const styles = StyleSheet.create({
   postActionText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
     marginLeft: SPACING.xs,
   },
 });

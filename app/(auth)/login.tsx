@@ -136,32 +136,32 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
     textAlign: 'center',
   },
   form: {
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.white,
     padding: SPACING.lg,
     borderRadius: BORDER_RADIUS.lg,
     shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.1,
     shadowRadius: 12,
     elevation: 5,
     borderWidth: 1,
-    borderColor: COLORS.neutral[200],
+    borderColor: COLORS.neutral[100],
   },
   title: {
     fontSize: FONT_SIZES.xxl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.xs,
   },
   description: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
     marginBottom: SPACING.lg,
   },
   errorContainer: {
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
   },
   link: {
     marginLeft: 4,
