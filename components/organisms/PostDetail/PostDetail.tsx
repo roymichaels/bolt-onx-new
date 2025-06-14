@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
     width: 120,
-    zIndex: 1000, // Higher z-index to appear above other elements
+    zIndex: 20000, // Higher z-index to appear above other elements
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
   },
