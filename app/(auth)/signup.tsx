@@ -4,7 +4,7 @@ import { Link, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
-import { AuthService } from '@/services';
+import { AuthService } from '@/services/auth';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
 
 export default function SignupScreen() {

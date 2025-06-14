@@ -3,7 +3,7 @@ import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity } from 'r
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Search, MessageCircle, User, X, Clock } from 'lucide-react-native';
-import { AuthService } from '@/services';
+import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
