@@ -80,6 +80,7 @@ export default function MessagesScreen() {
   const [groupChats, setGroupChats] = useState<GroupChat[]>([]);
   const [showCreateGroup, setShowCreateGroup] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [filteredUsers, setFilteredUsers] = useState<any[]>([]);
   const flatListRef = useRef<FlatList>(null);
   const messageListenerRef = useRef<any>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -150,6 +151,14 @@ export default function MessagesScreen() {
     };
   }, [selectedChat, selectedChatType, currentUser]);
 
+  useEffect(() => {
+    if (searchQuery.trim()) {
+      setFilteredUsers(searchUsers(searchQuery));
+    } else {
+      setFilteredUsers([]);
+    }
+  }, [searchQuery]);
+
   const checkAuthAndLoadData = async () => {
     const isAuthenticated = await AuthService.isAuthenticated();
     if (!isAuthenticated) {
@@ -206,8 +215,14 @@ export default function MessagesScreen() {
         console.log('Found group chat:', groupData.name);
         
         setGroupChats(prev => {
-          const filtered = prev.filter(g => g.id !== groupId);
-          return [...filtered, { ...groupData, id: groupId }];
+          // Check if group already exists
+          const exists = prev.some(g => g.id === groupId);
+          
+          if (exists) {
+            return prev.map(g => g.id === groupId ? { ...groupData, id: groupId } : g);
+          } else {
+            return [...prev, { ...groupData, id: groupId }];
+          }
         });
       }
     });
@@ -380,50 +395,45 @@ export default function MessagesScreen() {
   };
 
   const createGroupChat = () => {
-    Alert.prompt(
-      'Create Group Chat',
-      'Enter a name for your group:',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Create',
-          onPress: (groupName) => {
-            if (groupName && groupName.trim() && currentUser && isMounted.current) {
-              const groupId = generateId();
-              const groupData = {
-                id: groupId,
-                name: groupName.trim(),
-                description: '',
-                members: [currentUser.username],
-                admins: [currentUser.username],
-                createdBy: currentUser.username,
-                createdAt: new Date().toISOString(),
-                isPrivate: false,
-                unreadCount: 0,
-              };
+    if (Platform.OS === 'web') {
+      const groupName = prompt('Enter a name for your group:');
+      if (groupName && groupName.trim() && currentUser && isMounted.current) {
+        const groupId = generateId();
+        const groupData = {
+          id: groupId,
+          name: groupName.trim(),
+          description: '',
+          members: [currentUser.username],
+          admins: [currentUser.username],
+          createdBy: currentUser.username,
+          createdAt: new Date().toISOString(),
+          isPrivate: false,
+          unreadCount: 0,
+        };
 
-              gun.get('onx_group_chats').get(groupId).put(groupData);
-              
-              // Send system message
-              const systemMessage = {
-                text: `${currentUser.fullName} created the group`,
-                sender: 'system',
-                senderName: 'System',
-                timestamp: Date.now(),
-                groupId,
-                type: 'system',
-              };
+        gun.get('onx_group_chats').get(groupId).put(groupData);
+        
+        // Send system message
+        const systemMessage = {
+          text: `${currentUser.fullName} created the group`,
+          sender: 'system',
+          senderName: 'System',
+          timestamp: Date.now(),
+          groupId,
+          type: 'system',
+        };
 
-              gun.get('onx_group_messages').get(groupId).get(generateId()).put(systemMessage);
-              
-              setShowCreateGroup(false);
-              selectGroupChat(groupId);
-            }
-          },
-        },
-      ],
-      'plain-text'
-    );
+        gun.get('onx_group_messages').get(groupId).get(generateId()).put(systemMessage);
+        
+        setShowCreateGroup(false);
+        selectGroupChat(groupId);
+      }
+    } else {
+      // For native platforms, you would use Alert.prompt
+      // Since we're focusing on web, we'll use the web implementation
+      console.log('Group chat creation on native platforms would use Alert.prompt');
+      setShowCreateGroup(false);
+    }
   };
 
   const selectDirectChat = (username: string) => {
@@ -462,6 +472,7 @@ export default function MessagesScreen() {
   };
 
   const handleSearch = (query: string) => {
+    if (!isMounted.current) return;
     setSearchQuery(query);
   };
 
@@ -513,10 +524,6 @@ export default function MessagesScreen() {
     }
   };
 
-  const filteredUsers = searchQuery.trim()
-    ? searchUsers(searchQuery)
-    : [];
-
   const combinedChatList = [
     ...chats.map(chat => {
       const otherUsername = chat.chatId.split('_').find(u => u !== currentUser?.username);
@@ -546,74 +553,6 @@ export default function MessagesScreen() {
       updatedAt: group.createdAt,
     }))
   ].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
-
-  const renderMessage = ({ item, index }: { item: Message; index: number }) => {
-    const isOwnMessage = item.sender === currentUser?.username;
-    const isSystemMessage = item.type === 'system';
-    const prevMessage = index > 0 ? messages[index - 1] : null;
-    const nextMessage = index < messages.length - 1 ? messages[index + 1] : null;
-    
-    const showAvatar = !isOwnMessage && !isSystemMessage && (!nextMessage || nextMessage.sender !== item.sender);
-    const showName = !isOwnMessage && !isSystemMessage && (!prevMessage || prevMessage.sender !== item.sender) && selectedChatType === 'group';
-    const showTime = !nextMessage || 
-      nextMessage.sender !== item.sender || 
-      (nextMessage.timestamp - item.timestamp) > 300000;
-
-    if (isSystemMessage) {
-      return (
-        <View style={styles.systemMessageContainer}>
-          <Text style={styles.systemMessageText}>{item.text}</Text>
-          <Text style={styles.systemMessageTime}>
-            {formatMessageTime(item.timestamp)}
-          </Text>
-        </View>
-      );
-    }
-    
-    return (
-      <View style={[
-        styles.messageContainer, 
-        isOwnMessage && styles.ownMessageContainer,
-        !showTime && styles.groupedMessage
-      ]}>
-        {!isOwnMessage && showAvatar && (
-          <Avatar
-            source={chatUser?.avatar}
-            name={item.senderName}
-            size="sm"
-            style={styles.messageAvatar}
-          />
-        )}
-        {!isOwnMessage && !showAvatar && <View style={styles.avatarSpacer} />}
-        
-        <View style={[
-          styles.messageBubble, 
-          isOwnMessage && styles.ownMessageBubble,
-          !showTime && styles.groupedBubble
-        ]}>
-          {showName && (
-            <Text style={styles.senderName}>{item.senderName}</Text>
-          )}
-          <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
-            {item.text}
-          </Text>
-          {showTime && (
-            <View style={styles.messageFooter}>
-              <Text style={[styles.messageTime, isOwnMessage && styles.ownMessageTime]}>
-                {formatMessageTime(item.timestamp)}
-              </Text>
-              {isOwnMessage && (
-                <View style={styles.messageStatus}>
-                  <View style={[styles.checkMark, item.isDelivered && styles.delivered]} />
-                  <View style={[styles.checkMark, styles.secondCheck, item.isRead && styles.read]} />
-                </View>
-              )}
-            </View>
-          )}
-        </View>
-      </View>
-    );
-  };
 
   const renderUserItem = ({ item }: { item: any }) => (
     <TouchableOpacity
@@ -702,6 +641,74 @@ export default function MessagesScreen() {
     </TouchableOpacity>
   );
 
+  const renderMessage = ({ item, index }: { item: Message; index: number }) => {
+    const isOwnMessage = item.sender === currentUser?.username;
+    const isSystemMessage = item.type === 'system';
+    const prevMessage = index > 0 ? messages[index - 1] : null;
+    const nextMessage = index < messages.length - 1 ? messages[index + 1] : null;
+    
+    const showAvatar = !isOwnMessage && !isSystemMessage && (!nextMessage || nextMessage.sender !== item.sender);
+    const showName = !isOwnMessage && !isSystemMessage && (!prevMessage || prevMessage.sender !== item.sender) && selectedChatType === 'group';
+    const showTime = !nextMessage || 
+      nextMessage.sender !== item.sender || 
+      (nextMessage.timestamp - item.timestamp) > 300000;
+
+    if (isSystemMessage) {
+      return (
+        <View style={styles.systemMessageContainer}>
+          <Text style={styles.systemMessageText}>{item.text}</Text>
+          <Text style={styles.systemMessageTime}>
+            {formatMessageTime(item.timestamp)}
+          </Text>
+        </View>
+      );
+    }
+    
+    return (
+      <View style={[
+        styles.messageContainer, 
+        isOwnMessage && styles.ownMessageContainer,
+        !showTime && styles.groupedMessage
+      ]}>
+        {!isOwnMessage && showAvatar && (
+          <Avatar
+            source={chatUser?.avatar}
+            name={item.senderName}
+            size="sm"
+            style={styles.messageAvatar}
+          />
+        )}
+        {!isOwnMessage && !showAvatar && <View style={styles.avatarSpacer} />}
+        
+        <View style={[
+          styles.messageBubble, 
+          isOwnMessage && styles.ownMessageBubble,
+          !showTime && styles.groupedBubble
+        ]}>
+          {showName && (
+            <Text style={styles.senderName}>{item.senderName}</Text>
+          )}
+          <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
+            {item.text}
+          </Text>
+          {showTime && (
+            <View style={styles.messageFooter}>
+              <Text style={[styles.messageTime, isOwnMessage && styles.ownMessageTime]}>
+                {formatMessageTime(item.timestamp)}
+              </Text>
+              {isOwnMessage && (
+                <View style={styles.messageStatus}>
+                  <View style={[styles.checkMark, item.isDelivered && styles.delivered]} />
+                  <View style={[styles.checkMark, styles.secondCheck, item.isRead && styles.read]} />
+                </View>
+              )}
+            </View>
+          )}
+        </View>
+      </View>
+    );
+  };
+
   if (!selectedChat) {
     return (
       <SafeAreaView style={styles.container}>
@@ -713,17 +720,17 @@ export default function MessagesScreen() {
         />
         
         <FlatList
-          data={showSearch ? filteredUsers : combinedChatList}
-          renderItem={showSearch ? renderUserItem : renderChatItem}
-          keyExtractor={(item) => showSearch ? item.username : item.id}
+          data={searchQuery ? filteredUsers : combinedChatList}
+          renderItem={searchQuery ? renderUserItem : renderChatItem}
+          keyExtractor={(item) => searchQuery ? item.username : item.id}
           contentContainerStyle={styles.usersList}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <MessageIcon size={48} color={COLORS.neutral[400]} />
               <Text style={styles.emptyText}>
-                {showSearch 
-                  ? searchQuery 
+                {searchQuery 
+                  ? searchQuery.length > 0 
                     ? 'No users found' 
                     : 'Start typing to search users'
                   : combinedChatList.length === 0
@@ -731,7 +738,7 @@ export default function MessagesScreen() {
                     : 'Loading conversations...'}
               </Text>
               <Text style={styles.emptySubtext}>
-                {showSearch 
+                {searchQuery 
                   ? 'Try a different search term'
                   : combinedChatList.length === 0
                     ? 'Start a conversation or create a group!'
@@ -1227,6 +1234,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary[500],
     justifyContent: 'center',
     alignItems: 'center',
-    ...SPACING.md,
+    ...SHADOWS.md,
   },
 });

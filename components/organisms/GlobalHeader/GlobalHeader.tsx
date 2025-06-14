@@ -92,7 +92,7 @@ export function GlobalHeader({
             <Image 
               source={{ uri: 'https://red-definite-wolf-677.mypinata.cloud/ipfs/bafybeievbzwm42sruzv6szl3eltcnhtzdca473536y5txzdswpr3expxrq' }} 
               style={styles.logo} 
-              resizeMode=" h-60"
+              resizeMode="contain"
             />
             {currentUser && (
               <View style={styles.welcomeContainer}>
