@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Users, Shield, Settings, ChartBar as BarChart3, Building2, Eye, Plus, Search, Crown, Ban, UserCheck, UserX, MessageCircle, MoveVertical as MoreVertical, ChevronDown, X } from 'lucide-react-native';
-import { AuthService } from '@/services/auth';
+import { AuthService } from '@/services';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
