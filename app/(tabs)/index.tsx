@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, Trash2, MoreVertical } from 'lucide-react-native';
+import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, Trash2, MoveVertical as MoreVertical } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
