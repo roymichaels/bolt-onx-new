@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Modal, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Settings, MapPin, Calendar, LogOut, CreditCard as Edit } from 'lucide-react-native';
+import { Settings, MapPin, Calendar, LogOut, CreditCard as Edit, Briefcase, BarChart3, Users, TrendingUp } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
@@ -157,6 +157,10 @@ export default function ProfileScreen() {
     );
   };
 
+  const openBusinessDashboard = () => {
+    router.push('/business/dashboard');
+  };
+
   const toggleSettings = () => {
     setShowSettings(!showSettings);
   };
@@ -192,6 +196,14 @@ export default function ProfileScreen() {
           <Text style={styles.fullName}>{userProfile.fullName}</Text>
           <Text style={styles.username}>@{userProfile.username || currentUser?.username}</Text>
 
+          {/* Business Badge */}
+          {userProfile.isBusiness && (
+            <View style={styles.businessBadge}>
+              <Briefcase size={16} color={COLORS.primary[500]} />
+              <Text style={styles.businessBadgeText}>Business Account</Text>
+            </View>
+          )}
+
           {userProfile.location && (
             <View style={styles.locationContainer}>
               <MapPin size={16} color={COLORS.neutral[500]} />
@@ -208,6 +220,22 @@ export default function ProfileScreen() {
 
           {userProfile.bio && (
             <Text style={styles.bio}>{userProfile.bio}</Text>
+          )}
+
+          {/* Business Info */}
+          {userProfile.isBusiness && userProfile.businessName && (
+            <View style={styles.businessInfo}>
+              <Text style={styles.businessName}>{userProfile.businessName}</Text>
+              {userProfile.businessDescription && (
+                <Text style={styles.businessDescription}>{userProfile.businessDescription}</Text>
+              )}
+              {userProfile.businessCategory && (
+                <Text style={styles.businessCategory}>{userProfile.businessCategory}</Text>
+              )}
+              {userProfile.businessWebsite && (
+                <Text style={styles.businessWebsite}>{userProfile.businessWebsite}</Text>
+              )}
+            </View>
           )}
 
           <View style={styles.stats}>
@@ -228,6 +256,17 @@ export default function ProfileScreen() {
               <Text style={styles.statLabel}>Communities</Text>
             </View>
           </View>
+
+          {/* Business Dashboard Button */}
+          {userProfile.isBusiness && (
+            <Button
+              title="Business Dashboard"
+              onPress={openBusinessDashboard}
+              variant="primary"
+              size="md"
+              style={styles.dashboardButton}
+            />
+          )}
 
           <Button
             title="Edit Profile"
@@ -307,6 +346,11 @@ export default function ProfileScreen() {
           location: userProfile.location || '',
           avatar: userProfile.avatar,
           interests: userProfile.interests || [],
+          isBusiness: userProfile.isBusiness || false,
+          businessName: userProfile.businessName || '',
+          businessDescription: userProfile.businessDescription || '',
+          businessCategory: userProfile.businessCategory || '',
+          businessWebsite: userProfile.businessWebsite || '',
         }}
       />
     </SafeAreaView>
@@ -362,6 +406,22 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[500],
     marginBottom: SPACING.sm,
   },
+  businessBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.primary[50],
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.full,
+    marginBottom: SPACING.sm,
+  },
+  businessBadgeText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[600],
+    marginLeft: SPACING.xs,
+  },
   locationContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -392,6 +452,38 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginBottom: SPACING.lg,
   },
+  businessInfo: {
+    width: '100%',
+    backgroundColor: COLORS.primary[50],
+    padding: SPACING.md,
+    borderRadius: BORDER_RADIUS.md,
+    marginBottom: SPACING.lg,
+  },
+  businessName: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.primary[700],
+    marginBottom: SPACING.xs,
+  },
+  businessDescription: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.xs,
+  },
+  businessCategory: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[600],
+    marginBottom: SPACING.xs,
+  },
+  businessWebsite: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.primary[500],
+  },
   stats: {
     flexDirection: 'row',
     justifyContent: 'space-around',
@@ -417,6 +509,10 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[500],
     textTransform: 'uppercase',
     marginTop: SPACING.xs,
+  },
+  dashboardButton: {
+    alignSelf: 'stretch',
+    marginBottom: SPACING.sm,
   },
   editButton: {
     alignSelf: 'stretch',
