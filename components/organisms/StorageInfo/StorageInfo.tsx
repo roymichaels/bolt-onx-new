@@ -254,3 +254,5 @@ const styles = StyleSheet.create({
     borderColor: COLORS.error,
   },
 });
+
+export { StorageInfo }

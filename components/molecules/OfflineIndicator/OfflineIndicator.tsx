@@ -130,3 +130,5 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.xs,
   },
 });
+
+export { OfflineIndicator }
