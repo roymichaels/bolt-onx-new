@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Chrome as Home, Search, MessageCircle, Shield } from 'lucide-react-native';
+import { Chrome as Home, Search, MessageCircle, Shield, Home } from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS } from '@/utils/constants';
