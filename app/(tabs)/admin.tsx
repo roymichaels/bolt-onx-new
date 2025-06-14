@@ -45,7 +45,7 @@ interface TabItem {
 }
 
 export default function AdminScreen() {
-  const { currentUser, allUsers: globalUsers, onlineUsers: globalOnlineUsers } = useGlobalState();
+  const { currentUser } = useGlobalState();
   const [activeTab, setActiveTab] = useState('users');
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
   const [allUsers, setAllUsers] = useState<AdminUser[]>([]);
@@ -73,44 +73,9 @@ export default function AdminScreen() {
     { id: 'settings', title: 'Settings', icon: Settings, component: SettingsTab },
   ]);
 
-  // Refs to track listeners and prevent memory leaks
-  const usersListenerRef = useRef<any>(null);
-  const rolesListenerRef = useRef<any>(null);
-  const statsListenerRef = useRef<any>(null);
-
   useEffect(() => {
     checkAuthAndLoadData();
-    
-    // Cleanup listeners on unmount
-    return () => {
-      if (usersListenerRef.current) {
-        usersListenerRef.current.off();
-      }
-      if (rolesListenerRef.current) {
-        rolesListenerRef.current.off();
-      }
-      if (statsListenerRef.current) {
-        statsListenerRef.current.off();
-      }
-    };
   }, []);
-
-  // Update stats when global users change
-  useEffect(() => {
-    if (globalUsers.length > 0) {
-      const onlineCount = globalOnlineUsers.length;
-      const totalCount = globalUsers.length;
-      
-      setStats(prev => ({
-        ...prev,
-        totalUsers: totalCount,
-        onlineUsers: onlineCount,
-        activeUsers: onlineCount,
-        newUsersToday: Math.floor(totalCount * 0.1),
-        totalMessages: Math.floor(totalCount * 15),
-      }));
-    }
-  }, [globalUsers, globalOnlineUsers]);
 
   const checkAuthAndLoadData = async () => {
     const isAuthenticated = await AuthService.isAuthenticated();
@@ -120,8 +85,9 @@ export default function AdminScreen() {
     }
     
     loadCurrentUserLevel();
-    loadAllUsersWithRoles();
     loadAdminUsers();
+    loadAllUsers();
+    loadStats();
   };
 
   const loadCurrentUserLevel = () => {
@@ -136,28 +102,55 @@ export default function AdminScreen() {
         else if (roleData.role.includes('team')) level = 2;
         
         setCurrentUserLevel(level);
-        console.log('Admin: Current user level set to:', level);
       }
     });
   };
 
-  const loadAllUsersWithRoles = () => {
-    console.log('Admin: Loading all users with roles...');
+  const loadAdminUsers = () => {
+    console.log('Loading admin users...');
     
-    // Clean up previous listener
-    if (usersListenerRef.current) {
-      usersListenerRef.current.off();
-    }
+    gun.get('onx_admin_roles').map().on((roleData, username) => {
+      if (roleData && roleData.role && username !== currentUser?.username) {
+        gun.get('onx_users').get(username).once((userData) => {
+          if (userData) {
+            let roleLevel = 1;
+            if (roleData.role === 'superadmin') roleLevel = 5;
+            else if (roleData.role === 'internal_admin') roleLevel = 4;
+            else if (roleData.role === 'vendor_role' || roleData.role === 'client_role') roleLevel = 3;
+            else if (roleData.role.includes('team')) roleLevel = 2;
 
-    const processedUsers = new Map<string, AdminUser>();
+            const adminUser: AdminUser = {
+              username,
+              fullName: userData.fullName || username,
+              avatar: userData.avatar,
+              role: roleData.role,
+              roleLevel,
+              roleCategory: getRoleCategory(roleData.role),
+              grantedAt: roleData.grantedAt || new Date().toISOString(),
+              grantedBy: roleData.grantedBy || 'system',
+              isOnline: userData.isOnline || false,
+              lastSeen: userData.lastSeen || new Date().toISOString(),
+              bio: userData.bio,
+              location: userData.location,
+              joinedAt: userData.createdAt,
+              interests: userData.interests || [],
+            };
+
+            setAdminUsers(prev => {
+              const filtered = prev.filter(u => u.username !== username);
+              return [...filtered, adminUser];
+            });
+          }
+        });
+      }
+    });
+  };
+
+  const loadAllUsers = () => {
+    console.log('Loading all users...');
     
-    // Listen to all users
-    usersListenerRef.current = gun.get('onx_users').map();
-    usersListenerRef.current.on((userData: any, username: string) => {
-      if (userData && username && username !== currentUser?.username) {
-        console.log('Admin: Processing user:', username);
-        
-        // Get role data for this user
+    gun.get('onx_users').map().on((userData, username) => {
+      if (userData && username !== currentUser?.username) {
         gun.get('onx_admin_roles').get(username).once((roleData) => {
           let roleLevel = 1;
           let role = 'user';
@@ -187,69 +180,40 @@ export default function AdminScreen() {
             interests: userData.interests || [],
           };
 
-          processedUsers.set(username, user);
-          
-          // Update state with all processed users
-          setAllUsers(Array.from(processedUsers.values()));
-          console.log('Admin: Total users loaded:', processedUsers.size);
+          setAllUsers(prev => {
+            const filtered = prev.filter(u => u.username !== username);
+            return [...filtered, user];
+          });
         });
       }
     });
-
-    // Set loading to false after initial load
-    setTimeout(() => {
-      setLoading(false);
-      console.log('Admin: Initial loading complete');
-    }, 3000);
   };
 
-  const loadAdminUsers = () => {
-    console.log('Admin: Loading admin users...');
+  const loadStats = () => {
+    let totalUsers = 0;
+    let activeUsers = 0;
+    let onlineUsers = 0;
     
-    // Clean up previous listener
-    if (rolesListenerRef.current) {
-      rolesListenerRef.current.off();
-    }
-
-    const processedAdmins = new Map<string, AdminUser>();
-    
-    rolesListenerRef.current = gun.get('onx_admin_roles').map();
-    rolesListenerRef.current.on((roleData: any, username: string) => {
-      if (roleData && roleData.role && username !== currentUser?.username) {
-        console.log('Admin: Processing admin role for:', username, 'role:', roleData.role);
-        
-        gun.get('onx_users').get(username).once((userData) => {
-          if (userData) {
-            let roleLevel = 1;
-            if (roleData.role === 'superadmin') roleLevel = 5;
-            else if (roleData.role === 'internal_admin') roleLevel = 4;
-            else if (roleData.role === 'vendor_role' || roleData.role === 'client_role') roleLevel = 3;
-            else if (roleData.role.includes('team')) roleLevel = 2;
-
-            const adminUser: AdminUser = {
-              username,
-              fullName: userData.fullName || username,
-              avatar: userData.avatar,
-              role: roleData.role,
-              roleLevel,
-              roleCategory: getRoleCategory(roleData.role),
-              grantedAt: roleData.grantedAt || new Date().toISOString(),
-              grantedBy: roleData.grantedBy || 'system',
-              isOnline: userData.isOnline || false,
-              lastSeen: userData.lastSeen || new Date().toISOString(),
-              bio: userData.bio,
-              location: userData.location,
-              joinedAt: userData.createdAt,
-              interests: userData.interests || [],
-            };
-
-            processedAdmins.set(username, adminUser);
-            setAdminUsers(Array.from(processedAdmins.values()));
-            console.log('Admin: Total admin users loaded:', processedAdmins.size);
-          }
-        });
+    gun.get('onx_users').map().once((userData, username) => {
+      if (userData && username) {
+        totalUsers++;
+        if (userData.isOnline) {
+          onlineUsers++;
+          activeUsers++;
+        }
       }
     });
+
+    setTimeout(() => {
+      setStats({
+        totalUsers,
+        activeUsers,
+        newUsersToday: Math.floor(totalUsers * 0.1),
+        totalMessages: Math.floor(totalUsers * 15),
+        onlineUsers,
+      });
+      setLoading(false);
+    }, 2000);
   };
 
   const getRoleCategory = (role: string): string => {
@@ -377,12 +341,6 @@ export default function AdminScreen() {
           </View>
         </View>
 
-        <View style={styles.userStatsContainer}>
-          <Text style={styles.userStatsText}>
-            Showing {filteredUsers.length} of {allUsers.length} users
-          </Text>
-        </View>
-
         <FlatList
           data={filteredUsers}
           renderItem={({ item }) => (
@@ -449,16 +407,9 @@ export default function AdminScreen() {
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <Users size={48} color={COLORS.neutral[400]} />
-              <Text style={styles.emptyText}>
-                {loading ? 'Loading users...' : 'No users found'}
-              </Text>
+              <Text style={styles.emptyText}>No users found</Text>
               <Text style={styles.emptySubtext}>
-                {loading 
-                  ? 'Please wait while we fetch user data'
-                  : searchQuery 
-                    ? 'Try a different search term' 
-                    : 'Users will appear here when they join'
-                }
+                {searchQuery ? 'Try a different search term' : 'Users will appear here when they join'}
               </Text>
             </View>
           }
@@ -472,12 +423,6 @@ export default function AdminScreen() {
       <View style={styles.tabContainer}>
         <Text style={styles.tabTitle}>Role Management</Text>
         <Text style={styles.tabSubtitle}>Manage user roles and permissions</Text>
-        
-        <View style={styles.userStatsContainer}>
-          <Text style={styles.userStatsText}>
-            {adminUsers.length} admin roles assigned
-          </Text>
-        </View>
         
         <FlatList
           data={adminUsers}
@@ -514,15 +459,8 @@ export default function AdminScreen() {
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <Shield size={48} color={COLORS.neutral[400]} />
-              <Text style={styles.emptyText}>
-                {loading ? 'Loading admin roles...' : 'No admin roles assigned'}
-              </Text>
-              <Text style={styles.emptySubtext}>
-                {loading 
-                  ? 'Please wait while we fetch role data'
-                  : 'Admin roles will appear here when assigned'
-                }
-              </Text>
+              <Text style={styles.emptyText}>No admin roles assigned</Text>
+              <Text style={styles.emptySubtext}>Admin roles will appear here when assigned</Text>
             </View>
           }
         />
@@ -608,7 +546,6 @@ export default function AdminScreen() {
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
           <Text style={styles.loadingText}>Loading admin dashboard...</Text>
-          <Text style={styles.loadingSubtext}>Fetching users and roles...</Text>
         </View>
       </SafeAreaView>
     );
@@ -682,12 +619,6 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
-  },
-  loadingSubtext: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-    marginTop: SPACING.xs,
   },
   tabsContainer: {
     backgroundColor: COLORS.white,
@@ -770,15 +701,6 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[900],
-  },
-  userStatsContainer: {
-    marginBottom: SPACING.md,
-  },
-  userStatsText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[600],
   },
   usersList: {
     paddingBottom: SPACING.lg,
