@@ -34,7 +34,7 @@ interface Post {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_POST_WIDTH = Math.min(540, width - 32); // 32 is for padding
+const MAX_POST_WIDTH = Math.min(600, width - 32); // 32 is for padding
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
