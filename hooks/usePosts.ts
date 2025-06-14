@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { PostsService, Post } from '@/services/posts/PostsService';
 import { useGlobalState } from './useGlobalState';
+import { gun } from '@/services/gun';
 
 export function usePosts() {
   const { currentUser } = useGlobalState();
@@ -9,10 +10,15 @@ export function usePosts() {
   const [likedPostIds, setLikedPostIds] = useState<string[]>([]);
   const [bookmarkedPostIds, setBookmarkedPostIds] = useState<string[]>([]);
   const isMounted = useRef(true);
+  const listenerRef = useRef<any>(null);
 
   useEffect(() => {
     return () => {
       isMounted.current = false;
+      if (listenerRef.current) {
+        listenerRef.current();
+        listenerRef.current = null;
+      }
     };
   }, []);
 
@@ -28,6 +34,7 @@ export function usePosts() {
     
     setLoading(true);
     try {
+      console.log('usePosts: Loading all posts');
       const allPosts = await PostsService.getAllPosts();
       
       // Check which posts are liked by the current user
@@ -41,6 +48,7 @@ export function usePosts() {
       }
       
       if (isMounted.current) {
+        console.log('usePosts: Setting', allPosts.length, 'posts');
         setPosts(allPosts);
         setLikedPostIds(likedIds);
         setLoading(false);
@@ -54,15 +62,27 @@ export function usePosts() {
   };
 
   const setupRealTimeListener = () => {
-    const unsubscribe = PostsService.onPostsUpdate((post) => {
-      if (isMounted.current) {
+    // Clean up previous listener if exists
+    if (listenerRef.current) {
+      listenerRef.current();
+    }
+    
+    console.log('usePosts: Setting up real-time listener');
+    
+    // Direct Gun.js subscription for more reliable updates
+    const postsListener = gun.get('onx_posts').map().on((postData, postId) => {
+      if (postData && postData.content && isMounted.current) {
+        console.log('usePosts: Real-time update for post:', postId);
+        
+        const post = { ...postData, id: postId };
+        
         setPosts(prev => {
           // Check if post already exists
-          const exists = prev.some(p => p.id === post.id);
+          const exists = prev.some(p => p.id === postId);
           
           if (exists) {
             // Update existing post
-            return prev.map(p => p.id === post.id ? post : p)
+            return prev.map(p => p.id === postId ? post : p)
               .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
           } else {
             // Add new post
@@ -73,7 +93,14 @@ export function usePosts() {
       }
     });
     
-    return unsubscribe;
+    listenerRef.current = () => postsListener.off();
+    
+    return () => {
+      if (listenerRef.current) {
+        listenerRef.current();
+        listenerRef.current = null;
+      }
+    };
   };
 
   const createPost = async (content: string, image?: string): Promise<Post | null> => {
@@ -100,6 +127,8 @@ export function usePosts() {
     if (!currentUser) return;
     
     try {
+      console.log('usePosts: Liking post:', postId);
+      
       // Optimistic update
       const isCurrentlyLiked = likedPostIds.includes(postId);
       
@@ -131,6 +160,8 @@ export function usePosts() {
   const bookmarkPost = (postId: string) => {
     if (!currentUser) return;
     
+    console.log('usePosts: Bookmarking post:', postId);
+    
     const isCurrentlyBookmarked = bookmarkedPostIds.includes(postId);
     
     if (isCurrentlyBookmarked) {
@@ -140,6 +171,9 @@ export function usePosts() {
           ? { ...post, isBookmarked: false }
           : post
       ));
+      
+      // Remove from bookmarks in Gun.js
+      gun.get('onx_bookmarks').get(currentUser.username).get(postId).put(null);
     } else {
       setBookmarkedPostIds(prev => [...prev, postId]);
       setPosts(prev => prev.map(post => 
@@ -147,9 +181,13 @@ export function usePosts() {
           ? { ...post, isBookmarked: true }
           : post
       ));
+      
+      // Add to bookmarks in Gun.js
+      gun.get('onx_bookmarks').get(currentUser.username).get(postId).put({
+        postId,
+        timestamp: new Date().toISOString(),
+      });
     }
-    
-    // In a real app, you would save this to Gun.js
   };
 
   return {

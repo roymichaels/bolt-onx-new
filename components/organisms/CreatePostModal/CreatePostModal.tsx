@@ -9,7 +9,8 @@ import {
   ScrollView,
   Platform,
   ActivityIndicator,
-  Modal
+  Modal,
+  Alert
 } from 'react-native';
 import { 
   Image as ImageIcon, 
@@ -68,6 +69,8 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
       const hashtags = Array.from(postText.matchAll(hashtagRegex), m => m[1]);
       const mentions = Array.from(postText.matchAll(mentionRegex), m => m[1]);
       
+      console.log('Creating post with ID:', postId);
+      
       // Create post object
       const post = {
         id: postId,
@@ -88,14 +91,22 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
       };
       
       // Store in Gun.js
-      gun.get('onx_posts').get(postId).put(post);
+      await new Promise<void>((resolve) => {
+        gun.get('onx_posts').get(postId).put(post, (ack) => {
+          console.log('Post saved to Gun.js:', ack);
+          resolve();
+        });
+      });
       
       // Update user's post count
-      gun.get('onx_users').get(currentUser.username).once((userData) => {
-        if (userData) {
-          const currentCount = userData.postsCount || 0;
-          gun.get('onx_users').get(currentUser.username).get('postsCount').put(currentCount + 1);
-        }
+      await new Promise<void>((resolve) => {
+        gun.get('onx_users').get(currentUser.username).once((userData) => {
+          if (userData) {
+            const currentCount = userData.postsCount || 0;
+            gun.get('onx_users').get(currentUser.username).get('postsCount').put(currentCount + 1);
+          }
+          resolve();
+        });
       });
       
       // Process mentions (notify mentioned users)
@@ -135,6 +146,8 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
         });
       }
       
+      console.log('Post created successfully');
+      
       // Clear form
       if (isMounted.current) {
         setPostText('');
@@ -149,6 +162,7 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
       console.error('Error creating post:', error);
       if (isMounted.current) {
         setIsSubmitting(false);
+        Alert.alert('Error', 'Failed to create post. Please try again.');
       }
     }
   };
@@ -183,6 +197,7 @@ export default function CreatePostModal({ visible, onClose, onPostCreated }: Cre
       }
     } catch (error) {
       console.error('Image upload error:', error);
+      Alert.alert('Error', 'Failed to upload image. Please try again.');
     } finally {
       if (isMounted.current) {
         setIsUploading(false);
