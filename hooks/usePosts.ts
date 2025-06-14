@@ -100,6 +100,34 @@ export function usePosts() {
     }
   };
 
+  const updatePost = async (postId: string, updates: {
+    content?: string;
+    images?: string[] | null;
+    tags?: string[] | null;
+    location?: string | null;
+    visibility?: string;
+  }) => {
+    if (!currentUser) return false;
+    
+    setError(null);
+    try {
+      const success = await PostsService.updatePost(postId, updates);
+      
+      if (success && isMounted.current) {
+        // Refresh posts to get the updated data
+        loadPosts();
+      }
+      
+      return success;
+    } catch (err: any) {
+      console.error('Error updating post:', err);
+      if (isMounted.current) {
+        setError(err.message || 'Failed to update post');
+      }
+      return false;
+    }
+  };
+
   const likePost = async (postId: string) => {
     if (!currentUser) return;
     
@@ -193,6 +221,7 @@ export function usePosts() {
     likedPostIds,
     bookmarkedPostIds,
     createPost,
+    updatePost,
     likePost,
     bookmarkPost,
     deletePost,

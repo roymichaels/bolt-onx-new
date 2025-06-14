@@ -338,8 +338,9 @@ export default function HomeScreen() {
   };
 
   const renderPost = ({ item }: { item: Post }) => {
-    const isLiked = likedPostIds && likedPostIds.includes(item.id) || item.isLiked;
-    const isBookmarked = bookmarkedPostIds && bookmarkedPostIds.includes(item.id);
+    // Safely check if arrays exist before using includes
+    const isLiked = (likedPostIds && Array.isArray(likedPostIds) && likedPostIds.includes(item.id)) || item.isLiked;
+    const isBookmarked = bookmarkedPostIds && Array.isArray(bookmarkedPostIds) && bookmarkedPostIds.includes(item.id);
     const isOwnPost = currentUser && item.username === currentUser.username;
     
     // Convert single image to array for carousel
@@ -715,7 +716,7 @@ export default function HomeScreen() {
           onBookmark={handleBookmarkPost}
           onEdit={handleEditPost}
           onDelete={handleDeletePost}
-          isBookmarked={bookmarkedPostIds && bookmarkedPostIds.includes(selectedPost.id)}
+          isBookmarked={bookmarkedPostIds && Array.isArray(bookmarkedPostIds) && bookmarkedPostIds.includes(selectedPost.id)}
         />
       )}
     </SafeAreaView>
