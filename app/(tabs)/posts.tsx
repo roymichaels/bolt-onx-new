@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert, I18nManager } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Plus, Package, ShoppingBag, MapPin, Clock, DollarSign, Star } from 'lucide-react-native';
 import { router } from 'expo-router';
@@ -8,10 +8,8 @@ import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
-import ImageCarousel from '@/components/ui/ImageCarousel';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
-import i18n, { isRTL } from '@/utils/i18n';
 
 interface Post {
   id: string;
@@ -42,11 +40,6 @@ export default function PostsScreen() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'posts' | 'products'>('all');
-
-  // Set RTL layout if needed
-  useEffect(() => {
-    I18nManager.forceRTL(isRTL());
-  }, []);
 
   useEffect(() => {
     checkAuthAndLoadPosts();
@@ -189,15 +182,15 @@ export default function PostsScreen() {
   const renderPost = ({ item }: { item: Post }) => (
     <View style={styles.postCard}>
       {/* Header */}
-      <View style={[styles.postHeader, isRTL() && styles.rtlPostHeader]}>
+      <View style={styles.postHeader}>
         <Avatar
           source={item.userAvatar}
           name={item.userFullName}
           size="md"
         />
         <View style={styles.userInfo}>
-          <Text style={[styles.userName, isRTL() && styles.rtlText]}>{item.userFullName}</Text>
-          <View style={[styles.userMeta, isRTL() && styles.rtlUserMeta]}>
+          <Text style={styles.userName}>{item.userFullName}</Text>
+          <View style={styles.userMeta}>
             {item.userRole !== 'user' && (
               <View style={styles.roleBadge}>
                 <Text style={styles.roleText}>{item.userRole.toUpperCase()}</Text>
@@ -214,47 +207,36 @@ export default function PostsScreen() {
       </View>
 
       {/* Content */}
-      <Text style={[styles.content, isRTL() && styles.rtlText]}>{item.content}</Text>
-
-      {/* Images */}
-      {item.images.length > 0 && (
-        <View style={styles.imagesContainer}>
-          <ImageCarousel
-            images={item.images}
-            showIndicators={true}
-            autoPlay={false}
-          />
-        </View>
-      )}
+      <Text style={styles.content}>{item.content}</Text>
 
       {/* Product Details */}
       {item.type === 'product' && (
         <View style={styles.productDetails}>
-          <View style={[styles.priceContainer, isRTL() && styles.rtlPriceContainer]}>
+          <View style={styles.priceContainer}>
             <DollarSign size={20} color={COLORS.success} />
             <Text style={styles.price}>
               {item.price?.toFixed(2)} {item.currency}
             </Text>
             {item.isAvailable ? (
               <View style={styles.availableBadge}>
-                <Text style={styles.availableText}>{i18n.t('available')}</Text>
+                <Text style={styles.availableText}>Available</Text>
               </View>
             ) : (
               <View style={styles.unavailableBadge}>
-                <Text style={styles.unavailableText}>{i18n.t('soldOut')}</Text>
+                <Text style={styles.unavailableText}>Sold Out</Text>
               </View>
             )}
           </View>
 
           {item.category && (
-            <View style={[styles.categoryContainer, isRTL() && styles.rtlCategoryContainer]}>
-              <Text style={styles.categoryLabel}>{i18n.t('category')}:</Text>
+            <View style={styles.categoryContainer}>
+              <Text style={styles.categoryLabel}>Category:</Text>
               <Text style={styles.categoryValue}>{item.category}</Text>
             </View>
           )}
 
           {item.location && (
-            <View style={[styles.locationContainer, isRTL() && styles.rtlLocationContainer]}>
+            <View style={styles.locationContainer}>
               <MapPin size={16} color={COLORS.neutral[500]} />
               <Text style={styles.locationText}>{item.location}</Text>
             </View>
@@ -262,9 +244,7 @@ export default function PostsScreen() {
 
           {item.deliveryOptions.length > 0 && (
             <View style={styles.deliveryContainer}>
-              <Text style={[styles.deliveryLabel, isRTL() && styles.rtlText]}>
-                {i18n.t('deliveryOptions')}:
-              </Text>
+              <Text style={styles.deliveryLabel}>Delivery:</Text>
               <View style={styles.deliveryOptions}>
                 {item.deliveryOptions.map((option, index) => (
                   <View key={index} style={styles.deliveryOption}>
@@ -277,8 +257,24 @@ export default function PostsScreen() {
         </View>
       )}
 
+      {/* Images */}
+      {item.images.length > 0 && (
+        <View style={styles.imagesContainer}>
+          {item.images.slice(0, 3).map((image, index) => (
+            <View key={index} style={styles.imageWrapper}>
+              <Text style={styles.imagePlaceholder}>📷 Image {index + 1}</Text>
+            </View>
+          ))}
+          {item.images.length > 3 && (
+            <View style={styles.moreImages}>
+              <Text style={styles.moreImagesText}>+{item.images.length - 3}</Text>
+            </View>
+          )}
+        </View>
+      )}
+
       {/* Actions */}
-      <View style={[styles.actions, isRTL() && styles.rtlActions]}>
+      <View style={styles.actions}>
         <TouchableOpacity 
           style={styles.actionButton} 
           onPress={() => handleLike(item.id)}
@@ -295,13 +291,13 @@ export default function PostsScreen() {
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
-          <Text style={styles.actionText}>{formatNumber(item.commentsCount)} {i18n.t('comments')}</Text>
+          <Text style={styles.actionText}>{formatNumber(item.commentsCount)} comments</Text>
         </TouchableOpacity>
 
         <View style={styles.rightActions}>
           {item.type === 'product' && item.userId !== currentUser?.username && item.isAvailable && (
             <Button
-              title={i18n.t('contactSeller')}
+              title="Contact Seller"
               onPress={() => handleContactSeller(item)}
               variant="primary"
               size="sm"
@@ -329,10 +325,10 @@ export default function PostsScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>{i18n.t('posts')} & {i18n.t('product')}</Text>
+          <Text style={styles.headerTitle}>Posts & Products</Text>
         </View>
         <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>{i18n.t('loading')}</Text>
+          <Text style={styles.loadingText}>Loading posts...</Text>
         </View>
       </SafeAreaView>
     );
@@ -340,14 +336,10 @@ export default function PostsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={[styles.header, isRTL() && styles.rtlHeader]}>
+      <View style={styles.header}>
         <View style={styles.headerContent}>
-          <Text style={[styles.headerTitle, isRTL() && styles.rtlText]}>
-            {i18n.t('posts')} & Products
-          </Text>
-          <Text style={[styles.headerSubtitle, isRTL() && styles.rtlText]}>
-            Share content and discover products
-          </Text>
+          <Text style={styles.headerTitle}>Posts & Products</Text>
+          <Text style={styles.headerSubtitle}>Share content and discover products</Text>
         </View>
         <TouchableOpacity 
           style={styles.createButton} 
@@ -375,7 +367,7 @@ export default function PostsScreen() {
           activeOpacity={0.7}
         >
           <Text style={[styles.filterText, filter === 'posts' && styles.activeFilterText]}>
-            {i18n.t('posts')} ({posts.filter(p => p.type === 'post').length})
+            Posts ({posts.filter(p => p.type === 'post').length})
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -398,17 +390,15 @@ export default function PostsScreen() {
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Package size={48} color={COLORS.neutral[400]} />
-            <Text style={[styles.emptyText, isRTL() && styles.rtlText]}>
-              No {filter === 'all' ? 'posts' : filter} found
-            </Text>
-            <Text style={[styles.emptySubtext, isRTL() && styles.rtlText]}>
+            <Text style={styles.emptyText}>No {filter === 'all' ? 'posts' : filter} found</Text>
+            <Text style={styles.emptySubtext}>
               {filter === 'products' && !canCreateProduct()
                 ? 'Only vendor business users can create products'
                 : 'Be the first to share something!'}
             </Text>
             {(filter !== 'products' || canCreateProduct()) && (
               <Button
-                title={`${i18n.t('createPost')} ${filter === 'products' ? i18n.t('product') : i18n.t('post')}`}
+                title={`Create ${filter === 'products' ? 'Product' : 'Post'}`}
                 onPress={handleCreatePost}
                 variant="primary"
                 size="md"
@@ -437,9 +427,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  rtlHeader: {
-    flexDirection: 'row-reverse',
-  },
   headerContent: {
     flex: 1,
   },
@@ -454,9 +441,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
     marginTop: 2,
-  },
-  rtlText: {
-    textAlign: 'right',
   },
   createButton: {
     backgroundColor: COLORS.primary[500],
@@ -520,9 +504,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[100],
   },
-  rtlPostHeader: {
-    flexDirection: 'row-reverse',
-  },
   userInfo: {
     flex: 1,
     marginLeft: SPACING.sm,
@@ -537,9 +518,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 2,
-  },
-  rtlUserMeta: {
-    flexDirection: 'row-reverse',
   },
   roleBadge: {
     backgroundColor: COLORS.primary[500],
@@ -574,10 +552,6 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     padding: SPACING.md,
   },
-  imagesContainer: {
-    paddingHorizontal: SPACING.md,
-    marginBottom: SPACING.sm,
-  },
   productDetails: {
     padding: SPACING.md,
     backgroundColor: COLORS.neutral[50],
@@ -589,9 +563,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: SPACING.sm,
-  },
-  rtlPriceContainer: {
-    flexDirection: 'row-reverse',
   },
   price: {
     fontSize: FONT_SIZES.lg,
@@ -630,9 +601,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: SPACING.xs,
   },
-  rtlCategoryContainer: {
-    flexDirection: 'row-reverse',
-  },
   categoryLabel: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
@@ -649,9 +617,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: SPACING.sm,
-  },
-  rtlLocationContainer: {
-    flexDirection: 'row-reverse',
   },
   locationText: {
     fontSize: FONT_SIZES.sm,
@@ -687,15 +652,43 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: COLORS.primary[600],
   },
+  imagesContainer: {
+    flexDirection: 'row',
+    padding: SPACING.md,
+  },
+  imageWrapper: {
+    width: 80,
+    height: 80,
+    backgroundColor: COLORS.neutral[200],
+    borderRadius: BORDER_RADIUS.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: SPACING.sm,
+  },
+  imagePlaceholder: {
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.neutral[500],
+  },
+  moreImages: {
+    width: 80,
+    height: 80,
+    backgroundColor: COLORS.neutral[300],
+    borderRadius: BORDER_RADIUS.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  moreImagesText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+  },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: SPACING.md,
     borderTopWidth: 1,
     borderTopColor: COLORS.neutral[100],
-  },
-  rtlActions: {
-    flexDirection: 'row-reverse',
   },
   actionButton: {
     flexDirection: 'row',
