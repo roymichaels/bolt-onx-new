@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Modal, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Settings, MapPin, Calendar, LogOut, CreditCard as Edit, Briefcase, BarChart3, Users, TrendingUp } from 'lucide-react-native';
+import { Settings, MapPin, Calendar, LogOut, CreditCard as Edit, Briefcase, ChartBar as BarChart3, Users, TrendingUp } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';

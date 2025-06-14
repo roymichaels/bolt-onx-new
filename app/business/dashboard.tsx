@@ -2,20 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { 
-  ArrowLeft, 
-  BarChart3, 
-  Users, 
-  TrendingUp, 
-  DollarSign, 
-  MessageCircle, 
-  Calendar,
-  Settings,
-  Plus,
-  Eye,
-  Heart,
-  Share
-} from 'lucide-react-native';
+import { ArrowLeft, ChartBar as BarChart3, Users, TrendingUp, DollarSign, MessageCircle, Calendar, Settings, Plus, Eye, Heart, Share } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
