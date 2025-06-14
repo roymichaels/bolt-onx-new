@@ -114,6 +114,7 @@ export default function PostDetail({
                   
                   {showOptions && (
                     <View style={styles.postOptionsMenu}>
+                      <TouchableOpacity 
                         style={styles.postOptionsItem}
                         onPress={() => {
                           setShowOptions(false);
@@ -135,6 +136,7 @@ export default function PostDetail({
                       >
                         <Trash2 size={16} color={COLORS.error} />
                         <Text style={[styles.postOptionsText, { color: COLORS.error }]}>Delete</Text>
+                      </TouchableOpacity>
                     </View>
                   )}
                 </View>
