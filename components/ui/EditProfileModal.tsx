@@ -182,7 +182,7 @@ export default function EditProfileModal({
       <View style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-            <X size={24} color={COLORS.neutral[600]} />
+            <X size={24} color={COLORS.neutral[300]} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Edit Profile</Text>
           <View style={styles.headerSpacer} />
@@ -232,7 +232,7 @@ export default function EditProfileModal({
                 value={formData.fullName}
                 onChangeText={(value) => handleInputChange('fullName', value)}
                 placeholder="Enter your full name"
-                placeholderTextColor={COLORS.neutral[400]}
+                placeholderTextColor={COLORS.neutral[300]}
                 maxLength={50}
               />
             </View>
@@ -244,7 +244,7 @@ export default function EditProfileModal({
                 value={formData.bio}
                 onChangeText={(value) => handleInputChange('bio', value)}
                 placeholder="Tell us about yourself..."
-                placeholderTextColor={COLORS.neutral[400]}
+                placeholderTextColor={COLORS.neutral[300]}
                 multiline
                 numberOfLines={4}
                 textAlignVertical="top"
@@ -262,7 +262,7 @@ export default function EditProfileModal({
                 value={formData.location}
                 onChangeText={(value) => handleInputChange('location', value)}
                 placeholder="Where are you located?"
-                placeholderTextColor={COLORS.neutral[400]}
+                placeholderTextColor={COLORS.neutral[300]}
                 maxLength={100}
               />
             </View>
@@ -274,7 +274,7 @@ export default function EditProfileModal({
                 value={formData.interests}
                 onChangeText={(value) => handleInputChange('interests', value)}
                 placeholder="Technology, Design, Photography (comma separated)"
-                placeholderTextColor={COLORS.neutral[400]}
+                placeholderTextColor={COLORS.neutral[300]}
                 maxLength={200}
               />
               <Text style={styles.helperText}>
@@ -308,7 +308,7 @@ export default function EditProfileModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[50],
   },
   header: {
     flexDirection: 'row',
@@ -318,6 +318,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
+    backgroundColor: COLORS.neutral[50],
   },
   closeButton: {
     padding: SPACING.sm,
@@ -326,7 +327,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
   },
   headerSpacer: {
     width: 40,
@@ -334,12 +335,13 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: SPACING.lg,
+    backgroundColor: COLORS.neutral[50],
   },
   avatarSection: {
     alignItems: 'center',
     paddingVertical: SPACING.xl,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[100],
+    borderBottomColor: COLORS.neutral[200],
     marginBottom: SPACING.lg,
   },
   avatarButton: {
@@ -348,7 +350,7 @@ const styles = StyleSheet.create({
     marginTop: SPACING.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: COLORS.primary[500] + '10',
     borderRadius: BORDER_RADIUS.full,
     minHeight: 40,
   },
@@ -359,7 +361,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.primary[600],
+    color: COLORS.primary[500],
     marginLeft: SPACING.xs,
   },
   formSection: {
@@ -372,18 +374,18 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[700],
+    color: COLORS.neutral[600],
     marginBottom: SPACING.xs,
   },
   input: {
     borderWidth: 1,
-    borderColor: COLORS.neutral[300],
+    borderColor: COLORS.neutral[200],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[900],
+    color: COLORS.neutral[600],
     backgroundColor: COLORS.white,
     minHeight: 44,
   },
@@ -394,13 +396,13 @@ const styles = StyleSheet.create({
   helperText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[300],
     marginTop: SPACING.xs,
   },
   characterCount: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[400],
+    color: COLORS.neutral[300],
     marginTop: SPACING.xs,
     textAlign: 'right',
   },
@@ -411,11 +413,14 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.neutral[200],
     gap: SPACING.sm,
+    backgroundColor: COLORS.neutral[50],
   },
   cancelButton: {
     flex: 1,
+    borderColor: COLORS.neutral[300],
   },
   saveButton: {
     flex: 1,
+    backgroundColor: COLORS.primary[500],
   },
 });

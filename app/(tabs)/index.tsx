@@ -10,6 +10,7 @@ import { useUserBusinesses } from '@/hooks/useBusiness';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
+import CreatePostForm from '@/components/organisms/CreatePostForm/CreatePostForm';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo } from '@/utils/helpers';
 import { Business } from '@/types/business';
@@ -384,6 +385,11 @@ export default function HomeScreen() {
     }
   };
 
+  const handlePostCreated = () => {
+    // Reload posts after a new post is created
+    loadPosts();
+  };
+
   const renderPost = ({ item }: { item: Post }) => {
     const isLiked = likedPosts.includes(item.id) || item.isLiked;
     const isBookmarked = bookmarkedPosts.includes(item.id);
@@ -533,6 +539,9 @@ export default function HomeScreen() {
         ListHeaderComponent={
           !showSearch && !showSettings ? (
             <>
+              {/* Create Post Component */}
+              <CreatePostForm onPostCreated={handlePostCreated} />
+              
               {/* Stories Section */}
               <View style={styles.storiesContainer}>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -821,7 +830,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   postCard: {
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: COLORS.white,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
     paddingHorizontal: SPACING.lg,
