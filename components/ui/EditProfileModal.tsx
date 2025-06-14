@@ -16,11 +16,13 @@ import Avatar from './Avatar';
 import Button from './Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { uploadImageToPinata, validateFileForPinata, compressImage } from '@/services/pinata';
+import { gun } from '@/services/gun';
+import { useGlobalState } from '@/hooks/useGlobalState';
 
 interface EditProfileModalProps {
   visible: boolean;
   onClose: () => void;
-  onSave: (profileData: any) => void;
+  onSave: (profileData: any) => Promise<void>;
   currentData: {
     fullName: string;
     bio: string;
@@ -36,6 +38,7 @@ export default function EditProfileModal({
   onSave, 
   currentData 
 }: EditProfileModalProps) {
+  const { currentUser } = useGlobalState();
   const [formData, setFormData] = useState({
     fullName: currentData.fullName || '',
     bio: currentData.bio || '',
@@ -81,6 +84,12 @@ export default function EditProfileModal({
       
       if (imageUrl) {
         setFormData(prev => ({ ...prev, avatar: imageUrl }));
+        
+        // Update avatar in Gun.js immediately for real-time updates
+        if (currentUser) {
+          gun.get('onx_users').get(currentUser.username).get('avatar').put(imageUrl);
+        }
+        
         Alert.alert('Success', 'Avatar uploaded successfully!');
       } else {
         Alert.alert('Error', 'Failed to upload image. Please try again.');
@@ -118,6 +127,13 @@ export default function EditProfileModal({
       };
 
       await onSave(profileData);
+      
+      // Update global state with new avatar if it changed
+      if (currentUser && formData.avatar !== currentData.avatar) {
+        // This will be handled by the onSave function in the parent component
+        console.log('Avatar updated in EditProfileModal');
+      }
+      
       onClose();
     } catch (error) {
       console.error('Save profile error:', error);
