@@ -331,7 +331,7 @@ export default function AdminScreen() {
         <View style={styles.searchContainer}>
           <View style={styles.searchInputContainer}>
             <Search size={20} color={COLORS.neutral[400]} />
-            <TextInput
+            <Input
               style={styles.searchInput}
               placeholder="Search users..."
               value={searchQuery}
