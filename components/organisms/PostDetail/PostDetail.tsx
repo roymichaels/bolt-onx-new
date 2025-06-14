@@ -142,8 +142,34 @@ export default function PostDetail({
                 </View>
               </View>
               
+              {/* Instagram-style layout: Images first, then content */}
+              {images.length > 0 && (
+                <View style={styles.carouselContainer}>
+                  <PostCarousel images={images} />
+                </View>
+              )}
               
-im t
+              <View style={styles.postContentContainer}>
+                <Text style={styles.postContent}>{post.content}</Text>
+                
+                {post.location && (
+                  <View style={styles.locationContainer}>
+                    <MapPin size={16} color={COLORS.primary[500]} />
+                    <Text style={styles.locationText}>{post.location}</Text>
+                  </View>
+                )}
+                
+                {post.tags && post.tags.length > 0 && (
+                  <View style={styles.tagsContainer}>
+                    {post.tags.map((tag, index) => (
+                      <View key={index} style={styles.tagItem}>
+                        <Text style={styles.tagText}>#{tag}</Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </View>
+              
               <View style={styles.postActions}>
                 <TouchableOpacity 
                   style={styles.postAction}
@@ -237,14 +263,13 @@ const styles = StyleSheet.create({
   },
   postContainer: {
     backgroundColor: COLORS.white,
-    padding: SPACING.lg,
     marginBottom: SPACING.md,
   },
   postHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: SPACING.md,
+    padding: SPACING.md,
   },
   postUser: {
     flexDirection: 'row',
@@ -305,16 +330,18 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[600],
     marginLeft: SPACING.sm,
   },
-  postContent: {
-    fontSize: FONT_SIZES.lg, // Larger text for blog-like format
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    marginBottom: SPACING.md,
-    lineHeight: 28, // Increased line height for readability
-  },
   carouselContainer: {
     width: '100%',
-    marginVertical: SPACING.md,
+  },
+  postContentContainer: {
+    padding: SPACING.md,
+  },
+  postContent: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.sm,
+    lineHeight: 22,
   },
   locationContainer: {
     flexDirection: 'row',
@@ -349,7 +376,8 @@ const styles = StyleSheet.create({
   postActions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingTop: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
     borderTopWidth: 1,
     borderTopColor: COLORS.neutral[200],
   },
