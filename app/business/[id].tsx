@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { 
@@ -101,7 +101,7 @@ export default function BusinessScreen() {
     }
   };
 
-  if (loading) {
+  if (loading || !business) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
@@ -112,33 +112,7 @@ export default function BusinessScreen() {
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary[500]} />
           <Text style={styles.loadingText}>Loading business...</Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  if (!business) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={goBack}>
-            <ArrowLeft size={24} color={COLORS.neutral[600]} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Business</Text>
-          <View style={styles.headerSpacer} />
-        </View>
-        <View style={styles.errorContainer}>
-          <Building size={64} color={COLORS.neutral[400]} />
-          <Text style={styles.errorTitle}>Business Not Found</Text>
-          <Text style={styles.errorMessage}>The business you're looking for doesn't exist or has been removed.</Text>
-          <Button
-            title="Go Back"
-            onPress={goBack}
-            variant="primary"
-            style={styles.errorButton}
-          />
         </View>
       </SafeAreaView>
     );
@@ -595,37 +569,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: SPACING.xl,
   },
   loadingText: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
-    marginTop: SPACING.md,
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: SPACING.xl,
-  },
-  errorTitle: {
-    fontSize: FONT_SIZES.xl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[800],
-    marginTop: SPACING.md,
-    marginBottom: SPACING.xs,
-  },
-  errorMessage: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    textAlign: 'center',
-    marginBottom: SPACING.lg,
-  },
-  errorButton: {
-    minWidth: 150,
   },
   bannerContainer: {
     position: 'relative',

@@ -1,11 +1,12 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
-import { seaService } from '@/services/sea';
 
 export class BusinessService {
   // Business CRUD Operations
   static async createBusiness(businessData: Partial<Business>): Promise<Business> {
+    console.log('BusinessService: Creating business with data:', businessData.name);
+    
     const business: Business = {
       id: generateId(),
       name: businessData.name!,
@@ -49,27 +50,12 @@ export class BusinessService {
       },
     };
 
-    // Store business data with encryption for sensitive info
-    const publicData = { ...business };
-    const sensitiveData = {
-      email: business.email,
-      phone: business.phone,
-      address: business.address,
-    };
-
-    // Encrypt sensitive data
-    const encryptedSensitiveData = await seaService.encryptSensitiveUserData(
-      sensitiveData, 
-      business.ownerId
-    );
-
-    // Store public data
-    gun.get('onx_businesses').get(business.id).put({
-      ...publicData,
-      encryptedData: encryptedSensitiveData,
-    });
+    // Store business data directly in Gun.js
+    console.log('BusinessService: Storing business in Gun.js:', business.id);
+    gun.get('onx_businesses').get(business.id).put(business);
 
     // Add to owner's business list
+    console.log('BusinessService: Adding business to owner list:', business.ownerId);
     gun.get('onx_user_businesses').get(business.ownerId).get(business.id).put({
       businessId: business.id,
       role: 'owner',
@@ -86,57 +72,27 @@ export class BusinessService {
       });
     });
 
-    console.log('BusinessService: Created business:', business.name, 'with ID:', business.id);
+    console.log('BusinessService: Business created successfully:', business.id);
     return business;
   }
 
   static async getBusiness(businessId: string): Promise<Business | null> {
+    console.log('BusinessService: Getting business:', businessId);
+    
     return new Promise((resolve) => {
-      let timeoutId: NodeJS.Timeout;
-      let hasResolved = false;
-      
-      const handleBusinessData = async (businessData: any) => {
-        if (hasResolved) return;
-        clearTimeout(timeoutId);
-        hasResolved = true;
+      gun.get('onx_businesses').get(businessId).once((businessData) => {
+        console.log('BusinessService: Business data received:', businessData ? 'found' : 'not found');
         
         if (!businessData) {
-          console.log('BusinessService: Business not found:', businessId);
           resolve(null);
           return;
         }
 
-        console.log('BusinessService: Found business:', businessData.name);
-        
-        // Decrypt sensitive data if available
-        let decryptedData = {};
-        if (businessData.encryptedData) {
-          decryptedData = await seaService.decryptSensitiveUserData(
-            businessData.encryptedData,
-            businessData.ownerId
-          ) || {};
-        }
-
-        const business = {
+        resolve({
           ...businessData,
-          ...decryptedData,
-          id: businessId,
-        };
-
-        delete business.encryptedData;
-        resolve(business);
-      };
-
-      gun.get('onx_businesses').get(businessId).once(handleBusinessData);
-      
-      // Set timeout to resolve with null if no data is found
-      timeoutId = setTimeout(() => {
-        if (!hasResolved) {
-          console.log('BusinessService: Timeout getting business:', businessId);
-          hasResolved = true;
-          resolve(null);
-        }
-      }, 5000);
+          id: businessId
+        });
+      });
     });
   }
 
@@ -146,100 +102,87 @@ export class BusinessService {
       updatedAt: new Date().toISOString(),
     };
 
-    // Handle sensitive data encryption
-    if (updates.email || updates.phone || updates.address) {
-      const business = await this.getBusiness(businessId);
-      if (business) {
-        const sensitiveData = {
-          email: updates.email || business.email,
-          phone: updates.phone || business.phone,
-          address: updates.address || business.address,
-        };
-
-        const encryptedSensitiveData = await seaService.encryptSensitiveUserData(
-          sensitiveData,
-          business.ownerId
-        );
-
-        updatedData.encryptedData = encryptedSensitiveData;
-        delete updatedData.email;
-        delete updatedData.phone;
-        delete updatedData.address;
-      }
-    }
-
     gun.get('onx_businesses').get(businessId).put(updatedData);
-    console.log('BusinessService: Updated business:', businessId);
   }
 
   static async getAllBusinesses(): Promise<Business[]> {
     return new Promise((resolve) => {
       const businesses: Business[] = [];
       
-      gun.get('onx_businesses').map().once(async (businessData, businessId) => {
+      gun.get('onx_businesses').map().once((businessData, businessId) => {
         if (businessData && businessData.isActive) {
-          // Only include public data for listing
-          const publicBusiness = {
+          businesses.push({
             ...businessData,
             id: businessId,
-          };
-          delete publicBusiness.encryptedData;
-          businesses.push(publicBusiness);
-        }
-      });
-
-      setTimeout(() => {
-        console.log('BusinessService: Found businesses:', businesses.length);
-        resolve(businesses.sort((a, b) => 
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        ));
-      }, 1000);
-    });
-  }
-
-  static async getUserBusinesses(userId: string): Promise<Business[]> {
-    return new Promise((resolve) => {
-      const businesses: Business[] = [];
-      let timeoutId: NodeJS.Timeout;
-      
-      console.log('BusinessService: Getting businesses for user:', userId);
-      
-      gun.get('onx_user_businesses').get(userId).map().once((businessRef, businessId) => {
-        if (businessRef) {
-          console.log('BusinessService: Found business reference:', businessId);
-          
-          gun.get('onx_businesses').get(businessId).once(async (businessData) => {
-            if (businessData) {
-              console.log('BusinessService: Found business data:', businessData.name);
-              
-              // Decrypt sensitive data for owner
-              let decryptedData = {};
-              if (businessData.encryptedData) {
-                decryptedData = await seaService.decryptSensitiveUserData(
-                  businessData.encryptedData,
-                  userId
-                ) || {};
-              }
-
-              const business = {
-                ...businessData,
-                ...decryptedData,
-                id: businessId,
-              };
-              delete business.encryptedData;
-              businesses.push(business);
-            }
           });
         }
       });
 
-      // Set timeout to resolve with current businesses after a delay
-      timeoutId = setTimeout(() => {
-        console.log('BusinessService: Resolving with businesses:', businesses.length);
+      setTimeout(() => {
         resolve(businesses.sort((a, b) => 
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         ));
-      }, 2000);
+      }, 500);
+    });
+  }
+
+  static async getUserBusinesses(userId: string): Promise<Business[]> {
+    console.log('BusinessService: Getting businesses for user:', userId);
+    
+    return new Promise((resolve) => {
+      const businesses: Business[] = [];
+      const businessIds = new Set<string>();
+      
+      // First get all business IDs owned by the user
+      gun.get('onx_user_businesses').get(userId).map().once((businessRef, businessId) => {
+        if (businessRef) {
+          businessIds.add(businessId);
+        }
+      });
+      
+      // Wait a bit for all business IDs to be collected
+      setTimeout(() => {
+        console.log('BusinessService: Found business IDs:', Array.from(businessIds));
+        
+        // If no businesses found, resolve with empty array
+        if (businessIds.size === 0) {
+          resolve([]);
+          return;
+        }
+        
+        // For each business ID, get the business data
+        let loadedCount = 0;
+        businessIds.forEach(businessId => {
+          gun.get('onx_businesses').get(businessId).once((businessData) => {
+            loadedCount++;
+            
+            if (businessData) {
+              businesses.push({
+                ...businessData,
+                id: businessId,
+              });
+            }
+            
+            // When all businesses are loaded, resolve
+            if (loadedCount === businessIds.size) {
+              console.log('BusinessService: Loaded all businesses:', businesses.length);
+              resolve(businesses.sort((a, b) => 
+                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+              ));
+            }
+          });
+        });
+        
+        // Failsafe: if some businesses don't load, resolve after a timeout
+        setTimeout(() => {
+          if (businesses.length < businessIds.size) {
+            console.log('BusinessService: Timeout reached, resolving with partial data:', businesses.length);
+            resolve(businesses.sort((a, b) => 
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            ));
+          }
+        }, 1000);
+      }, 300);
     });
   }
 
@@ -270,7 +213,6 @@ export class BusinessService {
     };
 
     gun.get('onx_business_posts').get(post.businessId).get(post.id).put(post);
-    console.log('BusinessService: Created post for business:', post.businessId);
 
     // Update business post count
     gun.get('onx_businesses').get(post.businessId).get('postsCount').once((count) => {
@@ -291,7 +233,6 @@ export class BusinessService {
       });
 
       setTimeout(() => {
-        console.log('BusinessService: Found posts for business:', businessId, posts.length);
         resolve(posts.sort((a, b) => 
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         ));
@@ -321,7 +262,6 @@ export class BusinessService {
     };
 
     gun.get('onx_business_reviews').get(review.businessId).get(review.id).put(review);
-    console.log('BusinessService: Created review for business:', review.businessId);
 
     // Update business review stats
     this.updateBusinessReviewStats(review.businessId);
@@ -340,7 +280,6 @@ export class BusinessService {
       });
 
       setTimeout(() => {
-        console.log('BusinessService: Found reviews for business:', businessId, reviews.length);
         resolve(reviews.sort((a, b) => 
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         ));
@@ -358,7 +297,6 @@ export class BusinessService {
     };
 
     gun.get('onx_business_followers').get(businessId).get(userId).put(follower);
-    console.log('BusinessService: User followed business:', businessId, userId);
 
     // Update follower count
     gun.get('onx_businesses').get(businessId).get('followersCount').once((count) => {
@@ -368,7 +306,6 @@ export class BusinessService {
 
   static async unfollowBusiness(businessId: string, userId: string): Promise<void> {
     gun.get('onx_business_followers').get(businessId).get(userId).put(null);
-    console.log('BusinessService: User unfollowed business:', businessId, userId);
 
     // Update follower count
     gun.get('onx_businesses').get(businessId).get('followersCount').once((count) => {
@@ -415,9 +352,6 @@ export class BusinessService {
       averageRating: Math.round(averageRating * 10) / 10, // Round to 1 decimal
       updatedAt: new Date().toISOString(),
     });
-    
-    console.log('BusinessService: Updated review stats for business:', businessId, 
-      'reviews:', reviewsCount, 'rating:', Math.round(averageRating * 10) / 10);
   }
 
   // Real-time listeners
