@@ -12,8 +12,7 @@ import {
   Modal,
   Alert,
   FlatList,
-  Dimensions,
-  TouchableWithoutFeedback
+  Dimensions
 } from 'react-native';
 import { 
   Image as ImageIcon, 
@@ -365,247 +364,243 @@ export default function CreatePostModal({
       transparent={true}
       onRequestClose={handleClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.modalOverlay}>
-          <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>{editMode ? 'Edit Post' : 'Create Post'}</Text>
-                <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-                  <X size={24} color={COLORS.neutral[300]} />
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>{editMode ? 'Edit Post' : 'Create Post'}</Text>
+            <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+              <X size={24} color={COLORS.neutral[300]} />
+            </TouchableOpacity>
+          </View>
+          
+          <View style={styles.userInfo}>
+            <Avatar
+              source={currentUser.avatar}
+              name={currentUser.fullName}
+              size="md"
+            />
+            
+            <View style={styles.userDetails}>
+              <Text style={styles.userName}>{currentUser.fullName}</Text>
+              <TouchableOpacity 
+                style={styles.privacySelector} 
+                onPress={togglePrivacy}
+                activeOpacity={0.7}
+              >
+                {getPrivacyIcon()}
+                <Text style={styles.privacyText}>{getPrivacyText()}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          
+          <ScrollView 
+            style={styles.scrollContent}
+            ref={scrollViewRef}
+          >
+            <TextInput
+              ref={textInputRef}
+              style={styles.input}
+              placeholder={`What's on your mind, ${currentUser.fullName.split(' ')[0]}?`}
+              placeholderTextColor={COLORS.neutral[300]}
+              multiline
+              value={postText}
+              onChangeText={setPostText}
+              maxLength={500}
+              autoFocus={!editMode}
+              onSelectionChange={(event) => {
+                setCursorPosition(event.nativeEvent.selection.start);
+              }}
+            />
+            
+            {/* Location display */}
+            {location ? (
+              <View style={styles.locationContainer}>
+                <MapPin size={16} color={COLORS.primary[500]} />
+                <Text style={styles.locationText}>{location}</Text>
+                <TouchableOpacity 
+                  style={styles.removeButton}
+                  onPress={() => setLocation('')}
+                >
+                  <X size={14} color={COLORS.neutral[300]} />
                 </TouchableOpacity>
               </View>
-              
-              <View style={styles.userInfo}>
-                <Avatar
-                  source={currentUser.avatar}
-                  name={currentUser.fullName}
-                  size="md"
-                />
-                
-                <View style={styles.userDetails}>
-                  <Text style={styles.userName}>{currentUser.fullName}</Text>
-                  <TouchableOpacity 
-                    style={styles.privacySelector} 
-                    onPress={togglePrivacy}
-                    activeOpacity={0.7}
-                  >
-                    {getPrivacyIcon()}
-                    <Text style={styles.privacyText}>{getPrivacyText()}</Text>
-                  </TouchableOpacity>
-                </View>
+            ) : null}
+            
+            {/* Tags display */}
+            {tags.length > 0 ? (
+              <View style={styles.tagsContainer}>
+                {tags.map((tag, index) => (
+                  <View key={index} style={styles.tagItem}>
+                    <Text style={styles.tagText}>#{tag}</Text>
+                    <TouchableOpacity 
+                      style={styles.removeTagButton}
+                      onPress={() => setTags(tags.filter((_, i) => i !== index))}
+                    >
+                      <X size={12} color={COLORS.neutral[300]} />
+                    </TouchableOpacity>
+                  </View>
+                ))}
               </View>
-              
-              <ScrollView 
-                style={styles.scrollContent}
-                ref={scrollViewRef}
-              >
-                <TextInput
-                  ref={textInputRef}
-                  style={styles.input}
-                  placeholder={`What's on your mind, ${currentUser.fullName.split(' ')[0]}?`}
-                  placeholderTextColor={COLORS.neutral[300]}
-                  multiline
-                  value={postText}
-                  onChangeText={setPostText}
-                  maxLength={500}
-                  autoFocus={!editMode}
-                  onSelectionChange={(event) => {
-                    setCursorPosition(event.nativeEvent.selection.start);
-                  }}
-                />
-                
-                {/* Location display */}
-                {location ? (
-                  <View style={styles.locationContainer}>
-                    <MapPin size={16} color={COLORS.primary[500]} />
-                    <Text style={styles.locationText}>{location}</Text>
-                    <TouchableOpacity 
-                      style={styles.removeButton}
-                      onPress={() => setLocation('')}
-                    >
-                      <X size={14} color={COLORS.neutral[300]} />
-                    </TouchableOpacity>
-                  </View>
-                ) : null}
-                
-                {/* Tags display */}
-                {tags.length > 0 ? (
-                  <View style={styles.tagsContainer}>
-                    {tags.map((tag, index) => (
-                      <View key={index} style={styles.tagItem}>
-                        <Text style={styles.tagText}>#{tag}</Text>
+            ) : null}
+            
+            {/* Image carousel */}
+            {images.length > 0 && (
+              <View style={styles.imagesContainer}>
+                <View style={styles.imageWrapper}>
+                  <Image 
+                    source={{ uri: images[activeImageIndex] }} 
+                    style={styles.imagePreview} 
+                    resizeMode="cover"
+                  />
+                  <TouchableOpacity 
+                    style={styles.removeImageButton}
+                    onPress={() => removeImage(activeImageIndex)}
+                  >
+                    <X size={16} color={COLORS.white} />
+                  </TouchableOpacity>
+                  
+                  {/* Navigation arrows */}
+                  {images.length > 1 && (
+                    <>
+                      {activeImageIndex > 0 && (
                         <TouchableOpacity 
-                          style={styles.removeTagButton}
-                          onPress={() => setTags(tags.filter((_, i) => i !== index))}
+                          style={[styles.navButton, styles.prevButton]}
+                          onPress={handlePrevImage}
                         >
-                          <X size={12} color={COLORS.neutral[300]} />
+                          <ChevronLeft size={20} color={COLORS.white} />
                         </TouchableOpacity>
-                      </View>
-                    ))}
-                  </View>
-                ) : null}
-                
-                {/* Image carousel */}
-                {images.length > 0 && (
-                  <View style={styles.imagesContainer}>
-                    <View style={styles.imageWrapper}>
-                      <Image 
-                        source={{ uri: images[activeImageIndex] }} 
-                        style={styles.imagePreview} 
-                        resizeMode="cover"
-                      />
-                      <TouchableOpacity 
-                        style={styles.removeImageButton}
-                        onPress={() => removeImage(activeImageIndex)}
-                      >
-                        <X size={16} color={COLORS.white} />
-                      </TouchableOpacity>
+                      )}
                       
-                      {/* Navigation arrows */}
-                      {images.length > 1 && (
-                        <>
-                          {activeImageIndex > 0 && (
-                            <TouchableOpacity 
-                              style={[styles.navButton, styles.prevButton]}
-                              onPress={handlePrevImage}
-                            >
-                              <ChevronLeft size={20} color={COLORS.white} />
-                            </TouchableOpacity>
-                          )}
-                          
-                          {activeImageIndex < images.length - 1 && (
-                            <TouchableOpacity 
-                              style={[styles.navButton, styles.nextButton]}
-                              onPress={handleNextImage}
-                            >
-                              <ChevronRight size={20} color={COLORS.white} />
-                            </TouchableOpacity>
-                          )}
-                        </>
+                      {activeImageIndex < images.length - 1 && (
+                        <TouchableOpacity 
+                          style={[styles.navButton, styles.nextButton]}
+                          onPress={handleNextImage}
+                        >
+                          <ChevronRight size={20} color={COLORS.white} />
+                        </TouchableOpacity>
                       )}
-                    </View>
-                    
-                    {/* Image thumbnails */}
-                    {images.length > 1 && (
-                      <FlatList
-                        data={images}
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        style={styles.thumbnailList}
-                        renderItem={({ item, index }) => (
-                          <TouchableOpacity
-                            style={[
-                              styles.thumbnail,
-                              index === activeImageIndex && styles.activeThumbnail
-                            ]}
-                            onPress={() => setActiveImageIndex(index)}
-                          >
-                            <Image 
-                              source={{ uri: item }} 
-                              style={styles.thumbnailImage} 
-                            />
-                          </TouchableOpacity>
-                        )}
-                        keyExtractor={(_, index) => index.toString()}
-                      />
-                    )}
-                  </View>
-                )}
-                
-                {/* Image upload section */}
-                {images.length === 0 && (
-                  <View style={styles.uploadSection}>
-                    <TouchableOpacity 
-                      style={styles.uploadButton}
-                      onPress={handleImageUpload}
-                      disabled={isUploading}
-                    >
-                      {isUploading ? (
-                        <ActivityIndicator size="small" color={COLORS.white} />
-                      ) : (
-                        <>
-                          <ImageIcon size={24} color={COLORS.white} />
-                          <Text style={styles.uploadButtonText}>
-                            Add Photos/Videos
-                          </Text>
-                        </>
-                      )}
-                    </TouchableOpacity>
-                    <Text style={styles.uploadHint}>
-                      Add up to 10 photos or videos
-                    </Text>
-                  </View>
-                )}
-                
-                {postText.length > 0 && (
-                  <Text style={styles.charCount}>
-                    {postText.length}/500
-                  </Text>
-                )}
-              </ScrollView>
-              
-              <View style={styles.footer}>
-                <View style={styles.actions}>
-                  <TouchableOpacity 
-                    style={styles.actionButton}
-                    onPress={handleImageUpload}
-                    disabled={isUploading || images.length >= 10}
-                  >
-                    <ImageIcon 
-                      size={20} 
-                      color={isUploading || images.length >= 10 ? COLORS.neutral[300] : COLORS.primary[500]} 
-                    />
-                  </TouchableOpacity>
-                  
-                  <TouchableOpacity 
-                    style={styles.actionButton}
-                    onPress={() => setShowEmojiPicker(true)}
-                  >
-                    <Smile size={20} color={COLORS.primary[500]} />
-                  </TouchableOpacity>
-                  
-                  <TouchableOpacity 
-                    style={styles.actionButton}
-                    onPress={() => setShowLocationPicker(true)}
-                  >
-                    <MapPin size={20} color={location ? COLORS.primary[600] : COLORS.primary[500]} />
-                  </TouchableOpacity>
-                  
-                  <TouchableOpacity 
-                    style={styles.actionButton}
-                    onPress={() => setShowTagPicker(true)}
-                  >
-                    <Hash size={20} color={tags.length > 0 ? COLORS.primary[600] : COLORS.primary[500]} />
-                  </TouchableOpacity>
-                  
-                  <TouchableOpacity style={styles.actionButton}>
-                    <AtSign size={20} color={COLORS.primary[500]} />
-                  </TouchableOpacity>
+                    </>
+                  )}
                 </View>
                 
+                {/* Image thumbnails */}
+                {images.length > 1 && (
+                  <FlatList
+                    data={images}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={styles.thumbnailList}
+                    renderItem={({ item, index }) => (
+                      <TouchableOpacity
+                        style={[
+                          styles.thumbnail,
+                          index === activeImageIndex && styles.activeThumbnail
+                        ]}
+                        onPress={() => setActiveImageIndex(index)}
+                      >
+                        <Image 
+                          source={{ uri: item }} 
+                          style={styles.thumbnailImage} 
+                        />
+                      </TouchableOpacity>
+                    )}
+                    keyExtractor={(_, index) => index.toString()}
+                  />
+                )}
+              </View>
+            )}
+            
+            {/* Image upload section */}
+            {images.length === 0 && (
+              <View style={styles.uploadSection}>
                 <TouchableOpacity 
-                  style={[
-                    styles.postButton, 
-                    (!postText.trim() || isSubmitting) && styles.postButtonDisabled
-                  ]}
-                  onPress={handleSubmit}
-                  disabled={!postText.trim() || isSubmitting}
+                  style={styles.uploadButton}
+                  onPress={handleImageUpload}
+                  disabled={isUploading}
                 >
-                  {isSubmitting ? (
+                  {isUploading ? (
                     <ActivityIndicator size="small" color={COLORS.white} />
                   ) : (
                     <>
-                      <Send size={16} color={COLORS.white} />
-                      <Text style={styles.postButtonText}>{editMode ? 'Update' : 'Post'}</Text>
+                      <ImageIcon size={24} color={COLORS.white} />
+                      <Text style={styles.uploadButtonText}>
+                        Add Photos/Videos
+                      </Text>
                     </>
                   )}
                 </TouchableOpacity>
+                <Text style={styles.uploadHint}>
+                  Add up to 10 photos or videos
+                </Text>
               </View>
+            )}
+            
+            {postText.length > 0 && (
+              <Text style={styles.charCount}>
+                {postText.length}/500
+              </Text>
+            )}
+          </ScrollView>
+          
+          <View style={styles.footer}>
+            <View style={styles.actions}>
+              <TouchableOpacity 
+                style={styles.actionButton}
+                onPress={handleImageUpload}
+                disabled={isUploading || images.length >= 10}
+              >
+                <ImageIcon 
+                  size={20} 
+                  color={isUploading || images.length >= 10 ? COLORS.neutral[300] : COLORS.primary[500]} 
+                />
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={styles.actionButton}
+                onPress={() => setShowEmojiPicker(true)}
+              >
+                <Smile size={20} color={COLORS.primary[500]} />
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={styles.actionButton}
+                onPress={() => setShowLocationPicker(true)}
+              >
+                <MapPin size={20} color={location ? COLORS.primary[600] : COLORS.primary[500]} />
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={styles.actionButton}
+                onPress={() => setShowTagPicker(true)}
+              >
+                <Hash size={20} color={tags.length > 0 ? COLORS.primary[600] : COLORS.primary[500]} />
+              </TouchableOpacity>
+              
+              <TouchableOpacity style={styles.actionButton}>
+                <AtSign size={20} color={COLORS.primary[500]} />
+              </TouchableOpacity>
             </View>
-          </TouchableWithoutFeedback>
+            
+            <TouchableOpacity 
+              style={[
+                styles.postButton, 
+                (!postText.trim() || isSubmitting) && styles.postButtonDisabled
+              ]}
+              onPress={handleSubmit}
+              disabled={!postText.trim() || isSubmitting}
+            >
+              {isSubmitting ? (
+                <ActivityIndicator size="small" color={COLORS.white} />
+              ) : (
+                <>
+                  <Send size={16} color={COLORS.white} />
+                  <Text style={styles.postButtonText}>{editMode ? 'Update' : 'Post'}</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
-      </TouchableWithoutFeedback>
+      </View>
       
       {/* Hidden file input for web */}
       {Platform.OS === 'web' && (
@@ -792,7 +787,6 @@ const styles = StyleSheet.create({
     height: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 10,
   },
   navButton: {
     position: 'absolute',
@@ -804,7 +798,6 @@ const styles = StyleSheet.create({
     height: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 10,
   },
   prevButton: {
     left: 10,

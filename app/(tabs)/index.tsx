@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView, FlatList } from 'react-native';
+import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, Trash2, MoveVertical as MoreVertical } from 'lucide-react-native';
 import { router } from 'expo-router';
+import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -34,8 +34,7 @@ interface Post {
 }
 
 const { width } = Dimensions.get('window');
-// Increase post width by 3 times, but cap at screen width for mobile
-const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(1200, width * 0.9) : width; 
+const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width; // Full width on mobile, 90% on web up to 600px
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
@@ -397,6 +396,16 @@ export default function HomeScreen() {
             </View>
           </View>
           
+          {/* Images first, like Instagram */}
+          {images.length > 0 && (
+            <View style={styles.imageContainer}>
+              <PostCarousel 
+                images={images} 
+                onImagePress={() => handlePostPress(item)}
+              />
+            </View>
+          )}
+          
           {/* Post Content */}
           <TouchableOpacity onPress={() => handlePostPress(item)}>
             <Text style={styles.postContent}>{item.content}</Text>
@@ -417,16 +426,6 @@ export default function HomeScreen() {
                     <Text style={styles.tagText}>#{tag}</Text>
                   </View>
                 ))}
-              </View>
-            )}
-            
-            {/* Image carousel */}
-            {images.length > 0 && (
-              <View style={styles.imageContainer}>
-                <PostCarousel 
-                  images={images} 
-                  onImagePress={() => handlePostPress(item)}
-                />
               </View>
             )}
           </TouchableOpacity>
@@ -920,7 +919,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
     width: Platform.OS === 'web' ? '90%' : '92%',
-    maxWidth: MAX_POST_WIDTH,
+    maxWidth: 600,
     alignSelf: 'center',
   },
   createPostButtonContent: {
@@ -992,6 +991,7 @@ const styles = StyleSheet.create({
   },
   postOptionsButton: {
     padding: SPACING.xs,
+    zIndex: 1,
   },
   postOptionsMenu: {
     position: 'absolute',
@@ -1001,9 +1001,10 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
     width: 120,
-    zIndex: 100000, // Higher z-index to appear above other elements
+    zIndex: 10,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
+    ...SHADOWS.md,
   },
   postOptionsItem: {
     flexDirection: 'row',

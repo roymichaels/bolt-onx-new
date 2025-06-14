@@ -6,8 +6,7 @@ import {
   TouchableOpacity, 
   Modal,
   ScrollView,
-  Dimensions,
-  TouchableWithoutFeedback
+  Dimensions
 } from 'react-native';
 import { Heart, MessageSquare, Repeat2, Bookmark, X, MapPin, MoveVertical as MoreVertical, CreditCard as Edit2, Trash2 } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
@@ -76,152 +75,147 @@ export default function PostDetail({
       transparent={true}
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.modalOverlay}>
-          <TouchableWithoutFeedback onPress={e => e.stopPropagation()}>
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-                  <X size={24} color={COLORS.neutral[300]} />
-                </TouchableOpacity>
-                <Text style={styles.modalTitle}>Post</Text>
-                <View style={styles.headerSpacer} />
-              </View>
-              
-              <ScrollView style={styles.scrollContent}>
-                <View style={styles.postContainer}>
-                  <View style={styles.postHeader}>
-                    <TouchableOpacity style={styles.postUser}>
-                      <Avatar 
-                        source={post.avatar} 
-                        name={post.fullName} 
-                        size="md" 
-                      />
-                      <View style={styles.postUserInfo}>
-                        <Text style={styles.postUserName}>{post.fullName}</Text>
-                        <Text style={styles.postUserHandle}>@{post.username}</Text>
-                      </View>
-                    </TouchableOpacity>
-                    
-                    <View style={styles.postHeaderRight}>
-                      <Text style={styles.postTime}>{formatTimeAgo(post.timestamp)}</Text>
-                      
-                      {isOwnPost && (
-                        <TouchableOpacity 
-                          style={styles.postOptionsButton}
-                          onPress={() => setShowOptions(!showOptions)}
-                        >
-                          <MoreVertical size={16} color={COLORS.neutral[300]} />
-                        </TouchableOpacity>
-                      )}
-                      
-                      {showOptions && (
-                        <View style={styles.postOptionsMenu}>
-                          <TouchableOpacity 
-                            style={styles.postOptionsItem}
-                            onPress={() => {
-                              setShowOptions(false);
-                              onEdit?.(post);
-                              onClose();
-                            }}
-                          >
-                            <Edit2 size={16} color={COLORS.primary[500]} />
-                            <Text style={styles.postOptionsText}>Edit</Text>
-                          </TouchableOpacity>
-                          
-                          <TouchableOpacity 
-                            style={styles.postOptionsItem}
-                            onPress={() => {
-                              setShowOptions(false);
-                              onDelete?.(post.id);
-                              onClose();
-                            }}
-                          >
-                            <Trash2 size={16} color={COLORS.error} />
-                            <Text style={[styles.postOptionsText, { color: COLORS.error }]}>Delete</Text>
-                          </TouchableOpacity>
-                        </View>
-                      )}
-                    </View>
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+          <View style={styles.modalHeader}>
+            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+              <X size={24} color={COLORS.neutral[300]} />
+            </TouchableOpacity>
+            <Text style={styles.modalTitle}>Post</Text>
+            <View style={styles.headerSpacer} />
+          </View>
+          
+          <ScrollView style={styles.scrollContent}>
+            <View style={styles.postContainer}>
+              <View style={styles.postHeader}>
+                <TouchableOpacity style={styles.postUser}>
+                  <Avatar 
+                    source={post.avatar} 
+                    name={post.fullName} 
+                    size="md" 
+                  />
+                  <View style={styles.postUserInfo}>
+                    <Text style={styles.postUserName}>{post.fullName}</Text>
+                    <Text style={styles.postUserHandle}>@{post.username}</Text>
                   </View>
+                </TouchableOpacity>
+                
+                <View style={styles.postHeaderRight}>
+                  <Text style={styles.postTime}>{formatTimeAgo(post.timestamp)}</Text>
                   
-                  {/* Instagram-style layout: Images first, then content */}
-                  {images.length > 0 && (
-                    <View style={styles.carouselContainer}>
-                      <PostCarousel images={images} />
-                    </View>
+                  {isOwnPost && (
+                    <TouchableOpacity 
+                      style={styles.postOptionsButton}
+                      onPress={() => setShowOptions(!showOptions)}
+                    >
+                      <MoreVertical size={16} color={COLORS.neutral[300]} />
+                    </TouchableOpacity>
                   )}
                   
-                  <View style={styles.postContentContainer}>
-                    <Text style={styles.postContent}>{post.content}</Text>
-                    
-                    {post.location && (
-                      <View style={styles.locationContainer}>
-                        <MapPin size={16} color={COLORS.primary[500]} />
-                        <Text style={styles.locationText}>{post.location}</Text>
-                      </View>
-                    )}
-                    
-                    {post.tags && post.tags.length > 0 && (
-                      <View style={styles.tagsContainer}>
-                        {post.tags.map((tag, index) => (
-                          <View key={index} style={styles.tagItem}>
-                            <Text style={styles.tagText}>#{tag}</Text>
-                          </View>
-                        ))}
-                      </View>
-                    )}
-                  </View>
-                  
-                  <View style={styles.postActions}>
-                    <TouchableOpacity 
-                      style={styles.postAction}
-                      onPress={() => onLike(post.id)}
-                    >
-                      <Heart 
-                        size={20} 
-                        color={post.isLiked ? COLORS.error : COLORS.neutral[300]} 
-                        fill={post.isLiked ? COLORS.error : 'transparent'}
-                      />
-                      <Text style={[
-                        styles.postActionText,
-                        post.isLiked && styles.likedText
-                      ]}>
-                        {post.likes}
-                      </Text>
-                    </TouchableOpacity>
-                    
-                    <TouchableOpacity style={styles.postAction}>
-                      <MessageSquare size={20} color={COLORS.neutral[300]} />
-                      <Text style={styles.postActionText}>{commentCount}</Text>
-                    </TouchableOpacity>
-                    
-                    <TouchableOpacity style={styles.postAction}>
-                      <Repeat2 size={20} color={COLORS.neutral[300]} />
-                    </TouchableOpacity>
-                    
-                    <TouchableOpacity 
-                      style={styles.postAction}
-                      onPress={() => onBookmark(post.id)}
-                    >
-                      <Bookmark 
-                        size={20} 
-                        color={isBookmarked ? COLORS.primary[500] : COLORS.neutral[300]} 
-                        fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
-                      />
-                    </TouchableOpacity>
-                  </View>
+                  {showOptions && (
+                    <View style={styles.postOptionsMenu}>
+                      <TouchableOpacity 
+                        style={styles.postOptionsItem}
+                        onPress={() => {
+                          setShowOptions(false);
+                          onEdit?.(post);
+                          onClose();
+                        }}
+                      >
+                        <Edit2 size={16} color={COLORS.primary[500]} />
+                        <Text style={styles.postOptionsText}>Edit</Text>
+                      </TouchableOpacity>
+                      
+                      <TouchableOpacity 
+                        style={styles.postOptionsItem}
+                        onPress={() => {
+                          setShowOptions(false);
+                          onDelete?.(post.id);
+                          onClose();
+                        }}
+                      >
+                        <Trash2 size={16} color={COLORS.error} />
+                        <Text style={[styles.postOptionsText, { color: COLORS.error }]}>Delete</Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
                 </View>
+              </View>
+              
+              {/* Images first, like Instagram */}
+              {images.length > 0 && (
+                <View style={styles.carouselContainer}>
+                  <PostCarousel images={images} />
+                </View>
+              )}
+              
+              {/* Content below images */}
+              <Text style={styles.postContent}>{post.content}</Text>
+              
+              {post.location && (
+                <View style={styles.locationContainer}>
+                  <MapPin size={16} color={COLORS.primary[500]} />
+                  <Text style={styles.locationText}>{post.location}</Text>
+                </View>
+              )}
+              
+              {post.tags && post.tags.length > 0 && (
+                <View style={styles.tagsContainer}>
+                  {post.tags.map((tag, index) => (
+                    <View key={index} style={styles.tagItem}>
+                      <Text style={styles.tagText}>#{tag}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+              
+              <View style={styles.postActions}>
+                <TouchableOpacity 
+                  style={styles.postAction}
+                  onPress={() => onLike(post.id)}
+                >
+                  <Heart 
+                    size={20} 
+                    color={post.isLiked ? COLORS.error : COLORS.neutral[300]} 
+                    fill={post.isLiked ? COLORS.error : 'transparent'}
+                  />
+                  <Text style={[
+                    styles.postActionText,
+                    post.isLiked && styles.likedText
+                  ]}>
+                    {post.likes}
+                  </Text>
+                </TouchableOpacity>
                 
-                <CommentSection 
-                  postId={post.id} 
-                  onCommentCountChange={handleCommentCountChange}
-                />
-              </ScrollView>
+                <TouchableOpacity style={styles.postAction}>
+                  <MessageSquare size={20} color={COLORS.neutral[300]} />
+                  <Text style={styles.postActionText}>{commentCount}</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity style={styles.postAction}>
+                  <Repeat2 size={20} color={COLORS.neutral[300]} />
+                </TouchableOpacity>
+                
+                <TouchableOpacity 
+                  style={styles.postAction}
+                  onPress={() => onBookmark(post.id)}
+                >
+                  <Bookmark 
+                    size={20} 
+                    color={isBookmarked ? COLORS.primary[500] : COLORS.neutral[300]} 
+                    fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
+                  />
+                </TouchableOpacity>
+              </View>
             </View>
-          </TouchableWithoutFeedback>
+            
+            <CommentSection 
+              postId={post.id} 
+              onCommentCountChange={handleCommentCountChange}
+            />
+          </ScrollView>
         </View>
-      </TouchableWithoutFeedback>
+      </View>
     </Modal>
   );
 }
@@ -268,13 +262,14 @@ const styles = StyleSheet.create({
   },
   postContainer: {
     backgroundColor: COLORS.white,
+    padding: SPACING.lg,
     marginBottom: SPACING.md,
   },
   postHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: SPACING.md,
+    marginBottom: SPACING.md,
   },
   postUser: {
     flexDirection: 'row',
@@ -307,7 +302,7 @@ const styles = StyleSheet.create({
   },
   postOptionsButton: {
     padding: SPACING.xs,
-    zIndex: 1000,
+    zIndex: 1,
   },
   postOptionsMenu: {
     position: 'absolute',
@@ -317,7 +312,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
     width: 120,
-    zIndex: 20000, // Higher z-index to appear above other elements
+    zIndex: 10,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
   },
@@ -326,7 +321,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.sm,
-    zIndex: 1000,
   },
   postOptionsText: {
     fontSize: FONT_SIZES.sm,
@@ -337,16 +331,14 @@ const styles = StyleSheet.create({
   },
   carouselContainer: {
     width: '100%',
-  },
-  postContentContainer: {
-    padding: SPACING.md,
+    marginBottom: SPACING.md,
   },
   postContent: {
-    fontSize: FONT_SIZES.md,
+    fontSize: FONT_SIZES.lg, // Larger text for blog-like format
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
-    marginBottom: SPACING.sm,
-    lineHeight: 22,
+    marginBottom: SPACING.md,
+    lineHeight: 28, // Increased line height for readability
   },
   locationContainer: {
     flexDirection: 'row',
@@ -381,8 +373,7 @@ const styles = StyleSheet.create({
   postActions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
+    paddingTop: SPACING.sm,
     borderTopWidth: 1,
     borderTopColor: COLORS.neutral[200],
   },
