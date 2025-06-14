@@ -27,8 +27,8 @@ interface ChatInfo {
 }
 
 export function useGlobalState() {
-  const isMountedRef = useRef(false);
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(globalState.getCurrentUser());
+  const isMountedRef = useRef(true);
+  const [currentUser, setCurrentUserState] = useState<AuthUser | null>(globalState.getCurrentUser());
   const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>(globalState.getOnlineUsers());
   const [allUsers, setAllUsers] = useState<OnlineUser[]>(globalState.getAllUsers());
   const [totalUnreadCount, setTotalUnreadCount] = useState<number>(globalState.getTotalUnreadCount());
@@ -39,7 +39,7 @@ export function useGlobalState() {
     
     const unsubscribe = globalState.subscribe(() => {
       if (isMountedRef.current) {
-        setCurrentUser(globalState.getCurrentUser());
+        setCurrentUserState(globalState.getCurrentUser());
         setOnlineUsers(globalState.getOnlineUsers());
         setAllUsers(globalState.getAllUsers());
         setTotalUnreadCount(globalState.getTotalUnreadCount());
@@ -53,6 +53,13 @@ export function useGlobalState() {
     };
   }, []);
 
+  // Wrap the setCurrentUser function to avoid state updates on unmounted components
+  const setCurrentUser = (user: AuthUser | null) => {
+    if (isMountedRef.current) {
+      globalState.setCurrentUser(user);
+    }
+  };
+
   return {
     currentUser,
     onlineUsers,
@@ -60,7 +67,7 @@ export function useGlobalState() {
     totalUnreadCount,
     chats,
     searchUsers: (query: string) => globalState.searchUsers(query),
-    setCurrentUser: (user: AuthUser | null) => globalState.setCurrentUser(user),
+    setCurrentUser,
     addUser: (user: OnlineUser) => globalState.addUser(user),
     updateChat: (chatId: string, chatInfo: Partial<ChatInfo>) => globalState.updateChat(chatId, chatInfo),
     getChat: (chatId: string) => globalState.getChat(chatId),

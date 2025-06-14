@@ -67,7 +67,7 @@ export default function HomeScreen() {
   const [showRoleAccessModal, setShowRoleAccessModal] = useState(false);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [canCreateBusiness, setCanCreateBusiness] = useState(false);
-  const [posts, setPosts] = useState(MOCK_POSTS);
+  const [posts, setPosts] = useState<typeof MOCK_POSTS>([]);
   const [likedPosts, setLikedPosts] = useState<string[]>([]);
   const [bookmarkedPosts, setBookmarkedPosts] = useState<string[]>([]);
   
@@ -92,6 +92,7 @@ export default function HomeScreen() {
     if (currentUser && authChecked && isMounted.current) {
       loadUsers();
       loadUserRole();
+      loadPosts();
     }
   }, [currentUser, authChecked]);
 
@@ -235,6 +236,14 @@ export default function HomeScreen() {
         addUser(userInfo);
       }
     });
+  };
+
+  const loadPosts = () => {
+    // In a real app, this would fetch posts from the database
+    // For now, we'll use the mock data
+    if (isMounted.current) {
+      setPosts(MOCK_POSTS);
+    }
   };
 
   const handleLogout = async () => {

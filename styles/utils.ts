@@ -1,7 +1,7 @@
 // Style Utilities - Helper functions for dynamic styling
 
 import { Platform, Dimensions } from 'react-native';
-import { BREAKPOINTS, COLORS, SPACING } from './tokens';
+import { COLORS, SPACING, BORDER_RADIUS, BREAKPOINTS } from '@/utils/constants';
 
 // Platform utilities
 export const isWeb = Platform.OS === 'web';
@@ -85,14 +85,26 @@ export const createFlexLayout = (
 
 // Typography utilities
 export const createTypography = (
-  size: keyof typeof import('./tokens').FONT_SIZES,
+  size: keyof typeof FONT_SIZES,
   weight: 'regular' | 'medium' | 'semibold' | 'bold' = 'regular',
   color: string = COLORS.neutral[900]
-) => ({
-  fontSize: import('./tokens').FONT_SIZES[size],
-  fontWeight: weight === 'regular' ? '400' : weight === 'medium' ? '500' : weight === 'semibold' ? '600' : '700',
-  color,
-});
+) => {
+  const FONT_SIZES = {
+    xs: 12,
+    sm: 14,
+    md: 16,
+    lg: 18,
+    xl: 20,
+    xxl: 24,
+    xxxl: 32,
+  };
+  
+  return {
+    fontSize: FONT_SIZES[size],
+    fontWeight: weight === 'regular' ? '400' : weight === 'medium' ? '500' : weight === 'semibold' ? '600' : '700',
+    color,
+  };
+};
 
 // Shadow utilities
 export const createShadow = (

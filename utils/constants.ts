@@ -2,41 +2,41 @@ export const COLORS = {
   primary: {
     50: '#1a1a1a',
     100: '#262626',
-    500: '#8e44ad', // Purple as primary color
-    600: '#7d3c98',
-    700: '#6c3483',
-    900: '#4a235a',
+    500: '#1DA1F2', // Twitter blue as primary color
+    600: '#1A91DA',
+    700: '#1681C2',
+    900: '#0D4D73',
   },
   secondary: {
     50: '#1a1a1a',
     100: '#262626',
-    500: '#27ae60', // Green as secondary color
-    600: '#229954',
-    700: '#1e8449',
+    500: '#657786', // Twitter secondary color
+    600: '#5B6B78',
+    700: '#505F6A',
   },
   accent: {
     50: '#1a1a1a',
     100: '#262626',
-    500: '#e67e22', // Orange as accent color
-    600: '#d35400',
-    700: '#a04000',
+    500: '#E1E8ED', // Twitter accent color
+    600: '#AAB8C2',
+    700: '#657786',
   },
   neutral: {
-    50: '#121212', // Darkest background
-    100: '#1a1a1a', // Card background
-    200: '#262626', // Borders
-    300: '#404040', // Disabled elements
-    400: '#6b7280', // Placeholder text
-    500: '#9ca3af', // Secondary text
-    600: '#d1d5db', // Primary text
-    700: '#e5e7eb', // Highlighted text
-    800: '#f3f4f6', // Bright text
-    900: '#ffffff', // White text
+    50: '#F5F8FA', // Lightest background
+    100: '#E1E8ED', // Card background
+    200: '#AAB8C2', // Borders
+    300: '#657786', // Disabled elements
+    400: '#657786', // Placeholder text
+    500: '#657786', // Secondary text
+    600: '#14171A', // Primary text
+    700: '#14171A', // Highlighted text
+    800: '#14171A', // Bright text
+    900: '#14171A', // Dark text
   },
-  success: '#27ae60',
-  warning: '#f39c12',
-  error: '#e74c3c',
-  white: '#ffffff',
+  success: '#17BF63', // Twitter green
+  warning: '#FFAD1F', // Twitter yellow
+  error: '#E0245E', // Twitter red
+  white: '#FFFFFF',
   black: '#000000',
 };
 
@@ -67,6 +67,13 @@ export const BORDER_RADIUS = {
   full: 9999,
 };
 
+export const BREAKPOINTS = {
+  sm: 640,
+  md: 768,
+  lg: 1024,
+  xl: 1280,
+};
+
 export const SHADOWS = {
   sm: {
     shadowColor: COLORS.black,
@@ -88,6 +95,13 @@ export const SHADOWS = {
     shadowOpacity: 0.4,
     shadowRadius: 15,
     elevation: 6,
+  },
+  xl: {
+    shadowColor: COLORS.black,
+    shadowOffset: { width: 0, height: 20 },
+    shadowOpacity: 0.5,
+    shadowRadius: 30,
+    elevation: 8,
   },
 };
 
