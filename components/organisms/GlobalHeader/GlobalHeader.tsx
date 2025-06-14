@@ -126,9 +126,6 @@ export function GlobalHeader({
           
           <View style={styles.headerMiddle}>
             <Text style={styles.headerTitle}>{title}</Text>
-            {subtitle && (
-              <Text style={styles.headerSubtitle}>{subtitle}</Text>
-            )}
           </View>
           
           <View style={styles.headerActions}>
