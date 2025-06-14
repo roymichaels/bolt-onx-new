@@ -86,7 +86,7 @@ export class BusinessService {
       });
     });
 
-    console.log('BusinessService: Created business:', business.name);
+    console.log('BusinessService: Created business:', business.name, 'with ID:', business.id);
     return business;
   }
 
@@ -169,6 +169,7 @@ export class BusinessService {
     }
 
     gun.get('onx_businesses').get(businessId).put(updatedData);
+    console.log('BusinessService: Updated business:', businessId);
   }
 
   static async getAllBusinesses(): Promise<Business[]> {
@@ -269,6 +270,7 @@ export class BusinessService {
     };
 
     gun.get('onx_business_posts').get(post.businessId).get(post.id).put(post);
+    console.log('BusinessService: Created post for business:', post.businessId);
 
     // Update business post count
     gun.get('onx_businesses').get(post.businessId).get('postsCount').once((count) => {
@@ -289,6 +291,7 @@ export class BusinessService {
       });
 
       setTimeout(() => {
+        console.log('BusinessService: Found posts for business:', businessId, posts.length);
         resolve(posts.sort((a, b) => 
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         ));
@@ -318,6 +321,7 @@ export class BusinessService {
     };
 
     gun.get('onx_business_reviews').get(review.businessId).get(review.id).put(review);
+    console.log('BusinessService: Created review for business:', review.businessId);
 
     // Update business review stats
     this.updateBusinessReviewStats(review.businessId);
@@ -336,6 +340,7 @@ export class BusinessService {
       });
 
       setTimeout(() => {
+        console.log('BusinessService: Found reviews for business:', businessId, reviews.length);
         resolve(reviews.sort((a, b) => 
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         ));
@@ -353,6 +358,7 @@ export class BusinessService {
     };
 
     gun.get('onx_business_followers').get(businessId).get(userId).put(follower);
+    console.log('BusinessService: User followed business:', businessId, userId);
 
     // Update follower count
     gun.get('onx_businesses').get(businessId).get('followersCount').once((count) => {
@@ -362,6 +368,7 @@ export class BusinessService {
 
   static async unfollowBusiness(businessId: string, userId: string): Promise<void> {
     gun.get('onx_business_followers').get(businessId).get(userId).put(null);
+    console.log('BusinessService: User unfollowed business:', businessId, userId);
 
     // Update follower count
     gun.get('onx_businesses').get(businessId).get('followersCount').once((count) => {
@@ -408,6 +415,9 @@ export class BusinessService {
       averageRating: Math.round(averageRating * 10) / 10, // Round to 1 decimal
       updatedAt: new Date().toISOString(),
     });
+    
+    console.log('BusinessService: Updated review stats for business:', businessId, 
+      'reviews:', reviewsCount, 'rating:', Math.round(averageRating * 10) / 10);
   }
 
   // Real-time listeners
