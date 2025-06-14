@@ -214,16 +214,14 @@ export default function MessagesScreen() {
       if (groupData && groupData.members && groupData.members.includes(currentUser.username) && isMounted.current) {
         console.log('Found group chat:', groupData.name);
         
-        setGroupChats(prev => {
-          // Check if group already exists
-          const exists = prev.some(g => g.id === groupId);
-          
-          if (exists) {
-            return prev.map(g => g.id === groupId ? { ...groupData, id: groupId } : g);
-          } else {
-            return [...prev, { ...groupData, id: groupId }];
-          }
-        });
+        // Check if group already exists
+        const exists = groupChats.some(g => g.id === groupId);
+        
+        if (exists) {
+          setGroupChats(prev => prev.map(g => g.id === groupId ? { ...groupData, id: groupId } : g));
+        } else {
+          setGroupChats(prev => [...prev, { ...groupData, id: groupId }]);
+        }
       }
     });
   };
@@ -523,36 +521,6 @@ export default function MessagesScreen() {
       return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
     }
   };
-
-  const combinedChatList = [
-    ...chats.map(chat => {
-      const otherUsername = chat.chatId.split('_').find(u => u !== currentUser?.username);
-      const user = allUsers.find(u => u.username === otherUsername);
-      
-      if (!otherUsername || !user) return null;
-      
-      return {
-        id: chat.chatId,
-        type: 'direct' as const,
-        name: user.fullName,
-        avatar: user.avatar,
-        isOnline: user.isOnline,
-        lastMessage: chat.lastMessage,
-        unreadCount: chat.unreadCount,
-        updatedAt: chat.updatedAt,
-      };
-    }).filter((chat): chat is ChatListItem => chat !== null),
-    ...groupChats.map(group => ({
-      id: group.id,
-      type: 'group' as const,
-      name: group.name,
-      avatar: group.avatar,
-      members: group.members,
-      lastMessage: group.lastMessage,
-      unreadCount: group.unreadCount || 0,
-      updatedAt: group.createdAt,
-    }))
-  ].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
 
   const renderUserItem = ({ item }: { item: any }) => (
     <TouchableOpacity
@@ -1234,6 +1202,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary[500],
     justifyContent: 'center',
     alignItems: 'center',
-    ...SHADOWS.md,
+    shadowColor: COLORS.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 5,
   },
 });
