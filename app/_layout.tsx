@@ -1,7 +1,7 @@
 import React from 'react';
 import 'gun/sea';
 import { useEffect, useRef, useState } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import {
@@ -14,9 +14,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
 import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/OfflineIndicator';
-import { View } from 'react-native';
+import { View, Platform } from 'react-native';
 import { COLORS } from '@/utils/constants';
-import UserProfileModal from '@/components/ui/UserProfileModal';
 import { useGlobalState } from '@/hooks/useGlobalState';
 
 // Import debug tools in development
@@ -29,8 +28,6 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
-  const [showProfileModal, setShowProfileModal] = useState(false);
-  const [profileUser, setProfileUser] = useState(null);
   useFrameworkReady();
 
   const [fontsLoaded, fontError] = useFonts({
@@ -54,26 +51,33 @@ export default function RootLayout() {
     
     initializeAuth();
 
-    // Set up global event listener for profile modal - only in browser environment
-    const handleOpenProfileModal = (event: any) => {
-      const userData = event.detail;
-      if (userData && isMounted.current) {
-        setProfileUser(userData);
-        setShowProfileModal(true);
-      }
-    };
-
-    if (typeof window !== 'undefined') {
+    // Set up global event listener for profile modal - only on web platform
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
       window.addEventListener('openProfileModal', handleOpenProfileModal);
     }
 
     return () => {
       isMounted.current = false;
-      if (typeof window !== 'undefined') {
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
         window.removeEventListener('openProfileModal', handleOpenProfileModal);
       }
     };
   }, []);
+
+  const handleOpenProfileModal = (event: any) => {
+    // This function is only used on web platform
+    // For mobile, we'll navigate to the profile page instead
+    if (Platform.OS === 'web') {
+      const userData = event.detail;
+      if (userData && isMounted.current) {
+        // Navigate to profile page with user data
+        router.push({
+          pathname: '/profile/[username]',
+          params: { username: userData.username }
+        });
+      }
+    }
+  };
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
@@ -98,13 +102,6 @@ export default function RootLayout() {
         <Stack.Screen name="+not-found" />
       </Stack>
       <StatusBar style="light" />
-
-      {/* Global Profile Modal */}
-      <UserProfileModal
-        visible={showProfileModal}
-        onClose={() => setShowProfileModal(false)}
-        user={profileUser}
-      />
     </View>
   );
 }
