@@ -161,9 +161,7 @@ export class PostsService {
             images: [],
             tags: [],
             isLiked: false,
-            isBookmarked: false,
-            // Ensure timestamp is valid
-            timestamp: postData.createdAt || new Date().toISOString()
+            isBookmarked: false
           };
           
           posts.push(post);

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2, MoveHorizontal as MoreHorizontal } from 'lucide-react-native';
+import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2 } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
@@ -34,13 +34,13 @@ interface Post {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(width * 0.6, 720) : width; // 60% of screen width on web up to 720px, full width on mobile
+const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width; // Full width on mobile, 90% on web up to 600px
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
   const { currentUser, setCurrentUser, allUsers, searchUsers, addUser } = useGlobalState();
   const { userBusinesses, createBusiness } = useUserBusinesses();
-  const { posts, loading: postsLoading, likedPostIds, bookmarkedPostIds, createPost, updatePost, likePost, bookmarkPost, deletePost, refresh: refreshPosts } = usePosts();
+  const { posts, loading: postsLoading, likedPostIds, bookmarkedPostIds, createPost, likePost, bookmarkPost, deletePost, refresh: refreshPosts } = usePosts();
   
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
@@ -371,7 +371,7 @@ export default function HomeScreen() {
                   style={styles.postOptionsButton}
                   onPress={() => setShowPostOptions(showPostOptions === item.id ? null : item.id)}
                 >
-                  <MoreHorizontal size={16} color={COLORS.neutral[300]} />
+                  <MoreVertical size={16} color={COLORS.neutral[300]} />
                 </TouchableOpacity>
               )}
               
@@ -1001,7 +1001,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
     width: 120,
-    zIndex: 100,
+    zIndex: 10,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
     ...SHADOWS.md,

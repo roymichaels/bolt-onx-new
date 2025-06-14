@@ -18,13 +18,13 @@ interface PostCarouselProps {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_WIDTH = Platform.OS === 'web' ? Math.min(width * 0.6, 720) : width; // 60% of screen width on web up to 720px, full width on mobile
+const MAX_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width;
 
 export default function PostCarousel({ images, onImagePress }: PostCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
 
-  if (!images || !Array.isArray(images) || images.length === 0) {
+  if (!images || images.length === 0) {
     return null;
   }
 
@@ -177,7 +177,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 5,
   },
   paginationDot: {
     width: 8,
@@ -200,7 +199,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: BORDER_RADIUS.full,
-    zIndex: 5,
   },
   counterText: {
     color: COLORS.white,
