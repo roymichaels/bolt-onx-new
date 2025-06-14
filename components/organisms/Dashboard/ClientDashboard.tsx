@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions } from 'react-native';
 import { ShoppingBag, MessageCircle, Heart, Bookmark, Clock, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { formatTimeAgo } from '@/utils/helpers';
 import Avatar from '@/components/ui/Avatar';
+
+const { width } = Dimensions.get('window');
+const isSmallScreen = width < 768;
 
 const ClientDashboard = () => {
   const { currentUser } = useGlobalState();
@@ -213,7 +216,9 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginRight: SPACING.md,
     marginBottom: SPACING.md,
-    width: Platform.OS === 'web' ? 'calc(25% - 16px)' : 'calc(50% - 8px)',
+    width: Platform.OS === 'web' ? 
+      (isSmallScreen ? 'calc(50% - 8px)' : 'calc(25% - 12px)') : 
+      'calc(50% - 8px)',
     ...SHADOWS.sm,
     position: 'relative',
   },

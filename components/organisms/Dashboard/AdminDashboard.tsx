@@ -1,9 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions } from 'react-native';
 import { ChartBar as BarChart3, Users, MessageCircle, Building, Flag, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 import { formatTimeAgo } from '@/utils/helpers';
+
+const { width } = Dimensions.get('window');
+const isSmallScreen = width < 768;
 
 interface AdminDashboardProps {
   stats: {
@@ -153,7 +156,7 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
           )}
         </View>
 
-        <View style={styles.section}>
+        <View style={[styles.section, isSmallScreen && { marginLeft: 0 }]}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent Users</Text>
             <TouchableOpacity>
@@ -209,7 +212,9 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginRight: SPACING.md,
     marginBottom: SPACING.md,
-    width: Platform.OS === 'web' ? 'calc(33.33% - 16px)' : '100%',
+    width: Platform.OS === 'web' ? 
+      (width < 768 ? '100%' : width < 1024 ? 'calc(50% - 16px)' : 'calc(33.33% - 16px)') : 
+      '100%',
     ...SHADOWS.sm,
     position: 'relative',
   },
@@ -233,7 +238,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   contentContainer: {
-    flexDirection: Platform.OS === 'web' ? 'row' : 'column',
+    flexDirection: width < 768 ? 'column' : 'row',
     flexWrap: 'wrap',
   },
   section: {
@@ -242,8 +247,8 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginBottom: SPACING.lg,
     ...SHADOWS.sm,
-    width: Platform.OS === 'web' ? 'calc(50% - 12px)' : '100%',
-    marginRight: Platform.OS === 'web' ? SPACING.md : 0,
+    width: width < 768 ? '100%' : 'calc(50% - 8px)',
+    marginRight: width < 768 ? 0 : SPACING.md,
   },
   sectionHeader: {
     flexDirection: 'row',

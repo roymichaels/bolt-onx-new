@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Users, MessageCircle, Building, Shield, Flag, User as UserIcon, Settings, ChevronRight, ChartBar as BarChart3, Layers, Megaphone, Briefcase, UserCog, ShieldCheck, TriangleAlert as AlertTriangle, Ban } from 'lucide-react-native';
@@ -20,6 +20,9 @@ import UserManagement from '@/components/organisms/Dashboard/UserManagement';
 import ContentModeration from '@/components/organisms/Dashboard/ContentModeration';
 import SystemSettings from '@/components/organisms/Dashboard/SystemSettings';
 import AnalyticsPanel from '@/components/organisms/Dashboard/AnalyticsPanel';
+
+const { width } = Dimensions.get('window');
+const isSmallScreen = width < 768;
 
 export default function DashboardScreen() {
   const isMounted = useRef(true);
@@ -291,69 +294,6 @@ export default function DashboardScreen() {
     );
   };
 
-  const renderFlaggedItem = ({ item }: { item: any }) => (
-    <View style={styles.flaggedItem}>
-      <View style={styles.flaggedHeader}>
-        <View style={styles.flaggedType}>
-          {item.type === 'post' && <MessageCircle size={16} color={COLORS.error} />}
-          {item.type === 'comment' && <MessageCircle size={16} color={COLORS.error} />}
-          {item.type === 'user' && <UserIcon size={16} color={COLORS.error} />}
-        </View>
-        <View style={styles.flaggedContent}>
-          <Text style={styles.flaggedText}>
-            {item.type === 'user' 
-              ? `User @${item.contentId} was reported`
-              : item.type === 'post'
-                ? 'Post was reported'
-                : 'Comment was reported'
-            }
-          </Text>
-          <Text style={styles.flaggedReason}>{item.reason}</Text>
-          <Text style={styles.flaggedTime}>{formatTimeAgo(item.timestamp)}</Text>
-        </View>
-      </View>
-      <View style={styles.flaggedActions}>
-        <TouchableOpacity 
-          style={styles.flaggedAction}
-          onPress={() => {
-            if (item.type === 'post') {
-              handleDeletePost(item.contentId);
-            } else if (item.type === 'user') {
-              handleBanUser(item.contentId);
-            }
-          }}
-        >
-          <Text style={styles.flaggedActionText}>
-            {item.type === 'user' ? 'Ban User' : 'Delete'}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.flaggedAction}>
-          <Text style={styles.flaggedActionText}>Ignore</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-
-  const renderRecentUser = ({ item }: { item: any }) => (
-    <View style={styles.recentUser}>
-      <Avatar
-        source={item.avatar}
-        name={item.fullName}
-        size="sm"
-        showOnlineStatus
-        isOnline={item.isOnline}
-      />
-      <View style={styles.recentUserInfo}>
-        <Text style={styles.recentUserName}>{item.fullName}</Text>
-        <Text style={styles.recentUserUsername}>@{item.username}</Text>
-        <Text style={styles.recentUserTime}>Joined {formatTimeAgo(item.createdAt)}</Text>
-      </View>
-      <TouchableOpacity style={styles.recentUserAction}>
-        <ChevronRight size={16} color={COLORS.neutral[300]} />
-      </TouchableOpacity>
-    </View>
-  );
-
   // Determine which dashboard view to show based on user role
   const renderDashboardContent = () => {
     if (activeView === 'users') {
@@ -412,6 +352,69 @@ export default function DashboardScreen() {
     ];
   };
 
+  // Render sidebar for larger screens
+  const renderSidebar = () => (
+    <View style={styles.sidebar}>
+      {getMenuItems().map((item) => (
+        <TouchableOpacity
+          key={item.id}
+          style={[
+            styles.menuItem,
+            activeView === item.id && styles.activeMenuItem
+          ]}
+          onPress={() => setActiveView(item.id)}
+        >
+          <item.icon
+            size={20}
+            color={activeView === item.id ? COLORS.primary[500] : COLORS.neutral[300]}
+          />
+          <Text
+            style={[
+              styles.menuItemText,
+              activeView === item.id && styles.activeMenuItemText
+            ]}
+          >
+            {item.label}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+  );
+
+  // Render top tabs for mobile screens
+  const renderTopTabs = () => (
+    <ScrollView 
+      horizontal 
+      showsHorizontalScrollIndicator={false}
+      style={styles.topTabs}
+      contentContainerStyle={styles.topTabsContent}
+    >
+      {getMenuItems().map((item) => (
+        <TouchableOpacity
+          key={item.id}
+          style={[
+            styles.topTabItem,
+            activeView === item.id && styles.activeTopTabItem
+          ]}
+          onPress={() => setActiveView(item.id)}
+        >
+          <item.icon
+            size={18}
+            color={activeView === item.id ? COLORS.primary[500] : COLORS.neutral[300]}
+          />
+          <Text
+            style={[
+              styles.topTabText,
+              activeView === item.id && styles.activeTopTabText
+            ]}
+          >
+            {item.label}
+          </Text>
+        </TouchableOpacity>
+      ))}
+    </ScrollView>
+  );
+
   if (!currentUser) {
     return null;
   }
@@ -424,33 +427,12 @@ export default function DashboardScreen() {
         showSearch={false}
       />
 
+      {/* Mobile Top Tabs */}
+      {isSmallScreen && renderTopTabs()}
+
       <View style={styles.content}>
-        {/* Sidebar Menu */}
-        <View style={styles.sidebar}>
-          {getMenuItems().map((item) => (
-            <TouchableOpacity
-              key={item.id}
-              style={[
-                styles.menuItem,
-                activeView === item.id && styles.activeMenuItem
-              ]}
-              onPress={() => setActiveView(item.id)}
-            >
-              <item.icon
-                size={20}
-                color={activeView === item.id ? COLORS.primary[500] : COLORS.neutral[300]}
-              />
-              <Text
-                style={[
-                  styles.menuItemText,
-                  activeView === item.id && styles.activeMenuItemText
-                ]}
-              >
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        {/* Sidebar for larger screens */}
+        {!isSmallScreen && renderSidebar()}
 
         {/* Main Content */}
         <View style={styles.mainContent}>
@@ -468,32 +450,19 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    flexDirection: Platform.OS === 'web' ? 'row' : 'column',
+    flexDirection: 'row',
   },
   sidebar: {
-    width: Platform.OS === 'web' ? 250 : '100%',
+    width: 250,
     backgroundColor: COLORS.neutral[100],
     padding: SPACING.md,
-    ...(Platform.OS !== 'web' && {
-      maxHeight: 60,
-      flexDirection: 'row',
-      justifyContent: 'space-around',
-      alignItems: 'center',
-      paddingHorizontal: SPACING.sm,
-      paddingVertical: SPACING.xs,
-    }),
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: SPACING.sm,
     borderRadius: BORDER_RADIUS.md,
-    marginBottom: Platform.OS === 'web' ? SPACING.sm : 0,
-    ...(Platform.OS !== 'web' && {
-      marginBottom: 0,
-      paddingVertical: SPACING.xs,
-      paddingHorizontal: SPACING.sm,
-    }),
+    marginBottom: SPACING.sm,
   },
   activeMenuItem: {
     backgroundColor: COLORS.primary[50],
@@ -504,10 +473,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: COLORS.neutral[300],
     marginLeft: SPACING.sm,
-    ...(Platform.OS !== 'web' && {
-      fontSize: FONT_SIZES.xs,
-      marginLeft: SPACING.xs,
-    }),
   },
   activeMenuItemText: {
     color: COLORS.primary[500],
@@ -516,157 +481,34 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: SPACING.md,
   },
-  header: {
-    marginBottom: SPACING.lg,
+  // Mobile top tabs styles
+  topTabs: {
+    backgroundColor: COLORS.neutral[100],
+    maxHeight: 60,
   },
-  title: {
-    fontSize: FONT_SIZES.xl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
-    marginBottom: SPACING.xs,
-  },
-  subtitle: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: SPACING.lg,
-  },
-  statCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: BORDER_RADIUS.lg,
-    padding: SPACING.md,
-    marginRight: SPACING.md,
-    marginBottom: SPACING.md,
-    width: Platform.OS === 'web' ? 'calc(33.33% - 16px)' : '100%',
-    ...SHADOWS.sm,
-  },
-  statTitle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[300],
-    marginBottom: SPACING.xs,
-  },
-  statValue: {
-    fontSize: FONT_SIZES.xxl,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
-  },
-  section: {
-    backgroundColor: COLORS.white,
-    borderRadius: BORDER_RADIUS.lg,
-    padding: SPACING.md,
-    marginBottom: SPACING.lg,
-    ...SHADOWS.sm,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  sectionTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
-  },
-  sectionAction: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.primary[500],
-  },
-  flaggedItem: {
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[100],
-    paddingVertical: SPACING.sm,
-  },
-  flaggedHeader: {
-    flexDirection: 'row',
-    marginBottom: SPACING.xs,
-  },
-  flaggedType: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: COLORS.error + '20',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: SPACING.sm,
-  },
-  flaggedContent: {
-    flex: 1,
-  },
-  flaggedText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[600],
-  },
-  flaggedReason: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-  },
-  flaggedTime: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-    marginTop: SPACING.xs,
-  },
-  flaggedActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginTop: SPACING.xs,
-  },
-  flaggedAction: {
+  topTabsContent: {
     paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    borderRadius: BORDER_RADIUS.sm,
-    marginLeft: SPACING.sm,
   },
-  flaggedActionText: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.primary[500],
-  },
-  recentUser: {
-    flexDirection: 'row',
+  topTabItem: {
+    flexDirection: 'column',
     alignItems: 'center',
+    justifyContent: 'center',
     paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[100],
+    paddingHorizontal: SPACING.md,
+    marginHorizontal: SPACING.xs,
+    borderRadius: BORDER_RADIUS.md,
   },
-  recentUserInfo: {
-    flex: 1,
-    marginLeft: SPACING.sm,
+  activeTopTabItem: {
+    backgroundColor: COLORS.primary[50],
   },
-  recentUserName: {
-    fontSize: FONT_SIZES.sm,
+  topTabText: {
+    fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[600],
-  },
-  recentUserUsername: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-  },
-  recentUserTime: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
     color: COLORS.neutral[300],
     marginTop: SPACING.xs,
   },
-  recentUserAction: {
-    padding: SPACING.xs,
+  activeTopTabText: {
+    color: COLORS.primary[500],
   },
 });

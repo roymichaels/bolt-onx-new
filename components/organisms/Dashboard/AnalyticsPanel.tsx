@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform } from 'react-native';
-import { ChartBar as BarChart3, TrendingUp, Users, MessageCircle, Calendar, ChevronDown } from 'lucide-react-native';
+import { ChartBar as BarChart3, TrendingUp, Users, MessageCircle, Calendar, ChevronDown, Building } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 
 interface AnalyticsPanelProps {
