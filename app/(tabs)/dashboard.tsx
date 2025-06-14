@@ -2,24 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { 
-  Users, 
-  MessageCircle, 
-  Building, 
-  Shield, 
-  Flag, 
-  User as UserIcon, 
-  Settings, 
-  ChevronRight, 
-  BarChart3, 
-  Layers, 
-  Megaphone,
-  Briefcase,
-  UserCog,
-  ShieldCheck,
-  AlertTriangle,
-  Ban
-} from 'lucide-react-native';
+import { Users, MessageCircle, Building, Shield, Flag, User as UserIcon, Settings, ChevronRight, ChartBar as BarChart3, Layers, Megaphone, Briefcase, UserCog, ShieldCheck, TriangleAlert as AlertTriangle, Ban } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
