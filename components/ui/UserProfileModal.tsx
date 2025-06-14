@@ -23,6 +23,7 @@ import {
   Eye,
   EyeOff
 } from 'lucide-react-native';
+import { router } from 'expo-router';
 import Avatar from './Avatar';
 import Button from './Button';
 import { gun } from '@/services/gun';
