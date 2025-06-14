@@ -15,9 +15,19 @@ const gun = Gun({
   peers,
 });
 
-// Attach gun to window for testing purposes in development
-if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
-  (window as any).gun = gun;
+// Initialize SEA properly
+if (typeof window !== 'undefined') {
+  // Ensure SEA is available
+  if (!gun.SEA) {
+    console.error('Gun SEA not loaded properly');
+  } else {
+    console.log('Gun SEA initialized successfully');
+  }
+  
+  // Attach gun to window for testing purposes in development
+  if (process.env.NODE_ENV === 'development') {
+    (window as any).gun = gun;
+  }
 }
 
 export { gun };
