@@ -1,0 +1,246 @@
+import { useState, useEffect, useCallback } from 'react';
+import { BusinessService } from '@/services/business/BusinessService';
+import { Business, BusinessPost, BusinessReview } from '@/types/business';
+import { useGlobalState } from './useGlobalState';
+
+export function useBusiness(businessId?: string) {
+  const { currentUser } = useGlobalState();
+  const [business, setBusiness] = useState<Business | null>(null);
+  const [posts, setPosts] = useState<BusinessPost[]>([]);
+  const [reviews, setReviews] = useState<BusinessReview[]>([]);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (businessId) {
+      loadBusiness();
+      loadBusinessPosts();
+      loadBusinessReviews();
+      checkFollowStatus();
+    }
+  }, [businessId]);
+
+  const loadBusiness = async () => {
+    if (!businessId) return;
+    
+    setLoading(true);
+    try {
+      const businessData = await BusinessService.getBusiness(businessId);
+      setBusiness(businessData);
+    } catch (error) {
+      console.error('Error loading business:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadBusinessPosts = async () => {
+    if (!businessId) return;
+    
+    try {
+      const businessPosts = await BusinessService.getBusinessPosts(businessId);
+      setPosts(businessPosts);
+    } catch (error) {
+      console.error('Error loading business posts:', error);
+    }
+  };
+
+  const loadBusinessReviews = async () => {
+    if (!businessId) return;
+    
+    try {
+      const businessReviews = await BusinessService.getBusinessReviews(businessId);
+      setReviews(businessReviews);
+    } catch (error) {
+      console.error('Error loading business reviews:', error);
+    }
+  };
+
+  const checkFollowStatus = async () => {
+    if (!businessId || !currentUser) return;
+    
+    try {
+      const following = await BusinessService.isFollowingBusiness(businessId, currentUser.username);
+      setIsFollowing(following);
+    } catch (error) {
+      console.error('Error checking follow status:', error);
+    }
+  };
+
+  const followBusiness = async () => {
+    if (!businessId || !currentUser) return;
+    
+    try {
+      if (isFollowing) {
+        await BusinessService.unfollowBusiness(businessId, currentUser.username);
+        setIsFollowing(false);
+        if (business) {
+          setBusiness({
+            ...business,
+            followersCount: Math.max(0, business.followersCount - 1),
+          });
+        }
+      } else {
+        await BusinessService.followBusiness(businessId, currentUser.username);
+        setIsFollowing(true);
+        if (business) {
+          setBusiness({
+            ...business,
+            followersCount: business.followersCount + 1,
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error toggling follow status:', error);
+    }
+  };
+
+  const createPost = async (postData: Partial<BusinessPost>) => {
+    if (!businessId) return;
+    
+    try {
+      const newPost = await BusinessService.createBusinessPost({
+        ...postData,
+        businessId,
+      });
+      setPosts(prev => [newPost, ...prev]);
+      
+      if (business) {
+        setBusiness({
+          ...business,
+          postsCount: business.postsCount + 1,
+        });
+      }
+      
+      return newPost;
+    } catch (error) {
+      console.error('Error creating post:', error);
+      throw error;
+    }
+  };
+
+  const createReview = async (reviewData: Partial<BusinessReview>) => {
+    if (!businessId || !currentUser) return;
+    
+    try {
+      const newReview = await BusinessService.createBusinessReview({
+        ...reviewData,
+        businessId,
+        userId: currentUser.username,
+        userName: currentUser.fullName,
+        userAvatar: currentUser.avatar,
+      });
+      setReviews(prev => [newReview, ...prev]);
+      
+      // Reload business to get updated review stats
+      await loadBusiness();
+      
+      return newReview;
+    } catch (error) {
+      console.error('Error creating review:', error);
+      throw error;
+    }
+  };
+
+  return {
+    business,
+    posts,
+    reviews,
+    isFollowing,
+    loading,
+    followBusiness,
+    createPost,
+    createReview,
+    refresh: loadBusiness,
+  };
+}
+
+export function useBusinesses() {
+  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    loadBusinesses();
+  }, []);
+
+  const loadBusinesses = async () => {
+    setLoading(true);
+    try {
+      const allBusinesses = await BusinessService.getAllBusinesses();
+      setBusinesses(allBusinesses);
+    } catch (error) {
+      console.error('Error loading businesses:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const searchBusinesses = (query: string): Business[] => {
+    if (!query.trim()) return businesses;
+
+    const lowercaseQuery = query.toLowerCase();
+    return businesses.filter(business =>
+      business.name.toLowerCase().includes(lowercaseQuery) ||
+      business.description.toLowerCase().includes(lowercaseQuery) ||
+      business.category.toLowerCase().includes(lowercaseQuery) ||
+      business.tags.some(tag => tag.toLowerCase().includes(lowercaseQuery))
+    );
+  };
+
+  return {
+    businesses,
+    loading,
+    searchBusinesses,
+    refresh: loadBusinesses,
+  };
+}
+
+export function useUserBusinesses() {
+  const { currentUser } = useGlobalState();
+  const [userBusinesses, setUserBusinesses] = useState<Business[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (currentUser) {
+      loadUserBusinesses();
+    }
+  }, [currentUser]);
+
+  const loadUserBusinesses = async () => {
+    if (!currentUser) return;
+    
+    setLoading(true);
+    try {
+      const businesses = await BusinessService.getUserBusinesses(currentUser.username);
+      setUserBusinesses(businesses);
+    } catch (error) {
+      console.error('Error loading user businesses:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const createBusiness = async (businessData: Partial<Business>) => {
+    if (!currentUser) return;
+    
+    try {
+      const newBusiness = await BusinessService.createBusiness({
+        ...businessData,
+        ownerId: currentUser.username,
+        ownerName: currentUser.fullName,
+      });
+      setUserBusinesses(prev => [newBusiness, ...prev]);
+      return newBusiness;
+    } catch (error) {
+      console.error('Error creating business:', error);
+      throw error;
+    }
+  };
+
+  return {
+    userBusinesses,
+    loading,
+    createBusiness,
+    refresh: loadUserBusinesses,
+  };
+}

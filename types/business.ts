@@ -1,0 +1,133 @@
+export interface Business {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  logo?: string;
+  banner?: string;
+  website?: string;
+  email?: string;
+  phone?: string;
+  address?: {
+    street: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+  };
+  socialMedia?: {
+    facebook?: string;
+    instagram?: string;
+    twitter?: string;
+    linkedin?: string;
+  };
+  
+  // Business Details
+  ownerId: string;
+  ownerName: string;
+  businessType: 'retail' | 'service' | 'restaurant' | 'technology' | 'healthcare' | 'other';
+  tags: string[];
+  
+  // Store Features
+  isOnline: boolean;
+  acceptsOrders: boolean;
+  hasDelivery: boolean;
+  operatingHours: {
+    [key: string]: {
+      open: string;
+      close: string;
+      isOpen: boolean;
+    };
+  };
+  
+  // Statistics
+  followersCount: number;
+  postsCount: number;
+  productsCount: number;
+  reviewsCount: number;
+  averageRating: number;
+  
+  // Metadata
+  createdAt: string;
+  updatedAt: string;
+  isVerified: boolean;
+  isActive: boolean;
+  
+  // Store Settings
+  settings: {
+    allowReviews: boolean;
+    allowMessages: boolean;
+    showContactInfo: boolean;
+    requireApprovalForPosts: boolean;
+  };
+}
+
+export interface BusinessPost {
+  id: string;
+  businessId: string;
+  type: 'announcement' | 'product' | 'service' | 'event' | 'promotion';
+  title: string;
+  content: string;
+  images?: string[];
+  price?: number;
+  currency?: string;
+  
+  // Product/Service specific
+  productDetails?: {
+    sku?: string;
+    category: string;
+    inStock: boolean;
+    quantity?: number;
+    specifications?: { [key: string]: string };
+  };
+  
+  // Event specific
+  eventDetails?: {
+    startDate: string;
+    endDate: string;
+    location: string;
+    ticketPrice?: number;
+    maxAttendees?: number;
+  };
+  
+  // Engagement
+  likesCount: number;
+  commentsCount: number;
+  sharesCount: number;
+  viewsCount: number;
+  
+  // Metadata
+  createdAt: string;
+  updatedAt: string;
+  isPromoted: boolean;
+  isFeatured: boolean;
+  tags: string[];
+}
+
+export interface BusinessReview {
+  id: string;
+  businessId: string;
+  userId: string;
+  userName: string;
+  userAvatar?: string;
+  rating: number; // 1-5 stars
+  title: string;
+  content: string;
+  images?: string[];
+  
+  // Metadata
+  createdAt: string;
+  updatedAt: string;
+  isVerified: boolean;
+  
+  // Interaction
+  helpfulCount: number;
+  isHelpful: boolean; // for current user
+}
+
+export interface BusinessFollower {
+  businessId: string;
+  userId: string;
+  followedAt: string;
+  isNotificationsEnabled: boolean;
+}

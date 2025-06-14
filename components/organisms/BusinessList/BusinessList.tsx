@@ -1,0 +1,80 @@
+import React from 'react';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
+import { Building } from 'lucide-react-native';
+import BusinessCard from '@/components/organisms/BusinessCard/BusinessCard';
+import { Business } from '@/types/business';
+import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
+
+interface BusinessListProps {
+  businesses: Business[];
+  loading: boolean;
+  onBusinessPress: (business: Business) => void;
+  onFollowPress: (business: Business) => void;
+  followingBusinessIds?: string[];
+  emptyTitle?: string;
+  emptyDescription?: string;
+}
+
+export default function BusinessList({
+  businesses,
+  loading,
+  onBusinessPress,
+  onFollowPress,
+  followingBusinessIds = [],
+  emptyTitle = 'No businesses found',
+  emptyDescription = 'There are no businesses to display at this time.',
+}: BusinessListProps) {
+  const renderBusinessItem = ({ item }: { item: Business }) => (
+    <BusinessCard
+      business={item}
+      onPress={() => onBusinessPress(item)}
+      onFollow={() => onFollowPress(item)}
+      isFollowing={followingBusinessIds.includes(item.id)}
+    />
+  );
+
+  return (
+    <FlatList
+      data={businesses}
+      renderItem={renderBusinessItem}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={styles.listContainer}
+      showsVerticalScrollIndicator={false}
+      refreshing={loading}
+      onRefresh={() => {}}
+      ListEmptyComponent={
+        <View style={styles.emptyContainer}>
+          <Building size={48} color={COLORS.neutral[400]} />
+          <Text style={styles.emptyTitle}>{emptyTitle}</Text>
+          <Text style={styles.emptyDescription}>{emptyDescription}</Text>
+        </View>
+      }
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  listContainer: {
+    padding: SPACING.md,
+    paddingBottom: SPACING.xxl,
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: SPACING.xl,
+  },
+  emptyTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+    marginTop: SPACING.md,
+    marginBottom: SPACING.xs,
+  },
+  emptyDescription: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    textAlign: 'center',
+  },
+});
