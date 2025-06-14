@@ -736,16 +736,14 @@ export default function MessagesScreen() {
                     : 'Start typing to search users'
                   : combinedChatList.length === 0
                     ? 'No conversations yet'
-                    : 'Loading conversations...'
-                }
+                    : 'Loading conversations...'}
               </Text>
               <Text style={styles.emptySubtext}>
                 {showSearch 
                   ? 'Try a different search term'
                   : combinedChatList.length === 0
                     ? 'Start a conversation or create a group!'
-                    : 'Your chat history is loading...'
-                }
+                    : 'Your chat history is loading...'}
               </Text>
             </View>
           }
