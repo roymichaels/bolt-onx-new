@@ -430,12 +430,18 @@ export default function DashboardScreen() {
       {/* Mobile Top Tabs */}
       {isSmallScreen && renderTopTabs()}
 
-      <View style={styles.content}>
+      <View style={[
+        styles.content,
+        isSmallScreen && styles.contentSmallScreen
+      ]}>
         {/* Sidebar for larger screens */}
         {!isSmallScreen && renderSidebar()}
 
         {/* Main Content */}
-        <View style={styles.mainContent}>
+        <View style={[
+          styles.mainContent,
+          isSmallScreen && styles.mainContentSmallScreen
+        ]}>
           {renderDashboardContent()}
         </View>
       </View>
@@ -451,6 +457,9 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     flexDirection: 'row',
+  },
+  contentSmallScreen: {
+    flexDirection: 'column',
   },
   sidebar: {
     width: 250,
@@ -480,6 +489,9 @@ const styles = StyleSheet.create({
   mainContent: {
     flex: 1,
     padding: SPACING.md,
+  },
+  mainContentSmallScreen: {
+    width: '100%',
   },
   // Mobile top tabs styles
   topTabs: {

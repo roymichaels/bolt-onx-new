@@ -17,6 +17,7 @@ interface GlobalHeaderProps {
 
 const { width } = Dimensions.get('window');
 const MAX_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width;
+const isSmallScreen = width < 768;
 
 export function GlobalHeader({
   title = 'UNDERGROUND',
@@ -117,7 +118,10 @@ export function GlobalHeader({
           <View style={styles.headerLeft}>
             <Image 
               source={{ uri: 'https://red-definite-wolf-677.mypinata.cloud/ipfs/bafybeievbzwm42sruzv6szl3eltcnhtzdca473536y5txzdswpr3expxrq' }} 
-              style={styles.logo} 
+              style={[
+                styles.logo,
+                isSmallScreen && styles.logoSmall
+              ]}
             />
             {currentUser && (
               <View style={styles.welcomeContainer}>
@@ -216,9 +220,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   logo: {
-    width: 120,
-    height: '100%',
+    width: 32,
+    height: 32,
     marginRight: SPACING.sm,
+    resizeMode: 'contain',
+  },
+  logoSmall: {
+    width: 24,
+    height: 24,
   },
   welcomeContainer: {
     flexDirection: 'column',

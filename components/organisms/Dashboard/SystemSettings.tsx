@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, TextInput, Alert, Platform } from 'react-native';
-import { Settings, Bell, Lock, Globe, Moon, Sun, Save } from 'lucide-react-native';
+import { Settings, Bell, Lock, Globe, Moon, Sun, Save, MessageCircle } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Button from '@/components/ui/Button';
 
