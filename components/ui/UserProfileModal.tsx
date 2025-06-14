@@ -27,7 +27,7 @@ import Avatar from './Avatar';
 import Button from './Button';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 
 interface UserProfileModalProps {
@@ -208,8 +208,13 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     
     onClose();
     // Navigate to messages with this user
-    // This would integrate with your navigation system
-    Alert.alert('Message', `Opening chat with ${user.fullName}`);
+    router.push({
+      pathname: '/(tabs)/messages',
+      params: { 
+        chatWith: user.username,
+        openChat: 'true'
+      }
+    });
   };
 
   const handleFollow = () => {

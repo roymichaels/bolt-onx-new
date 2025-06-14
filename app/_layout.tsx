@@ -1,6 +1,6 @@
 import React from 'react';
 import 'gun/sea';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -16,6 +16,8 @@ import { AuthService } from '@/services/auth';
 import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/OfflineIndicator';
 import { View } from 'react-native';
 import { COLORS } from '@/utils/constants';
+import UserProfileModal from '@/components/ui/UserProfileModal';
+import { useGlobalState } from '@/hooks/useGlobalState';
 
 // Import debug tools in development
 if (__DEV__) {
@@ -26,6 +28,9 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const isMounted = useRef(true);
+  const { currentUser } = useGlobalState();
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [profileUser, setProfileUser] = useState(null);
   useFrameworkReady();
 
   const [fontsLoaded, fontError] = useFonts({
@@ -49,10 +54,26 @@ export default function RootLayout() {
     
     initializeAuth();
 
+    // Set up global event listener for profile modal
+    if (typeof window !== 'undefined') {
+      window.addEventListener('openProfileModal', handleOpenProfileModal);
+    }
+
     return () => {
       isMounted.current = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('openProfileModal', handleOpenProfileModal);
+      }
     };
   }, []);
+
+  const handleOpenProfileModal = (event: any) => {
+    const userData = event.detail;
+    if (userData && isMounted.current) {
+      setProfileUser(userData);
+      setShowProfileModal(true);
+    }
+  };
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
@@ -77,6 +98,13 @@ export default function RootLayout() {
         <Stack.Screen name="+not-found" />
       </Stack>
       <StatusBar style="light" />
+
+      {/* Global Profile Modal */}
+      <UserProfileModal
+        visible={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
+        user={profileUser}
+      />
     </View>
   );
 }

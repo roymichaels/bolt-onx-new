@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, TextInput, Platform, Image, D
 import { Search, X, Settings, LogOut, User } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Avatar from '@/components/ui/Avatar';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 
@@ -64,6 +64,32 @@ export function GlobalHeader({
   const navigateToProfile = () => {
     setShowDropdown(false);
     router.push('/(tabs)/profile');
+  };
+
+  const openProfileModal = () => {
+    setShowDropdown(false);
+    
+    if (currentUser) {
+      // Create a custom event to open the profile modal
+      const event = new CustomEvent('openProfileModal', {
+        detail: {
+          username: currentUser.username,
+          fullName: currentUser.fullName,
+          avatar: currentUser.avatar,
+          role: currentUser.role || 'user',
+          roleLevel: 1,
+          roleCategory: 'user',
+          grantedAt: new Date().toISOString(),
+          grantedBy: 'system',
+          isOnline: true,
+          lastSeen: new Date().toISOString(),
+          joinedAt: new Date().toISOString(),
+          interests: ['Cannabis', 'Wellness']
+        }
+      });
+      
+      window.dispatchEvent(event);
+    }
   };
 
   return (
@@ -147,13 +173,10 @@ export function GlobalHeader({
           
           <TouchableOpacity 
             style={styles.dropdownItem}
-            onPress={() => {
-              setShowDropdown(false);
-              // Navigate to settings if you have a settings page
-            }}
+            onPress={openProfileModal}
           >
             <Settings size={20} color={COLORS.neutral[600]} />
-            <Text style={styles.dropdownItemText}>Settings</Text>
+            <Text style={styles.dropdownItemText}>View as Modal</Text>
           </TouchableOpacity>
           
           <TouchableOpacity 
