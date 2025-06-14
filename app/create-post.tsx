@@ -7,21 +7,21 @@ import {
   TextInput, 
   TouchableOpacity, 
   Alert,
-  Platform,
-  ActionSheetIOS,
-  Switch
+  Switch,
+  I18nManager
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { ArrowLeft, Camera, X, MapPin, Package, DollarSign } from 'lucide-react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { ArrowLeft, MapPin, Package, DollarSign, Plus } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Button from '@/components/ui/Button';
+import ImageUploadModal from '@/components/ui/ImageUploadModal';
+import ImageCarousel from '@/components/ui/ImageCarousel';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { generateId } from '@/utils/helpers';
-import { uploadImageToPinata, validateFileForPinata } from '@/services/pinata';
+import i18n, { isRTL } from '@/utils/i18n';
 
 export default function CreatePostScreen() {
   const { currentUser } = useGlobalState();
@@ -32,10 +32,15 @@ export default function CreatePostScreen() {
   const [currency, setCurrency] = useState('USD');
   const [category, setCategory] = useState('');
   const [location, setLocation] = useState('');
-  const [deliveryOptions, setDeliveryOptions] = useState<string[]>(['Cash on Delivery']);
+  const [deliveryOptions, setDeliveryOptions] = useState<string[]>([i18n.t('cashOnDelivery')]);
   const [isAvailable, setIsAvailable] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [showImageModal, setShowImageModal] = useState(false);
+
+  // Set RTL layout if needed
+  useEffect(() => {
+    I18nManager.forceRTL(isRTL());
+  }, []);
 
   useEffect(() => {
     checkAuth();
@@ -57,150 +62,8 @@ export default function CreatePostScreen() {
     );
   };
 
-  const requestPermissions = async () => {
-    if (Platform.OS !== 'web') {
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (status !== 'granted') {
-        Alert.alert('Permission needed', 'Please grant permission to access your photo library');
-        return false;
-      }
-    }
-    return true;
-  };
-
-  const showImagePickerOptions = () => {
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          options: ['Cancel', 'Take Photo', 'Choose from Library'],
-          cancelButtonIndex: 0,
-        },
-        (buttonIndex) => {
-          if (buttonIndex === 1) {
-            openCamera();
-          } else if (buttonIndex === 2) {
-            openImagePicker();
-          }
-        }
-      );
-    } else if (Platform.OS === 'android') {
-      Alert.alert(
-        'Add Image',
-        'Choose an option',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Take Photo', onPress: openCamera },
-          { text: 'Choose from Library', onPress: openImagePicker },
-        ]
-      );
-    } else {
-      // Web - create file input
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.onchange = (e: any) => {
-        const file = e.target.files[0];
-        if (file) {
-          uploadWebImage(file);
-        }
-      };
-      input.click();
-    }
-  };
-
-  const openCamera = async () => {
-    const hasPermission = await requestPermissions();
-    if (!hasPermission) return;
-
-    try {
-      const result = await ImagePicker.launchCameraAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [16, 9],
-        quality: 0.8,
-      });
-
-      if (!result.canceled && result.assets[0]) {
-        await uploadMobileImage(result.assets[0]);
-      }
-    } catch (error) {
-      Alert.alert('Error', 'Failed to open camera');
-    }
-  };
-
-  const openImagePicker = async () => {
-    const hasPermission = await requestPermissions();
-    if (!hasPermission) return;
-
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [16, 9],
-        quality: 0.8,
-        allowsMultipleSelection: true,
-        selectionLimit: 5,
-      });
-
-      if (!result.canceled && result.assets.length > 0) {
-        for (const asset of result.assets) {
-          await uploadMobileImage(asset);
-        }
-      }
-    } catch (error) {
-      Alert.alert('Error', 'Failed to open image picker');
-    }
-  };
-
-  const uploadWebImage = async (file: File) => {
-    try {
-      setUploadingImage(true);
-      await validateFileForPinata(file);
-      const imageUrl = await uploadImageToPinata(file);
-      
-      if (imageUrl) {
-        setImages(prev => [...prev, imageUrl]);
-      } else {
-        Alert.alert('Error', 'Failed to upload image');
-      }
-    } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to upload image');
-    } finally {
-      setUploadingImage(false);
-    }
-  };
-
-  const uploadMobileImage = async (asset: ImagePicker.ImagePickerAsset) => {
-    try {
-      setUploadingImage(true);
-
-      const formData = new FormData();
-      formData.append('file', {
-        uri: asset.uri,
-        type: 'image/jpeg',
-        name: 'image.jpg',
-      } as any);
-
-      const response = await fetch('https://api.pinata.cloud/pinning/pinFileToIPFS', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySW5mb3JtYXRpb24iOnsiaWQiOiI1NTQ3MTEzOS1hOWUzLTQxZTgtYTVlZS0xMmFlZDdjODYzMWIiLCJlbWFpbCI6InJveW1pY2hhZWxzZG90Y29tQHBtLm1lIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInBpbl9wb2xpY3kiOnsicmVnaW9ucyI6W3siZGVzaXJlZFJlcGxpY2F0aW9uQ291bnQiOjEsImlkIjoiRlJBMSJ9LHsiZGVzaXJlZFJlcGxpY2F0aW9uQ291bnQiOjEsImlkIjoiTllDMSJ9XSwidmVyc2lvbiI6MX0sIm1mYV9lbmFibGVkIjpmYWxzZSwic3RhdHVzIjoiQUNUSVZFIn0sImF1dGhlbnRpY2F0aW9uVHlwZSI6InNjb3BlZEtleSIsInNjb3BlZEtleUtleSI6IjdhZWY0ZDlkYjc0ZTY4YjJkYWE5Iiwic2NvcGVkS2V5U2VjcmV0IjoiZTE1YjgwNGQ1OTRlZmYyOTFkZjYxYjkzYWNkYzRhNjBiN2VlODMxODgzNTM5MjNmZTc3MWZkMTc0YThkNTAxNyIsImV4cCI6MTc3ODQ0MzI2NH0.vORfX1_OuoMyweixAVwEGdd969ji3vYzIzw1VtDsxU8`,
-        },
-        body: formData,
-      });
-
-      const result = await response.json();
-      if (result.IpfsHash) {
-        const imageUrl = `https://gateway.pinata.cloud/ipfs/${result.IpfsHash}`;
-        setImages(prev => [...prev, imageUrl]);
-      } else {
-        Alert.alert('Error', 'Failed to upload image');
-      }
-    } catch (error) {
-      Alert.alert('Error', 'Failed to upload image');
-    } finally {
-      setUploadingImage(false);
-    }
+  const handleImagesSelected = (newImages: string[]) => {
+    setImages(prev => [...prev, ...newImages]);
   };
 
   const removeImage = (index: number) => {
@@ -219,33 +82,33 @@ export default function CreatePostScreen() {
 
   const handleSubmit = async () => {
     if (!currentUser) {
-      Alert.alert('Error', 'You must be logged in to create a post');
+      Alert.alert(i18n.t('error'), 'You must be logged in to create a post');
       return;
     }
 
     if (!content.trim()) {
-      Alert.alert('Error', 'Please enter some content');
+      Alert.alert(i18n.t('error'), i18n.t('contentRequired'));
       return;
     }
 
     if (postType === 'product') {
       if (!canCreateProduct()) {
-        Alert.alert('Error', 'Only vendor business users can create products');
+        Alert.alert(i18n.t('error'), 'Only vendor business users can create products');
         return;
       }
 
       if (!price || parseFloat(price) <= 0) {
-        Alert.alert('Error', 'Please enter a valid price');
+        Alert.alert(i18n.t('error'), i18n.t('priceRequired'));
         return;
       }
 
       if (!category.trim()) {
-        Alert.alert('Error', 'Please enter a category');
+        Alert.alert(i18n.t('error'), i18n.t('categoryRequired'));
         return;
       }
 
       if (deliveryOptions.length === 0) {
-        Alert.alert('Error', 'Please select at least one delivery option');
+        Alert.alert(i18n.t('error'), 'Please select at least one delivery option');
         return;
       }
     }
@@ -281,8 +144,8 @@ export default function CreatePostScreen() {
       gun.get('onx_posts').get(postId).put(postData);
 
       Alert.alert(
-        'Success', 
-        `${postType === 'product' ? 'Product' : 'Post'} created successfully!`,
+        i18n.t('success'), 
+        `${postType === 'product' ? i18n.t('product') : i18n.t('post')} created successfully!`,
         [
           {
             text: 'OK',
@@ -291,19 +154,28 @@ export default function CreatePostScreen() {
         ]
       );
     } catch (error) {
-      Alert.alert('Error', 'Failed to create post. Please try again.');
+      Alert.alert(i18n.t('error'), 'Failed to create post. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
+  const deliveryOptionsData = [
+    i18n.t('cashOnDelivery'),
+    i18n.t('pickupOnly'),
+    i18n.t('bankTransfer'),
+    i18n.t('mobileMoneyTransfer'),
+  ];
+
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
+      <View style={[styles.header, isRTL() && styles.rtlHeader]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <ArrowLeft size={24} color={COLORS.neutral[600]} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Create {postType === 'product' ? 'Product' : 'Post'}</Text>
+        <Text style={styles.headerTitle}>
+          {i18n.t(postType === 'product' ? 'createProduct' : 'createPost')}
+        </Text>
         <View style={styles.headerSpacer} />
       </View>
 
@@ -316,7 +188,7 @@ export default function CreatePostScreen() {
             activeOpacity={0.7}
           >
             <Text style={[styles.typeText, postType === 'post' && styles.activeTypeText]}>
-              Post
+              {i18n.t('post')}
             </Text>
           </TouchableOpacity>
           {canCreateProduct() && (
@@ -327,7 +199,7 @@ export default function CreatePostScreen() {
             >
               <Package size={16} color={postType === 'product' ? COLORS.white : COLORS.neutral[600]} />
               <Text style={[styles.typeText, postType === 'product' && styles.activeTypeText]}>
-                Product
+                {i18n.t('product')}
               </Text>
             </TouchableOpacity>
           )}
@@ -335,9 +207,11 @@ export default function CreatePostScreen() {
 
         {/* Content */}
         <View style={styles.section}>
-          <Text style={styles.label}>Content *</Text>
+          <Text style={[styles.label, isRTL() && styles.rtlText]}>
+            {i18n.t('content')} *
+          </Text>
           <TextInput
-            style={styles.textArea}
+            style={[styles.textArea, isRTL() && styles.rtlTextInput]}
             value={content}
             onChangeText={setContent}
             placeholder={`What would you like to ${postType === 'product' ? 'sell' : 'share'}?`}
@@ -345,41 +219,48 @@ export default function CreatePostScreen() {
             multiline
             numberOfLines={6}
             textAlignVertical="top"
+            textAlign={isRTL() ? 'right' : 'left'}
           />
         </View>
 
         {/* Images */}
         <View style={styles.section}>
-          <Text style={styles.label}>Images</Text>
-          <View style={styles.imagesContainer}>
-            {images.map((image, index) => (
-              <View key={index} style={styles.imageItem}>
-                <View style={styles.imagePlaceholder}>
-                  <Text style={styles.imageText}>📷 {index + 1}</Text>
-                </View>
-                <TouchableOpacity
-                  style={styles.removeImageButton}
-                  onPress={() => removeImage(index)}
-                  activeOpacity={0.7}
-                >
-                  <X size={16} color={COLORS.white} />
-                </TouchableOpacity>
-              </View>
-            ))}
-            {images.length < 5 && (
-              <TouchableOpacity
-                style={styles.addImageButton}
-                onPress={showImagePickerOptions}
-                disabled={uploadingImage}
-                activeOpacity={0.7}
-              >
-                <Camera size={24} color={COLORS.neutral[500]} />
-                <Text style={styles.addImageText}>
-                  {uploadingImage ? 'Uploading...' : 'Add Image'}
-                </Text>
-              </TouchableOpacity>
-            )}
-          </View>
+          <Text style={[styles.label, isRTL() && styles.rtlText]}>
+            {i18n.t('addImage')}
+          </Text>
+          
+          {images.length > 0 && (
+            <View style={styles.imagesPreview}>
+              <ImageCarousel
+                images={images}
+                style={styles.carousel}
+                showIndicators={true}
+                onImagePress={(index) => {
+                  Alert.alert(
+                    'Remove Image',
+                    'Do you want to remove this image?',
+                    [
+                      { text: i18n.t('cancel'), style: 'cancel' },
+                      { text: 'Remove', onPress: () => removeImage(index), style: 'destructive' },
+                    ]
+                  );
+                }}
+              />
+            </View>
+          )}
+
+          {images.length < 5 && (
+            <TouchableOpacity
+              style={styles.addImageButton}
+              onPress={() => setShowImageModal(true)}
+              activeOpacity={0.7}
+            >
+              <Plus size={24} color={COLORS.primary[500]} />
+              <Text style={styles.addImageText}>
+                {i18n.t('addImage')} ({images.length}/5)
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Product-specific fields */}
@@ -387,16 +268,19 @@ export default function CreatePostScreen() {
           <>
             {/* Price */}
             <View style={styles.section}>
-              <Text style={styles.label}>Price *</Text>
-              <View style={styles.priceContainer}>
+              <Text style={[styles.label, isRTL() && styles.rtlText]}>
+                {i18n.t('price')} *
+              </Text>
+              <View style={[styles.priceContainer, isRTL() && styles.rtlPriceContainer]}>
                 <DollarSign size={20} color={COLORS.neutral[500]} />
                 <TextInput
-                  style={styles.priceInput}
+                  style={[styles.priceInput, isRTL() && styles.rtlTextInput]}
                   value={price}
                   onChangeText={setPrice}
                   placeholder="0.00"
                   placeholderTextColor={COLORS.neutral[400]}
                   keyboardType="decimal-pad"
+                  textAlign={isRTL() ? 'right' : 'left'}
                 />
                 <Text style={styles.currency}>{currency}</Text>
               </View>
@@ -404,36 +288,44 @@ export default function CreatePostScreen() {
 
             {/* Category */}
             <View style={styles.section}>
-              <Text style={styles.label}>Category *</Text>
+              <Text style={[styles.label, isRTL() && styles.rtlText]}>
+                {i18n.t('category')} *
+              </Text>
               <TextInput
-                style={styles.input}
+                style={[styles.input, isRTL() && styles.rtlTextInput]}
                 value={category}
                 onChangeText={setCategory}
                 placeholder="e.g., Electronics, Clothing, Food"
                 placeholderTextColor={COLORS.neutral[400]}
+                textAlign={isRTL() ? 'right' : 'left'}
               />
             </View>
 
             {/* Location */}
             <View style={styles.section}>
-              <Text style={styles.label}>Location</Text>
-              <View style={styles.locationContainer}>
+              <Text style={[styles.label, isRTL() && styles.rtlText]}>
+                {i18n.t('location')}
+              </Text>
+              <View style={[styles.locationContainer, isRTL() && styles.rtlLocationContainer]}>
                 <MapPin size={20} color={COLORS.neutral[500]} />
                 <TextInput
-                  style={styles.locationInput}
+                  style={[styles.locationInput, isRTL() && styles.rtlTextInput]}
                   value={location}
                   onChangeText={setLocation}
                   placeholder="Where is this item located?"
                   placeholderTextColor={COLORS.neutral[400]}
+                  textAlign={isRTL() ? 'right' : 'left'}
                 />
               </View>
             </View>
 
             {/* Delivery Options */}
             <View style={styles.section}>
-              <Text style={styles.label}>Delivery Options *</Text>
+              <Text style={[styles.label, isRTL() && styles.rtlText]}>
+                {i18n.t('deliveryOptions')} *
+              </Text>
               <View style={styles.deliveryOptions}>
-                {['Cash on Delivery', 'Pickup Only', 'Bank Transfer', 'Mobile Money'].map((option) => (
+                {deliveryOptionsData.map((option) => (
                   <TouchableOpacity
                     key={option}
                     style={[
@@ -456,8 +348,10 @@ export default function CreatePostScreen() {
 
             {/* Availability */}
             <View style={styles.section}>
-              <View style={styles.availabilityContainer}>
-                <Text style={styles.label}>Available for Sale</Text>
+              <View style={[styles.availabilityContainer, isRTL() && styles.rtlAvailabilityContainer]}>
+                <Text style={[styles.label, isRTL() && styles.rtlText]}>
+                  {i18n.t('available')}
+                </Text>
                 <Switch
                   value={isAvailable}
                   onValueChange={setIsAvailable}
@@ -472,18 +366,27 @@ export default function CreatePostScreen() {
 
       <View style={styles.footer}>
         <Button
-          title="Cancel"
+          title={i18n.t('cancel')}
           onPress={() => router.back()}
           variant="outline"
           style={styles.cancelButton}
         />
         <Button
-          title={`Create ${postType === 'product' ? 'Product' : 'Post'}`}
+          title={i18n.t(postType === 'product' ? 'createProduct' : 'createPost')}
           onPress={handleSubmit}
           loading={loading}
           style={styles.submitButton}
         />
       </View>
+
+      <ImageUploadModal
+        visible={showImageModal}
+        onClose={() => setShowImageModal(false)}
+        onImagesSelected={handleImagesSelected}
+        maxImages={5 - images.length}
+        aspectRatio={[16, 9]}
+        allowMultiple={true}
+      />
     </SafeAreaView>
   );
 }
@@ -501,6 +404,9 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
+  },
+  rtlHeader: {
+    flexDirection: 'row-reverse',
   },
   backButton: {
     padding: SPACING.sm,
@@ -556,6 +462,9 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[700],
     marginBottom: SPACING.sm,
   },
+  rtlText: {
+    textAlign: 'right',
+  },
   input: {
     borderWidth: 1,
     borderColor: COLORS.neutral[300],
@@ -565,6 +474,9 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[900],
+  },
+  rtlTextInput: {
+    textAlign: 'right',
   },
   textArea: {
     borderWidth: 1,
@@ -578,53 +490,29 @@ const styles = StyleSheet.create({
     height: 120,
     textAlignVertical: 'top',
   },
-  imagesContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  imagesPreview: {
+    marginBottom: SPACING.md,
   },
-  imageItem: {
-    position: 'relative',
-    marginRight: SPACING.sm,
+  carousel: {
     marginBottom: SPACING.sm,
   },
-  imagePlaceholder: {
-    width: 80,
-    height: 80,
-    backgroundColor: COLORS.neutral[200],
-    borderRadius: BORDER_RADIUS.md,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  imageText: {
-    fontSize: FONT_SIZES.xs,
-    color: COLORS.neutral[500],
-  },
-  removeImageButton: {
-    position: 'absolute',
-    top: -8,
-    right: -8,
-    backgroundColor: COLORS.error,
-    borderRadius: BORDER_RADIUS.full,
-    width: 24,
-    height: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   addImageButton: {
-    width: 80,
-    height: 80,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: SPACING.lg,
     borderWidth: 2,
-    borderColor: COLORS.neutral[300],
+    borderColor: COLORS.primary[500],
     borderStyle: 'dashed',
     borderRadius: BORDER_RADIUS.md,
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: COLORS.primary[50],
   },
   addImageText: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-    marginTop: SPACING.xs,
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.primary[600],
+    marginLeft: SPACING.sm,
   },
   priceContainer: {
     flexDirection: 'row',
@@ -633,6 +521,9 @@ const styles = StyleSheet.create({
     borderColor: COLORS.neutral[300],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
+  },
+  rtlPriceContainer: {
+    flexDirection: 'row-reverse',
   },
   priceInput: {
     flex: 1,
@@ -655,6 +546,9 @@ const styles = StyleSheet.create({
     borderColor: COLORS.neutral[300],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
+  },
+  rtlLocationContainer: {
+    flexDirection: 'row-reverse',
   },
   locationInput: {
     flex: 1,
@@ -694,6 +588,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  rtlAvailabilityContainer: {
+    flexDirection: 'row-reverse',
   },
   footer: {
     flexDirection: 'row',
