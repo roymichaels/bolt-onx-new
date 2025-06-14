@@ -34,7 +34,8 @@ interface Post {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width; // Full width on mobile, 90% on web up to 600px
+// Increase post width by 3 times, but cap at screen width for mobile
+const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(1200, width * 0.9) : width; 
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
@@ -919,7 +920,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
     width: Platform.OS === 'web' ? '90%' : '92%',
-    maxWidth: 600,
+    maxWidth: MAX_POST_WIDTH,
     alignSelf: 'center',
   },
   createPostButtonContent: {
@@ -1003,7 +1004,6 @@ const styles = StyleSheet.create({
     zIndex: 100000, // Higher z-index to appear above other elements
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
-    ...SHADOWS.md,
   },
   postOptionsItem: {
     flexDirection: 'row',
