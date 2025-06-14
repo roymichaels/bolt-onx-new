@@ -1,7 +1,7 @@
 import React from 'react';
 import 'gun/sea';
 import { useEffect, useRef, useState } from 'react';
-import { Stack, router } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import {
@@ -10,12 +10,13 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
-import * as SplashScreen from 'expo-splash-screen';
+import * as SplashScreen from 'expo-splashscreen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
 import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/OfflineIndicator';
 import { View, Platform } from 'react-native';
 import { COLORS } from '@/utils/constants';
+import UserProfileModal from '@/components/ui/UserProfileModal';
 import { useGlobalState } from '@/hooks/useGlobalState';
 
 // Import debug tools in development
@@ -28,6 +29,8 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [profileUser, setProfileUser] = useState(null);
   useFrameworkReady();
 
   const [fontsLoaded, fontError] = useFonts({
@@ -51,7 +54,7 @@ export default function RootLayout() {
     
     initializeAuth();
 
-    // Set up global event listener for profile modal - only on web platform
+    // Set up global event listener for profile modal
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       window.addEventListener('openProfileModal', handleOpenProfileModal);
     }
@@ -65,17 +68,10 @@ export default function RootLayout() {
   }, []);
 
   const handleOpenProfileModal = (event: any) => {
-    // This function is only used on web platform
-    // For mobile, we'll navigate to the profile page instead
-    if (Platform.OS === 'web') {
-      const userData = event.detail;
-      if (userData && isMounted.current) {
-        // Navigate to profile page with user data
-        router.push({
-          pathname: '/profile/[username]',
-          params: { username: userData.username }
-        });
-      }
+    const userData = event.detail;
+    if (userData && isMounted.current) {
+      setProfileUser(userData);
+      setShowProfileModal(true);
     }
   };
 
@@ -102,6 +98,13 @@ export default function RootLayout() {
         <Stack.Screen name="+not-found" />
       </Stack>
       <StatusBar style="light" />
+
+      {/* Global Profile Modal */}
+      <UserProfileModal
+        visible={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
+        user={profileUser}
+      />
     </View>
   );
 }

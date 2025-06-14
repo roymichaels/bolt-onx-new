@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowLeft, MessageCircle, User, Clock } from 'lucide-react-native';
+import { ArrowLeft, MessageCircle, Calendar, MapPin, UserPlus, UserCheck } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
-import { useGlobalState } from '@/hooks/useGlobalState';
+import { AuthUser } from '@/types';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -21,6 +21,9 @@ interface UserProfile {
   isOnline: boolean;
   lastSeen: string;
   joinedAt: string;
+  followersCount: number;
+  followingCount: number;
+  postsCount: number;
 }
 
 export default function UserProfileScreen() {
@@ -72,6 +75,9 @@ export default function UserProfileScreen() {
           isOnline: userData.isOnline || false,
           lastSeen: userData.lastSeen || new Date().toISOString(),
           joinedAt: userData.createdAt || new Date().toISOString(),
+          followersCount: userData.followersCount || 0,
+          followingCount: userData.followingCount || 0,
+          postsCount: userData.postsCount || 0,
         });
       }
       if (isMounted.current) {
@@ -230,9 +236,9 @@ export default function UserProfileScreen() {
 
           <View style={styles.actionButtons}>
             <Button
-              title={isFollowing ? "Following" : "Follow"}
+              title={isFollowing ? 'Following' : 'Follow'}
               onPress={handleFollow}
-              variant={isFollowing ? "outline" : "primary"}
+              variant={isFollowing ? 'outline' : 'primary'}
               size="md"
               style={styles.followButton}
             />
