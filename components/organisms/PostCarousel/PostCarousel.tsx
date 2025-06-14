@@ -17,7 +17,7 @@ interface PostCarouselProps {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_WIDTH = Math.min(540, width - 32); // 32 is for padding
+const MAX_WIDTH = Math.min(600, width - 32); // 32 is for padding
 const IMAGE_SIZE = MAX_WIDTH;
 
 export default function PostCarousel({ images, onImagePress }: PostCarouselProps) {
