@@ -10,7 +10,8 @@ import {
   Platform,
   ActivityIndicator,
   Modal,
-  Alert
+  Alert,
+  FlatList
 } from 'react-native';
 import { 
   Image as ImageIcon, 
@@ -23,7 +24,10 @@ import {
   AtSign,
   Globe,
   Lock,
-  Users
+  Users,
+  Plus,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react-native';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
@@ -40,7 +44,7 @@ interface Post {
   fullName: string;
   avatar?: string;
   content: string;
-  image?: string;
+  images?: string[];
   timestamp: string;
   likes: number;
   comments: number;
@@ -66,7 +70,7 @@ export default function CreatePostModal({
 }: CreatePostModalProps) {
   const { currentUser } = useGlobalState();
   const [postText, setPostText] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
+  const [images, setImages] = useState<string[]>([]);
   const [location, setLocation] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -75,25 +79,36 @@ export default function CreatePostModal({
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [showTagPicker, setShowTagPicker] = useState(false);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMounted = useRef(true);
   const textInputRef = useRef<TextInput>(null);
   const [cursorPosition, setCursorPosition] = useState(0);
+  const scrollViewRef = useRef<ScrollView>(null);
 
   // Set initial values when editing a post
   useEffect(() => {
     if (editMode && postToEdit && visible) {
       setPostText(postToEdit.content);
-      setImageUrl(postToEdit.image || '');
       setLocation(postToEdit.location || '');
       setTags(postToEdit.tags || []);
+      
+      // Handle images
+      if (postToEdit.images && postToEdit.images.length > 0) {
+        setImages(postToEdit.images);
+      } else if (postToEdit.image) {
+        setImages([postToEdit.image]);
+      } else {
+        setImages([]);
+      }
     } else if (!editMode && visible) {
       // Reset form when opening for new post
       setPostText('');
-      setImageUrl('');
+      setImages([]);
       setLocation('');
       setTags([]);
       setPrivacy('public');
+      setActiveImageIndex(0);
     }
   }, [editMode, postToEdit, visible]);
 
@@ -115,7 +130,7 @@ export default function CreatePostModal({
         
         const success = await PostsService.updatePost(postToEdit.id, {
           content: postText.trim(),
-          image: imageUrl || null,
+          images: images.length > 0 ? images : null,
           location: location || null,
           tags: tags.length > 0 ? tags : null,
           visibility: privacy,
@@ -127,7 +142,7 @@ export default function CreatePostModal({
           // Clear form and close modal
           if (isMounted.current) {
             setPostText('');
-            setImageUrl('');
+            setImages([]);
             setLocation('');
             setTags([]);
             setIsSubmitting(false);
@@ -147,7 +162,7 @@ export default function CreatePostModal({
           fullName: currentUser.fullName,
           avatar: currentUser.avatar || null,
           content: postText.trim(),
-          image: imageUrl || null,
+          images: images.length > 0 ? images : null,
           location: location || null,
           tags: tags.length > 0 ? tags : null,
           visibility: privacy,
@@ -159,7 +174,7 @@ export default function CreatePostModal({
           // Clear form and close modal
           if (isMounted.current) {
             setPostText('');
-            setImageUrl('');
+            setImages([]);
             setLocation('');
             setTags([]);
             setIsSubmitting(false);
@@ -192,20 +207,25 @@ export default function CreatePostModal({
   };
 
   const handleFileSelect = async (event: any) => {
-    const file = event.target.files[0];
-    if (!file || isUploading || !isMounted.current) return;
+    const files = event.target.files;
+    if (!files || files.length === 0 || isUploading || !isMounted.current) return;
 
+    setIsUploading(true);
+    
     try {
-      setIsUploading(true);
-      
-      // Compress image before upload
-      const compressedFile = await compressImage(file, 1024, 0.8);
-      
-      // Upload to Pinata
-      const imageUrl = await uploadImageToPinata(compressedFile);
-      
-      if (imageUrl && isMounted.current) {
-        setImageUrl(imageUrl);
+      // Process each file
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        
+        // Compress image before upload
+        const compressedFile = await compressImage(file, 1024, 0.8);
+        
+        // Upload to Pinata
+        const imageUrl = await uploadImageToPinata(compressedFile);
+        
+        if (imageUrl && isMounted.current) {
+          setImages(prev => [...prev, imageUrl]);
+        }
       }
     } catch (error: any) {
       console.error('Image upload error:', error);
@@ -221,9 +241,12 @@ export default function CreatePostModal({
     }
   };
 
-  const removeImage = () => {
+  const removeImage = (index: number) => {
     if (isMounted.current) {
-      setImageUrl('');
+      setImages(prev => prev.filter((_, i) => i !== index));
+      if (activeImageIndex >= index && activeImageIndex > 0) {
+        setActiveImageIndex(activeImageIndex - 1);
+      }
     }
   };
 
@@ -259,32 +282,6 @@ export default function CreatePostModal({
     }
   };
 
-  const handleClose = () => {
-    if (postText.trim() || imageUrl || location || tags.length > 0) {
-      // Ask for confirmation if there's unsaved content
-      Alert.alert(
-        'Discard Changes',
-        'Are you sure you want to discard your changes?',
-        [
-          { text: 'Keep Editing', style: 'cancel' },
-          { 
-            text: 'Discard', 
-            style: 'destructive',
-            onPress: () => {
-              setPostText('');
-              setImageUrl('');
-              setLocation('');
-              setTags([]);
-              onClose();
-            }
-          }
-        ]
-      );
-    } else {
-      onClose();
-    }
-  };
-
   const handleEmojiSelected = (emoji: string) => {
     if (textInputRef.current) {
       const newText = 
@@ -313,6 +310,44 @@ export default function CreatePostModal({
   const handleTagsSelected = (selectedTags: string[]) => {
     setTags(selectedTags);
     setShowTagPicker(false);
+  };
+
+  const handlePrevImage = () => {
+    if (activeImageIndex > 0) {
+      setActiveImageIndex(activeImageIndex - 1);
+    }
+  };
+
+  const handleNextImage = () => {
+    if (activeImageIndex < images.length - 1) {
+      setActiveImageIndex(activeImageIndex + 1);
+    }
+  };
+
+  const handleClose = () => {
+    if (postText.trim() || images.length > 0 || location || tags.length > 0) {
+      // Ask for confirmation if there's unsaved content
+      Alert.alert(
+        'Discard Changes',
+        'Are you sure you want to discard your changes?',
+        [
+          { text: 'Keep Editing', style: 'cancel' },
+          { 
+            text: 'Discard', 
+            style: 'destructive',
+            onPress: () => {
+              setPostText('');
+              setImages([]);
+              setLocation('');
+              setTags([]);
+              onClose();
+            }
+          }
+        ]
+      );
+    } else {
+      onClose();
+    }
   };
 
   if (!currentUser) {
@@ -355,7 +390,10 @@ export default function CreatePostModal({
             </View>
           </View>
           
-          <ScrollView style={styles.scrollContent}>
+          <ScrollView 
+            style={styles.scrollContent}
+            ref={scrollViewRef}
+          >
             <TextInput
               ref={textInputRef}
               style={styles.input}
@@ -402,26 +440,76 @@ export default function CreatePostModal({
               </View>
             ) : null}
             
-            {imageUrl ? (
-              <View style={styles.imageWrapper}>
-                <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
-                <TouchableOpacity 
-                  style={styles.removeImageButton}
-                  onPress={removeImage}
-                >
-                  <X size={16} color={COLORS.white} />
-                </TouchableOpacity>
+            {/* Image carousel */}
+            {images.length > 0 && (
+              <View style={styles.imagesContainer}>
+                <View style={styles.imageWrapper}>
+                  <Image 
+                    source={{ uri: images[activeImageIndex] }} 
+                    style={styles.imagePreview} 
+                    resizeMode="cover"
+                  />
+                  <TouchableOpacity 
+                    style={styles.removeImageButton}
+                    onPress={() => removeImage(activeImageIndex)}
+                  >
+                    <X size={16} color={COLORS.white} />
+                  </TouchableOpacity>
+                  
+                  {/* Navigation arrows */}
+                  {images.length > 1 && (
+                    <>
+                      {activeImageIndex > 0 && (
+                        <TouchableOpacity 
+                          style={[styles.navButton, styles.prevButton]}
+                          onPress={handlePrevImage}
+                        >
+                          <ChevronLeft size={20} color={COLORS.white} />
+                        </TouchableOpacity>
+                      )}
+                      
+                      {activeImageIndex < images.length - 1 && (
+                        <TouchableOpacity 
+                          style={[styles.navButton, styles.nextButton]}
+                          onPress={handleNextImage}
+                        >
+                          <ChevronRight size={20} color={COLORS.white} />
+                        </TouchableOpacity>
+                      )}
+                    </>
+                  )}
+                </View>
+                
+                {/* Image thumbnails */}
+                {images.length > 1 && (
+                  <FlatList
+                    data={images}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={styles.thumbnailList}
+                    renderItem={({ item, index }) => (
+                      <TouchableOpacity
+                        style={[
+                          styles.thumbnail,
+                          index === activeImageIndex && styles.activeThumbnail
+                        ]}
+                        onPress={() => setActiveImageIndex(index)}
+                      >
+                        <Image 
+                          source={{ uri: item }} 
+                          style={styles.thumbnailImage} 
+                        />
+                      </TouchableOpacity>
+                    )}
+                    keyExtractor={(_, index) => index.toString()}
+                  />
+                )}
               </View>
-            ) : (
-              <View style={styles.imageInputContainer}>
-                <TextInput
-                  style={styles.imageInput}
-                  placeholder="Image URL (optional)"
-                  placeholderTextColor={COLORS.neutral[300]}
-                  value={imageUrl}
-                  onChangeText={setImageUrl}
-                />
-                <Text style={styles.orText}>OR</Text>
+            )}
+            
+            {/* Image upload section */}
+            {images.length === 0 && (
+              <View style={styles.uploadSection}>
                 <TouchableOpacity 
                   style={styles.uploadButton}
                   onPress={handleImageUpload}
@@ -431,11 +519,16 @@ export default function CreatePostModal({
                     <ActivityIndicator size="small" color={COLORS.white} />
                   ) : (
                     <>
-                      <ImageIcon size={16} color={COLORS.white} />
-                      <Text style={styles.uploadButtonText}>Upload Image</Text>
+                      <ImageIcon size={24} color={COLORS.white} />
+                      <Text style={styles.uploadButtonText}>
+                        Add Photos/Videos
+                      </Text>
                     </>
                   )}
                 </TouchableOpacity>
+                <Text style={styles.uploadHint}>
+                  Add up to 10 photos or videos
+                </Text>
               </View>
             )}
             
@@ -451,9 +544,12 @@ export default function CreatePostModal({
               <TouchableOpacity 
                 style={styles.actionButton}
                 onPress={handleImageUpload}
-                disabled={isUploading || !!imageUrl}
+                disabled={isUploading || images.length >= 10}
               >
-                <ImageIcon size={20} color={imageUrl ? COLORS.neutral[300] : COLORS.primary[500]} />
+                <ImageIcon 
+                  size={20} 
+                  color={isUploading || images.length >= 10 ? COLORS.neutral[300] : COLORS.primary[500]} 
+                />
               </TouchableOpacity>
               
               <TouchableOpacity 
@@ -508,9 +604,10 @@ export default function CreatePostModal({
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/*"
+          accept="image/*,video/*"
           style={{ display: 'none' }}
           onChange={handleFileSelect}
+          multiple
         />
       )}
       
@@ -549,7 +646,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: '90%',
-    maxWidth: 500,
+    maxWidth: 540,
     maxHeight: '80%',
     backgroundColor: COLORS.white,
     borderRadius: BORDER_RADIUS.lg,
@@ -606,7 +703,7 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.xs,
   },
   scrollContent: {
-    maxHeight: 300,
+    maxHeight: 400,
     padding: SPACING.md,
   },
   input: {
@@ -662,48 +759,20 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.xs,
     padding: 2,
   },
-  imageInputContainer: {
+  imagesContainer: {
     marginBottom: SPACING.md,
-  },
-  imageInput: {
-    backgroundColor: COLORS.neutral[100],
-    borderRadius: BORDER_RADIUS.md,
-    padding: SPACING.md,
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    marginBottom: SPACING.sm,
-  },
-  orText: {
-    textAlign: 'center',
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-    marginVertical: SPACING.xs,
-  },
-  uploadButton: {
-    backgroundColor: COLORS.primary[500],
-    borderRadius: BORDER_RADIUS.md,
-    padding: SPACING.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  uploadButtonText: {
-    color: COLORS.white,
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    marginLeft: SPACING.xs,
   },
   imageWrapper: {
-    marginBottom: SPACING.md,
     position: 'relative',
+    width: '100%',
+    height: 300,
+    borderRadius: BORDER_RADIUS.md,
+    overflow: 'hidden',
+    marginBottom: SPACING.sm,
   },
   imagePreview: {
     width: '100%',
-    height: 200,
-    borderRadius: BORDER_RADIUS.md,
+    height: '100%',
   },
   removeImageButton: {
     position: 'absolute',
@@ -715,6 +784,68 @@ const styles = StyleSheet.create({
     height: 30,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  navButton: {
+    position: 'absolute',
+    top: '50%',
+    transform: [{ translateY: -15 }],
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    borderRadius: 15,
+    width: 30,
+    height: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  prevButton: {
+    left: 10,
+  },
+  nextButton: {
+    right: 10,
+  },
+  thumbnailList: {
+    maxHeight: 60,
+  },
+  thumbnail: {
+    width: 50,
+    height: 50,
+    borderRadius: BORDER_RADIUS.sm,
+    marginRight: SPACING.xs,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  activeThumbnail: {
+    borderColor: COLORS.primary[500],
+  },
+  thumbnailImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: BORDER_RADIUS.sm - 2,
+  },
+  uploadSection: {
+    alignItems: 'center',
+    marginVertical: SPACING.md,
+  },
+  uploadButton: {
+    backgroundColor: COLORS.primary[500],
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    marginBottom: SPACING.sm,
+  },
+  uploadButtonText: {
+    color: COLORS.white,
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    marginLeft: SPACING.sm,
+  },
+  uploadHint: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
   },
   charCount: {
     fontSize: FONT_SIZES.xs,

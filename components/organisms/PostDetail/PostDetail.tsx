@@ -4,7 +4,6 @@ import {
   Text, 
   StyleSheet, 
   TouchableOpacity, 
-  Image, 
   Modal,
   ScrollView
 } from 'react-native';
@@ -14,6 +13,7 @@ import Avatar from '@/components/ui/Avatar';
 import CommentSection from '@/components/ui/CommentSection';
 import { formatTimeAgo } from '@/utils/helpers';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import PostCarousel from '../PostCarousel/PostCarousel';
 
 interface Post {
   id: string;
@@ -21,7 +21,7 @@ interface Post {
   fullName: string;
   avatar?: string;
   content: string;
-  image?: string;
+  images?: string[];
   timestamp: string;
   likes: number;
   comments: number;
@@ -60,6 +60,9 @@ export default function PostDetail({
   const handleCommentCountChange = (count: number) => {
     setCommentCount(count);
   };
+
+  // Convert single image to array for carousel
+  const images = post.images || (post.image ? [post.image] : []);
 
   return (
     <Modal
@@ -153,12 +156,8 @@ export default function PostDetail({
                 </View>
               )}
               
-              {post.image && (
-                <Image 
-                  source={{ uri: post.image }} 
-                  style={styles.postImage} 
-                  resizeMode="cover"
-                />
+              {images.length > 0 && (
+                <PostCarousel images={images} />
               )}
               
               <View style={styles.postActions}>
@@ -303,7 +302,6 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
     width: 120,
-    ...SPACING.sm,
     zIndex: 10,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
@@ -357,12 +355,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
     color: COLORS.primary[500],
-  },
-  postImage: {
-    width: '100%',
-    height: 300,
-    borderRadius: BORDER_RADIUS.md,
-    marginBottom: SPACING.md,
   },
   postActions: {
     flexDirection: 'row',

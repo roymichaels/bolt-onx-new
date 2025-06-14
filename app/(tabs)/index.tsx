@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Image, ScrollView, Modal } from 'react-native';
+import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, Alert, Platform, Modal, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Search, Users, MessageCircle, Settings, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2 } from 'lucide-react-native';
 import { router } from 'expo-router';
@@ -13,6 +13,7 @@ import Button from '@/components/ui/Button';
 import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
 import CreatePostModal from '@/components/organisms/CreatePostModal/CreatePostModal';
 import PostDetail from '@/components/organisms/PostDetail/PostDetail';
+import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
@@ -23,7 +24,7 @@ interface Post {
   fullName: string;
   avatar?: string;
   content: string;
-  image?: string;
+  images?: string[];
   location?: string;
   tags?: string[];
   timestamp: string;
@@ -31,6 +32,9 @@ interface Post {
   comments: number;
   isLiked: boolean;
 }
+
+const { width } = Dimensions.get('window');
+const MAX_POST_WIDTH = Math.min(540, width - 32); // 32 is for padding
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
@@ -338,123 +342,128 @@ export default function HomeScreen() {
     const isBookmarked = bookmarkedPostIds.includes(item.id);
     const isOwnPost = currentUser && item.username === currentUser.username;
     
+    // Convert single image to array for carousel
+    const images = item.images || (item.image ? [item.image] : []);
+    
     return (
-      <View style={styles.postCard}>
-        <View style={styles.postHeader}>
-          <TouchableOpacity style={styles.postUser}>
-            <Avatar 
-              source={item.avatar} 
-              name={item.fullName} 
-              size="md" 
-            />
-            <View style={styles.postUserInfo}>
-              <Text style={styles.postUserName}>{item.fullName}</Text>
-              <Text style={styles.postUserHandle}>@{item.username}</Text>
+      <View style={styles.postCardWrapper}>
+        <View style={styles.postCard}>
+          <View style={styles.postHeader}>
+            <TouchableOpacity style={styles.postUser}>
+              <Avatar 
+                source={item.avatar} 
+                name={item.fullName} 
+                size="md" 
+              />
+              <View style={styles.postUserInfo}>
+                <Text style={styles.postUserName}>{item.fullName}</Text>
+                <Text style={styles.postUserHandle}>@{item.username}</Text>
+              </View>
+            </TouchableOpacity>
+            
+            <View style={styles.postHeaderRight}>
+              <Text style={styles.postTime}>{formatTimeAgo(item.timestamp)}</Text>
+              
+              {isOwnPost && (
+                <TouchableOpacity 
+                  style={styles.postOptionsButton}
+                  onPress={() => setShowPostOptions(showPostOptions === item.id ? null : item.id)}
+                >
+                  <MoreVertical size={16} color={COLORS.neutral[300]} />
+                </TouchableOpacity>
+              )}
+              
+              {showPostOptions === item.id && (
+                <View style={styles.postOptionsMenu}>
+                  <TouchableOpacity 
+                    style={styles.postOptionsItem}
+                    onPress={() => handleEditPost(item)}
+                  >
+                    <Edit2 size={16} color={COLORS.primary[500]} />
+                    <Text style={styles.postOptionsText}>Edit</Text>
+                  </TouchableOpacity>
+                  
+                  <TouchableOpacity 
+                    style={styles.postOptionsItem}
+                    onPress={() => handleDeletePost(item.id)}
+                  >
+                    <Trash2 size={16} color={COLORS.error} />
+                    <Text style={[styles.postOptionsText, { color: COLORS.error }]}>Delete</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
-          </TouchableOpacity>
+          </View>
           
-          <View style={styles.postHeaderRight}>
-            <Text style={styles.postTime}>{formatTimeAgo(item.timestamp)}</Text>
+          <TouchableOpacity onPress={() => handlePostPress(item)}>
+            <Text style={styles.postContent}>{item.content}</Text>
             
-            {isOwnPost && (
-              <TouchableOpacity 
-                style={styles.postOptionsButton}
-                onPress={() => setShowPostOptions(showPostOptions === item.id ? null : item.id)}
-              >
-                <MoreVertical size={16} color={COLORS.neutral[300]} />
-              </TouchableOpacity>
-            )}
-            
-            {showPostOptions === item.id && (
-              <View style={styles.postOptionsMenu}>
-                <TouchableOpacity 
-                  style={styles.postOptionsItem}
-                  onPress={() => handleEditPost(item)}
-                >
-                  <Edit2 size={16} color={COLORS.primary[500]} />
-                  <Text style={styles.postOptionsText}>Edit</Text>
-                </TouchableOpacity>
-                
-                <TouchableOpacity 
-                  style={styles.postOptionsItem}
-                  onPress={() => handleDeletePost(item.id)}
-                >
-                  <Trash2 size={16} color={COLORS.error} />
-                  <Text style={[styles.postOptionsText, { color: COLORS.error }]}>Delete</Text>
-                </TouchableOpacity>
+            {/* Location display */}
+            {item.location && (
+              <View style={styles.locationContainer}>
+                <MapPin size={16} color={COLORS.primary[500]} />
+                <Text style={styles.locationText}>{item.location}</Text>
               </View>
             )}
+            
+            {/* Tags display */}
+            {item.tags && item.tags.length > 0 && (
+              <View style={styles.tagsContainer}>
+                {item.tags.map((tag, index) => (
+                  <View key={index} style={styles.tagItem}>
+                    <Text style={styles.tagText}>#{tag}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            
+            {/* Image carousel */}
+            {images.length > 0 && (
+              <PostCarousel 
+                images={images} 
+                onImagePress={() => handlePostPress(item)}
+              />
+            )}
+          </TouchableOpacity>
+          
+          <View style={styles.postActions}>
+            <TouchableOpacity 
+              style={styles.postAction}
+              onPress={() => handleLikePost(item.id)}
+            >
+              <Heart 
+                size={20} 
+                color={isLiked ? COLORS.error : COLORS.neutral[300]} 
+                fill={isLiked ? COLORS.error : 'transparent'}
+              />
+              <Text style={[styles.postActionText, isLiked && { color: COLORS.error }]}>
+                {item.likes}
+              </Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.postAction}
+              onPress={() => handlePostPress(item)}
+            >
+              <MessageSquare size={20} color={COLORS.neutral[300]} />
+              <Text style={styles.postActionText}>{item.comments}</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity style={styles.postAction}>
+              <Repeat2 size={20} color={COLORS.neutral[300]} />
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={styles.postAction}
+              onPress={() => handleBookmarkPost(item.id)}
+            >
+              <Bookmark 
+                size={20} 
+                color={isBookmarked ? COLORS.primary[500] : COLORS.neutral[300]} 
+                fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
+              />
+            </TouchableOpacity>
           </View>
-        </View>
-        
-        <TouchableOpacity onPress={() => handlePostPress(item)}>
-          <Text style={styles.postContent}>{item.content}</Text>
-          
-          {/* Location display */}
-          {item.location && (
-            <View style={styles.locationContainer}>
-              <MapPin size={16} color={COLORS.primary[500]} />
-              <Text style={styles.locationText}>{item.location}</Text>
-            </View>
-          )}
-          
-          {/* Tags display */}
-          {item.tags && item.tags.length > 0 && (
-            <View style={styles.tagsContainer}>
-              {item.tags.map((tag, index) => (
-                <View key={index} style={styles.tagItem}>
-                  <Text style={styles.tagText}>#{tag}</Text>
-                </View>
-              ))}
-            </View>
-          )}
-          
-          {item.image && (
-            <Image 
-              source={{ uri: item.image }} 
-              style={styles.postImage} 
-              resizeMode="cover"
-            />
-          )}
-        </TouchableOpacity>
-        
-        <View style={styles.postActions}>
-          <TouchableOpacity 
-            style={styles.postAction}
-            onPress={() => handleLikePost(item.id)}
-          >
-            <Heart 
-              size={20} 
-              color={isLiked ? COLORS.error : COLORS.neutral[300]} 
-              fill={isLiked ? COLORS.error : 'transparent'}
-            />
-            <Text style={[styles.postActionText, isLiked && { color: COLORS.error }]}>
-              {item.likes}
-            </Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity 
-            style={styles.postAction}
-            onPress={() => handlePostPress(item)}
-          >
-            <MessageSquare size={20} color={COLORS.neutral[300]} />
-            <Text style={styles.postActionText}>{item.comments}</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity style={styles.postAction}>
-            <Repeat2 size={20} color={COLORS.neutral[300]} />
-          </TouchableOpacity>
-          
-          <TouchableOpacity 
-            style={styles.postAction}
-            onPress={() => handleBookmarkPost(item.id)}
-          >
-            <Bookmark 
-              size={20} 
-              color={isBookmarked ? COLORS.primary[500] : COLORS.neutral[300]} 
-              fill={isBookmarked ? COLORS.primary[500] : 'transparent'}
-            />
-          </TouchableOpacity>
         </View>
       </View>
     );
@@ -760,7 +769,7 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[300],
   },
   settingsContainer: {
     backgroundColor: COLORS.neutral[100],
@@ -793,11 +802,13 @@ const styles = StyleSheet.create({
   },
   feedContainer: {
     paddingBottom: SPACING.xxl,
+    alignItems: 'center', // Center posts horizontally
   },
   storiesContainer: {
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
+    width: '100%',
   },
   storyItem: {
     alignItems: 'center',
@@ -833,6 +844,7 @@ const styles = StyleSheet.create({
   myBusinessesSection: {
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.md,
+    width: '100%',
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -901,6 +913,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
+    width: '90%',
+    maxWidth: MAX_POST_WIDTH,
+    alignSelf: 'center',
   },
   createPostButtonContent: {
     flexDirection: 'row',
@@ -913,12 +928,22 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[300],
     marginLeft: SPACING.md,
   },
+  postCardWrapper: {
+    width: '100%',
+    alignItems: 'center',
+    marginBottom: SPACING.md,
+  },
   postCard: {
     backgroundColor: COLORS.neutral[100],
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
+    width: '90%',
+    maxWidth: MAX_POST_WIDTH,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
   },
   postHeader: {
     flexDirection: 'row',
@@ -966,7 +991,6 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
     width: 120,
-    ...SHADOWS.md,
     zIndex: 10,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
@@ -1021,12 +1045,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: COLORS.primary[500],
   },
-  postImage: {
-    width: '100%',
-    height: 300,
-    borderRadius: BORDER_RADIUS.md,
-    marginBottom: SPACING.md,
-  },
   postActions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1044,93 +1062,6 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[300],
     marginLeft: SPACING.xs,
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  createPostModal: {
-    backgroundColor: COLORS.white,
-    borderRadius: BORDER_RADIUS.lg,
-    width: '90%',
-    maxWidth: 500,
-    padding: SPACING.lg,
-    ...SHADOWS.lg,
-  },
-  createPostHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-    paddingBottom: SPACING.sm,
-  },
-  createPostTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
-  },
-  createPostCloseButton: {
-    padding: SPACING.sm,
-  },
-  createPostUser: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  createPostUserName: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[600],
-    marginLeft: SPACING.sm,
-  },
-  createPostInput: {
-    backgroundColor: COLORS.neutral[100],
-    borderRadius: BORDER_RADIUS.md,
-    padding: SPACING.md,
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    minHeight: 120,
-    textAlignVertical: 'top',
-    marginBottom: SPACING.md,
-  },
-  createPostImageInput: {
-    backgroundColor: COLORS.neutral[100],
-    borderRadius: BORDER_RADIUS.md,
-    padding: SPACING.md,
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
-    marginBottom: SPACING.md,
-  },
-  createPostActions: {
-    flexDirection: 'row',
-    marginBottom: SPACING.md,
-  },
-  createPostAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-    borderRadius: BORDER_RADIUS.full,
-    marginRight: SPACING.sm,
-  },
-  createPostActionText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.primary[500],
-    marginLeft: SPACING.xs,
-  },
-  createPostButton: {
-    marginTop: SPACING.sm,
-  },
   emptyFeedContainer: {
     padding: SPACING.xl,
     alignItems: 'center',
@@ -1140,6 +1071,8 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.lg,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
+    width: '90%',
+    maxWidth: MAX_POST_WIDTH,
   },
   emptyFeedTitle: {
     fontSize: FONT_SIZES.xl,

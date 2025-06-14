@@ -8,7 +8,7 @@ export interface Post {
   fullName: string;
   avatar?: string | null;
   content: string;
-  image?: string | null;
+  images?: string[] | null;
   location?: string | null;
   tags?: string[] | null;
   timestamp: string;
@@ -18,8 +18,6 @@ export interface Post {
   shares?: number;
   isLiked?: boolean;
   isBookmarked?: boolean;
-  hashtags?: string[];
-  mentions?: string[];
   visibility?: 'public' | 'friends' | 'private';
 }
 
@@ -35,7 +33,7 @@ export class PostsService {
       fullName: postData.fullName!,
       avatar: postData.avatar || null, // Ensure null instead of undefined
       content: postData.content!,
-      image: postData.image || null, // Ensure null instead of undefined
+      images: postData.images || null, // Ensure null instead of undefined
       location: postData.location || null,
       tags: postData.tags || null,
       timestamp: timestamp,
@@ -130,7 +128,7 @@ export class PostsService {
             ...postData,
             id: postId,
             avatar: postData.avatar || null, // Ensure null instead of undefined
-            image: postData.image || null, // Ensure null instead of undefined
+            images: postData.images || null, // Ensure null instead of undefined
             location: postData.location || null,
             tags: postData.tags || null,
           });
@@ -157,7 +155,7 @@ export class PostsService {
             ...postData,
             id: postId,
             avatar: postData.avatar || null, // Ensure null instead of undefined
-            image: postData.image || null, // Ensure null instead of undefined
+            images: postData.images || null, // Ensure null instead of undefined
             location: postData.location || null,
             tags: postData.tags || null,
           });
@@ -179,7 +177,7 @@ export class PostsService {
       // Create a clean update object without arrays (which cause issues in Gun.js)
       const cleanUpdates = {
         content: updates.content,
-        image: updates.image,
+        images: updates.images,
         location: updates.location,
         tags: updates.tags,
         updatedAt: new Date().toISOString(),
@@ -281,7 +279,7 @@ export class PostsService {
           ...postData,
           id: postId,
           avatar: postData.avatar || null, // Ensure null instead of undefined
-          image: postData.image || null, // Ensure null instead of undefined
+          images: postData.images || null, // Ensure null instead of undefined
           location: postData.location || null,
           tags: postData.tags || null,
         });
