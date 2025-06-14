@@ -270,57 +270,56 @@ export default function AdminScreen() {
     user.role.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Tab dragging handlers for web and mobile
-  const handleTabDragStart = (e: any, tabId: string) => {
-    if (Platform.OS === 'web') {
-      // Web mouse events
-      e.preventDefault();
-      setIsDragging(true);
-      setDraggedTab(tabId);
+  // Tab dragging handlers for web
+  const handleTabMouseDown = (e: any, tabId: string) => {
+    if (Platform.OS !== 'web') return;
+    
+    e.preventDefault();
+    setIsDragging(true);
+    setDraggedTab(tabId);
+    
+    const rect = e.currentTarget.getBoundingClientRect();
+    setDragOffset({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    });
+
+    const handleMouseMove = (moveEvent: MouseEvent) => {
+      if (!isDragging) return;
       
-      const rect = e.currentTarget.getBoundingClientRect();
-      setDragOffset({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      });
-
-      const handleMouseMove = (moveEvent: MouseEvent) => {
-        if (!isDragging) return;
-        
-        // Find the tab being hovered over
-        const elements = document.elementsFromPoint(moveEvent.clientX, moveEvent.clientY);
-        const tabElement = elements.find(el => el.getAttribute('data-tab-id'));
-        
-        if (tabElement) {
-          const hoveredTabId = tabElement.getAttribute('data-tab-id');
-          if (hoveredTabId && hoveredTabId !== tabId) {
-            // Reorder tabs
-            setTabs(prevTabs => {
-              const newTabs = [...prevTabs];
-              const draggedIndex = newTabs.findIndex(tab => tab.id === tabId);
-              const hoveredIndex = newTabs.findIndex(tab => tab.id === hoveredTabId);
-              
-              if (draggedIndex !== -1 && hoveredIndex !== -1) {
-                const [draggedTab] = newTabs.splice(draggedIndex, 1);
-                newTabs.splice(hoveredIndex, 0, draggedTab);
-              }
-              
-              return newTabs;
-            });
-          }
+      // Find the tab being hovered over
+      const elements = document.elementsFromPoint(moveEvent.clientX, moveEvent.clientY);
+      const tabElement = elements.find(el => el.getAttribute('data-tab-id'));
+      
+      if (tabElement) {
+        const hoveredTabId = tabElement.getAttribute('data-tab-id');
+        if (hoveredTabId && hoveredTabId !== tabId) {
+          // Reorder tabs
+          setTabs(prevTabs => {
+            const newTabs = [...prevTabs];
+            const draggedIndex = newTabs.findIndex(tab => tab.id === tabId);
+            const hoveredIndex = newTabs.findIndex(tab => tab.id === hoveredTabId);
+            
+            if (draggedIndex !== -1 && hoveredIndex !== -1) {
+              const [draggedTab] = newTabs.splice(draggedIndex, 1);
+              newTabs.splice(hoveredIndex, 0, draggedTab);
+            }
+            
+            return newTabs;
+          });
         }
-      };
+      }
+    };
 
-      const handleMouseUp = () => {
-        setIsDragging(false);
-        setDraggedTab(null);
-        document.removeEventListener('mousemove', handleMouseMove);
-        document.removeEventListener('mouseup', handleMouseUp);
-      };
+    const handleMouseUp = () => {
+      setIsDragging(false);
+      setDraggedTab(null);
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
 
-      document.addEventListener('mousemove', handleMouseMove);
-      document.addEventListener('mouseup', handleMouseUp);
-    }
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
   };
 
   const renderTabButton = (tab: TabItem) => {
@@ -336,7 +335,7 @@ export default function AdminScreen() {
           isDraggedTab && styles.draggedTabButton,
         ]}
         onPress={() => setActiveTab(tab.id)}
-        onPressIn={(e) => handleTabDragStart(e, tab.id)}
+        onMouseDown={(e) => handleTabMouseDown(e, tab.id)}
         data-tab-id={tab.id}
         activeOpacity={0.7}
       >
@@ -631,7 +630,6 @@ export default function AdminScreen() {
           horizontal 
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.tabsScrollContent}
-          style={styles.tabsScrollView}
         >
           {tabs.map(renderTabButton)}
         </ScrollView>
@@ -696,13 +694,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
   },
-  tabsScrollView: {
-    flexGrow: 0,
-  },
   tabsScrollContent: {
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
-    flexDirection: 'row',
   },
   tabButton: {
     paddingHorizontal: SPACING.md,
@@ -710,10 +704,7 @@ const styles = StyleSheet.create({
     marginRight: SPACING.sm,
     borderRadius: BORDER_RADIUS.md,
     backgroundColor: COLORS.neutral[100],
-    minWidth: 120,
-    ...(Platform.OS === 'web' && {
-      cursor: 'grab',
-    }),
+    cursor: Platform.OS === 'web' ? 'grab' : undefined,
   },
   activeTabButton: {
     backgroundColor: COLORS.primary[50],
@@ -723,20 +714,15 @@ const styles = StyleSheet.create({
   draggedTabButton: {
     opacity: 0.7,
     transform: [{ scale: 1.05 }],
-    ...(Platform.OS === 'web' && {
-      cursor: 'grabbing',
-    }),
+    cursor: Platform.OS === 'web' ? 'grabbing' : undefined,
   },
   tabContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
   },
   dragHandle: {
     marginRight: SPACING.xs,
-    ...(Platform.OS === 'web' && {
-      cursor: 'grab',
-    }),
+    cursor: Platform.OS === 'web' ? 'grab' : undefined,
   },
   tabText: {
     fontSize: FONT_SIZES.sm,
