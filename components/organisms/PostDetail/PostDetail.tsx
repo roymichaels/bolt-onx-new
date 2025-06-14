@@ -303,8 +303,8 @@ const styles = StyleSheet.create({
   },
   postOptionsMenu: {
     position: 'absolute',
-    top: -10,
-    right: 24,
+    top: -80, // Position above the button
+    right: 0,
     backgroundColor: COLORS.white,
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.xs,
@@ -323,6 +323,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.sm,
+    zIndex: 101, // Higher than the menu
   },
   postOptionsText: {
     fontSize: FONT_SIZES.sm,

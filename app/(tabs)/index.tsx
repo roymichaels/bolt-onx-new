@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, FlatList, StyleSheet, Text, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Users, MessageCircle, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveHorizontal as MoreHorizontal, Trash2 } from 'lucide-react-native';
+import { Users, MessageCircle, X, LogOut, Shield, Building, Plus, Heart, MessageSquare, Repeat2, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoreHorizontal, Trash2 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -15,7 +15,7 @@ import CreatePostModal from '@/components/organisms/CreatePostModal/CreatePostMo
 import PostDetail from '@/components/organisms/PostDetail/PostDetail';
 import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
 
@@ -867,7 +867,7 @@ const styles = StyleSheet.create({
   },
   postOptionsMenu: {
     position: 'absolute',
-    top: 24,
+    top: -80, // Position above the button
     right: 0,
     backgroundColor: COLORS.white,
     borderRadius: BORDER_RADIUS.md,
@@ -887,6 +887,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.sm,
+    zIndex: 101, // Higher than the menu
   },
   postOptionsText: {
     fontSize: FONT_SIZES.sm,
