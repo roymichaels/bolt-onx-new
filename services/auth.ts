@@ -1,6 +1,7 @@
 import { AuthUser, ApiResponse } from '@/types';
 import { StorageService, STORAGE_KEYS } from './storage';
 import { validateUsername, generateId } from '@/utils/helpers';
+import { hashPassword, verifyPassword } from '@/utils/security';
 import { gun } from './gun';
 import { seaService } from './sea';
 import { globalState } from './globalState';
@@ -91,17 +92,28 @@ export class AuthService {
       }
 
       const userRef = gun.get('onx_users').get(username);
+      const authRef = gun.get('onx_auth').get(username);
       
       return new Promise((resolve) => {
         let hasResolved = false;
         let timeoutId: NodeJS.Timeout;
 
-        const handleUserData = async (userData: any) => {
+        const handleAuthData = async (authData: any) => {
           if (hasResolved) return;
-          
+
+          const userData = await new Promise(resolve => {
+            userRef.once(resolve);
+          });
+
           console.log('Auth: Received user data for login:', userData ? 'exists' : 'not found');
-          
-          if (userData && userData.password === password) {
+          console.log('Auth: Received auth data for login:', authData ? 'exists' : 'not found');
+
+          const isValid =
+            userData &&
+            authData &&
+            authData.passwordHash &&
+            (await verifyPassword(password, authData.passwordHash));
+          if (userData && isValid) {
             hasResolved = true;
             clearTimeout(timeoutId);
 
@@ -145,14 +157,14 @@ export class AuthService {
               console.error('Auth: Error storing auth data:', error);
               resolve({ success: false, error: 'Login failed. Please try again.' });
             }
-          } else if (userData && userData.password !== password) {
+          } else if (userData) {
             hasResolved = true;
             clearTimeout(timeoutId);
             resolve({ success: false, error: 'Invalid username or password' });
           }
         };
 
-        userRef.once(handleUserData);
+        authRef.once(handleAuthData);
 
         timeoutId = setTimeout(() => {
           if (!hasResolved) {
@@ -213,11 +225,11 @@ export class AuthService {
           await seaService.initializeUser(username, password);
           await seaService.storePublicKey(username);
 
+          const hashed = await hashPassword(password);
           const newUserData = {
             id: generateId(),
             username,
             fullName,
-            password,
             createdAt: new Date().toISOString(),
             isOnline: true,
             lastSeen: new Date().toISOString(),
@@ -225,6 +237,7 @@ export class AuthService {
 
           console.log('Auth: Creating new user:', username);
           userRef.put(newUserData);
+          gun.get('onx_auth').get(username).put({ passwordHash: hashed });
 
           // Set default user role with encryption
           const encryptedRole = await seaService.encryptSensitiveUserData('user', username);
