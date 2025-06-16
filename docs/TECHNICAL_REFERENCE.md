@@ -11,7 +11,6 @@ gun.get('onx_users').get(username).put({
   id: 'unique_user_id',
   username: 'user123',
   fullName: 'John Doe',
-  password: 'hashed_password', // Use proper hashing
   avatar: 'https://example.com/avatar.jpg',
   bio: 'Cannabis enthusiast passionate about...',
   location: 'San Francisco, CA',

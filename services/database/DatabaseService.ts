@@ -1,12 +1,12 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
+import { hashPassword } from '@/utils/security';
 
 export interface DatabaseUser {
   id: string;
   username: string;
   fullName: string;
   email?: string;
-  password?: string;
   avatar?: string;
   bio?: string;
   location?: string;
@@ -41,12 +41,13 @@ export interface DatabaseRole {
 class DatabaseService {
   // User operations
   async createUser(userData: Partial<DatabaseUser>): Promise<DatabaseUser> {
+    const hashed = userData.password ? await hashPassword(userData.password) : undefined;
+    const { password, ...rest } = userData;
     const user: DatabaseUser = {
       id: generateId(),
       username: userData.username!,
       fullName: userData.fullName!,
       email: userData.email,
-      password: userData.password,
       avatar: userData.avatar,
       bio: userData.bio,
       location: userData.location,
@@ -54,10 +55,13 @@ class DatabaseService {
       isOnline: true,
       lastSeen: new Date().toISOString(),
       createdAt: new Date().toISOString(),
-      ...userData,
+      ...rest,
     };
 
     gun.get('onx_users').get(user.username).put(user);
+    if (hashed) {
+      gun.get('onx_auth').get(user.username).put({ passwordHash: hashed });
+    }
     return user;
   }
 
@@ -69,9 +73,31 @@ class DatabaseService {
     });
   }
 
+  async sanitizeLegacyPassword(username: string): Promise<void> {
+    return new Promise((resolve) => {
+      gun.get('onx_users')
+        .get(username)
+        .once((userData) => {
+          if (userData && userData.password) {
+            gun.get('onx_users').get(username).get('password').put(null);
+            console.log(
+              'DatabaseService: Removed legacy password for',
+              username
+            );
+          }
+          resolve();
+        });
+    });
+  }
+
   async updateUser(username: string, updates: Partial<DatabaseUser>): Promise<void> {
+    if (updates.password) {
+      const hashed = await hashPassword(updates.password);
+      gun.get('onx_auth').get(username).put({ passwordHash: hashed });
+    }
+    const { password, ...rest } = updates;
     const updatedData = {
-      ...updates,
+      ...rest,
       updatedAt: new Date().toISOString(),
     };
 
