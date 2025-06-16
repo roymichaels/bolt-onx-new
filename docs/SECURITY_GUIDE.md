@@ -65,7 +65,7 @@ async function registerUser(username, password, fullName) {
     id: generateId(),
     username,
     fullName,
-    password, // In production, use proper password hashing
+    password: await hashPassword(password),
     createdAt: new Date().toISOString(),
   };
   
@@ -84,8 +84,8 @@ async function loginUser(username, password) {
   const userData = await new Promise(resolve => {
     gun.get('onx_users').get(username).once(resolve);
   });
-  
-  if (!userData || userData.password !== password) {
+
+  if (!userData || !(await verifyPassword(password, userData.password))) {
     throw new Error('Invalid credentials');
   }
   

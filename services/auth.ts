@@ -1,6 +1,7 @@
 import { AuthUser, ApiResponse } from '@/types';
 import { StorageService, STORAGE_KEYS } from './storage';
 import { validateUsername, generateId } from '@/utils/helpers';
+import { hashPassword, verifyPassword } from '@/utils/security';
 import { gun } from './gun';
 import { seaService } from './sea';
 import { globalState } from './globalState';
@@ -98,10 +99,11 @@ export class AuthService {
 
         const handleUserData = async (userData: any) => {
           if (hasResolved) return;
-          
+
           console.log('Auth: Received user data for login:', userData ? 'exists' : 'not found');
-          
-          if (userData && userData.password === password) {
+
+          const isValid = userData && userData.password && await verifyPassword(password, userData.password);
+          if (userData && isValid) {
             hasResolved = true;
             clearTimeout(timeoutId);
 
@@ -145,7 +147,7 @@ export class AuthService {
               console.error('Auth: Error storing auth data:', error);
               resolve({ success: false, error: 'Login failed. Please try again.' });
             }
-          } else if (userData && userData.password !== password) {
+          } else if (userData) {
             hasResolved = true;
             clearTimeout(timeoutId);
             resolve({ success: false, error: 'Invalid username or password' });
@@ -213,11 +215,12 @@ export class AuthService {
           await seaService.initializeUser(username, password);
           await seaService.storePublicKey(username);
 
+          const hashed = await hashPassword(password);
           const newUserData = {
             id: generateId(),
             username,
             fullName,
-            password,
+            password: hashed,
             createdAt: new Date().toISOString(),
             isOnline: true,
             lastSeen: new Date().toISOString(),

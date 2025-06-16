@@ -1,5 +1,6 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
+import { hashPassword } from '@/utils/security';
 
 export interface DatabaseUser {
   id: string;
@@ -41,12 +42,13 @@ export interface DatabaseRole {
 class DatabaseService {
   // User operations
   async createUser(userData: Partial<DatabaseUser>): Promise<DatabaseUser> {
+    const hashed = userData.password ? await hashPassword(userData.password) : undefined;
     const user: DatabaseUser = {
       id: generateId(),
       username: userData.username!,
       fullName: userData.fullName!,
       email: userData.email,
-      password: userData.password,
+      password: hashed,
       avatar: userData.avatar,
       bio: userData.bio,
       location: userData.location,
@@ -70,8 +72,13 @@ class DatabaseService {
   }
 
   async updateUser(username: string, updates: Partial<DatabaseUser>): Promise<void> {
+    let passwordUpdate = {};
+    if (updates.password) {
+      passwordUpdate = { password: await hashPassword(updates.password) };
+    }
     const updatedData = {
       ...updates,
+      ...passwordUpdate,
       updatedAt: new Date().toISOString(),
     };
 
