@@ -92,17 +92,27 @@ export class AuthService {
       }
 
       const userRef = gun.get('onx_users').get(username);
+      const authRef = gun.get('onx_auth').get(username);
       
       return new Promise((resolve) => {
         let hasResolved = false;
         let timeoutId: NodeJS.Timeout;
 
-        const handleUserData = async (userData: any) => {
+        const handleAuthData = async (authData: any) => {
           if (hasResolved) return;
 
-          console.log('Auth: Received user data for login:', userData ? 'exists' : 'not found');
+          const userData = await new Promise(resolve => {
+            userRef.once(resolve);
+          });
 
-          const isValid = userData && userData.password && await verifyPassword(password, userData.password);
+          console.log('Auth: Received user data for login:', userData ? 'exists' : 'not found');
+          console.log('Auth: Received auth data for login:', authData ? 'exists' : 'not found');
+
+          const isValid =
+            userData &&
+            authData &&
+            authData.passwordHash &&
+            (await verifyPassword(password, authData.passwordHash));
           if (userData && isValid) {
             hasResolved = true;
             clearTimeout(timeoutId);
@@ -154,7 +164,7 @@ export class AuthService {
           }
         };
 
-        userRef.once(handleUserData);
+        authRef.once(handleAuthData);
 
         timeoutId = setTimeout(() => {
           if (!hasResolved) {
@@ -220,7 +230,6 @@ export class AuthService {
             id: generateId(),
             username,
             fullName,
-            password: hashed,
             createdAt: new Date().toISOString(),
             isOnline: true,
             lastSeen: new Date().toISOString(),
@@ -228,6 +237,7 @@ export class AuthService {
 
           console.log('Auth: Creating new user:', username);
           userRef.put(newUserData);
+          gun.get('onx_auth').get(username).put({ passwordHash: hashed });
 
           // Set default user role with encryption
           const encryptedRole = await seaService.encryptSensitiveUserData('user', username);

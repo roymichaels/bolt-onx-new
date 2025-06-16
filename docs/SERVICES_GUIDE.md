@@ -73,8 +73,16 @@ class AuthService {
       }
 
       const userData = await databaseService.getUser(username);
-      
-      if (userData && userData.password === password) {
+      const authData = await new Promise(resolve =>
+        gun.get('onx_auth').get(username).once(resolve)
+      );
+
+      if (
+        userData &&
+        authData &&
+        authData.passwordHash &&
+        (await verifyPassword(password, authData.passwordHash))
+      ) {
         const userRole = await this.loadUserRole(username);
 
         const authUser: AuthUser = {
@@ -173,7 +181,6 @@ export interface DatabaseUser {
   username: string;
   fullName: string;
   email?: string;
-  password?: string;
   avatar?: string;
   bio?: string;
   location?: string;
@@ -204,7 +211,6 @@ class DatabaseService {
       username: userData.username!,
       fullName: userData.fullName!,
       email: userData.email,
-      password: userData.password,
       avatar: userData.avatar,
       bio: userData.bio,
       location: userData.location,
@@ -806,7 +812,7 @@ describe('AuthService', () => {
         id: '1',
         username: 'testuser',
         fullName: 'Test User',
-        password: 'password123',
+        passwordHash: 'hashed',
       };
 
       (databaseService.getUser as jest.Mock).mockResolvedValue(mockUser);

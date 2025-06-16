@@ -7,7 +7,6 @@ export interface DatabaseUser {
   username: string;
   fullName: string;
   email?: string;
-  password?: string;
   avatar?: string;
   bio?: string;
   location?: string;
@@ -43,12 +42,12 @@ class DatabaseService {
   // User operations
   async createUser(userData: Partial<DatabaseUser>): Promise<DatabaseUser> {
     const hashed = userData.password ? await hashPassword(userData.password) : undefined;
+    const { password, ...rest } = userData;
     const user: DatabaseUser = {
       id: generateId(),
       username: userData.username!,
       fullName: userData.fullName!,
       email: userData.email,
-      password: hashed,
       avatar: userData.avatar,
       bio: userData.bio,
       location: userData.location,
@@ -56,10 +55,13 @@ class DatabaseService {
       isOnline: true,
       lastSeen: new Date().toISOString(),
       createdAt: new Date().toISOString(),
-      ...userData,
+      ...rest,
     };
 
     gun.get('onx_users').get(user.username).put(user);
+    if (hashed) {
+      gun.get('onx_auth').get(user.username).put({ passwordHash: hashed });
+    }
     return user;
   }
 
@@ -72,13 +74,13 @@ class DatabaseService {
   }
 
   async updateUser(username: string, updates: Partial<DatabaseUser>): Promise<void> {
-    let passwordUpdate = {};
     if (updates.password) {
-      passwordUpdate = { password: await hashPassword(updates.password) };
+      const hashed = await hashPassword(updates.password);
+      gun.get('onx_auth').get(username).put({ passwordHash: hashed });
     }
+    const { password, ...rest } = updates;
     const updatedData = {
-      ...updates,
-      ...passwordUpdate,
+      ...rest,
       updatedAt: new Date().toISOString(),
     };
 
