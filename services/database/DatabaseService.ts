@@ -73,6 +73,23 @@ class DatabaseService {
     });
   }
 
+  async sanitizeLegacyPassword(username: string): Promise<void> {
+    return new Promise((resolve) => {
+      gun.get('onx_users')
+        .get(username)
+        .once((userData) => {
+          if (userData && userData.password) {
+            gun.get('onx_users').get(username).get('password').put(null);
+            console.log(
+              'DatabaseService: Removed legacy password for',
+              username
+            );
+          }
+          resolve();
+        });
+    });
+  }
+
   async updateUser(username: string, updates: Partial<DatabaseUser>): Promise<void> {
     if (updates.password) {
       const hashed = await hashPassword(updates.password);

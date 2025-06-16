@@ -3,6 +3,7 @@ import { StorageService, STORAGE_KEYS } from './storage';
 import { validateUsername, generateId } from '@/utils/helpers';
 import { hashPassword, verifyPassword } from '@/utils/security';
 import { gun } from './gun';
+import { databaseService } from './database/DatabaseService';
 import { seaService } from './sea';
 import { globalState } from './globalState';
 
@@ -92,6 +93,9 @@ export class AuthService {
       }
 
       const userRef = gun.get('onx_users').get(username);
+
+      // Clean up any legacy password field
+      await databaseService.sanitizeLegacyPassword(username);
       const authRef = gun.get('onx_auth').get(username);
       
       return new Promise((resolve) => {
@@ -201,7 +205,10 @@ export class AuthService {
       }
 
       const userRef = gun.get('onx_users').get(username);
-      
+
+      // Clean up any legacy password field
+      await databaseService.sanitizeLegacyPassword(username);
+
       return new Promise((resolve) => {
         let hasResolved = false;
         let timeoutId: NodeJS.Timeout;

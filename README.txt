@@ -24,6 +24,8 @@ This is a React Native Expo app built with Expo Router for social networking fun
 2. Start the development server: npm start
 3. Use Expo Go app to scan QR code or run on simulator
 4. (Optional) Clear old Gun DB data (users, roles, keys, auth): `npm run clear-db`
+5. (Optional) Remove any plaintext passwords from user records: `npm run sanitize-db`
+
 
 ## Project Structure
 

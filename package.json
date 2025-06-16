@@ -8,6 +8,8 @@
     "dev": "EXPO_NO_TELEMETRY=1 expo start",
     "build:web": "expo export --platform web",
     "lint": "expo lint",
+    "clear-db": "node scripts/clearGunDB.js",
+    "sanitize-db": "node scripts/sanitizeUsers.js"
     "clear-db": "node scripts/clearGunDB.js"
   },
   "dependencies": {
