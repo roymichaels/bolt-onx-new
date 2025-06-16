@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -452,79 +453,3 @@ export default function DashboardScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.neutral[50],
-  },
-  content: {
-    flex: 1,
-    flexDirection: 'row',
-  },
-  contentSmallScreen: {
-    flexDirection: 'column',
-  },
-  sidebar: {
-    width: 250,
-    backgroundColor: COLORS.neutral[100],
-    padding: SPACING.md,
-  },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: SPACING.sm,
-    borderRadius: BORDER_RADIUS.md,
-    marginBottom: SPACING.sm,
-  },
-  activeMenuItem: {
-    backgroundColor: COLORS.primary[50],
-  },
-  menuItemText: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[300],
-    marginLeft: SPACING.sm,
-  },
-  activeMenuItemText: {
-    color: COLORS.primary[500],
-  },
-  mainContent: {
-    flex: 1,
-    padding: SPACING.md,
-  },
-  mainContentSmallScreen: {
-    width: '100%',
-  },
-  // Mobile top tabs styles
-  topTabs: {
-    backgroundColor: COLORS.neutral[100],
-    maxHeight: 60,
-  },
-  topTabsContent: {
-    paddingHorizontal: SPACING.sm,
-  },
-  topTabItem: {
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    marginHorizontal: SPACING.xs,
-    borderRadius: BORDER_RADIUS.md,
-  },
-  activeTopTabItem: {
-    backgroundColor: COLORS.primary[50],
-  },
-  topTabText: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[300],
-    marginTop: SPACING.xs,
-  },
-  activeTopTabText: {
-    color: COLORS.primary[500],
-  },
-});
