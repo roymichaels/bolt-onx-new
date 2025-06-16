@@ -14,6 +14,7 @@ import { formatTimeAgo } from '@/utils/helpers';
 
 // Dashboard Components
 import AdminDashboard from '@/components/organisms/Dashboard/AdminDashboard';
+import AdminPanel from '@/components/organisms/Dashboard/AdminPanel';
 import VendorDashboard from '@/components/organisms/Dashboard/VendorDashboard';
 import ClientDashboard from '@/components/organisms/Dashboard/ClientDashboard';
 import UserManagement from '@/components/organisms/Dashboard/UserManagement';
@@ -296,7 +297,9 @@ export default function DashboardScreen() {
 
   // Determine which dashboard view to show based on user role
   const renderDashboardContent = () => {
-    if (activeView === 'users') {
+    if (activeView === 'admin_panel') {
+      return <AdminPanel />;
+    } else if (activeView === 'users') {
       return <UserManagement onRefresh={loadDashboardData} />;
     } else if (activeView === 'content') {
       return <ContentModeration onRefresh={loadDashboardData} />;
@@ -326,6 +329,7 @@ export default function DashboardScreen() {
     if (userRole === 'superadmin' || userRole === 'internal_admin') {
       return [
         ...baseItems,
+        { id: 'admin_panel', label: 'Admin Panel', icon: Shield },
         { id: 'users', label: 'User Management', icon: UserCog },
         { id: 'content', label: 'Content Moderation', icon: ShieldCheck },
         { id: 'analytics', label: 'Analytics', icon: BarChart3 },
