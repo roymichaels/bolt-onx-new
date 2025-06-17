@@ -19,6 +19,7 @@ import { COLORS } from '@/utils/constants';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import ProfileModal from '@/components/ui/ProfileModal';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import { eventEmitter } from '@/utils';
 
 // Import debug tools in development
 if (__DEV__) {
@@ -56,32 +57,22 @@ export default function RootLayout() {
     
     initializeAuth();
 
-    // Set up global event listener for profile modal - only on web platform
-    if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const handleOpenProfileModal = (event: any) => {
-        const userData = event.detail;
-        if (userData && isMounted.current) {
-          if (currentUser && userData.username === currentUser.username) {
-            setShowProfileModal(true);
-          } else {
-            setProfileUser(userData);
-            setShowUserModal(true);
-          }
+    const handleOpenProfileModal = (userData: any) => {
+      if (userData && isMounted.current) {
+        if (currentUser && userData.username === currentUser.username) {
+          setShowProfileModal(true);
+        } else {
+          setProfileUser(userData);
+          setShowUserModal(true);
         }
-      };
-      
-      window.addEventListener('openProfileModal', handleOpenProfileModal);
-      
-      return () => {
-        isMounted.current = false;
-        if (Platform.OS === 'web' && typeof window !== 'undefined') {
-          window.removeEventListener('openProfileModal', handleOpenProfileModal);
-        }
-      };
-    }
-    
+      }
+    };
+
+    const unsubscribe = eventEmitter.on('openProfileModal', handleOpenProfileModal);
+
     return () => {
       isMounted.current = false;
+      unsubscribe();
     };
   }, []);
 

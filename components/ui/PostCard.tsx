@@ -5,6 +5,7 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/con
 import Avatar from '@/components/ui/Avatar';
 import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import { formatTimeAgo } from '@/utils/helpers';
+import { eventEmitter } from '@/utils';
 
 interface Post {
   id: string;
@@ -65,21 +66,15 @@ export default function PostCard({
     if (onUserPress) {
       onUserPress(post.username);
     } else {
-      // Dispatch event to open user profile modal
-      if (typeof window !== 'undefined') {
-        const event = new CustomEvent('openProfileModal', {
-          detail: {
-            username: post.username,
-            fullName: post.fullName,
-            avatar: post.avatar,
-            isOnline: false,
-            lastSeen: new Date().toISOString(),
-            joinedAt: post.createdAt,
-            interests: ['Cannabis', 'Wellness']
-          }
-        });
-        window.dispatchEvent(event);
-      }
+      eventEmitter.emit('openProfileModal', {
+        username: post.username,
+        fullName: post.fullName,
+        avatar: post.avatar,
+        isOnline: false,
+        lastSeen: new Date().toISOString(),
+        joinedAt: post.createdAt,
+        interests: ['Cannabis', 'Wellness']
+      });
     }
   };
   
