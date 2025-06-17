@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, Alert, Platform, Modal } from 'react-native';
 import { User as UserIcon, Search, Filter, ChevronRight, ShieldCheck, Ban, EyeOff } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { gun } from '@/services/gun';
@@ -20,6 +20,9 @@ const UserManagement = ({ onRefresh }: UserManagementProps) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [selectedFilter, setSelectedFilter] = useState('all');
+  const [roleModalVisible, setRoleModalVisible] = useState(false);
+  const [statusModalVisible, setStatusModalVisible] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<any | null>(null);
 
   useEffect(() => {
     isMounted.current = true;
@@ -224,15 +227,29 @@ const UserManagement = ({ onRefresh }: UserManagementProps) => {
         </View>
       </View>
       <View style={styles.userActions}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.userAction}
-          onPress={() => handleChangeRole(item.username, item.role)}
+          onPress={() => {
+            if (Platform.OS === 'web') {
+              setSelectedUser(item);
+              setRoleModalVisible(true);
+            } else {
+              handleChangeRole(item.username, item.role);
+            }
+          }}
         >
           <Text style={styles.userActionText}>Change Role</Text>
         </TouchableOpacity>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.userAction}
-          onPress={() => handleChangeStatus(item.username, item.status)}
+          onPress={() => {
+            if (Platform.OS === 'web') {
+              setSelectedUser(item);
+              setStatusModalVisible(true);
+            } else {
+              handleChangeStatus(item.username, item.status);
+            }
+          }}
         >
           <Text style={styles.userActionText}>Change Status</Text>
         </TouchableOpacity>
@@ -315,6 +332,44 @@ const UserManagement = ({ onRefresh }: UserManagementProps) => {
           </View>
         )}
       </View>
+
+      {Platform.OS === 'web' && selectedUser && (
+        <>
+          <Modal
+            visible={roleModalVisible}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setRoleModalVisible(false)}
+          >
+            <View style={styles.modalOverlay}>
+              <View style={styles.modalContent}>
+                <Text style={styles.modalTitle}>Change User Role</Text>
+                <Button title="User" onPress={() => { updateUserRole(selectedUser.username, 'user'); setRoleModalVisible(false); }} />
+                <Button title="Vendor" onPress={() => { updateUserRole(selectedUser.username, 'vendor_role'); setRoleModalVisible(false); }} style={styles.modalOption} />
+                <Button title="Admin" onPress={() => { updateUserRole(selectedUser.username, 'internal_admin'); setRoleModalVisible(false); }} style={styles.modalOption} />
+                <Button title="Cancel" variant="outline" onPress={() => setRoleModalVisible(false)} style={styles.modalOption} />
+              </View>
+            </View>
+          </Modal>
+
+          <Modal
+            visible={statusModalVisible}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setStatusModalVisible(false)}
+          >
+            <View style={styles.modalOverlay}>
+              <View style={styles.modalContent}>
+                <Text style={styles.modalTitle}>Change User Status</Text>
+                <Button title="Active" onPress={() => { updateUserStatus(selectedUser.username, 'active'); setStatusModalVisible(false); }} />
+                <Button title="Suspended" onPress={() => { updateUserStatus(selectedUser.username, 'suspended'); setStatusModalVisible(false); }} style={styles.modalOption} />
+                <Button title="Banned" onPress={() => { updateUserStatus(selectedUser.username, 'banned'); setStatusModalVisible(false); }} style={styles.modalOption} />
+                <Button title="Cancel" variant="outline" onPress={() => setStatusModalVisible(false)} style={styles.modalOption} />
+              </View>
+            </View>
+          </Modal>
+        </>
+      )}
     </View>
   );
 };
@@ -489,6 +544,29 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[300],
     textAlign: 'center',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.lg,
+    width: 300,
+  },
+  modalTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.md,
+    textAlign: 'center',
+  },
+  modalOption: {
+    marginTop: SPACING.sm,
   },
 });
 
