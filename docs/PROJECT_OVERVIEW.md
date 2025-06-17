@@ -100,7 +100,7 @@ Privacy is a core value of UNDERGROUND:
 
 ### Dark Mode Design
 
-The app uses a dark-themed design inspired by Twitter's dark mode:
+The app uses a dark-themed design with a charcoal background and gold accents:
 
 1. **Dark backgrounds**: Reduces eye strain and battery usage
 2. **High contrast**: Ensures readability and accessibility
