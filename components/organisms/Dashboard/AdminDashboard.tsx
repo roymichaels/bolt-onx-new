@@ -182,7 +182,29 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
   );
 };
 
-const styles = StyleSheet.create({
+interface AdminDashboardStyles {
+  container: ViewStyle;
+  header: ViewStyle;
+  title: TextStyle;
+  subtitle: TextStyle;
+  statsContainer: ViewStyle;
+  statCard: ViewStyle;
+  statTitle: TextStyle;
+  statValue: TextStyle;
+  section: ViewStyle;
+  sectionHeader: ViewStyle;
+  sectionTitle: TextStyle;
+  sectionAction: TextStyle;
+  userItem: ViewStyle;
+  userInfo: ViewStyle;
+  userName: TextStyle;
+  userEmail: TextStyle;
+  emptyState: ViewStyle;
+  emptyStateText: TextStyle;
+  contentContainer: ViewStyle;
+}
+
+const styles = StyleSheet.create<AdminDashboardStyles>({
   container: {
     flex: 1,
   },

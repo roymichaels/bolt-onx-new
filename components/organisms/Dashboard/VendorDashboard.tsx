@@ -220,6 +220,7 @@ const VendorDashboard = () => {
 };
 
 
+const styles = StyleSheet.create({
 interface VendorDashboardStyles {
   container: ViewStyle;
   header: ViewStyle;
@@ -254,6 +255,28 @@ interface VendorDashboardStyles {
   emptyTitle: TextStyle;
   emptyText: TextStyle;
   createButton: ViewStyle;
+  businessOption: ViewStyle;
+  businessOptionText: TextStyle;
+  statsContainer: ViewStyle;
+  statCard: ViewStyle;
+  statHeader: ViewStyle;
+  statTitle: TextStyle;
+  statValue: TextStyle;
+  statFooter: ViewStyle;
+  statTrend: TextStyle;
+  productSection: ViewStyle;
+  sectionHeader: ViewStyle;
+  sectionTitle: TextStyle;
+  sectionAction: TextStyle;
+  productItem: ViewStyle;
+  productInfo: ViewStyle;
+  productName: TextStyle;
+  productPrice: TextStyle;
+  orderSection: ViewStyle;
+  orderItem: ViewStyle;
+  orderInfo: ViewStyle;
+  orderNumber: TextStyle;
+  orderDate: TextStyle;
   emptyState: ViewStyle;
   emptyStateText: TextStyle;
 }
