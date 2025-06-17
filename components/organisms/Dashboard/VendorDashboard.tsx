@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle } from 'react-native';
 import { ShoppingBag, DollarSign, Users, Star, ChevronRight, Package, Clock } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -205,7 +205,42 @@ const VendorDashboard = () => {
   );
 };
 
-const styles = StyleSheet.create({
+
+interface VendorDashboardStyles {
+  container: ViewStyle;
+  header: ViewStyle;
+  title: TextStyle;
+  subtitle: TextStyle;
+  businessSelector: ViewStyle;
+  businessSelectorLabel: TextStyle;
+  businessDropdown: ViewStyle;
+  businessOption: ViewStyle;
+  businessOptionText: TextStyle;
+  statsContainer: ViewStyle;
+  statCard: ViewStyle;
+  statHeader: ViewStyle;
+  statTitle: TextStyle;
+  statValue: TextStyle;
+  statFooter: ViewStyle;
+  statTrend: TextStyle;
+  productSection: ViewStyle;
+  sectionHeader: ViewStyle;
+  sectionTitle: TextStyle;
+  sectionAction: TextStyle;
+  productItem: ViewStyle;
+  productInfo: ViewStyle;
+  productName: TextStyle;
+  productPrice: TextStyle;
+  orderSection: ViewStyle;
+  orderItem: ViewStyle;
+  orderInfo: ViewStyle;
+  orderNumber: TextStyle;
+  orderDate: TextStyle;
+  emptyState: ViewStyle;
+  emptyStateText: TextStyle;
+}
+
+const styles = StyleSheet.create<VendorDashboardStyles>({
   container: {
     flex: 1,
   },
@@ -263,9 +298,9 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginRight: SPACING.md,
     marginBottom: SPACING.md,
-    width: Platform.OS === 'web' ? 
-      (isSmallScreen ? '100%' : width < 1024 ? 'calc(50% - 16px)' : 'calc(33.33% - 16px)') : 
-      '100%',
+    width: Platform.OS === 'web'
+      ? (isSmallScreen ? '100%' : width < 1024 ? '48%' : '31%')
+      : '100%',
     ...SHADOWS.sm,
     position: 'relative',
   },

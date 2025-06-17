@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle } from 'react-native';
 import { ChartBar as BarChart3, Users, MessageCircle, Building, Flag, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
@@ -182,7 +182,29 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
   );
 };
 
-const styles = StyleSheet.create({
+interface AdminDashboardStyles {
+  container: ViewStyle;
+  header: ViewStyle;
+  title: TextStyle;
+  subtitle: TextStyle;
+  statsContainer: ViewStyle;
+  statCard: ViewStyle;
+  statTitle: TextStyle;
+  statValue: TextStyle;
+  section: ViewStyle;
+  sectionHeader: ViewStyle;
+  sectionTitle: TextStyle;
+  sectionAction: TextStyle;
+  userItem: ViewStyle;
+  userInfo: ViewStyle;
+  userName: TextStyle;
+  userEmail: TextStyle;
+  emptyState: ViewStyle;
+  emptyStateText: TextStyle;
+  contentContainer: ViewStyle;
+}
+
+const styles = StyleSheet.create<AdminDashboardStyles>({
   container: {
     flex: 1,
   },
@@ -212,9 +234,9 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginRight: SPACING.md,
     marginBottom: SPACING.md,
-    width: Platform.OS === 'web' ? 
-      (width < 768 ? '100%' : width < 1024 ? 'calc(50% - 16px)' : 'calc(33.33% - 16px)') : 
-      '100%',
+    width: Platform.OS === 'web'
+      ? (width < 768 ? '100%' : width < 1024 ? '48%' : '31%')
+      : '100%',
     ...SHADOWS.sm,
     position: 'relative',
   },
@@ -247,7 +269,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginBottom: SPACING.lg,
     ...SHADOWS.sm,
-    width: width < 768 ? '100%' : 'calc(50% - 8px)',
+    width: width < 768 ? '100%' : '48%',
     marginRight: width < 768 ? 0 : SPACING.md,
   },
   sectionHeader: {
