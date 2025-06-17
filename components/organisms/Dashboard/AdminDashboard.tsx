@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle } from 'react-native';
 import { ChartBar as BarChart3, Users, MessageCircle, Building, Flag, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
@@ -212,9 +212,9 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginRight: SPACING.md,
     marginBottom: SPACING.md,
-    width: Platform.OS === 'web' ? 
-      (width < 768 ? '100%' : width < 1024 ? 'calc(50% - 16px)' : 'calc(33.33% - 16px)') : 
-      '100%',
+    width: Platform.OS === 'web'
+      ? (width < 768 ? '100%' : width < 1024 ? '48%' : '31%')
+      : '100%',
     ...SHADOWS.sm,
     position: 'relative',
   },
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginBottom: SPACING.lg,
     ...SHADOWS.sm,
-    width: width < 768 ? '100%' : 'calc(50% - 8px)',
+    width: width < 768 ? '100%' : '48%',
     marginRight: width < 768 ? 0 : SPACING.md,
   },
   sectionHeader: {

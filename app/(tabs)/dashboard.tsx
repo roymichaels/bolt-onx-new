@@ -1,15 +1,3 @@
-import React from 'react';
-import { SafeAreaView, StyleSheet } from 'react-native';
-import AdminPanel from '@/components/organisms/Dashboard/AdminPanel';
-
-export default function DashboardScreen() {
-
-import React from 'react';
-import { SafeAreaView, StyleSheet } from 'react-native';
-import AdminPanel from '@/components/organisms/Dashboard/AdminPanel';
-
-export default function DashboardScreen() {
-
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -446,4 +434,15 @@ export default function DashboardScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  sidebar: { padding: 0 },
+  menuItem: { flexDirection: 'row', alignItems: 'center', padding: 8 },
+  activeMenuItem: { backgroundColor: COLORS.neutral[100] },
+  menuItemText: { marginLeft: 8, color: COLORS.neutral[600] },
+  activeMenuItemText: { color: COLORS.primary[500] },
+  topTabs: { borderBottomWidth: 1, borderColor: COLORS.neutral[100] },
+  topTabsContent: { alignItems: 'center' },
+  topTabItem: { padding: 12, flexDirection: 'row', alignItems: 'center' },
+  activeTopTabItem: { borderBottomWidth: 2, borderColor: COLORS.primary[500] },
+  topTabText: { marginLeft: 4, color: COLORS.neutral[600] },
+  activeTopTabText: { color: COLORS.primary[500] },
 });
