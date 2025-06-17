@@ -52,6 +52,11 @@ export interface Business {
   updatedAt: string;
   isVerified: boolean;
   isActive: boolean;
+  // Subscription
+  setupPaid: boolean;
+  subscriptionStatus: "active" | "past_due" | "canceled";
+  nextPaymentDue?: string;
+
   
   // Store Settings
   settings: {
