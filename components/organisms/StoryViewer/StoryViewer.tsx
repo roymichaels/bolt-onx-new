@@ -1,0 +1,79 @@
+import React from 'react';
+import { View, Text, StyleSheet, Modal, Image, TouchableOpacity } from 'react-native';
+import { X } from 'lucide-react-native';
+import { COLORS, SPACING } from '@/utils/constants';
+import { Story } from '@/types';
+import Avatar from '@/components/ui/Avatar';
+
+interface StoryViewerProps {
+  visible: boolean;
+  story: Story | null;
+  onClose: () => void;
+  userAvatar?: string;
+  userName?: string;
+}
+
+export default function StoryViewer({ visible, story, onClose, userAvatar, userName }: StoryViewerProps) {
+  if (!story) return null;
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.overlay}>
+        <View style={styles.header}>
+          <Avatar source={userAvatar} name={userName} size="sm" />
+          <Text style={styles.username}>{userName}</Text>
+          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+            <X size={20} color="#fff" />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.content}>
+          {story.mediaUrl ? (
+            <Image source={{ uri: story.mediaUrl }} style={styles.image} resizeMode="contain" />
+          ) : (
+            <Text style={styles.text}>{story.content}</Text>
+          )}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  header: {
+    position: 'absolute',
+    top: SPACING.xl,
+    left: SPACING.lg,
+    right: SPACING.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  username: {
+    color: '#fff',
+    marginLeft: SPACING.sm,
+    fontSize: 16,
+  },
+  closeButton: {
+    marginLeft: 'auto',
+  },
+  content: {
+    width: '90%',
+    height: '70%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  text: {
+    color: '#fff',
+    fontSize: 24,
+    textAlign: 'center',
+  },
+});

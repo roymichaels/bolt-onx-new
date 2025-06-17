@@ -136,3 +136,8 @@ export const formatTime = (timestamp: number | string): string => {
     return 'Invalid time';
   }
 };
+
+export const isAdminOrAbove = (role?: string): boolean => {
+  if (!role) return false;
+  return role === 'superadmin' || role.includes('admin');
+};

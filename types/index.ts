@@ -65,4 +65,4 @@ export interface Connection {
   connectedUser?: User;
   status: 'pending' | 'accepted' | 'blocked';
   createdAt: string;
-}
+}\nexport type { Story } from "./story";
