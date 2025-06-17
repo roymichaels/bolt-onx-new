@@ -426,7 +426,17 @@ export default function DashboardScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <AdminPanel />
+      {Platform.OS === 'web' && width >= 768 ? (
+        <View style={{ flex: 1, flexDirection: 'row' }}>
+          {renderSidebar()}
+          <View style={{ flex: 1 }}>{renderDashboardContent()}</View>
+        </View>
+      ) : (
+        <>
+          {renderTopTabs()}
+          {renderDashboardContent()}
+        </>
+      )}
     </SafeAreaView>
   );
 }
