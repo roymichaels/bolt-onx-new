@@ -403,11 +403,27 @@ export class AuthService {
     if (this.currentUser) {
       this.currentUser = updatedUser;
       globalState.setCurrentUser(updatedUser);
-      
+
       await StorageService.set(STORAGE_KEYS.CURRENT_USER, updatedUser);
-      
+
       console.log('Auth: User profile updated');
     }
+  }
+
+  static async becomeVendor(): Promise<void> {
+    if (!this.currentUser) return;
+
+    const username = this.currentUser.username;
+    const encryptedRole = await seaService.encryptSensitiveUserData('vendor_role', username);
+
+    gun.get('onx_admin_roles').get(username).put({
+      role: encryptedRole || 'vendor_role',
+      status: 'active',
+      grantedAt: new Date().toISOString(),
+      grantedBy: username,
+    });
+
+    await this.updateUserRole('vendor_role');
   }
 
   static async getUserRole(): Promise<string> {

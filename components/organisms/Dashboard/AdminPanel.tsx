@@ -29,6 +29,7 @@ import {
   MessageCircle,
   MoveVertical as MoreVertical,
   ChevronDown,
+  CreditCard,
 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
@@ -37,6 +38,7 @@ import Avatar from '@/components/ui/Avatar';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 
+import CryptoSettings from './CryptoSettings';
 interface AdminUser {
   username: string;
   fullName: string;
@@ -64,7 +66,7 @@ interface CustomRole {
   color: string;
 }
 
-type TabType = 'overview' | 'users' | 'roles';
+type TabType = 'overview' | 'users' | 'roles' | 'crypto';
 
 export default function AdminPanel() {
   const { currentUser } = useGlobalState();
@@ -259,6 +261,7 @@ export default function AdminPanel() {
               { key: 'overview', label: 'Overview', icon: Eye },
               { key: 'users', label: 'Users', icon: Users },
               { key: 'roles', label: 'Roles', icon: Shield },
+              { key: 'crypto', label: 'Crypto', icon: CreditCard },
             ].map(({ key, label, icon: Icon }) => (
               <TouchableOpacity
                 key={key}
@@ -330,6 +333,10 @@ export default function AdminPanel() {
         </ScrollView>
       )}
 
+      {activeTab === 'crypto' && (
+        <CryptoSettings />
+      )}
+
       {showUserDropdown && (
         <Modal transparent visible onRequestClose={hideUserDropdown}>
           <TouchableOpacity style={styles.dropdownOverlay} onPress={hideUserDropdown}>
@@ -393,7 +400,7 @@ const styles = StyleSheet.create({
   tabScrollView: { flexGrow: 0 },
   tabButtons: { flexDirection: 'row', paddingHorizontal: SPACING.lg },
   tabButton: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACING.md, paddingVertical: SPACING.sm, marginRight: SPACING.sm, borderRadius: BORDER_RADIUS.md, backgroundColor: COLORS.neutral[100] },
-  activeTabButton: { backgroundColor: COLORS.primary[50] },
+  activeTabButton: { backgroundColor: COLORS.primary[500] + '20' },
   tabButtonText: { fontSize: FONT_SIZES.sm, color: COLORS.neutral[500], marginLeft: SPACING.xs },
   activeTabButtonText: { color: COLORS.primary[500] },
   tabContent: { flex: 1, padding: SPACING.md },

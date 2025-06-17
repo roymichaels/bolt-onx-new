@@ -267,12 +267,25 @@ export default function HomeScreen() {
 
   const handleCreateBusiness = async (businessData: Partial<Business>) => {
     if (!currentUser || !isMounted.current) return;
-    
+
     try {
       await createBusiness(businessData);
       Alert.alert('Success', 'Vendor profile created successfully!');
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to create vendor profile');
+    }
+  };
+
+  const handleBecomeVendor = async () => {
+    if (!currentUser || !isMounted.current) return;
+
+    try {
+      await AuthService.becomeVendor();
+      setUserRole('vendor_role');
+      setCanCreateBusiness(true);
+      Alert.alert('Success', 'Your account is now a business account');
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Could not upgrade account');
     }
   };
 
@@ -421,7 +434,21 @@ export default function HomeScreen() {
                   ))}
                 </ScrollView>
               </View>
-              
+
+              {userRole === 'user' && (
+                <View style={styles.becomeVendorSection}>
+                  <Text style={styles.sectionTitle}>Become a Business Account</Text>
+                  <Text style={styles.becomeVendorText}>
+                    Upgrade your profile to manage vendors and sell products.
+                  </Text>
+                  <Button
+                    title="Become a Business"
+                    onPress={handleBecomeVendor}
+                    style={styles.becomeVendorButton}
+                  />
+                </View>
+              )}
+
               {/* My Businesses Section */}
               {userBusinesses.length > 0 && (
                 <View style={styles.myBusinessesSection}>
@@ -752,5 +779,22 @@ const styles = StyleSheet.create({
   },
   emptyFeedButton: {
     minWidth: 150,
+  },
+  becomeVendorSection: {
+    backgroundColor: COLORS.neutral[100],
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.lg,
+    margin: SPACING.lg,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
+  },
+  becomeVendorText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+    marginVertical: SPACING.sm,
+  },
+  becomeVendorButton: {
+    alignSelf: 'flex-start',
   },
 });
