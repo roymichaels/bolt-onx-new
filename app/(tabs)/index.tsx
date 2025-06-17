@@ -14,6 +14,7 @@ import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/Crea
 import CreatePostModal from '@/components/organisms/CreatePostModal/CreatePostModal';
 import PostDetail from '@/components/organisms/PostDetail/PostDetail';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
+import StoriesList from '@/components/organisms/StoriesList/StoriesList';
 import PostCard from '@/components/ui/PostCard';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
@@ -51,6 +52,7 @@ export default function HomeScreen() {
   const [showRoleAccessModal, setShowRoleAccessModal] = useState(false);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [canCreateBusiness, setCanCreateBusiness] = useState(false);
+  const [canCreatePost, setCanCreatePost] = useState(false);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [showEditPostModal, setShowEditPostModal] = useState(false);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
@@ -85,10 +87,14 @@ export default function HomeScreen() {
     // Check if user can create a business based on role
     if (isMounted.current) {
       setCanCreateBusiness(
-        userRole === 'vendor_role' || 
-        userRole === 'superadmin' || 
+        userRole === 'vendor_role' ||
+        userRole === 'superadmin' ||
         userRole === 'internal_admin' ||
         userRole.includes('vendor') ||
+        userRole.includes('admin')
+      );
+      setCanCreatePost(
+        userRole === 'superadmin' ||
         userRole.includes('admin')
       );
     }
@@ -406,35 +412,7 @@ export default function HomeScreen() {
           !searchQuery ? (
             <>
               {/* Stories Section */}
-              <View style={styles.storiesContainer}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                  <TouchableOpacity style={styles.storyItem}>
-                    <View style={styles.addStoryButton}>
-                      <Plus size={24} color={COLORS.primary[500]} />
-                    </View>
-                    <Text style={styles.storyUsername}>Add Story</Text>
-                  </TouchableOpacity>
-                  
-                  {allUsers.filter(user => user.isOnline).slice(0, 10).map((user, index) => (
-                    <TouchableOpacity 
-                      key={index} 
-                      style={styles.storyItem}
-                      onPress={() => handleUserPress(user.username)}
-                    >
-                      <View style={[styles.storyAvatar, styles.storyAvatarActive]}>
-                        <Avatar
-                          source={user.avatar}
-                          name={user.fullName}
-                          size="md"
-                        />
-                      </View>
-                      <Text style={styles.storyUsername} numberOfLines={1}>
-                        {user.username}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
+              <StoriesList userRole={userRole} />
 
               {userRole === 'user' && (
                 <View style={styles.becomeVendorSection}>
@@ -500,22 +478,24 @@ export default function HomeScreen() {
               )}
 
               {/* Create Post Button */}
-              <TouchableOpacity 
-                style={styles.createPostButton}
-                onPress={() => setShowCreatePostModal(true)}
-              >
-                <View style={styles.createPostButtonContent}>
-                  <Avatar
-                    source={currentUser.avatar}
-                    name={currentUser.fullName}
-                    size="sm"
-                  />
-                  <Text style={styles.createPostPlaceholder}>
-                    What's on your mind?
-                  </Text>
-                </View>
-                <Plus size={20} color={COLORS.primary[500]} />
-              </TouchableOpacity>
+              {canCreatePost && (
+                <TouchableOpacity
+                  style={styles.createPostButton}
+                  onPress={() => setShowCreatePostModal(true)}
+                >
+                  <View style={styles.createPostButtonContent}>
+                    <Avatar
+                      source={currentUser.avatar}
+                      name={currentUser.fullName}
+                      size="sm"
+                    />
+                    <Text style={styles.createPostPlaceholder}>
+                      What's on your mind?
+                    </Text>
+                  </View>
+                  <Plus size={20} color={COLORS.primary[500]} />
+                </TouchableOpacity>
+              )}
             </>
           ) : null
         }
@@ -526,12 +506,14 @@ export default function HomeScreen() {
               <Text style={styles.emptyFeedText}>
                 Be the first to share something with the community!
               </Text>
-              <Button
-                title="Create Post"
-                onPress={() => setShowCreatePostModal(true)}
-                variant="primary"
-                style={styles.emptyFeedButton}
-              />
+              {canCreatePost && (
+                <Button
+                  title="Create Post"
+                  onPress={() => setShowCreatePostModal(true)}
+                  variant="primary"
+                  style={styles.emptyFeedButton}
+                />
+              )}
             </View>
           ) : null
         }
@@ -626,43 +608,6 @@ const styles = StyleSheet.create({
   feedContainer: {
     paddingBottom: SPACING.xxl,
     width: '100%',
-  },
-  storiesContainer: {
-    paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-    width: '100%',
-  },
-  storyItem: {
-    alignItems: 'center',
-    marginHorizontal: SPACING.sm,
-    width: 70,
-  },
-  storyAvatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    marginBottom: SPACING.xs,
-    padding: 2,
-  },
-  storyAvatarActive: {
-    borderWidth: 2,
-    borderColor: COLORS.primary[500],
-  },
-  addStoryButton: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: COLORS.neutral[200],
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: SPACING.xs,
-  },
-  storyUsername: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Medium',
-    color: COLORS.neutral[300],
-    textAlign: 'center',
   },
   myBusinessesSection: {
     paddingHorizontal: SPACING.lg,
