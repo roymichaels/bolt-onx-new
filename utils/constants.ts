@@ -1,42 +1,42 @@
 export const COLORS = {
   primary: {
-    50: '#e8f5fd',
-    100: '#d1ebfb',
-    500: '#1DA1F2', // Twitter blue as primary color
-    600: '#1A91DA',
-    700: '#1681C2',
-    900: '#0D4D73',
+    50: '#FFF8E1',
+    100: '#FFECB3',
+    500: '#C88F00', // Gold primary color
+    600: '#B37F00',
+    700: '#996A00',
+    900: '#664600',
   },
   secondary: {
     50: '#f5f8fa',
     100: '#ebeef0',
-    500: '#657786', // Twitter secondary color
+    500: '#657786', // Secondary gray color
     600: '#5B6B78',
     700: '#505F6A',
   },
   accent: {
-    50: '#f5f8fa',
-    100: '#ebeef0',
-    500: '#E1E8ED', // Twitter accent color
-    600: '#AAB8C2',
-    700: '#657786',
+    50: '#FFF8E1',
+    100: '#FFECB3',
+    500: '#C88F00', // Gold accent color
+    600: '#B37F00',
+    700: '#996A00',
   },
   neutral: {
-    50: '#15202B', // Darkest background (Twitter dark mode)
-    100: '#192734', // Card background
-    200: '#22303C', // Borders
-    300: '#8899A6', // Disabled elements/Secondary text
-    400: '#8899A6', // Placeholder text
-    500: '#8899A6', // Secondary text
-    600: '#FFFFFF', // Primary text
-    700: '#FFFFFF', // Highlighted text
-    800: '#FFFFFF', // Bright text
+    50: '#0E0D0A', // Darkest background
+    100: '#1B1A17', // Card background
+    200: '#262521', // Borders
+    300: '#403F3B', // Disabled text
+    400: '#6B6A65', // Placeholder text
+    500: '#9E9D96', // Secondary text
+    600: '#DAD7CE', // Primary text
+    700: '#EDEBE6', // Highlighted text
+    800: '#F6F5F2', // Bright text
     900: '#FFFFFF', // White text
   },
-  success: '#17BF63', // Twitter green
-  warning: '#FFAD1F', // Twitter yellow
-  error: '#E0245E', // Twitter red
-  white: '#192734', // Card background in dark mode
+  success: '#17BF63',
+  warning: '#FFAD1F',
+  error: '#E0245E',
+  white: '#1B1A17', // Card background in dark mode
   black: '#000000',
 };
 
