@@ -157,7 +157,7 @@ export default function BusinessCard({
           <View style={styles.actions}>
             <Button
               title={isFollowing ? 'Following' : 'Follow'}
-              onPress={onFollow}
+              onPress={() => onFollow?.()}
               variant={isFollowing ? 'outline' : 'primary'}
               size="sm"
               style={styles.followButton}
