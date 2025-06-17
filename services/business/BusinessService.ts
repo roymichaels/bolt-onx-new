@@ -59,14 +59,42 @@ export class BusinessService {
 
     // Store business data directly in Gun.js
     console.log('BusinessService: Storing business in Gun.js:', business.id);
-    gun.get('onx_businesses').get(business.id).put(business);
+    await new Promise<void>((resolve, reject) => {
+      gun
+        .get('onx_businesses')
+        .get(business.id)
+        .put(business, (ack: any) => {
+          if (ack.err) {
+            console.error('BusinessService: Error storing business:', ack.err);
+            reject(new Error(ack.err));
+          } else {
+            resolve();
+          }
+        });
+    });
 
     // Add to owner's business list
     console.log('BusinessService: Adding business to owner list:', business.ownerId);
-    gun.get('onx_user_businesses').get(business.ownerId).get(business.id).put({
-      businessId: business.id,
-      role: 'owner',
-      createdAt: business.createdAt,
+    await new Promise<void>((resolve, reject) => {
+      gun
+        .get('onx_user_businesses')
+        .get(business.ownerId)
+        .get(business.id)
+        .put(
+          {
+            businessId: business.id,
+            role: 'owner',
+            createdAt: business.createdAt,
+          },
+          (ack: any) => {
+            if (ack.err) {
+              console.error('BusinessService: Error adding business to owner list:', ack.err);
+              reject(new Error(ack.err));
+            } else {
+              resolve();
+            }
+          }
+        );
     });
 
     // Update business count for category
