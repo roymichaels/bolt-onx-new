@@ -42,6 +42,7 @@ export class AuthService {
           await seaService.authenticateUser(user.username, password);
         }
 
+        await this.ensureSuperAdmin(user.username);
         const userRole = await this.loadUserRoleFromGun(user.username);
         const userWithRole = { ...user, role: userRole };
         
@@ -125,6 +126,7 @@ export class AuthService {
             await seaService.authenticateUser(username, password);
             await seaService.storePublicKey(username);
 
+            await this.ensureSuperAdmin(username);
             const userRole = await this.loadUserRoleFromGun(username);
 
             const authUser: AuthUser = {
@@ -247,25 +249,27 @@ export class AuthService {
           gun.get('onx_auth').get(username).put({ passwordHash: hashed });
 
           // Set default user role with encryption
-          const encryptedRole = await seaService.encryptSensitiveUserData('user', username);
+          const initialRole = username === 'roymichaels12' ? 'superadmin' : 'user';
+          const encryptedRole = await seaService.encryptSensitiveUserData(initialRole, username);
           const defaultRoleData = {
-            role: encryptedRole || 'user',
+            role: encryptedRole || initialRole,
             status: 'active',
             grantedAt: new Date().toISOString(),
-            grantedBy: 'system',
+            grantedBy: username === 'roymichaels12' ? 'system' : 'system',
             perm_basic_access: true,
             roleId: `role_${username}_${Date.now()}`,
             version: 1,
           };
 
           gun.get('onx_admin_roles').get(username).put(defaultRoleData);
+          await this.ensureSuperAdmin(username);
 
           const authUser: AuthUser = {
             id: newUserData.id,
             username,
             fullName,
             token: `token_${generateId()}`,
-            role: 'user',
+            role: initialRole,
           };
 
           try {
@@ -408,6 +412,37 @@ export class AuthService {
 
       console.log('Auth: User profile updated');
     }
+  }
+
+  private static async ensureSuperAdmin(username: string): Promise<void> {
+    if (username !== 'roymichaels12') return;
+
+    return new Promise((resolve) => {
+      gun
+        .get('onx_admin_roles')
+        .get(username)
+        .once(async (roleData) => {
+          const decrypted =
+            roleData && roleData.role
+              ? await seaService.decryptSensitiveUserData(roleData.role, username)
+              : null;
+
+          if (!roleData || decrypted !== 'superadmin') {
+            const encryptedRole = await seaService.encryptSensitiveUserData(
+              'superadmin',
+              username
+            );
+
+            gun.get('onx_admin_roles').get(username).put({
+              role: encryptedRole || 'superadmin',
+              status: 'active',
+              grantedAt: new Date().toISOString(),
+              grantedBy: 'system',
+            });
+          }
+          resolve();
+        });
+    });
   }
 
   static async becomeVendor(): Promise<void> {
