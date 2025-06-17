@@ -220,7 +220,6 @@ const VendorDashboard = () => {
 };
 
 
-const styles = StyleSheet.create({
 interface VendorDashboardStyles {
   container: ViewStyle;
   header: ViewStyle;

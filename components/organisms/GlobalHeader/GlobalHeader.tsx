@@ -1,5 +1,17 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Platform, Image, Dimensions } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  Platform,
+  Image,
+  Dimensions,
+  ViewStyle,
+  TextStyle,
+  ImageStyle,
+} from 'react-native';
 import { Search, X, Settings, LogOut, User } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Avatar from '@/components/ui/Avatar';
@@ -189,7 +201,31 @@ export function GlobalHeader({
   );
 }
 
-const styles = StyleSheet.create({
+interface GlobalHeaderStyles {
+  container: ViewStyle;
+  headerLeft: ViewStyle;
+  logo: ImageStyle;
+  logoSmall: ImageStyle;
+  welcomeContainer: ViewStyle;
+  welcomeText: TextStyle;
+  usernameText: TextStyle;
+  headerMiddle: ViewStyle;
+  headerTitle: TextStyle;
+  headerSubtitle: TextStyle;
+  headerActions: ViewStyle;
+  actionButton: ViewStyle;
+  profileButton: ViewStyle;
+  searchContainer: ViewStyle;
+  searchInput: TextStyle;
+  searchButton: ViewStyle;
+  dropdownMenu: ViewStyle;
+  dropdownItem: ViewStyle;
+  dropdownItemText: TextStyle;
+  logoutItem: ViewStyle;
+  logoutText: TextStyle;
+}
+
+const styles = StyleSheet.create<GlobalHeaderStyles>({
   container: {
     backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
