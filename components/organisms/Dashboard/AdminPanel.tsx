@@ -29,6 +29,7 @@ import {
   MessageCircle,
   MoveVertical as MoreVertical,
   ChevronDown,
+  CreditCard,
 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
@@ -37,6 +38,7 @@ import Avatar from '@/components/ui/Avatar';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 
+import CryptoSettings from './CryptoSettings';
 interface AdminUser {
   username: string;
   fullName: string;
@@ -64,7 +66,7 @@ interface CustomRole {
   color: string;
 }
 
-type TabType = 'overview' | 'users' | 'roles';
+type TabType = 'overview' | 'users' | 'roles' | 'crypto';
 
 export default function AdminPanel() {
   const { currentUser } = useGlobalState();
@@ -259,6 +261,7 @@ export default function AdminPanel() {
               { key: 'overview', label: 'Overview', icon: Eye },
               { key: 'users', label: 'Users', icon: Users },
               { key: 'roles', label: 'Roles', icon: Shield },
+              { key: 'crypto', label: 'Crypto', icon: CreditCard },
             ].map(({ key, label, icon: Icon }) => (
               <TouchableOpacity
                 key={key}
@@ -328,6 +331,10 @@ export default function AdminPanel() {
             </View>
           ))}
         </ScrollView>
+      )}
+
+      {activeTab === 'crypto' && (
+        <CryptoSettings />
       )}
 
       {showUserDropdown && (
