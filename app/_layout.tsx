@@ -58,7 +58,7 @@ export default function RootLayout() {
 
     // Set up global event listener for profile modal - only on web platform
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const handleOpenProfileModal = (event) => {
+      const handleOpenProfileModal = (event: any) => {
         const userData = event.detail;
         if (userData && isMounted.current) {
           if (currentUser && userData.username === currentUser.username) {

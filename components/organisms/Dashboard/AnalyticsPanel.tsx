@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform, ViewStyle, TextStyle } from 'react-native';
 import { ChartBar as BarChart3, TrendingUp, Users, MessageCircle, Calendar, ChevronDown, Building } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 
@@ -232,7 +232,43 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
   );
 };
 
-const styles = StyleSheet.create({
+interface AnalyticsPanelStyles {
+  container: ViewStyle;
+  header: ViewStyle;
+  title: TextStyle;
+  subtitle: TextStyle;
+  timeRangeContainer: ViewStyle;
+  timeRangeLabel: TextStyle;
+  timeRangeSelector: ViewStyle;
+  timeRangeText: TextStyle;
+  timeRangeDropdown: ViewStyle;
+  timeRangeOption: ViewStyle;
+  timeRangeOptionText: TextStyle;
+  statsContainer: ViewStyle;
+  statCard: ViewStyle;
+  statHeader: ViewStyle;
+  statTitle: TextStyle;
+  statValue: TextStyle;
+  statFooter: ViewStyle;
+  statTrend: TextStyle;
+  chartSection: ViewStyle;
+  sectionHeader: ViewStyle;
+  sectionTitle: TextStyle;
+  sectionAction: TextStyle;
+  chartContainer: ViewStyle;
+  barContainer: ViewStyle;
+  barGroup: ViewStyle;
+  barLabelContainer: ViewStyle;
+  barValue: TextStyle;
+  bar: ViewStyle;
+  barLabel: TextStyle;
+  metricsSection: ViewStyle;
+  metricItem: ViewStyle;
+  metricLabel: TextStyle;
+  metricValue: TextStyle;
+}
+
+const styles = StyleSheet.create<AnalyticsPanelStyles>({
   container: {
     flex: 1,
   },
@@ -310,7 +346,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginRight: SPACING.md,
     marginBottom: SPACING.md,
-    width: Platform.OS === 'web' ? 'calc(25% - 16px)' : '100%',
+    width: Platform.OS === 'web' ? '23%' : '100%',
     ...SHADOWS.sm,
   },
   statHeader: {
