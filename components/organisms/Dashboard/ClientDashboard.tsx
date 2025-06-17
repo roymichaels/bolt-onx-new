@@ -180,6 +180,7 @@ interface ClientDashboardStyles {
 const styles = StyleSheet.create<ClientDashboardStyles>({
   container: {
     flex: 1,
+    backgroundColor: COLORS.neutral[50],
   },
   header: {
     marginBottom: SPACING.lg,
@@ -197,7 +198,7 @@ const styles = StyleSheet.create<ClientDashboardStyles>({
     color: COLORS.neutral[300],
   },
   profileCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.lg,
     marginBottom: SPACING.lg,
@@ -240,7 +241,7 @@ const styles = StyleSheet.create<ClientDashboardStyles>({
     marginBottom: SPACING.lg,
   },
   statCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginRight: SPACING.md,
@@ -269,7 +270,7 @@ const styles = StyleSheet.create<ClientDashboardStyles>({
     opacity: 0.8,
   },
   section: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.lg,

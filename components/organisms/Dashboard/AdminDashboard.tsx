@@ -207,6 +207,7 @@ interface AdminDashboardStyles {
 const styles = StyleSheet.create<AdminDashboardStyles>({
   container: {
     flex: 1,
+    backgroundColor: COLORS.neutral[50],
   },
   header: {
     marginBottom: SPACING.lg,
@@ -229,7 +230,7 @@ const styles = StyleSheet.create<AdminDashboardStyles>({
     marginBottom: SPACING.lg,
   },
   statCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginRight: SPACING.md,
@@ -264,7 +265,7 @@ const styles = StyleSheet.create<AdminDashboardStyles>({
     flexWrap: 'wrap',
   },
   section: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.lg,

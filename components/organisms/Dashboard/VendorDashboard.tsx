@@ -284,6 +284,7 @@ interface VendorDashboardStyles {
 const styles = StyleSheet.create<VendorDashboardStyles>({
   container: {
     flex: 1,
+    backgroundColor: COLORS.neutral[50],
   },
   header: {
     marginBottom: SPACING.lg,
@@ -315,7 +316,7 @@ const styles = StyleSheet.create<VendorDashboardStyles>({
   businessDropdown: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
@@ -334,7 +335,7 @@ const styles = StyleSheet.create<VendorDashboardStyles>({
     marginBottom: SPACING.lg,
   },
   statCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginRight: SPACING.md,
@@ -365,7 +366,7 @@ const styles = StyleSheet.create<VendorDashboardStyles>({
     opacity: 0.8,
   },
   section: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.lg,
