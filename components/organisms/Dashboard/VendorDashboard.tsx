@@ -207,6 +207,41 @@ const VendorDashboard = () => {
 
 
 const styles = StyleSheet.create({
+interface VendorDashboardStyles {
+  container: ViewStyle;
+  header: ViewStyle;
+  title: TextStyle;
+  subtitle: TextStyle;
+  businessSelector: ViewStyle;
+  businessSelectorLabel: TextStyle;
+  businessDropdown: ViewStyle;
+  businessOption: ViewStyle;
+  businessOptionText: TextStyle;
+  statsContainer: ViewStyle;
+  statCard: ViewStyle;
+  statHeader: ViewStyle;
+  statTitle: TextStyle;
+  statValue: TextStyle;
+  statFooter: ViewStyle;
+  statTrend: TextStyle;
+  productSection: ViewStyle;
+  sectionHeader: ViewStyle;
+  sectionTitle: TextStyle;
+  sectionAction: TextStyle;
+  productItem: ViewStyle;
+  productInfo: ViewStyle;
+  productName: TextStyle;
+  productPrice: TextStyle;
+  orderSection: ViewStyle;
+  orderItem: ViewStyle;
+  orderInfo: ViewStyle;
+  orderNumber: TextStyle;
+  orderDate: TextStyle;
+  emptyState: ViewStyle;
+  emptyStateText: TextStyle;
+}
+
+const styles = StyleSheet.create<VendorDashboardStyles>({
   container: {
     flex: 1,
   },
