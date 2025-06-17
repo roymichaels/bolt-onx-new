@@ -1,3 +1,11 @@
+import React from 'react';
+import { SafeAreaView, StyleSheet } from 'react-native';
+import AdminPanel from '@/components/organisms/Dashboard/AdminPanel';
+
+export default function DashboardScreen() {
+  return (
+    <SafeAreaView style={styles.container}>
+      <AdminPanel />
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
