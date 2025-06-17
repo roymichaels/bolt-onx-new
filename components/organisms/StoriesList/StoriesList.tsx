@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { Plus } from 'lucide-react-native';
 import { useStories } from '@/hooks/useStories';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
-import StoryCameraModal from '@/components/organisms/StoryCameraModal/StoryCameraModal';
+import CreateStoryModal from '@/components/organisms/CreateStoryModal/CreateStoryModal';
 import StoryViewer from '@/components/organisms/StoryViewer/StoryViewer';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
 import { Story } from '@/types';
@@ -41,11 +41,7 @@ export default function StoriesList({ userRole }: StoriesListProps) {
           return (
             <TouchableOpacity key={story.id} style={styles.storyItem} onPress={() => setActiveStory(story)}>
               <View style={[styles.storyAvatar, styles.storyAvatarActive]}>
-                {story.mediaUrl ? (
-                  <Image source={{ uri: story.mediaUrl }} style={styles.storyImage} />
-                ) : (
-                  <Avatar source={user?.avatar} name={user?.fullName || story.userId} size="md" />
-                )}
+                <Avatar source={user?.avatar} name={user?.fullName || story.userId} size="md" />
               </View>
               <Text style={styles.storyUsername} numberOfLines={1}>
                 {user?.username || story.userId}
@@ -54,7 +50,7 @@ export default function StoriesList({ userRole }: StoriesListProps) {
           );
         })}
       </ScrollView>
-      <StoryCameraModal
+      <CreateStoryModal
         visible={showCreate}
         onClose={() => setShowCreate(false)}
         onStoryCreated={refresh}
