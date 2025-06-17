@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   },
   postImage: {
     width: '100%',
-    max-w-[540px]
+    maxWidth: 540,
     height: 200,
     borderRadius: BORDER_RADIUS.md,
     marginRight: SPACING.sm,

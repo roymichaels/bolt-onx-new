@@ -14,5 +14,8 @@ export { globalState } from './globalState';
 // Gun.js
 export { gun } from './gun';
 
+// Payments
+export { CryptoPaymentService } from './payments/CryptoPaymentService';
+
 // Pinata
 export { uploadImageToPinata, validateFileForPinata } from './pinata';

@@ -17,6 +17,7 @@ import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/Offlin
 import { View, Platform } from 'react-native';
 import { COLORS } from '@/utils/constants';
 import UserProfileModal from '@/components/ui/UserProfileModal';
+import ProfileModal from '@/components/ui/ProfileModal';
 import { useGlobalState } from '@/hooks/useGlobalState';
 
 // Import debug tools in development
@@ -29,6 +30,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
+  const [showUserModal, setShowUserModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [profileUser, setProfileUser] = useState(null);
   useFrameworkReady();
@@ -56,11 +58,15 @@ export default function RootLayout() {
 
     // Set up global event listener for profile modal - only on web platform
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      const handleOpenProfileModal = (event) => {
+      const handleOpenProfileModal = (event: any) => {
         const userData = event.detail;
         if (userData && isMounted.current) {
-          setProfileUser(userData);
-          setShowProfileModal(true);
+          if (currentUser && userData.username === currentUser.username) {
+            setShowProfileModal(true);
+          } else {
+            setProfileUser(userData);
+            setShowUserModal(true);
+          }
         }
       };
       
@@ -99,10 +105,16 @@ export default function RootLayout() {
       </Stack>
       <StatusBar style="light" />
 
-      {/* Global Profile Modal */}
-      <UserProfileModal
+      {/* Profile Modal for current user */}
+      <ProfileModal
         visible={showProfileModal}
         onClose={() => setShowProfileModal(false)}
+      />
+
+      {/* User Profile Modal for other users */}
+      <UserProfileModal
+        visible={showUserModal}
+        onClose={() => setShowUserModal(false)}
         user={profileUser}
       />
     </View>
