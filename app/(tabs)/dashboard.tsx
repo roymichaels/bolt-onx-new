@@ -1,3 +1,8 @@
+import React from 'react';
+import { SafeAreaView, StyleSheet } from 'react-native';
+import AdminPanel from '@/components/organisms/Dashboard/AdminPanel';
+
+export default function DashboardScreen() {
 
 import React from 'react';
 import { SafeAreaView, StyleSheet } from 'react-native';
@@ -442,5 +447,3 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
 });
-
-
