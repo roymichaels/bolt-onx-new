@@ -89,6 +89,11 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: COLORS.primary[500],
   },
+  storyImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 30,
+  },
   addStoryButton: {
     width: 60,
     height: 60,
