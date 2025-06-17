@@ -99,8 +99,6 @@ export default function CreatePostModal({
       // Handle images
       if (postToEdit.images && postToEdit.images.length > 0) {
         setImages(postToEdit.images);
-      } else if (postToEdit.image) {
-        setImages([postToEdit.image]);
       } else {
         setImages([]);
       }
@@ -163,7 +161,7 @@ export default function CreatePostModal({
           userId: currentUser.username,
           username: currentUser.username,
           fullName: currentUser.fullName,
-          avatar: currentUser.avatar || null,
+          avatar: currentUser.avatar || undefined,
           content: postText.trim(),
           images: images.length > 0 ? images : undefined,
           tags: tags.length > 0 ? tags : undefined,

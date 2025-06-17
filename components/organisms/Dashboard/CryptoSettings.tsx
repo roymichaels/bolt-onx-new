@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Image } from 'react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Button from '@/components/ui/Button';
-import { CryptoPaymentService, CryptoSettings } from '@/services/payments/CryptoPaymentService';
+import { CryptoPaymentService, CryptoSettings as CryptoSettingsData } from '@/services/payments/CryptoPaymentService';
 
 export default function CryptoSettings() {
-  const [settings, setSettings] = useState<CryptoSettings>({ address: '', network: '' });
+  const [settings, setSettings] = useState<CryptoSettingsData>({ address: '', network: '' });
 
   useEffect(() => {
     CryptoPaymentService.getSettings().then(data => {
@@ -13,7 +13,7 @@ export default function CryptoSettings() {
     });
   }, []);
 
-  const update = (key: keyof CryptoSettings, value: string) => {
+  const update = (key: keyof CryptoSettingsData, value: string) => {
     setSettings(prev => ({ ...prev, [key]: value }));
   };
 
