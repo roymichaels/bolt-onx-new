@@ -1,17 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Modal, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Switch,
+  Modal,
+  Alert
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MapPin, Calendar, LogOut, CreditCard as Edit } from 'lucide-react-native';
+import { MapPin, Calendar, LogOut, CreditCard as Edit, X, Settings } from 'lucide-react-native';
 import { router } from 'expo-router';
-import Avatar from '@/components/ui/Avatar';
-import Button from '@/components/ui/Button';
-import EditProfileModal from '@/components/ui/EditProfileModal';
-import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
+import Avatar from './Avatar';
+import Button from './Button';
+import EditProfileModal from './EditProfileModal';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatNumber, formatTimeAgo } from '@/utils/helpers';
+
+interface ProfileModalProps {
+  visible: boolean;
+  onClose: () => void;
+}
 
 interface UserStats {
   followersCount: number;
@@ -20,7 +33,7 @@ interface UserStats {
   communitiesCount: number;
 }
 
-export default function ProfileScreen() {
+export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
   const isMounted = useRef(true);
   const { currentUser, setCurrentUser } = useGlobalState();
   const [userProfile, setUserProfile] = useState<any>(null);
@@ -31,13 +44,12 @@ export default function ProfileScreen() {
     communitiesCount: 0,
   });
   const [loading, setLoading] = useState(true);
-  const [showSettings, setShowSettings] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [privateProfile, setPrivateProfile] = useState(false);
 
   useEffect(() => {
-    if (currentUser && isMounted.current) {
+    if (visible && currentUser && isMounted.current) {
       loadUserProfile();
       loadUserStats();
     }
@@ -45,20 +57,18 @@ export default function ProfileScreen() {
     return () => {
       isMounted.current = false;
     };
-  }, [currentUser]);
+  }, [visible, currentUser]);
 
   const loadUserProfile = () => {
     if (!currentUser) return;
 
     gun.get('onx_users').get(currentUser.username).on((userData) => {
       if (userData && isMounted.current) {
-        console.log('Profile: Loaded user data:', userData);
         setUserProfile({
           ...userData,
           joinedAt: userData.createdAt || new Date().toISOString(),
         });
-        
-        // Load preferences
+
         setNotificationsEnabled(userData.notificationsEnabled !== false);
         setPrivateProfile(userData.isPrivate === true);
       }
@@ -71,7 +81,6 @@ export default function ProfileScreen() {
   const loadUserStats = () => {
     if (!currentUser) return;
 
-    // Initialize stats
     let stats = {
       followersCount: 0,
       followingCount: 0,
@@ -79,7 +88,6 @@ export default function ProfileScreen() {
       communitiesCount: 0,
     };
 
-    // Load followers count
     gun.get('onx_followers').get(currentUser.username).map().once((followerData, followerId) => {
       if (followerData && followerData.status === 'follower' && isMounted.current) {
         stats.followersCount++;
@@ -87,7 +95,6 @@ export default function ProfileScreen() {
       }
     });
 
-    // Load following count
     gun.get('onx_connections').get(currentUser.username).map().once((connectionData, targetUserId) => {
       if (connectionData && connectionData.status === 'following' && isMounted.current) {
         stats.followingCount++;
@@ -95,7 +102,6 @@ export default function ProfileScreen() {
       }
     });
 
-    // Load posts count
     gun.get('onx_posts').map().once((postData, postId) => {
       if (postData && postData.userId === currentUser.username && isMounted.current) {
         stats.postsCount++;
@@ -103,7 +109,6 @@ export default function ProfileScreen() {
       }
     });
 
-    // Load communities count (if communities feature is enabled)
     gun.get('onx_community_members').map().once((communityData, communityId) => {
       if (communityData && isMounted.current) {
         gun.get('onx_community_members').get(communityId).get(currentUser.username).once((memberData) => {
@@ -126,17 +131,12 @@ export default function ProfileScreen() {
         updatedAt: new Date().toISOString(),
       };
 
-      console.log('Profile: Saving updated data:', updatedData);
-
-      // Update in Gun.js
       gun.get('onx_users').get(currentUser.username).put(updatedData);
-      
-      // Update local state
+
       if (isMounted.current) {
         setUserProfile(updatedData);
       }
-      
-      // Update global state if avatar changed
+
       if (profileData.avatar !== currentUser.avatar) {
         const updatedUser = {
           ...currentUser,
@@ -144,21 +144,18 @@ export default function ProfileScreen() {
           fullName: profileData.fullName
         };
         setCurrentUser(updatedUser);
-        
-        // Update in storage via AuthService
         await AuthService.updateUserProfile(updatedUser);
       }
-      
+
       Alert.alert('Success', 'Profile updated successfully!');
     } catch (error) {
       console.error('Error updating profile:', error);
-      throw error;
     }
   };
 
   const handleNotificationToggle = (value: boolean) => {
     if (!isMounted.current) return;
-    
+
     setNotificationsEnabled(value);
     if (currentUser) {
       gun.get('onx_users').get(currentUser.username).get('notificationsEnabled').put(value);
@@ -167,7 +164,7 @@ export default function ProfileScreen() {
 
   const handlePrivacyToggle = (value: boolean) => {
     if (!isMounted.current) return;
-    
+
     setPrivateProfile(value);
     if (currentUser) {
       gun.get('onx_users').get(currentUser.username).get('isPrivate').put(value);
@@ -199,162 +196,186 @@ export default function ProfileScreen() {
     );
   };
 
+  const handleSettingsPress = () => {
+    Alert.alert('Account', 'Select an option', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign Out', style: 'destructive', onPress: handleLogout }
+    ]);
+  };
+
+  const handleClose = () => {
+    if (isMounted.current) {
+      onClose();
+    }
+  };
+
+  if (!visible) return null;
+
   if (loading || !userProfile) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Loading profile...</Text>
-        </View>
-      </SafeAreaView>
+      <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={handleClose}>
+        <SafeAreaView style={styles.container}>
+          <View style={styles.header}>
+            <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+              <X size={24} color={COLORS.neutral[600]} />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Profile</Text>
+            <TouchableOpacity onPress={handleSettingsPress} style={styles.settingsButton}>
+              <Settings size={20} color={COLORS.neutral[600]} />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.loadingContainer}>
+            <Text style={styles.loadingText}>Loading profile...</Text>
+          </View>
+        </SafeAreaView>
+      </Modal>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <GlobalHeader
-        title="Profile"
-        subtitle="Your personal information"
-        showSearch={false}
-      />
-      
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Profile Info */}
-        <View style={styles.profileSection}>
-          <View style={styles.avatarContainer}>
-            <Avatar
-              source={userProfile.avatar}
-              name={userProfile.fullName}
-              size="xl"
-            />
-            <TouchableOpacity 
-              style={styles.editAvatarButton}
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={handleClose}>
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+            <X size={24} color={COLORS.neutral[600]} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Profile</Text>
+          <TouchableOpacity onPress={handleSettingsPress} style={styles.settingsButton}>
+            <Settings size={20} color={COLORS.neutral[600]} />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          <View style={styles.profileSection}>
+            <View style={styles.avatarContainer}>
+              <Avatar source={userProfile.avatar} name={userProfile.fullName} size="xl" />
+              <TouchableOpacity
+                style={styles.editAvatarButton}
+                onPress={() => {
+                  if (isMounted.current) {
+                    setShowEditModal(true);
+                  }
+                }}
+                activeOpacity={0.7}
+              >
+                <Edit size={16} color={COLORS.white} />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.fullName}>{userProfile.fullName}</Text>
+            <Text style={styles.username}>@{userProfile.username || currentUser?.username}</Text>
+
+            {userProfile.location && (
+              <View style={styles.locationContainer}>
+                <MapPin size={16} color={COLORS.neutral[300]} />
+                <Text style={styles.location}>{userProfile.location}</Text>
+              </View>
+            )}
+
+            <View style={styles.joinedContainer}>
+              <Calendar size={16} color={COLORS.neutral[300]} />
+              <Text style={styles.joinedText}>
+                Joined {formatTimeAgo(userProfile.joinedAt)}
+              </Text>
+            </View>
+
+            {userProfile.bio && (
+              <Text style={styles.bio}>{userProfile.bio}</Text>
+            )}
+
+            <View style={styles.stats}>
+              <View style={styles.stat}>
+                <Text style={styles.statNumber}>{formatNumber(userStats.followersCount)}</Text>
+                <Text style={styles.statLabel}>Followers</Text>
+              </View>
+              <View style={styles.stat}>
+                <Text style={styles.statNumber}>{formatNumber(userStats.followingCount)}</Text>
+                <Text style={styles.statLabel}>Following</Text>
+              </View>
+              <View style={styles.stat}>
+                <Text style={styles.statNumber}>{formatNumber(userStats.postsCount)}</Text>
+                <Text style={styles.statLabel}>Posts</Text>
+              </View>
+              <View style={styles.stat}>
+                <Text style={styles.statNumber}>{formatNumber(userStats.communitiesCount)}</Text>
+                <Text style={styles.statLabel}>Groups</Text>
+              </View>
+            </View>
+
+            <Button
+              title="Edit Profile"
               onPress={() => {
                 if (isMounted.current) {
                   setShowEditModal(true);
                 }
               }}
-              activeOpacity={0.7}
-            >
-              <Edit size={16} color={COLORS.white} />
+              variant="outline"
+              size="md"
+              style={styles.editButton}
+            />
+          </View>
+
+          {userProfile.interests && userProfile.interests.length > 0 && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Interests</Text>
+              <View style={styles.interests}>
+                {userProfile.interests.map((interest: string, index: number) => (
+                  <View key={index} style={styles.interestTag}>
+                    <Text style={styles.interestText}>{interest}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Settings</Text>
+
+            <View style={styles.settingItem}>
+              <Text style={styles.settingLabel}>Push Notifications</Text>
+              <Switch
+                value={notificationsEnabled}
+                onValueChange={handleNotificationToggle}
+                trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
+                thumbColor={COLORS.white}
+              />
+            </View>
+
+            <View style={styles.settingItem}>
+              <Text style={styles.settingLabel}>Private Profile</Text>
+              <Switch
+                value={privateProfile}
+                onValueChange={handlePrivacyToggle}
+                trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
+                thumbColor={COLORS.white}
+              />
+            </View>
+
+            <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.7}>
+              <LogOut size={20} color={COLORS.error} />
+              <Text style={styles.logoutText}>Sign Out</Text>
             </TouchableOpacity>
           </View>
-          
-          <Text style={styles.fullName}>{userProfile.fullName}</Text>
-          <Text style={styles.username}>@{userProfile.username || currentUser?.username}</Text>
+        </ScrollView>
 
-          {userProfile.location && (
-            <View style={styles.locationContainer}>
-              <MapPin size={16} color={COLORS.neutral[300]} />
-              <Text style={styles.location}>{userProfile.location}</Text>
-            </View>
-          )}
-
-          <View style={styles.joinedContainer}>
-            <Calendar size={16} color={COLORS.neutral[300]} />
-            <Text style={styles.joinedText}>
-              Joined {formatTimeAgo(userProfile.joinedAt)}
-            </Text>
-          </View>
-
-          {userProfile.bio && (
-            <Text style={styles.bio}>{userProfile.bio}</Text>
-          )}
-
-          <View style={styles.stats}>
-            <View style={styles.stat}>
-              <Text style={styles.statNumber}>{formatNumber(userStats.followersCount)}</Text>
-              <Text style={styles.statLabel}>Followers</Text>
-            </View>
-            <View style={styles.stat}>
-              <Text style={styles.statNumber}>{formatNumber(userStats.followingCount)}</Text>
-              <Text style={styles.statLabel}>Following</Text>
-            </View>
-            <View style={styles.stat}>
-              <Text style={styles.statNumber}>{formatNumber(userStats.postsCount)}</Text>
-              <Text style={styles.statLabel}>Posts</Text>
-            </View>
-            <View style={styles.stat}>
-              <Text style={styles.statNumber}>{formatNumber(userStats.communitiesCount)}</Text>
-              <Text style={styles.statLabel}>Groups</Text>
-            </View>
-          </View>
-
-          <Button
-            title="Edit Profile"
-            onPress={() => {
-              if (isMounted.current) {
-                setShowEditModal(true);
-              }
-            }}
-            variant="outline"
-            size="md"
-            style={styles.editButton}
-          />
-        </View>
-
-        {/* Interests */}
-        {userProfile.interests && userProfile.interests.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Interests</Text>
-            <View style={styles.interests}>
-              {userProfile.interests.map((interest: string, index: number) => (
-                <View key={index} style={styles.interestTag}>
-                  <Text style={styles.interestText}>{interest}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-        
-        {/* Settings Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Settings</Text>
-          
-          <View style={styles.settingItem}>
-            <Text style={styles.settingLabel}>Push Notifications</Text>
-            <Switch
-              value={notificationsEnabled}
-              onValueChange={handleNotificationToggle}
-              trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
-              thumbColor={COLORS.white}
-            />
-          </View>
-
-          <View style={styles.settingItem}>
-            <Text style={styles.settingLabel}>Private Profile</Text>
-            <Switch
-              value={privateProfile}
-              onValueChange={handlePrivacyToggle}
-              trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
-              thumbColor={COLORS.white}
-            />
-          </View>
-          
-          <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.7}>
-            <LogOut size={20} color={COLORS.error} />
-            <Text style={styles.logoutText}>Sign Out</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-
-      {/* Edit Profile Modal */}
-      <EditProfileModal
-        visible={showEditModal}
-        onClose={() => {
-          if (isMounted.current) {
-            setShowEditModal(false);
-          }
-        }}
-        onSave={handleSaveProfile}
-        currentData={{
-          fullName: userProfile.fullName || '',
-          bio: userProfile.bio || '',
-          location: userProfile.location || '',
-          avatar: userProfile.avatar,
-          interests: userProfile.interests || [],
-        }}
-      />
-    </SafeAreaView>
+        <EditProfileModal
+          visible={showEditModal}
+          onClose={() => {
+            if (isMounted.current) {
+              setShowEditModal(false);
+            }
+          }}
+          onSave={handleSaveProfile}
+          currentData={{
+            fullName: userProfile.fullName || '',
+            bio: userProfile.bio || '',
+            location: userProfile.location || '',
+            avatar: userProfile.avatar,
+            interests: userProfile.interests || [],
+          }}
+        />
+      </SafeAreaView>
+    </Modal>
   );
 }
 
@@ -362,6 +383,28 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.neutral[50],
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    backgroundColor: COLORS.white,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+  },
+  closeButton: {
+    padding: SPACING.sm,
+  },
+  headerTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[900],
+  },
+  settingsButton: {
+    padding: SPACING.sm,
   },
   scrollContent: {
     paddingBottom: SPACING.xxl,
