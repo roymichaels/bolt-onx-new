@@ -264,6 +264,12 @@ export default function AdminPanel() {
       <View style={styles.tabNavigation}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScrollView}>
           <View style={styles.tabButtons}>
+            {[
+              { key: 'overview', label: 'Overview', icon: Eye },
+              { key: 'users', label: 'Users', icon: Users },
+              { key: 'roles', label: 'Roles', icon: Shield },
+              { key: 'crypto', label: 'Crypto', icon: CreditCard },
+            ].map(({ key, label, icon: Icon }) => (
             {availableTabs.map(({ key, label, icon: Icon }) => (
               <TouchableOpacity
                 key={key}
@@ -402,7 +408,7 @@ const styles = StyleSheet.create({
   tabScrollView: { flexGrow: 0 },
   tabButtons: { flexDirection: 'row', paddingHorizontal: SPACING.lg },
   tabButton: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACING.md, paddingVertical: SPACING.sm, marginRight: SPACING.sm, borderRadius: BORDER_RADIUS.md, backgroundColor: COLORS.neutral[100] },
-  activeTabButton: { backgroundColor: COLORS.primary[50] },
+  activeTabButton: { backgroundColor: COLORS.primary[500] + '20' },
   tabButtonText: { fontSize: FONT_SIZES.sm, color: COLORS.neutral[500], marginLeft: SPACING.xs },
   activeTabButtonText: { color: COLORS.primary[500] },
   tabContent: { flex: 1, padding: SPACING.md },
