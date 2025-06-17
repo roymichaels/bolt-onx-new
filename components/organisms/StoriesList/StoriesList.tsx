@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
 import { Plus } from 'lucide-react-native';
+import { router } from 'expo-router';
 import { useStories } from '@/hooks/useStories';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
-import CreateStoryModal from '@/components/organisms/CreateStoryModal/CreateStoryModal';
 import StoryViewer from '@/components/organisms/StoryViewer/StoryViewer';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
 import { Story } from '@/types';
@@ -18,7 +18,6 @@ const isAdminRole = (role: string) => role === 'superadmin' || role.includes('ad
 export default function StoriesList({ userRole }: StoriesListProps) {
   const { stories, refresh } = useStories();
   const { allUsers } = useGlobalState();
-  const [showCreate, setShowCreate] = useState(false);
   const [activeStory, setActiveStory] = useState<Story | null>(null);
 
   const canPost = isAdminRole(userRole);
@@ -29,7 +28,7 @@ export default function StoriesList({ userRole }: StoriesListProps) {
     <View style={styles.container}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         {canPost && (
-          <TouchableOpacity style={styles.storyItem} onPress={() => setShowCreate(true)}>
+          <TouchableOpacity style={styles.storyItem} onPress={() => router.push('/stories/create')}>
             <View style={styles.addStoryButton}>
               <Plus size={24} color={COLORS.primary[500]} />
             </View>
@@ -41,7 +40,11 @@ export default function StoriesList({ userRole }: StoriesListProps) {
           return (
             <TouchableOpacity key={story.id} style={styles.storyItem} onPress={() => setActiveStory(story)}>
               <View style={[styles.storyAvatar, styles.storyAvatarActive]}>
-                <Avatar source={user?.avatar} name={user?.fullName || story.userId} size="md" />
+                {story.mediaUrl ? (
+                  <Image source={{ uri: story.mediaUrl }} style={styles.storyImage} />
+                ) : (
+                  <Avatar source={user?.avatar} name={user?.fullName || story.userId} size="md" />
+                )}
               </View>
               <Text style={styles.storyUsername} numberOfLines={1}>
                 {user?.username || story.userId}
@@ -50,11 +53,6 @@ export default function StoriesList({ userRole }: StoriesListProps) {
           );
         })}
       </ScrollView>
-      <CreateStoryModal
-        visible={showCreate}
-        onClose={() => setShowCreate(false)}
-        onStoryCreated={refresh}
-      />
       <StoryViewer
         visible={!!activeStory}
         story={activeStory}
