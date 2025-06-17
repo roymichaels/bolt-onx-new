@@ -21,7 +21,16 @@ const VendorDashboard = () => {
     totalCustomers: 0,
     averageRating: 0,
   });
-  const [recentOrders, setRecentOrders] = useState<any[]>([]);
+  interface Order {
+    id: string;
+    customerName: string;
+    amount: number;
+    status: string;
+    createdAt: string;
+    items: number;
+  }
+
+  const [recentOrders, setRecentOrders] = useState<Order[]>([]);
 
   useEffect(() => {
     if (userBusinesses.length > 0) {
@@ -41,14 +50,17 @@ const VendorDashboard = () => {
     });
 
     // Generate mock recent orders
-    const mockOrders = Array(5).fill(0).map((_, index) => ({
-      id: `order_${index + 1}`,
-      customerName: `Customer ${index + 1}`,
-      amount: Math.floor(Math.random() * 200) + 50,
-      status: ['pending', 'processing', 'completed'][Math.floor(Math.random() * 3)],
-      createdAt: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
-      items: Math.floor(Math.random() * 5) + 1,
-    }));
+    const mockOrders: Order[] = [];
+    for (let index = 0; index < 5; index++) {
+      mockOrders.push({
+        id: `order_${index + 1}`,
+        customerName: `Customer ${index + 1}`,
+        amount: Math.floor(Math.random() * 200) + 50,
+        status: ['pending', 'processing', 'completed'][Math.floor(Math.random() * 3)],
+        createdAt: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
+        items: Math.floor(Math.random() * 5) + 1,
+      });
+    }
 
     setRecentOrders(mockOrders);
   };
@@ -65,7 +77,7 @@ const VendorDashboard = () => {
     </View>
   );
 
-  const renderOrderItem = ({ item }: { item: any }) => (
+  const renderOrderItem = ({ item }: { item: Order }) => (
     <View style={styles.orderItem}>
       <View style={styles.orderHeader}>
         <View style={[
@@ -105,6 +117,7 @@ const VendorDashboard = () => {
           title="View Details"
           variant="outline"
           size="sm"
+          onPress={() => {}}
           style={styles.orderButton}
         />
       </View>
@@ -122,6 +135,7 @@ const VendorDashboard = () => {
         <Button
           title="Create Vendor Profile"
           variant="primary"
+          onPress={() => {}}
           style={styles.createButton}
         />
       </View>
@@ -215,6 +229,32 @@ interface VendorDashboardStyles {
   businessSelector: ViewStyle;
   businessSelectorLabel: TextStyle;
   businessDropdown: ViewStyle;
+  businessName: TextStyle;
+  statsContainer: ViewStyle;
+  statCard: ViewStyle;
+  statTitle: TextStyle;
+  statValue: TextStyle;
+  statIcon: ViewStyle;
+  section: ViewStyle;
+  sectionHeader: ViewStyle;
+  sectionTitle: TextStyle;
+  sectionAction: TextStyle;
+  orderItem: ViewStyle;
+  orderHeader: ViewStyle;
+  orderStatus: ViewStyle;
+  orderStatusText: TextStyle;
+  orderTime: TextStyle;
+  orderDetails: ViewStyle;
+  orderInfo: ViewStyle;
+  orderCustomer: TextStyle;
+  orderItems: TextStyle;
+  orderAmount: TextStyle;
+  orderActions: ViewStyle;
+  orderButton: ViewStyle;
+  emptyContainer: ViewStyle;
+  emptyTitle: TextStyle;
+  emptyText: TextStyle;
+  createButton: ViewStyle;
   businessOption: ViewStyle;
   businessOptionText: TextStyle;
   statsContainer: ViewStyle;
