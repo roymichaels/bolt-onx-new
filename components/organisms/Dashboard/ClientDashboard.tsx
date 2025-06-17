@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle } from 'react-native';
 import { ShoppingBag, MessageCircle, Heart, Bookmark, Clock, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -148,9 +148,39 @@ const ClientDashboard = () => {
   );
 };
 
-const styles = StyleSheet.create({
+interface ClientDashboardStyles {
+  container: ViewStyle;
+  header: ViewStyle;
+  title: TextStyle;
+  subtitle: TextStyle;
+  profileCard: ViewStyle;
+  profileInfo: ViewStyle;
+  profileName: TextStyle;
+  profileUsername: TextStyle;
+  editProfileButton: ViewStyle;
+  editProfileText: TextStyle;
+  statsContainer: ViewStyle;
+  statCard: ViewStyle;
+  statTitle: TextStyle;
+  statValue: TextStyle;
+  statIcon: ViewStyle;
+  section: ViewStyle;
+  sectionHeader: ViewStyle;
+  sectionTitle: TextStyle;
+  sectionAction: TextStyle;
+  activityItem: ViewStyle;
+  activityIcon: ViewStyle;
+  activityContent: ViewStyle;
+  activityText: TextStyle;
+  activityTime: TextStyle;
+  emptyState: ViewStyle;
+  emptyStateText: TextStyle;
+}
+
+const styles = StyleSheet.create<ClientDashboardStyles>({
   container: {
     flex: 1,
+    backgroundColor: COLORS.neutral[50],
   },
   header: {
     marginBottom: SPACING.lg,
@@ -168,7 +198,7 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[300],
   },
   profileCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.lg,
     marginBottom: SPACING.lg,
@@ -211,14 +241,12 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
   },
   statCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginRight: SPACING.md,
     marginBottom: SPACING.md,
-    width: Platform.OS === 'web' ? 
-      (isSmallScreen ? 'calc(50% - 8px)' : 'calc(25% - 12px)') : 
-      'calc(50% - 8px)',
+    width: isSmallScreen ? '48%' : '23%',
     ...SHADOWS.sm,
     position: 'relative',
   },
@@ -242,7 +270,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   section: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.lg,
