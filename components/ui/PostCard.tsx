@@ -27,6 +27,7 @@ interface Post {
 interface PostCardProps {
   post: Post;
   currentUsername?: string;
+  currentUserRole?: string;
   onLike: (postId: string) => void;
   onComment: (post: Post) => void;
   onBookmark: (postId: string) => void;
@@ -42,6 +43,7 @@ const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : widt
 export default function PostCard({
   post,
   currentUsername,
+  currentUserRole,
   onLike,
   onComment,
   onBookmark,
@@ -51,8 +53,9 @@ export default function PostCard({
   onUserPress
 }: PostCardProps) {
   const [showOptions, setShowOptions] = useState(false);
-  
+
   const isOwnPost = currentUsername === post.username;
+  const isSuperAdmin = currentUserRole === 'superadmin';
   const images = post.images || [];
   
   // Use timestamp if available, otherwise fall back to createdAt
@@ -100,8 +103,8 @@ export default function PostCard({
           <View style={styles.postHeaderRight}>
             <Text style={styles.postTime}>{formatTimeAgo(displayDate)}</Text>
             
-            {isOwnPost && (
-              <TouchableOpacity 
+            {(isOwnPost || isSuperAdmin) && (
+              <TouchableOpacity
                 style={styles.postOptionsButton}
                 onPress={() => setShowOptions(!showOptions)}
               >
@@ -186,8 +189,8 @@ export default function PostCard({
       {showOptions && (
         <View style={styles.postOptionsMenuOverlay}>
           <View style={styles.postOptionsMenu}>
-            {onEdit && (
-              <TouchableOpacity 
+            {onEdit && isOwnPost && (
+              <TouchableOpacity
                 style={styles.postOptionsItem}
                 onPress={() => {
                   setShowOptions(false);
@@ -199,8 +202,8 @@ export default function PostCard({
               </TouchableOpacity>
             )}
             
-            {onDelete && (
-              <TouchableOpacity 
+            {onDelete && (isOwnPost || isSuperAdmin) && (
+              <TouchableOpacity
                 style={styles.postOptionsItem}
                 onPress={() => {
                   setShowOptions(false);

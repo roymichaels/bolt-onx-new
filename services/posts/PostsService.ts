@@ -297,45 +297,103 @@ export class PostsService {
   }
 
   static async deletePost(postId: string): Promise<void> {
-    try {
-      console.log('PostsService: Deleting post:', postId);
-      
-      // Get the post data first to update user's post count
-      gun.get('onx_posts').get(postId).once((postData) => {
-        if (postData && postData.userId) {
-          console.log('PostsService: Found post to delete, updating user post count');
-          
-          // Update user's post count
-          gun.get('onx_users').get(postData.userId).once((userData) => {
-            if (userData) {
-              const currentCount = userData.postsCount || 0;
-              gun.get('onx_users').get(postData.userId).get('postsCount').put(Math.max(0, currentCount - 1));
+    console.log('PostsService: Deleting post:', postId);
+
+    return new Promise((resolve, reject) => {
+      try {
+        gun
+          .get('onx_posts')
+          .get(postId)
+          .once(async (postData) => {
+            if (postData && postData.userId) {
+              const userId = postData.userId;
+
+              try {
+                // Update user's post count
+                await new Promise<void>((res, rej) => {
+                  gun
+                    .get('onx_users')
+                    .get(userId)
+                    .once((userData) => {
+                      if (userData) {
+                        const currentCount = userData.postsCount || 0;
+                        gun
+                          .get('onx_users')
+                          .get(userId)
+                          .get('postsCount')
+                          .put(Math.max(0, currentCount - 1), (ack: any) => {
+                            ack.err ? rej(new Error(ack.err)) : res();
+                          });
+                      } else {
+                        res();
+                      }
+                    });
+                });
+
+                // Delete the post itself
+                await new Promise<void>((res, rej) => {
+                  gun
+                    .get('onx_posts')
+                    .get(postId)
+                    .put(null, (ack: any) => {
+                      ack.err ? rej(new Error(ack.err)) : res();
+                    });
+                });
+
+                // Delete likes node
+                await new Promise<void>((res, rej) => {
+                  gun
+                    .get('onx_post_likes')
+                    .get(postId)
+                    .put(null, (ack: any) => {
+                      ack.err ? rej(new Error(ack.err)) : res();
+                    });
+                });
+
+                // Delete related comments
+                await new Promise<void>((res, rej) => {
+                  const deletePromises: Promise<void>[] = [];
+
+                  gun
+                    .get('onx_comments')
+                    .map()
+                    .once((commentData, commentId) => {
+                      if (commentData && commentData.postId === postId) {
+                        deletePromises.push(
+                          new Promise<void>((r, j) => {
+                            gun
+                              .get('onx_comments')
+                              .get(commentId)
+                              .put(null, (ack: any) => {
+                                ack.err ? j(new Error(ack.err)) : r();
+                              });
+                          })
+                        );
+                      }
+                    });
+
+                  setTimeout(() => {
+                    Promise.all(deletePromises)
+                      .then(() => res())
+                      .catch(rej);
+                  }, 50);
+                });
+
+                console.log('PostsService: Post deleted successfully');
+                resolve();
+              } catch (err) {
+                console.error('PostsService: Error deleting post:', err);
+                reject(err);
+              }
+            } else {
+              console.log('PostsService: Post not found or missing userId');
+              resolve();
             }
           });
-          
-          // Delete the post and all its sub-nodes
-          console.log('PostsService: Removing post data');
-          gun.get('onx_posts').get(postId).put(null);
-          
-          // Delete associated data
-          console.log('PostsService: Removing associated data');
-          gun.get('onx_post_likes').get(postId).put(null);
-          
-          // Delete comments
-          gun.get('onx_comments').map().once((commentData, commentId) => {
-            if (commentData && commentData.postId === postId) {
-              gun.get('onx_comments').get(commentId).put(null);
-            }
-          });
-          
-          console.log('PostsService: Post deleted successfully');
-        } else {
-          console.log('PostsService: Post not found or missing userId');
-        }
-      });
-    } catch (error) {
-      console.error('PostsService: Error deleting post:', error);
-      throw error;
-    }
+      } catch (error) {
+        console.error('PostsService: Error deleting post:', error);
+        reject(error);
+      }
+    });
   }
 }
