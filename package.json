@@ -10,7 +10,6 @@
     "lint": "expo lint",
     "clear-db": "node scripts/clearGunDB.js",
     "sanitize-db": "node scripts/sanitizeUsers.js"
-    "clear-db": "node scripts/clearGunDB.js"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.2.3",
