@@ -264,20 +264,19 @@ export default function AdminPanel() {
       <View style={styles.tabNavigation}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScrollView}>
           <View style={styles.tabButtons}>
-            {[
-              { key: 'overview', label: 'Overview', icon: Eye },
-              { key: 'users', label: 'Users', icon: Users },
-              { key: 'roles', label: 'Roles', icon: Shield },
-              { key: 'crypto', label: 'Crypto', icon: CreditCard },
-            ].map(({ key, label, icon: Icon }) => (
             {availableTabs.map(({ key, label, icon: Icon }) => (
               <TouchableOpacity
                 key={key}
                 style={[styles.tabButton, activeTab === key && styles.activeTabButton]}
-                onPress={() => setActiveTab(key as TabType)}
+                onPress={() => setActiveTab(key)}
               >
-                <Icon size={18} color={activeTab === key ? COLORS.primary[500] : COLORS.neutral[500]} />
-                <Text style={[styles.tabButtonText, activeTab === key && styles.activeTabButtonText]}>{label}</Text>
+                <Icon
+                  size={18}
+                  color={activeTab === key ? COLORS.primary[500] : COLORS.neutral[500]}
+                />
+                <Text style={[styles.tabButtonText, activeTab === key && styles.activeTabButtonText]}>
+                  {label}
+                </Text>
               </TouchableOpacity>
             ))}
           </View>
