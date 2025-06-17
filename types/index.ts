@@ -2,8 +2,10 @@
 export type { ApiResponse, PaginatedResponse, ApiError } from './api';
 export type { User, AuthUser, UserProfile } from './user';
 export type { Message, Chat, ChatParticipant } from './message';
-export type { AdminRole, UserStatus, AdminUser } from './admin';
+
 export type { Business, BusinessPost, BusinessReview, BusinessFollower } from './business';
+
+export type { CryptoSettings } from './payment';
 
 // Post types
 export interface Post {

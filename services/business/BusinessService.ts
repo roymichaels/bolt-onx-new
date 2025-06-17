@@ -3,6 +3,9 @@ import { generateId } from '@/utils/helpers';
 import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
 
 export class BusinessService {
+  static readonly SETUP_COST = 1500;
+  static readonly MONTHLY_COST = 500;
+
   // Business CRUD Operations
   static async createBusiness(businessData: Partial<Business>): Promise<Business> {
     console.log('BusinessService: Creating business with data:', businessData.name);
@@ -40,6 +43,10 @@ export class BusinessService {
       updatedAt: new Date().toISOString(),
       isVerified: false,
       isActive: true,
+      setupPaid: false,
+      subscriptionStatus: "active",
+      nextPaymentDue: new Date(Date.now() + 30*24*60*60*1000).toISOString(),
+
       
       settings: {
         allowReviews: true,
