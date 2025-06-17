@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { PostsService } from '@/services/posts/PostsService';
 import { Post } from '@/types';
 import { useGlobalState } from './useGlobalState';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 export function usePosts() {
   const { currentUser } = useGlobalState();
@@ -208,44 +208,66 @@ export function usePosts() {
     try {
       console.log('usePosts: Deleting post:', postId);
       
-      // Show confirmation dialog
-      Alert.alert(
-        "Delete Post",
-        "Are you sure you want to delete this post? This action cannot be undone.",
-        [
-          {
-            text: "Cancel",
-            style: "cancel"
-          },
-          {
-            text: "Delete",
-            style: "destructive",
-            onPress: async () => {
-              setLoading(true);
-              try {
-                await PostsService.deletePost(postId);
-                if (isMounted.current) {
-                  console.log('usePosts: Post deleted, updating state');
-                  setPosts(prev => prev.filter(post => post.id !== postId));
-                  // Also remove from liked and bookmarked arrays if present
-                  setLikedPostIds(prev => prev.filter(id => id !== postId));
-                  setBookmarkedPostIds(prev => prev.filter(id => id !== postId));
-                }
-              } catch (err: any) {
-                console.error('Error in delete confirmation:', err);
-                if (isMounted.current) {
-                  setError(err.message || 'Failed to delete post');
-                  Alert.alert("Error", "Failed to delete post. Please try again.");
-                }
-              } finally {
-                if (isMounted.current) {
-                  setLoading(false);
+      if (Platform.OS === 'web') {
+        const confirmed = window.confirm(
+          'Are you sure you want to delete this post? This action cannot be undone.'
+        );
+        if (!confirmed) return;
+        setLoading(true);
+        try {
+          await PostsService.deletePost(postId);
+          if (isMounted.current) {
+            setPosts(prev => prev.filter(post => post.id !== postId));
+            setLikedPostIds(prev => prev.filter(id => id !== postId));
+            setBookmarkedPostIds(prev => prev.filter(id => id !== postId));
+          }
+        } catch (err: any) {
+          console.error('Error in delete confirmation:', err);
+          if (isMounted.current) {
+            setError(err.message || 'Failed to delete post');
+            Alert.alert('Error', 'Failed to delete post. Please try again.');
+          }
+        } finally {
+          if (isMounted.current) {
+            setLoading(false);
+          }
+        }
+      } else {
+        // Show confirmation dialog on native platforms
+        Alert.alert(
+          'Delete Post',
+          'Are you sure you want to delete this post? This action cannot be undone.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Delete',
+              style: 'destructive',
+              onPress: async () => {
+                setLoading(true);
+                try {
+                  await PostsService.deletePost(postId);
+                  if (isMounted.current) {
+                    console.log('usePosts: Post deleted, updating state');
+                    setPosts(prev => prev.filter(post => post.id !== postId));
+                    setLikedPostIds(prev => prev.filter(id => id !== postId));
+                    setBookmarkedPostIds(prev => prev.filter(id => id !== postId));
+                  }
+                } catch (err: any) {
+                  console.error('Error in delete confirmation:', err);
+                  if (isMounted.current) {
+                    setError(err.message || 'Failed to delete post');
+                    Alert.alert('Error', 'Failed to delete post. Please try again.');
+                  }
+                } finally {
+                  if (isMounted.current) {
+                    setLoading(false);
+                  }
                 }
               }
             }
-          }
-        ]
-      );
+          ]
+        );
+      }
     } catch (err: any) {
       console.error('Error setting up delete:', err);
       if (isMounted.current) {

@@ -475,6 +475,7 @@ export default function DashboardScreen() {
 
   return (
     <View style={styles.container}>
+      <GlobalHeader title="Dashboard" showSearch={false} />
       <View>{renderTopTabs()}</View>
       {renderDashboardContent()}
     </View>
