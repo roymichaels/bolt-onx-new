@@ -195,6 +195,20 @@ class SEAService {
     }
   }
 
+  // Retrieve a user's public key
+  async getPublicKey(username: string): Promise<string | null> {
+    try {
+      return await new Promise(resolve => {
+        gun.get('onx_public_keys').get(username).once(data => {
+          resolve(data || null);
+        });
+      });
+    } catch (error) {
+      console.error('SEA: Error retrieving public key:', error);
+      return null;
+    }
+  }
+
   // Clear user session
   clearSession(): void {
     this.userPair = null;

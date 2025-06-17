@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Send, ArrowLeft, Phone, Video, MoveVertical as MoreVertical, Users, Plus, MessageCircle as MessageIcon } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
+import { seaService } from '@/services/sea';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
@@ -41,6 +42,7 @@ interface GroupChat {
   admins: string[];
   createdBy: string;
   createdAt: string;
+  secret?: string;
   isPrivate: boolean;
   lastMessage?: {
     text: string;
@@ -270,26 +272,35 @@ export default function MessagesScreen() {
     messageListenerRef.current = gun.get('onx_chats').get(chatId).map();
     
     messageListenerRef.current.on((messageData: any, messageId: string) => {
-      if (messageData && messageData.text && messageData.chatId === chatId && isMounted.current) {
-        console.log('Received direct message for chat:', chatId, 'messageId:', messageId);
-        
-        setMessages(prev => {
-          const filtered = prev.filter(m => m.id !== messageId);
-          const newMessage: Message = {
-            id: messageId,
-            text: messageData.text,
-            sender: messageData.sender,
-            senderName: messageData.senderName,
-            timestamp: messageData.timestamp,
-            chatId: messageData.chatId,
-            isDelivered: true,
-            isRead: messageData.sender === currentUser.username,
-            type: messageData.type || 'text',
-          };
-          
-          return [...filtered, newMessage].sort((a, b) => a.timestamp - b.timestamp);
-        });
-      }
+      (async () => {
+        if (messageData && messageData.text && messageData.chatId === chatId && isMounted.current) {
+          console.log('Received direct message for chat:', chatId, 'messageId:', messageId);
+
+          let text = messageData.text;
+          const senderKey = await seaService.getPublicKey(messageData.sender);
+          if (senderKey) {
+            const decrypted = await seaService.decryptData(messageData.text, senderKey);
+            if (decrypted) text = typeof decrypted === 'string' ? decrypted : text;
+          }
+
+          setMessages(prev => {
+            const filtered = prev.filter(m => m.id !== messageId);
+            const newMessage: Message = {
+              id: messageId,
+              text,
+              sender: messageData.sender,
+              senderName: messageData.senderName,
+              timestamp: messageData.timestamp,
+              chatId: messageData.chatId,
+              isDelivered: true,
+              isRead: messageData.sender === currentUser.username,
+              type: messageData.type || 'text',
+            };
+
+            return [...filtered, newMessage].sort((a, b) => a.timestamp - b.timestamp);
+          });
+        }
+      })();
     });
   };
 
@@ -310,26 +321,41 @@ export default function MessagesScreen() {
     messageListenerRef.current = gun.get('onx_group_messages').get(selectedChat).map();
     
     messageListenerRef.current.on((messageData: any, messageId: string) => {
-      if (messageData && messageData.text && messageData.groupId === selectedChat && isMounted.current) {
-        console.log('Received group message for chat:', selectedChat, 'messageId:', messageId);
-        
-        setMessages(prev => {
-          const filtered = prev.filter(m => m.id !== messageId);
-          const newMessage: Message = {
-            id: messageId,
-            text: messageData.text,
-            sender: messageData.sender,
-            senderName: messageData.senderName,
-            timestamp: messageData.timestamp,
-            chatId: messageData.groupId,
-            isDelivered: true,
-            isRead: messageData.sender === currentUser.username,
-            type: messageData.type || 'text',
-          };
-          
-          return [...filtered, newMessage].sort((a, b) => a.timestamp - b.timestamp);
-        });
-      }
+      (async () => {
+        if (messageData && messageData.text && messageData.groupId === selectedChat && isMounted.current) {
+          console.log('Received group message for chat:', selectedChat, 'messageId:', messageId);
+
+          let text = messageData.text;
+          let secret = groupChat?.secret;
+          if (!secret) {
+            const data = await new Promise(resolve => {
+              gun.get('onx_group_chats').get(selectedChat).once(resolve);
+            });
+            secret = data?.secret;
+          }
+          if (secret) {
+            const decrypted = await seaService.decryptData(messageData.text, secret);
+            if (decrypted) text = typeof decrypted === 'string' ? decrypted : text;
+          }
+
+          setMessages(prev => {
+            const filtered = prev.filter(m => m.id !== messageId);
+            const newMessage: Message = {
+              id: messageId,
+              text,
+              sender: messageData.sender,
+              senderName: messageData.senderName,
+              timestamp: messageData.timestamp,
+              chatId: messageData.groupId,
+              isDelivered: true,
+              isRead: messageData.sender === currentUser.username,
+              type: messageData.type || 'text',
+            };
+
+            return [...filtered, newMessage].sort((a, b) => a.timestamp - b.timestamp);
+          });
+        }
+      })();
     });
   };
 
@@ -337,7 +363,7 @@ export default function MessagesScreen() {
     return [user1, user2].sort().join('_');
   };
 
-  const sendMessage = () => {
+  const sendMessage = async () => {
     if (!messageText.trim() || !selectedChat || !currentUser || !isMounted.current) return;
 
     const messageId = generateId();
@@ -345,8 +371,14 @@ export default function MessagesScreen() {
 
     if (selectedChatType === 'direct') {
       const chatId = getChatId(currentUser.username, selectedChat);
+      let text = messageText.trim();
+      const recipientKey = await seaService.getPublicKey(selectedChat);
+      if (recipientKey) {
+        const encrypted = await seaService.encryptData(text, recipientKey);
+        if (encrypted) text = encrypted;
+      }
       const message = {
-        text: messageText.trim(),
+        text,
         sender: currentUser.username,
         senderName: currentUser.fullName,
         timestamp,
@@ -366,8 +398,20 @@ export default function MessagesScreen() {
         updatedAt: new Date(timestamp).toISOString(),
       });
     } else {
+      let text = messageText.trim();
+      let secret = groupChat?.secret;
+      if (!secret) {
+        const data = await new Promise(resolve => {
+          gun.get('onx_group_chats').get(selectedChat).once(resolve);
+        });
+        secret = data?.secret;
+      }
+      if (secret) {
+        const encrypted = await seaService.encryptData(text, secret);
+        if (encrypted) text = encrypted;
+      }
       const message = {
-        text: messageText.trim(),
+        text,
         sender: currentUser.username,
         senderName: currentUser.fullName,
         timestamp,
@@ -406,6 +450,7 @@ export default function MessagesScreen() {
           admins: [currentUser.username],
           createdBy: currentUser.username,
           createdAt: new Date().toISOString(),
+          secret: generateId(),
           isPrivate: false,
           unreadCount: 0,
         };

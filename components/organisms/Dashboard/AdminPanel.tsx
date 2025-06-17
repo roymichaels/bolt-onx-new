@@ -12,7 +12,7 @@ import {
   Platform,
   Animated,
 } from 'react-native';
-import { SafeAreaView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   Users,
   Shield,
@@ -29,6 +29,7 @@ import {
   MessageCircle,
   MoveVertical as MoreVertical,
   ChevronDown,
+  CreditCard,
 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
@@ -37,6 +38,7 @@ import Avatar from '@/components/ui/Avatar';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 
+import CryptoSettings from './CryptoSettings';
 interface AdminUser {
   username: string;
   fullName: string;
@@ -64,7 +66,7 @@ interface CustomRole {
   color: string;
 }
 
-type TabType = 'overview' | 'users' | 'roles';
+type TabType = 'overview' | 'users' | 'roles' | 'crypto';
 
 export default function AdminPanel() {
   const { currentUser } = useGlobalState();
@@ -241,6 +243,16 @@ export default function AdminPanel() {
   if (currentUserLevel >= 3) {
     availableTabs.push({ key: 'users', label: 'Users', icon: Users });
     availableTabs.push({ key: 'roles', label: 'Roles', icon: Shield });
+  if (currentUserLevel < 3) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.accessDeniedContainer}>
+          <Shield size={64} color={COLORS.neutral[400]} />
+          <Text style={styles.accessDeniedTitle}>Access Denied</Text>
+          <Text style={styles.accessDeniedText}>You need Level 3+ access to view the admin dashboard.</Text>
+        </View>
+      </SafeAreaView>
+    );
   }
 
   return (
@@ -252,6 +264,12 @@ export default function AdminPanel() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScrollView}>
           <View style={styles.tabButtons}>
             {availableTabs.map(({ key, label, icon: Icon }) => (
+            {[
+              { key: 'overview', label: 'Overview', icon: Eye },
+              { key: 'users', label: 'Users', icon: Users },
+              { key: 'roles', label: 'Roles', icon: Shield },
+              { key: 'crypto', label: 'Crypto', icon: CreditCard },
+            ].map(({ key, label, icon: Icon }) => (
               <TouchableOpacity
                 key={key}
                 style={[styles.tabButton, activeTab === key && styles.activeTabButton]}
@@ -322,6 +340,10 @@ export default function AdminPanel() {
         </ScrollView>
       )}
 
+      {activeTab === 'crypto' && (
+        <CryptoSettings />
+      )}
+
       {showUserDropdown && (
         <Modal transparent visible onRequestClose={hideUserDropdown}>
           <TouchableOpacity style={styles.dropdownOverlay} onPress={hideUserDropdown}>
@@ -376,6 +398,9 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.neutral[50] },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   loadingText: { fontSize: FONT_SIZES.md, color: COLORS.neutral[600] },
+  accessDeniedContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: SPACING.xl },
+  accessDeniedTitle: { fontSize: FONT_SIZES.xxl, fontWeight: '700', color: COLORS.neutral[900], marginTop: SPACING.lg },
+  accessDeniedText: { fontSize: FONT_SIZES.md, color: COLORS.neutral[600], textAlign: 'center', marginTop: SPACING.sm },
   header: { backgroundColor: COLORS.white, paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, borderBottomWidth: 1, borderBottomColor: COLORS.neutral[200] },
   headerTitle: { fontSize: FONT_SIZES.xxl, fontWeight: '700', color: COLORS.neutral[900] },
   tabNavigation: { backgroundColor: COLORS.white, borderBottomWidth: 1, borderBottomColor: COLORS.neutral[200] },
