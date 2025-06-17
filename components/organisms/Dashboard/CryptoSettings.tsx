@@ -6,6 +6,10 @@ import { CryptoPaymentService, CryptoSettings } from '@/services/payments/Crypto
 
 export default function CryptoSettings() {
   const [settings, setSettings] = useState<CryptoSettings>({ address: '', network: '' });
+import { CryptoPaymentService, CryptoSettings as CryptoSettingsData } from '@/services/payments/CryptoPaymentService';
+
+export default function CryptoSettings() {
+  const [settings, setSettings] = useState<CryptoSettingsData>({ address: '', network: '' });
 
   useEffect(() => {
     CryptoPaymentService.getSettings().then(data => {
@@ -13,7 +17,7 @@ export default function CryptoSettings() {
     });
   }, []);
 
-  const update = (key: keyof CryptoSettings, value: string) => {
+  const update = (key: keyof CryptoSettingsData, value: string) => {
     setSettings(prev => ({ ...prev, [key]: value }));
   };
 

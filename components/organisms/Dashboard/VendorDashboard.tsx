@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle } from 'react-native';
 import { ShoppingBag, DollarSign, Users, Star, ChevronRight, Package, Clock } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -21,7 +21,16 @@ const VendorDashboard = () => {
     totalCustomers: 0,
     averageRating: 0,
   });
-  const [recentOrders, setRecentOrders] = useState<any[]>([]);
+  interface Order {
+    id: string;
+    customerName: string;
+    amount: number;
+    status: string;
+    createdAt: string;
+    items: number;
+  }
+
+  const [recentOrders, setRecentOrders] = useState<Order[]>([]);
 
   useEffect(() => {
     if (userBusinesses.length > 0) {
@@ -41,14 +50,17 @@ const VendorDashboard = () => {
     });
 
     // Generate mock recent orders
-    const mockOrders = Array(5).fill(0).map((_, index) => ({
-      id: `order_${index + 1}`,
-      customerName: `Customer ${index + 1}`,
-      amount: Math.floor(Math.random() * 200) + 50,
-      status: ['pending', 'processing', 'completed'][Math.floor(Math.random() * 3)],
-      createdAt: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
-      items: Math.floor(Math.random() * 5) + 1,
-    }));
+    const mockOrders: Order[] = [];
+    for (let index = 0; index < 5; index++) {
+      mockOrders.push({
+        id: `order_${index + 1}`,
+        customerName: `Customer ${index + 1}`,
+        amount: Math.floor(Math.random() * 200) + 50,
+        status: ['pending', 'processing', 'completed'][Math.floor(Math.random() * 3)],
+        createdAt: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
+        items: Math.floor(Math.random() * 5) + 1,
+      });
+    }
 
     setRecentOrders(mockOrders);
   };
@@ -65,7 +77,7 @@ const VendorDashboard = () => {
     </View>
   );
 
-  const renderOrderItem = ({ item }: { item: any }) => (
+  const renderOrderItem = ({ item }: { item: Order }) => (
     <View style={styles.orderItem}>
       <View style={styles.orderHeader}>
         <View style={[
@@ -105,6 +117,7 @@ const VendorDashboard = () => {
           title="View Details"
           variant="outline"
           size="sm"
+          onPress={() => {}}
           style={styles.orderButton}
         />
       </View>
@@ -122,6 +135,7 @@ const VendorDashboard = () => {
         <Button
           title="Create Vendor Profile"
           variant="primary"
+          onPress={() => {}}
           style={styles.createButton}
         />
       </View>
@@ -205,9 +219,72 @@ const VendorDashboard = () => {
   );
 };
 
+
 const styles = StyleSheet.create({
+interface VendorDashboardStyles {
+  container: ViewStyle;
+  header: ViewStyle;
+  title: TextStyle;
+  subtitle: TextStyle;
+  businessSelector: ViewStyle;
+  businessSelectorLabel: TextStyle;
+  businessDropdown: ViewStyle;
+  businessName: TextStyle;
+  statsContainer: ViewStyle;
+  statCard: ViewStyle;
+  statTitle: TextStyle;
+  statValue: TextStyle;
+  statIcon: ViewStyle;
+  section: ViewStyle;
+  sectionHeader: ViewStyle;
+  sectionTitle: TextStyle;
+  sectionAction: TextStyle;
+  orderItem: ViewStyle;
+  orderHeader: ViewStyle;
+  orderStatus: ViewStyle;
+  orderStatusText: TextStyle;
+  orderTime: TextStyle;
+  orderDetails: ViewStyle;
+  orderInfo: ViewStyle;
+  orderCustomer: TextStyle;
+  orderItems: TextStyle;
+  orderAmount: TextStyle;
+  orderActions: ViewStyle;
+  orderButton: ViewStyle;
+  emptyContainer: ViewStyle;
+  emptyTitle: TextStyle;
+  emptyText: TextStyle;
+  createButton: ViewStyle;
+  businessOption: ViewStyle;
+  businessOptionText: TextStyle;
+  statsContainer: ViewStyle;
+  statCard: ViewStyle;
+  statHeader: ViewStyle;
+  statTitle: TextStyle;
+  statValue: TextStyle;
+  statFooter: ViewStyle;
+  statTrend: TextStyle;
+  productSection: ViewStyle;
+  sectionHeader: ViewStyle;
+  sectionTitle: TextStyle;
+  sectionAction: TextStyle;
+  productItem: ViewStyle;
+  productInfo: ViewStyle;
+  productName: TextStyle;
+  productPrice: TextStyle;
+  orderSection: ViewStyle;
+  orderItem: ViewStyle;
+  orderInfo: ViewStyle;
+  orderNumber: TextStyle;
+  orderDate: TextStyle;
+  emptyState: ViewStyle;
+  emptyStateText: TextStyle;
+}
+
+const styles = StyleSheet.create<VendorDashboardStyles>({
   container: {
     flex: 1,
+    backgroundColor: COLORS.neutral[50],
   },
   header: {
     marginBottom: SPACING.lg,
@@ -239,7 +316,7 @@ const styles = StyleSheet.create({
   businessDropdown: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
@@ -258,14 +335,14 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.lg,
   },
   statCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginRight: SPACING.md,
     marginBottom: SPACING.md,
-    width: Platform.OS === 'web' ? 
-      (isSmallScreen ? '100%' : width < 1024 ? 'calc(50% - 16px)' : 'calc(33.33% - 16px)') : 
-      '100%',
+    width: Platform.OS === 'web'
+      ? (isSmallScreen ? '100%' : width < 1024 ? '48%' : '31%')
+      : '100%',
     ...SHADOWS.sm,
     position: 'relative',
   },
@@ -289,7 +366,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   section: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.lg,
