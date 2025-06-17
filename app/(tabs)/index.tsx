@@ -387,6 +387,7 @@ export default function HomeScreen() {
           <PostCard
             post={item}
             currentUsername={currentUser.username}
+            currentUserRole={currentUser.role}
             onLike={handleLikePost}
             onComment={handlePostPress}
             onBookmark={handleBookmarkPost}
