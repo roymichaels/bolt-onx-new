@@ -59,7 +59,7 @@ Update your `app.json` to include necessary configuration:
     "splash": {
       "image": "./assets/images/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#15202B"
+      "backgroundColor": "#0E0D0A"
     },
     "updates": {
       "fallbackToCacheTimeout": 0,
@@ -73,7 +73,7 @@ Update your `app.json` to include necessary configuration:
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#15202B"
+        "backgroundColor": "#0E0D0A"
       },
       "package": "com.yourcompany.underground"
     },
