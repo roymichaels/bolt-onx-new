@@ -72,6 +72,8 @@ export default function CreatePostModal({
   postToEdit = null
 }: CreatePostModalProps) {
   const { currentUser } = useGlobalState();
+  const userRole = currentUser?.role || 'user';
+  const canPost = userRole === 'superadmin' || userRole.includes('admin');
   const [postText, setPostText] = useState('');
   const [images, setImages] = useState<string[]>([]);
   const [location, setLocation] = useState('');
@@ -350,7 +352,7 @@ export default function CreatePostModal({
     }
   };
 
-  if (!currentUser) {
+  if (!currentUser || !canPost) {
     return null;
   }
 
