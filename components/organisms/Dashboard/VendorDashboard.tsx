@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle } from 'react-native';
 import { ShoppingBag, DollarSign, Users, Star, ChevronRight, Package, Clock } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -205,6 +205,7 @@ const VendorDashboard = () => {
   );
 };
 
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -263,9 +264,9 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     marginRight: SPACING.md,
     marginBottom: SPACING.md,
-    width: Platform.OS === 'web' ? 
-      (isSmallScreen ? '100%' : width < 1024 ? 'calc(50% - 16px)' : 'calc(33.33% - 16px)') : 
-      '100%',
+    width: Platform.OS === 'web'
+      ? (isSmallScreen ? '100%' : width < 1024 ? '48%' : '31%')
+      : '100%',
     ...SHADOWS.sm,
     position: 'relative',
   },

@@ -243,6 +243,7 @@ export default function AdminPanel() {
   if (currentUserLevel >= 3) {
     availableTabs.push({ key: 'users', label: 'Users', icon: Users });
     availableTabs.push({ key: 'roles', label: 'Roles', icon: Shield });
+  }
   if (currentUserLevel < 3) {
     return (
       <SafeAreaView style={styles.container}>
@@ -264,12 +265,6 @@ export default function AdminPanel() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScrollView}>
           <View style={styles.tabButtons}>
             {availableTabs.map(({ key, label, icon: Icon }) => (
-            {[
-              { key: 'overview', label: 'Overview', icon: Eye },
-              { key: 'users', label: 'Users', icon: Users },
-              { key: 'roles', label: 'Roles', icon: Shield },
-              { key: 'crypto', label: 'Crypto', icon: CreditCard },
-            ].map(({ key, label, icon: Icon }) => (
               <TouchableOpacity
                 key={key}
                 style={[styles.tabButton, activeTab === key && styles.activeTabButton]}

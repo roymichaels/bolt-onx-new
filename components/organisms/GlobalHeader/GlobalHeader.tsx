@@ -64,7 +64,7 @@ export function GlobalHeader({
 
   const navigateToProfile = () => {
     setShowDropdown(false);
-    router.push('/(tabs)/profile');
+    router.push('/(tabs)/profile' as any);
   };
 
   const openProfileModal = () => {
