@@ -19,6 +19,7 @@ import PostCard from '@/components/ui/PostCard';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
+import { eventEmitter } from '@/utils';
 
 interface Post {
   id: string;
@@ -334,23 +335,17 @@ export default function HomeScreen() {
     const user = allUsers.find(u => u.username === username);
     
     if (user) {
-      // Dispatch event to open user profile modal
-      if (typeof window !== 'undefined') {
-        const event = new CustomEvent('openProfileModal', {
-          detail: {
-            username: user.username,
-            fullName: user.fullName,
-            avatar: user.avatar,
-            role: user.role || 'user',
-            isOnline: user.isOnline,
-            lastSeen: user.lastSeen,
-            joinedAt: user.joinedAt,
-            interests: user.interests || ['Cannabis', 'Wellness'],
-            location: user.location
-          }
-        });
-        window.dispatchEvent(event);
-      }
+      eventEmitter.emit('openProfileModal', {
+        username: user.username,
+        fullName: user.fullName,
+        avatar: user.avatar,
+        role: user.role || 'user',
+        isOnline: user.isOnline,
+        lastSeen: user.lastSeen,
+        joinedAt: user.joinedAt,
+        interests: user.interests || ['Cannabis', 'Wellness'],
+        location: user.location
+      });
     }
   };
 
