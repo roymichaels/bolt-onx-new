@@ -1,4 +1,10 @@
 
+import React from 'react';
+import { SafeAreaView, StyleSheet } from 'react-native';
+import AdminPanel from '@/components/organisms/Dashboard/AdminPanel';
+
+export default function DashboardScreen() {
+
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -424,32 +430,17 @@ export default function DashboardScreen() {
     return null;
   }
 
+
   return (
     <SafeAreaView style={styles.container}>
-      <GlobalHeader
-        title="Dashboard"
-        subtitle={`Welcome, ${currentUser.fullName}`}
-        showSearch={false}
-      />
-
-      {/* Mobile Top Tabs */}
-      {isSmallScreen && renderTopTabs()}
-
-      <View style={[
-        styles.content,
-        isSmallScreen && styles.contentSmallScreen
-      ]}>
-        {/* Sidebar for larger screens */}
-        {!isSmallScreen && renderSidebar()}
-
-        {/* Main Content */}
-        <View style={[
-          styles.mainContent,
-          isSmallScreen && styles.mainContentSmallScreen
-        ]}>
-          {renderDashboardContent()}
-        </View>
-      </View>
+      <AdminPanel />
     </SafeAreaView>
   );
 }
+
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+});
+
+
