@@ -61,8 +61,9 @@ export default function PostDetail({
   const { currentUser } = useGlobalState();
   const [showOptions, setShowOptions] = useState(false);
   const [commentCount, setCommentCount] = useState(post.commentsCount || post.comments || 0);
-  
+
   const isOwnPost = currentUser && post.username === currentUser.username;
+  const isSuperAdmin = currentUser && currentUser.role === 'superadmin';
   
   const handleCommentCountChange = (count: number) => {
     setCommentCount(count);
@@ -127,8 +128,8 @@ export default function PostDetail({
                 <View style={styles.postHeaderRight}>
                   <Text style={styles.postTime}>{formatTimeAgo(displayDate)}</Text>
                   
-                  {isOwnPost && (
-                    <TouchableOpacity 
+                  {(isOwnPost || isSuperAdmin) && (
+                    <TouchableOpacity
                       style={styles.postOptionsButton}
                       onPress={() => setShowOptions(!showOptions)}
                     >
@@ -211,8 +212,8 @@ export default function PostDetail({
           {showOptions && (
             <View style={styles.postOptionsMenuOverlay}>
               <View style={styles.postOptionsMenu}>
-                {onEdit && (
-                  <TouchableOpacity 
+                {onEdit && isOwnPost && (
+                  <TouchableOpacity
                     style={styles.postOptionsItem}
                     onPress={() => {
                       setShowOptions(false);
@@ -225,8 +226,8 @@ export default function PostDetail({
                   </TouchableOpacity>
                 )}
                 
-                {onDelete && (
-                  <TouchableOpacity 
+                {onDelete && (isOwnPost || isSuperAdmin) && (
+                  <TouchableOpacity
                     style={styles.postOptionsItem}
                     onPress={() => {
                       setShowOptions(false);
