@@ -1,4 +1,5 @@
 import { gun } from './gun';
+import { loggingService } from '@/services/logging/LoggingService';
 
 // SEA (Security, Encryption, Authorization) service for Gun.js
 // This provides end-to-end encryption for sensitive data
@@ -23,7 +24,7 @@ class SEAService {
   async initializeUser(username: string, password: string): Promise<boolean> {
     try {
       if (!this.isSEAAvailable()) {
-        console.warn('SEA: Gun.SEA not available, skipping encryption');
+        loggingService.warn('SEA: Gun.SEA not available, skipping encryption');
         return false;
       }
 
@@ -35,10 +36,10 @@ class SEAService {
       const encryptedPair = await gun.SEA.encrypt(pair, password);
       gun.get('onx_user_keys').get(username).put(encryptedPair);
       
-      console.log('SEA: User key pair initialized for:', username);
+      loggingService.info('SEA: User key pair initialized for:', username);
       return true;
     } catch (error) {
-      console.error('SEA: Error initializing user:', error);
+      loggingService.error('SEA: Error initializing user:', error);
       return false;
     }
   }
@@ -47,7 +48,7 @@ class SEAService {
   async authenticateUser(username: string, password: string): Promise<boolean> {
     try {
       if (!this.isSEAAvailable()) {
-        console.warn('SEA: Gun.SEA not available, skipping authentication');
+        loggingService.warn('SEA: Gun.SEA not available, skipping authentication');
         return false;
       }
 
@@ -57,7 +58,7 @@ class SEAService {
       });
 
       if (!encryptedPair) {
-        console.log('SEA: No key pair found for user:', username);
+        loggingService.info('SEA: No key pair found for user:', username);
         return false;
       }
 
@@ -65,15 +66,15 @@ class SEAService {
       const pair = await gun.SEA.decrypt(encryptedPair, password);
       
       if (!pair) {
-        console.log('SEA: Failed to decrypt key pair for user:', username);
+        loggingService.info('SEA: Failed to decrypt key pair for user:', username);
         return false;
       }
 
       this.userPair = pair;
-      console.log('SEA: User authenticated and key pair loaded for:', username);
+      loggingService.info('SEA: User authenticated and key pair loaded for:', username);
       return true;
     } catch (error) {
-      console.error('SEA: Error authenticating user:', error);
+      loggingService.error('SEA: Error authenticating user:', error);
       return false;
     }
   }
@@ -82,12 +83,12 @@ class SEAService {
   async encryptData(data: any, recipientPublicKey?: string): Promise<string | null> {
     try {
       if (!this.isSEAAvailable()) {
-        console.warn('SEA: Gun.SEA not available, returning plain data');
+        loggingService.warn('SEA: Gun.SEA not available, returning plain data');
         return JSON.stringify(data);
       }
 
       if (!this.userPair) {
-        console.error('SEA: User not authenticated');
+        loggingService.error('SEA: User not authenticated');
         return null;
       }
 
@@ -98,7 +99,7 @@ class SEAService {
       
       return encrypted;
     } catch (error) {
-      console.error('SEA: Error encrypting data:', error);
+      loggingService.error('SEA: Error encrypting data:', error);
       return null;
     }
   }
@@ -107,7 +108,7 @@ class SEAService {
   async decryptData(encryptedData: string, senderPublicKey?: string): Promise<any> {
     try {
       if (!this.isSEAAvailable()) {
-        console.warn('SEA: Gun.SEA not available, attempting to parse as JSON');
+        loggingService.warn('SEA: Gun.SEA not available, attempting to parse as JSON');
         try {
           return JSON.parse(encryptedData);
         } catch {
@@ -116,7 +117,7 @@ class SEAService {
       }
 
       if (!this.userPair) {
-        console.error('SEA: User not authenticated');
+        loggingService.error('SEA: User not authenticated');
         return null;
       }
 
@@ -127,7 +128,7 @@ class SEAService {
       
       return decrypted;
     } catch (error) {
-      console.error('SEA: Error decrypting data:', error);
+      loggingService.error('SEA: Error decrypting data:', error);
       return null;
     }
   }
@@ -136,7 +137,7 @@ class SEAService {
   async encryptSensitiveUserData(data: any, username: string): Promise<string | null> {
     try {
       if (!this.isSEAAvailable()) {
-        console.warn('SEA: Gun.SEA not available, returning plain data');
+        loggingService.warn('SEA: Gun.SEA not available, returning plain data');
         return typeof data === 'string' ? data : JSON.stringify(data);
       }
 
@@ -146,7 +147,7 @@ class SEAService {
       
       return await gun.SEA.encrypt(data, combinedKey);
     } catch (error) {
-      console.error('SEA: Error encrypting sensitive user data:', error);
+      loggingService.error('SEA: Error encrypting sensitive user data:', error);
       return null;
     }
   }
@@ -155,13 +156,13 @@ class SEAService {
   async decryptSensitiveUserData(encryptedData: string, username: string): Promise<any> {
     try {
       if (!this.isSEAAvailable()) {
-        console.warn('SEA: Gun.SEA not available, returning data as-is');
+        loggingService.warn('SEA: Gun.SEA not available, returning data as-is');
         return encryptedData;
       }
 
       // Handle case where Gun.SEA is not fully initialized yet
       if (!gun.SEA || typeof gun.SEA.decrypt !== 'function') {
-        console.warn('SEA: Gun.SEA.decrypt not available yet, returning data as-is');
+        loggingService.warn('SEA: Gun.SEA.decrypt not available yet, returning data as-is');
         return encryptedData;
       }
 
@@ -170,7 +171,7 @@ class SEAService {
       
       return await gun.SEA.decrypt(encryptedData, combinedKey);
     } catch (error) {
-      console.error('SEA: Error decrypting sensitive user data:', error);
+      loggingService.error('SEA: Error decrypting sensitive user data:', error);
       return encryptedData; // Return original data if decryption fails
     }
   }
@@ -179,19 +180,19 @@ class SEAService {
   async storePublicKey(username: string): Promise<void> {
     try {
       if (!this.isSEAAvailable()) {
-        console.warn('SEA: Gun.SEA not available, skipping public key storage');
+        loggingService.warn('SEA: Gun.SEA not available, skipping public key storage');
         return;
       }
 
       if (!this.userPair) {
-        console.error('SEA: User not authenticated');
+        loggingService.error('SEA: User not authenticated');
         return;
       }
 
       gun.get('onx_public_keys').get(username).put(this.userPair.pub);
-      console.log('SEA: Public key stored for user:', username);
+      loggingService.info('SEA: Public key stored for user:', username);
     } catch (error) {
-      console.error('SEA: Error storing public key:', error);
+      loggingService.error('SEA: Error storing public key:', error);
     }
   }
 
@@ -204,7 +205,7 @@ class SEAService {
         });
       });
     } catch (error) {
-      console.error('SEA: Error retrieving public key:', error);
+      loggingService.error('SEA: Error retrieving public key:', error);
       return null;
     }
   }
@@ -212,7 +213,7 @@ class SEAService {
   // Clear user session
   clearSession(): void {
     this.userPair = null;
-    console.log('SEA: User session cleared');
+    loggingService.info('SEA: User session cleared');
   }
 
   // Check if user is authenticated

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { loggingService } from '@/services/logging/LoggingService';
 
 const PINATA_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySW5mb3JtYXRpb24iOnsiaWQiOiI1NTQ3MTEzOS1hOWUzLTQxZTgtYTVlZS0xMmFlZDdjODYzMWIiLCJlbWFpbCI6InJveW1pY2hhZWxzZG90Y29tQHBtLm1lIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsInBpbl9wb2xpY3kiOnsicmVnaW9ucyI6W3siZGVzaXJlZFJlcGxpY2F0aW9uQ291bnQiOjEsImlkIjoiRlJBMSJ9LHsiZGVzaXJlZFJlcGxpY2F0aW9uQ291bnQiOjEsImlkIjoiTllDMSJ9XSwidmVyc2lvbiI6MX0sIm1mYV9lbmFibGVkIjpmYWxzZSwic3RhdHVzIjoiQUNUSVZFIn0sImF1dGhlbnRpY2F0aW9uVHlwZSI6InNjb3BlZEtleSIsInNjb3BlZEtleUtleSI6IjdhZWY0ZDlkYjc0ZTY4YjJkYWE5Iiwic2NvcGVkS2V5U2VjcmV0IjoiZTE1YjgwNGQ1OTRlZmYyOTFkZjYxYjkzYWNkYzRhNjBiN2VlODMxODgzNTM5MjNmZTc3MWZkMTc0YThkNTAxNyIsImV4cCI6MTc3ODQ0MzI2NH0.vORfX1_OuoMyweixAVwEGdd969ji3vYzIzw1VtDsxU8";
 
@@ -41,14 +42,14 @@ export const uploadImageToPinata = async (file: File): Promise<string | null> =>
 
     if (response.data && response.data.IpfsHash) {
       const imageUrl = `https://gateway.pinata.cloud/ipfs/${response.data.IpfsHash}`;
-      console.log('Pinata upload successful:', imageUrl);
+      loggingService.info('Pinata upload successful:', imageUrl);
       return imageUrl;
     } else {
-      console.error('Pinata upload failed: No IPFS hash returned');
+      loggingService.error('Pinata upload failed: No IPFS hash returned');
       return null;
     }
   } catch (error: any) {
-    console.error('Pinata upload failed:', error.response?.data || error.message);
+    loggingService.error('Pinata upload failed:', error.response?.data || error.message);
     
     // Return more specific error messages
     if (error.response?.status === 401) {

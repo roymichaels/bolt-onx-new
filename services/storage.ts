@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { loggingService } from '@/services/logging/LoggingService';
 
 export class StorageService {
   static async set(key: string, value: any): Promise<void> {
@@ -6,7 +7,7 @@ export class StorageService {
       const jsonValue = JSON.stringify(value);
       await AsyncStorage.setItem(key, jsonValue);
     } catch (error) {
-      console.error('Error storing data:', error);
+      loggingService.error('Error storing data:', error);
       throw error;
     }
   }
@@ -16,7 +17,7 @@ export class StorageService {
       const jsonValue = await AsyncStorage.getItem(key);
       return jsonValue != null ? JSON.parse(jsonValue) : null;
     } catch (error) {
-      console.error('Error retrieving data:', error);
+      loggingService.error('Error retrieving data:', error);
       return null;
     }
   }
@@ -25,7 +26,7 @@ export class StorageService {
     try {
       await AsyncStorage.removeItem(key);
     } catch (error) {
-      console.error('Error removing data:', error);
+      loggingService.error('Error removing data:', error);
       throw error;
     }
   }
@@ -34,7 +35,7 @@ export class StorageService {
     try {
       await AsyncStorage.clear();
     } catch (error) {
-      console.error('Error clearing storage:', error);
+      loggingService.error('Error clearing storage:', error);
       throw error;
     }
   }
@@ -43,7 +44,7 @@ export class StorageService {
     try {
       return await AsyncStorage.getAllKeys();
     } catch (error) {
-      console.error('Error getting all keys:', error);
+      loggingService.error('Error getting all keys:', error);
       return [];
     }
   }

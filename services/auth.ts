@@ -9,6 +9,7 @@ import { globalState } from './globalState';
 import { NotificationService } from './notifications/NotificationService';
 import { KYCService, KYCStatus } from './kyc/KYCService';
 import { ReputationService } from './reputation/ReputationService';
+import { loggingService } from '@/services/logging/LoggingService';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
@@ -29,14 +30,14 @@ export class AuthService {
     if (this.isInitialized) return;
     
     try {
-      console.log('Auth: Initializing auth service...');
+      loggingService.info('Auth: Initializing auth service...');
       
       await new Promise(resolve => setTimeout(resolve, 100));
       
       const user = await StorageService.get<AuthUser>(STORAGE_KEYS.CURRENT_USER);
       const token = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
       
-      console.log('Auth: Retrieved from storage - user:', user?.username, 'token:', token ? 'exists' : 'none');
+      loggingService.info('Auth: Retrieved from storage - user:', user?.username, 'token:', token ? 'exists' : 'none');
       
       if (user && token) {
         // Initialize SEA for the user
@@ -61,20 +62,20 @@ export class AuthService {
         this.currentUser = userWithRole;
         globalState.setCurrentUser(userWithRole);
         this.startPresenceTracking();
-        console.log('Auth: Session restored for:', user.username, 'with role:', userRole);
+        loggingService.info('Auth: Session restored for:', user.username, 'with role:', userRole);
       } else {
-        console.log('Auth: No existing session found');
+        loggingService.info('Auth: No existing session found');
         this.currentUser = null;
         globalState.setCurrentUser(null);
       }
     } catch (error) {
-      console.error('Auth: Error initializing:', error);
+      loggingService.error('Auth: Error initializing:', error);
       this.currentUser = null;
       globalState.setCurrentUser(null);
     }
     
     this.isInitialized = true;
-    console.log('Auth: Initialization complete');
+    loggingService.info('Auth: Initialization complete');
   }
 
   private static async loadUserRoleFromGun(username: string): Promise<string> {
@@ -84,7 +85,7 @@ export class AuthService {
           // Decrypt sensitive role data
           const decryptedRole = await seaService.decryptSensitiveUserData(roleData.role, username);
           const role = decryptedRole || roleData.role || 'user';
-          console.log('Auth: Loaded role from Gun for', username, ':', role);
+          loggingService.info('Auth: Loaded role from Gun for', username, ':', role);
           resolve(role);
         } else {
           resolve('user');
@@ -108,7 +109,7 @@ export class AuthService {
 
   static async login(username: string, password: string): Promise<ApiResponse<AuthUser>> {
     try {
-      console.log('Auth: Attempting login for:', username);
+      loggingService.info('Auth: Attempting login for:', username);
       
       if (!validateUsername(username)) {
         return { success: false, error: 'Invalid username format' };
@@ -135,8 +136,8 @@ export class AuthService {
             userRef.once(resolve);
           });
 
-          console.log('Auth: Received user data for login:', userData ? 'exists' : 'not found');
-          console.log('Auth: Received auth data for login:', authData ? 'exists' : 'not found');
+          loggingService.info('Auth: Received user data for login:', userData ? 'exists' : 'not found');
+          loggingService.info('Auth: Received auth data for login:', authData ? 'exists' : 'not found');
 
           const isValid =
             userData &&
@@ -176,7 +177,7 @@ export class AuthService {
             };
 
             try {
-              console.log('Auth: Storing auth data...');
+              loggingService.info('Auth: Storing auth data...');
               await StorageService.set(STORAGE_KEYS.AUTH_TOKEN, authUser.token);
               await StorageService.set(STORAGE_KEYS.CURRENT_USER, authUser);
               await StorageService.set('user_password_' + username, password); // Store for SEA
@@ -185,7 +186,7 @@ export class AuthService {
               const storedToken = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
               
               if (!storedUser || !storedToken) {
-                console.error('Auth: Failed to verify stored data');
+                loggingService.error('Auth: Failed to verify stored data');
                 resolve({ success: false, error: 'Login failed. Please try again.' });
                 return;
               }
@@ -194,10 +195,10 @@ export class AuthService {
               globalState.setCurrentUser(authUser);
               this.startPresenceTracking();
               
-              console.log('Auth: Login successful, user stored and verified:', username);
+              loggingService.info('Auth: Login successful, user stored and verified:', username);
               resolve({ success: true, data: authUser });
             } catch (error) {
-              console.error('Auth: Error storing auth data:', error);
+              loggingService.error('Auth: Error storing auth data:', error);
               resolve({ success: false, error: 'Login failed. Please try again.' });
             }
           } else if (userData) {
@@ -212,13 +213,13 @@ export class AuthService {
         timeoutId = setTimeout(() => {
           if (!hasResolved) {
             hasResolved = true;
-            console.log('Auth: Login timeout - user not found');
+            loggingService.info('Auth: Login timeout - user not found');
             resolve({ success: false, error: 'Invalid username or password' });
           }
         }, 5000);
       });
     } catch (error) {
-      console.error('Auth: Login error:', error);
+      loggingService.error('Auth: Login error:', error);
       return { success: false, error: 'Login failed. Please try again.' };
     }
   }
@@ -229,7 +230,7 @@ export class AuthService {
     fullName: string
   ): Promise<ApiResponse<AuthUser>> {
     try {
-      console.log('Auth: Attempting signup for:', username);
+      loggingService.info('Auth: Attempting signup for:', username);
       
       if (!validateUsername(username)) {
         return { success: false, error: 'Username must be 3-20 characters, letters, numbers, and underscores only' };
@@ -255,7 +256,7 @@ export class AuthService {
         const handleExistingUser = async (existingUser: any) => {
           if (hasResolved) return;
           
-          console.log('Auth: Checking existing user:', existingUser ? 'exists' : 'not found');
+          loggingService.info('Auth: Checking existing user:', existingUser ? 'exists' : 'not found');
           
           if (existingUser && existingUser.username) {
             hasResolved = true;
@@ -286,7 +287,7 @@ export class AuthService {
             reputationScore: 0,
           };
 
-          console.log('Auth: Creating new user:', username);
+          loggingService.info('Auth: Creating new user:', username);
           userRef.put(newUserData);
           gun.get('onx_auth').get(username).put({ passwordHash: hashed });
 
@@ -322,7 +323,7 @@ export class AuthService {
           };
 
           try {
-            console.log('Auth: Storing signup auth data...');
+            loggingService.info('Auth: Storing signup auth data...');
             await StorageService.set(STORAGE_KEYS.AUTH_TOKEN, authUser.token);
             await StorageService.set(STORAGE_KEYS.CURRENT_USER, authUser);
             await StorageService.set('user_password_' + username, password); // Store for SEA
@@ -331,7 +332,7 @@ export class AuthService {
             const storedToken = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
             
             if (!storedUser || !storedToken) {
-              console.error('Auth: Failed to verify stored signup data');
+              loggingService.error('Auth: Failed to verify stored signup data');
               resolve({ success: false, error: 'Signup failed. Please try again.' });
               return;
             }
@@ -359,10 +360,10 @@ export class AuthService {
               }
             });
             
-            console.log('Auth: Signup successful, user stored and verified:', username);
+            loggingService.info('Auth: Signup successful, user stored and verified:', username);
             resolve({ success: true, data: authUser });
           } catch (error) {
-            console.error('Auth: Error storing signup auth data:', error);
+            loggingService.error('Auth: Error storing signup auth data:', error);
             resolve({ success: false, error: 'Signup failed. Please try again.' });
           }
         };
@@ -372,23 +373,23 @@ export class AuthService {
         timeoutId = setTimeout(() => {
           if (!hasResolved) {
             hasResolved = true;
-            console.log('Auth: Signup timeout');
+            loggingService.info('Auth: Signup timeout');
             resolve({ success: false, error: 'Signup failed. Please try again.' });
           }
         }, 8000);
       });
     } catch (error) {
-      console.error('Auth: Signup error:', error);
+      loggingService.error('Auth: Signup error:', error);
       return { success: false, error: 'Signup failed. Please try again.' };
     }
   }
 
   static async logout(): Promise<void> {
     try {
-      console.log('Auth: Starting logout process for user:', this.currentUser?.username);
+      loggingService.info('Auth: Starting logout process for user:', this.currentUser?.username);
       
       if (this.currentUser) {
-        console.log('Auth: Setting user offline in Gun.js');
+        loggingService.info('Auth: Setting user offline in Gun.js');
         gun.get('onx_users').get(this.currentUser.username).get('isOnline').put(false);
         gun.get('onx_users').get(this.currentUser.username).get('lastSeen').put(new Date().toISOString());
         
@@ -399,10 +400,10 @@ export class AuthService {
         await StorageService.remove('user_password_' + this.currentUser.username);
       }
       
-      console.log('Auth: Stopping presence tracking');
+      loggingService.info('Auth: Stopping presence tracking');
       this.stopPresenceTracking();
       
-      console.log('Auth: Clearing storage');
+      loggingService.info('Auth: Clearing storage');
       await StorageService.remove(STORAGE_KEYS.AUTH_TOKEN);
       await StorageService.remove(STORAGE_KEYS.CURRENT_USER);
       
@@ -410,22 +411,22 @@ export class AuthService {
       const remainingToken = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
       
       if (remainingUser || remainingToken) {
-        console.warn('Auth: Storage not fully cleared, forcing clear');
+        loggingService.warn('Auth: Storage not fully cleared, forcing clear');
         await StorageService.clear();
       }
       
-      console.log('Auth: Clearing in-memory state');
+      loggingService.info('Auth: Clearing in-memory state');
       this.currentUser = null;
       
-      console.log('Auth: Clearing global state');
+      loggingService.info('Auth: Clearing global state');
       globalState.clear();
       
       this.isInitialized = false;
       this.initPromise = null;
       
-      console.log('Auth: Logout completed successfully');
+      loggingService.info('Auth: Logout completed successfully');
     } catch (error) {
-      console.error('Auth: Logout error:', error);
+      loggingService.error('Auth: Logout error:', error);
       this.currentUser = null;
       globalState.clear();
       this.isInitialized = false;
@@ -436,14 +437,14 @@ export class AuthService {
       try {
         await StorageService.clear();
       } catch (storageError) {
-        console.error('Auth: Error clearing storage during forced logout:', storageError);
+        loggingService.error('Auth: Error clearing storage during forced logout:', storageError);
       }
     }
   }
 
   static async getCurrentUser(): Promise<AuthUser | null> {
     await this.initialize();
-    console.log('Auth: getCurrentUser returning:', this.currentUser?.username || 'null');
+    loggingService.info('Auth: getCurrentUser returning:', this.currentUser?.username || 'null');
     return this.currentUser;
   }
 
@@ -454,7 +455,7 @@ export class AuthService {
     const token = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
     
     const isAuth = user !== null && token !== null;
-    console.log('Auth: isAuthenticated check - user:', user?.username || 'null', 'token:', token ? 'exists' : 'null', 'result:', isAuth);
+    loggingService.info('Auth: isAuthenticated check - user:', user?.username || 'null', 'token:', token ? 'exists' : 'null', 'result:', isAuth);
     
     return isAuth;
   }
@@ -467,7 +468,7 @@ export class AuthService {
       
       await StorageService.set(STORAGE_KEYS.CURRENT_USER, updatedUser);
       
-      console.log('Auth: User role updated to:', newRole);
+      loggingService.info('Auth: User role updated to:', newRole);
     }
   }
 
@@ -478,7 +479,7 @@ export class AuthService {
 
       await StorageService.set(STORAGE_KEYS.CURRENT_USER, updatedUser);
 
-      console.log('Auth: User profile updated');
+      loggingService.info('Auth: User profile updated');
     }
   }
 
@@ -552,7 +553,7 @@ export class AuthService {
   private static startPresenceTracking() {
     if (!this.currentUser || this.userPresenceInterval) return;
 
-    console.log('Auth: Starting presence tracking for:', this.currentUser.username);
+    loggingService.info('Auth: Starting presence tracking for:', this.currentUser.username);
     
     gun.get('onx_users').get(this.currentUser.username).get('isOnline').put(true);
     gun.get('onx_users').get(this.currentUser.username).get('lastSeen').put(new Date().toISOString());
@@ -572,7 +573,7 @@ export class AuthService {
     if (this.userPresenceInterval) {
       clearInterval(this.userPresenceInterval);
       this.userPresenceInterval = null;
-      console.log('Auth: Stopped presence tracking');
+      loggingService.info('Auth: Stopped presence tracking');
     }
   }
 }
