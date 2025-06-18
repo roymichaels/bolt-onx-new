@@ -386,6 +386,28 @@ export default function ContentModeration({ onRefresh }: ContentModerationProps)
 }
 ```
 
+### KYC Verification
+
+Admins review identity documents submitted to `onx_kyc_requests`. Approved users have `isVerified: true` on their profile.
+
+```typescript
+await AdminService.approveKyc('vendor123');
+```
+
+### Reputation Scoring
+
+Each user has a `reputationScore` (0-100) stored in `onx_reputation`. Admins can adjust scores when handling reports.
+
+```typescript
+await AdminService.setReputation('user123', 95);
+```
+
+### Admin Workflow
+
+1. Check the dashboard for new KYC submissions.
+2. Approve or reject each request with a reason.
+3. Monitor reputation scores and apply suspensions when necessary.
+
 ## Performance Optimization
 
 ### Lazy Loading

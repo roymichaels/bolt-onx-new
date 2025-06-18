@@ -336,6 +336,19 @@ const post = await BusinessService.createBusinessPost({
 const posts = await BusinessService.getBusinessPosts(businessId);
 ```
 
+### AdminService
+
+```typescript
+// Approve a KYC request
+await AdminService.approveKyc('user123');
+
+// Update a user's reputation score
+await AdminService.setReputation('user123', 80);
+
+// List all pending KYC submissions
+const pending = await AdminService.listPendingKyc();
+```
+
 ## Hook Reference
 
 ### useAuth
