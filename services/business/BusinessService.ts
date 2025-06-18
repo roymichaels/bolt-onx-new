@@ -1,6 +1,23 @@
 import { gun } from '@/services/gun';
-import { generateId, removeUndefinedFields } from '@/utils/helpers';
+import { generateId, removeUndefinedFields as importedRemoveUndefinedFields } from '@/utils/helpers';
 import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
+
+// Remove keys with undefined values using helper if available
+const removeUndefined = <T extends Record<string, any>>(obj: T): T => {
+  if (typeof importedRemoveUndefinedFields === 'function') {
+    return importedRemoveUndefinedFields(obj as any) as T;
+  }
+  return Object.entries(obj).reduce((acc, [key, value]) => {
+    if (value !== undefined) {
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        acc[key] = removeUndefined(value as Record<string, any>);
+      } else {
+        acc[key] = value;
+      }
+    }
+    return acc as T;
+  }, {} as T);
+};
 
 export class BusinessService {
   static readonly SETUP_COST = 1500;
@@ -57,15 +74,17 @@ export class BusinessService {
       },
     };
 
-    const sanitizedBusiness: Business = removeUndefinedFields(business);
+    const sanitizedBusiness: Business = removeUndefined(business);
 
     // Store business data directly in Gun.js
     console.log('BusinessService: Storing business in Gun.js:', business.id);
     await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(resolve, 1000); // resolve if ack doesn't arrive
       gun
         .get('onx_businesses')
         .get(business.id)
         .put(sanitizedBusiness, (ack: any) => {
+          clearTimeout(timeout);
           if (ack.err) {
             console.error('BusinessService: Error storing business:', ack.err);
             reject(new Error(ack.err));
@@ -78,6 +97,7 @@ export class BusinessService {
     // Add to owner's business list
     console.log('BusinessService: Adding business to owner list:', business.ownerId);
     await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(resolve, 1000);
       gun
         .get('onx_user_businesses')
         .get(business.ownerId)
@@ -89,6 +109,7 @@ export class BusinessService {
             createdAt: business.createdAt,
           },
           (ack: any) => {
+            clearTimeout(timeout);
             if (ack.err) {
               console.error('BusinessService: Error adding business to owner list:', ack.err);
               reject(new Error(ack.err));
