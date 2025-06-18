@@ -6,6 +6,7 @@ import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { AuthService } from '@/services/auth';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import i18n from '@/i18n';
 
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
@@ -57,13 +58,13 @@ export default function LoginScreen() {
       >
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
-            <Text style={styles.logo}>UNDERGROUND</Text>
-            <Text style={styles.subtitle}>Connect with the community</Text>
+            <Text style={styles.logo}>{i18n.t('appName')}</Text>
+            <Text style={styles.subtitle}>{i18n.t('login.connect')}</Text>
           </View>
 
           <View style={styles.form}>
-            <Text style={styles.title}>Welcome back</Text>
-            <Text style={styles.description}>Sign in to your account to continue</Text>
+            <Text style={styles.title}>{i18n.t('login.welcome')}</Text>
+            <Text style={styles.description}>{i18n.t('login.description')}</Text>
 
             {errors.general && (
               <View style={styles.errorContainer}>
@@ -72,34 +73,34 @@ export default function LoginScreen() {
             )}
 
             <Input
-              label="Username"
+              label={i18n.t('login.username')}
               value={username}
               onChangeText={setUsername}
-              placeholder="Enter your username"
+              placeholder={i18n.t('login.username')}
               autoCapitalize="none"
               error={errors.username}
             />
 
             <Input
-              label="Password"
+              label={i18n.t('login.password')}
               value={password}
               onChangeText={setPassword}
-              placeholder="Enter your password"
+              placeholder={i18n.t('login.password')}
               secureTextEntry
               error={errors.password}
             />
 
             <Button
-              title="Sign In"
+              title={i18n.t('login.signIn')}
               onPress={handleLogin}
               loading={loading}
               style={styles.loginButton}
             />
 
             <View style={styles.footer}>
-              <Text style={styles.footerText}>Don't have an account? </Text>
+              <Text style={styles.footerText}>{i18n.t('login.noAccount')} </Text>
               <Link href="/(auth)/signup" style={styles.link}>
-                <Text style={styles.linkText}>Sign up</Text>
+                <Text style={styles.linkText}>{i18n.t('login.signUp')}</Text>
               </Link>
             </View>
           </View>

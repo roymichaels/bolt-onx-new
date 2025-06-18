@@ -21,6 +21,7 @@ import UserProfileModal from '@/components/ui/UserProfileModal';
 import ProfileModal from '@/components/ui/ProfileModal';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { eventEmitter } from '@/utils';
+import { LanguageProvider } from '@/contexts/LanguageContext';
 import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
 import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
 
@@ -104,6 +105,7 @@ export default function RootLayout() {
   }
 
   return (
+    <LanguageProvider>
     <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
       <OfflineIndicator />
       <Stack screenOptions={{ headerShown: false }}>
@@ -130,5 +132,6 @@ export default function RootLayout() {
       {/* Age confirmation modal shown on first launch */}
       <AgeConfirmationModal visible={confirmed === false} onConfirm={confirm} />
     </View>
+    </LanguageProvider>
   );
 }
