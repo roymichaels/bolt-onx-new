@@ -31,6 +31,7 @@ import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 import { BusinessPost } from '@/types/business';
+import i18n from '@/i18n';
 
 export default function BusinessScreen() {
   const isMounted = useRef(true);
@@ -131,18 +132,18 @@ export default function BusinessScreen() {
   if (loading || !business) {
     return (
       <SafeAreaView style={styles.container}>
-        <GlobalHeader title="Vendor" showSearch={false} />
+        <GlobalHeader title={i18n.t('businessScreen.vendor')} showSearch={false} />
         <View style={styles.header}>
           {canGoBack && (
             <TouchableOpacity style={styles.backButton} onPress={goBack}>
               <ArrowLeft size={24} color={COLORS.neutral[600]} />
             </TouchableOpacity>
           )}
-          <Text style={styles.headerTitle}>Vendor</Text>
+          <Text style={styles.headerTitle}>{i18n.t('businessScreen.vendor')}</Text>
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Loading vendor...</Text>
+          <Text style={styles.loadingText}>{i18n.t('businessScreen.loadingVendor')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -309,13 +310,13 @@ export default function BusinessScreen() {
                 style={styles.followButton}
               />
               <Button
-                title="Message"
+                title={i18n.t('businessScreen.message')}
                 onPress={() => {}}
                 variant="outline"
                 style={styles.messageButton}
               />
               <Button
-                title="Catalog"
+                title={i18n.t('businessScreen.catalog')}
                 onPress={() => router.push(`/business/${id}/catalog`)}
                 style={styles.catalogButton}
               />
@@ -450,7 +451,7 @@ export default function BusinessScreen() {
                         
                         <TextInput
                           style={styles.postTitleInput}
-                          placeholder="Post title"
+                          placeholder={i18n.t('businessScreen.postTitlePlaceholder')}
                           value={newPostData.title}
                           onChangeText={(text) => {
                             if (isMounted.current) {
@@ -462,7 +463,7 @@ export default function BusinessScreen() {
                         
                         <TextInput
                           style={styles.postContentInput}
-                          placeholder="Write your post content..."
+                          placeholder={i18n.t('businessScreen.postContentPlaceholder')}
                           value={newPostData.content}
                           onChangeText={(text) => {
                             if (isMounted.current) {
@@ -477,7 +478,7 @@ export default function BusinessScreen() {
                         
                         <View style={styles.postFormActions}>
                           <Button
-                            title="Cancel"
+                            title={i18n.t('businessScreen.cancel')}
                             onPress={() => {
                               if (isMounted.current) {
                                 setShowCreatePost(false);
@@ -546,9 +547,9 @@ export default function BusinessScreen() {
                 ) : (
                   <View style={styles.emptyState}>
                     <Megaphone size={48} color={COLORS.neutral[600]} />
-                    <Text style={styles.emptyStateTitle}>No posts yet</Text>
+                    <Text style={styles.emptyStateTitle}>{i18n.t('homeScreen.noPosts')}</Text>
                     <Text style={styles.emptyStateDescription}>
-                      This vendor hasn't posted any updates yet.
+                      {i18n.t('businessScreen.noUpdates')}
                     </Text>
                   </View>
                 )}
@@ -566,12 +567,12 @@ export default function BusinessScreen() {
             {activeTab === 'reviews' && (
               <View style={styles.emptyState}>
                 <Star size={48} color={COLORS.neutral[600]} />
-                <Text style={styles.emptyStateTitle}>No reviews yet</Text>
+                <Text style={styles.emptyStateTitle}>{i18n.t('businessScreen.noReviews')}</Text>
                 <Text style={styles.emptyStateDescription}>
-                  Be the first to review this vendor!
+                  {i18n.t('businessScreen.beFirstReview')}
                 </Text>
                 <Button
-                  title="Write a Review"
+                  title={i18n.t('businessScreen.writeReview')}
                   onPress={() => {}}
                   variant="outline"
                   style={styles.emptyStateButton}
