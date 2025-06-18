@@ -20,21 +20,7 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/con
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
 import { eventEmitter } from '@/utils';
-
-interface Post {
-  id: string;
-  username: string;
-  fullName: string;
-  avatar?: string;
-  content: string;
-  images?: string[];
-  location?: string;
-  tags?: string[];
-  timestamp: string;
-  likes: number;
-  comments: number;
-  isLiked: boolean;
-}
+import { Post } from '@/types';
 
 const { width } = Dimensions.get('window');
 const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width; // Full width on mobile, 90% on web up to 600px

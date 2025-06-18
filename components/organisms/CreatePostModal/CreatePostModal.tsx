@@ -37,21 +37,7 @@ import { PostsService } from '@/services/posts/PostsService';
 import EmojiPicker from '@/components/ui/EmojiPicker';
 import LocationPicker from '@/components/ui/LocationPicker';
 import TagPicker from '@/components/ui/TagPicker';
-
-interface Post {
-  id: string;
-  username: string;
-  fullName: string;
-  avatar?: string;
-  content: string;
-  images?: string[];
-  timestamp: string;
-  likes: number;
-  comments: number;
-  isLiked: boolean;
-  location?: string;
-  tags?: string[];
-}
+import { Post } from '@/types';
 
 interface CreatePostModalProps {
   visible: boolean;

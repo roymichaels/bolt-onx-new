@@ -6,24 +6,7 @@ import Avatar from '@/components/ui/Avatar';
 import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import { formatTimeAgo } from '@/utils/helpers';
 import { eventEmitter } from '@/utils';
-
-interface Post {
-  id: string;
-  username: string;
-  fullName: string;
-  avatar?: string;
-  content: string;
-  images?: string[];
-  timestamp?: string;
-  createdAt: string;
-  likes?: number;
-  likesCount: number;
-  comments?: number;
-  commentsCount: number;
-  isLiked: boolean;
-  location?: string;
-  tags?: string[];
-}
+import { Post } from '@/types';
 
 interface PostCardProps {
   post: Post;
