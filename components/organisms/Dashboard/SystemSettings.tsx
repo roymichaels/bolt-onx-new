@@ -4,10 +4,10 @@ import { Settings, Bell, Lock, MessageCircle } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Button from '@/components/ui/Button';
 import { SystemSettingsService } from '@/services/SystemSettingsService';
-import { SystemSettings } from '@/types/settings';
+import { SystemSettings as SystemSettingsType } from '@/types/settings';
 
 const SystemSettings = () => {
-  const [settings, setSettings] = useState<SystemSettings>({
+  const [settings, setSettings] = useState<SystemSettingsType>({
     // Notification Settings
     enablePushNotifications: true,
     notifyNewUsers: true,
