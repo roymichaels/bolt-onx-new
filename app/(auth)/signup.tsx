@@ -15,7 +15,12 @@ import { AuthService } from '@/services/auth';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 
 export default function SignupScreen() {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    username: string;
+    password: string;
+    confirmPassword: string;
+    fullName: string;
+  }>({
     username: '',
     password: '',
     confirmPassword: '',
