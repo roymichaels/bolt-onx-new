@@ -28,6 +28,7 @@ import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
 import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
 import * as Sentry from 'sentry-expo';
 import { ENV } from '@/config/environment';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 // Import debug tools in development
 if (__DEV__) {
@@ -127,6 +128,7 @@ export default function RootLayout() {
   }
 
   return (
+    <ErrorBoundary>
     <LanguageProvider>
     <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
       <OfflineIndicator />
@@ -155,5 +157,6 @@ export default function RootLayout() {
       <AgeConfirmationModal visible={confirmed === false} onConfirm={confirm} />
     </View>
     </LanguageProvider>
+    </ErrorBoundary>
   );
 }
