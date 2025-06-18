@@ -46,7 +46,8 @@ export const FEATURES = {
 
   // Notification features
   NOTIFICATIONS: {
-    PUSH_NOTIFICATIONS: false,
+    // Toggle push notifications across web and native. Set to false to disable.
+    PUSH_NOTIFICATIONS: true,
     EMAIL_NOTIFICATIONS: false,
     IN_APP_NOTIFICATIONS: true,
     NOTIFICATION_PREFERENCES: true,
