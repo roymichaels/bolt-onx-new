@@ -26,7 +26,7 @@ export default function ProductCard({ product, onPress }: ProductCardProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     overflow: 'hidden',
     marginBottom: SPACING.md,

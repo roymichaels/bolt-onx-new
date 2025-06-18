@@ -47,7 +47,7 @@ export default function ProductDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[100],
   },
   header: {
     flexDirection: 'row',
