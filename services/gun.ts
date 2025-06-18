@@ -1,4 +1,6 @@
-import Gun from 'gun';
+// Ensure crypto API is available before importing Gun and SEA
+import '@/utils/cryptoPolyfill';
+import Gun from 'gun/gun';
 import 'gun/sea';
 
 // Use community relay peers for all environments to avoid localhost connection issues
