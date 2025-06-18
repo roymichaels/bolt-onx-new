@@ -76,10 +76,8 @@ export default function HomeScreen() {
     if (isMounted.current) {
       setCanCreateBusiness(
         userRole === 'vendor_role' ||
-        userRole === 'superadmin' ||
-        userRole === 'internal_admin' ||
         userRole.includes('vendor') ||
-        userRole.includes('admin')
+        isAdminOrAbove(userRole)
       );
       setCanCreatePost(isAdminOrAbove(userRole));
     }

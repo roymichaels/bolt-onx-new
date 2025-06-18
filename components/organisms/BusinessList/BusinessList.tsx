@@ -13,6 +13,7 @@ interface BusinessListProps {
   followingBusinessIds?: string[];
   emptyTitle?: string;
   emptyDescription?: string;
+  title?: string;
 }
 
 export default function BusinessList({
@@ -23,6 +24,7 @@ export default function BusinessList({
   followingBusinessIds = [],
   emptyTitle = 'No vendors found',
   emptyDescription = 'There are no vendors to display at this time.',
+  title,
 }: BusinessListProps) {
   const renderBusinessItem = ({ item }: { item: Business }) => (
     <BusinessCard
@@ -42,6 +44,11 @@ export default function BusinessList({
       showsVerticalScrollIndicator={false}
       refreshing={loading}
       onRefresh={() => {}}
+      ListHeaderComponent={
+        title ? (
+          <Text style={styles.headerTitle}>{title}</Text>
+        ) : undefined
+      }
       ListEmptyComponent={
         <View style={styles.emptyContainer}>
           <Cannabis size={48} color={COLORS.primary[500]} />
@@ -81,5 +88,11 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[500],
     textAlign: 'center',
+  },
+  headerTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.md,
   },
 });

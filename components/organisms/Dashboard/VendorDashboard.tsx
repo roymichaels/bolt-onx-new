@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle, Alert } from 'react-native';
-import { ShoppingBag, DollarSign, Users, Star, ChevronRight, Package, Clock } from 'lucide-react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, Dimensions, ViewStyle, TextStyle, Alert, ScrollView } from 'react-native';
+import { ShoppingBag, Users, Star, ChevronRight, Package, Megaphone, MessageCircle } from 'lucide-react-native';
 import BusinessList from '@/components/organisms/BusinessList/BusinessList';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useUserBusinesses } from '@/hooks/useBusiness';
 import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
-import { Business } from '@/types/business';
+import CreateProductModal from '@/components/organisms/CreateProductModal';
+import CreateBusinessPostModal from '@/components/organisms/CreateBusinessPostModal';
+import { Business, BusinessProduct, BusinessPost } from '@/types/business';
 import { formatTimeAgo } from '@/utils/helpers';
 import Button from '@/components/ui/Button';
+import { BusinessService } from '@/services/business/BusinessService';
 
 const { width } = Dimensions.get('window');
 const isSmallScreen = width < 768;
@@ -18,23 +21,15 @@ const VendorDashboard = () => {
   const { userBusinesses, loading, createBusiness, refresh } = useUserBusinesses();
   const [selectedBusiness, setSelectedBusiness] = useState<any>(null);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
+  const [showCreateProductModal, setShowCreateProductModal] = useState(false);
+  const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [stats, setStats] = useState({
     totalProducts: 0,
-    totalOrders: 0,
-    totalRevenue: 0,
-    totalCustomers: 0,
+    totalPosts: 0,
+    totalFollowers: 0,
+    totalReviews: 0,
     averageRating: 0,
   });
-  interface Order {
-    id: string;
-    customerName: string;
-    amount: number;
-    status: string;
-    createdAt: string;
-    items: number;
-  }
-
-  const [recentOrders, setRecentOrders] = useState<Order[]>([]);
 
   const handleCreateBusiness = async (businessData: Partial<Business>) => {
     if (!currentUser) return;
@@ -42,6 +37,8 @@ const VendorDashboard = () => {
     try {
       const newBiz = await createBusiness(businessData);
       if (newBiz) {
+        // Refresh the list to ensure the new business appears immediately
+        await refresh();
         setSelectedBusiness(newBiz);
         loadBusinessStats(newBiz.id);
       }
@@ -52,6 +49,37 @@ const VendorDashboard = () => {
     }
   };
 
+  const handleCreateProduct = async (productData: Partial<BusinessProduct>) => {
+    if (!selectedBusiness) return;
+
+    try {
+      await BusinessService.createBusinessProduct({
+        ...productData,
+        businessId: selectedBusiness.id,
+      });
+      await loadBusinessStats(selectedBusiness.id);
+      setShowCreateProductModal(false);
+      Alert.alert('Success', 'Product added');
+    } catch (err: any) {
+      Alert.alert('Error', err.message || 'Failed to add product');
+    }
+  };
+
+  const handleCreatePost = async (postData: Partial<BusinessPost>) => {
+    if (!selectedBusiness) return;
+    try {
+      await BusinessService.createBusinessPost({
+        ...postData,
+        businessId: selectedBusiness.id,
+      });
+      await loadBusinessStats(selectedBusiness.id);
+      setShowCreatePostModal(false);
+      Alert.alert('Success', 'Post created');
+    } catch (err: any) {
+      Alert.alert('Error', err.message || 'Failed to create post');
+    }
+  };
+
   useEffect(() => {
     if (userBusinesses.length > 0) {
       setSelectedBusiness(userBusinesses[0]);
@@ -59,30 +87,26 @@ const VendorDashboard = () => {
     }
   }, [userBusinesses]);
 
-  const loadBusinessStats = (businessId: string) => {
-    // In a real app, this would fetch actual stats from a service
-    setStats({
-      totalProducts: Math.floor(Math.random() * 50) + 10,
-      totalOrders: Math.floor(Math.random() * 100) + 20,
-      totalRevenue: Math.floor(Math.random() * 10000) + 1000,
-      totalCustomers: Math.floor(Math.random() * 200) + 50,
-      averageRating: (Math.random() * 2) + 3, // 3-5 rating
-    });
+  const loadBusinessStats = async (businessId: string) => {
+    try {
+      const [biz, products, posts] = await Promise.all([
+        BusinessService.getBusiness(businessId),
+        BusinessService.getBusinessProducts(businessId),
+        BusinessService.getBusinessPosts(businessId),
+      ]);
 
-    // Generate mock recent orders
-    const mockOrders: Order[] = [];
-    for (let index = 0; index < 5; index++) {
-      mockOrders.push({
-        id: `order_${index + 1}`,
-        customerName: `Customer ${index + 1}`,
-        amount: Math.floor(Math.random() * 200) + 50,
-        status: ['pending', 'processing', 'completed'][Math.floor(Math.random() * 3)],
-        createdAt: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
-        items: Math.floor(Math.random() * 5) + 1,
-      });
+      if (biz) {
+        setStats({
+          totalProducts: products.length,
+          totalPosts: posts.length,
+          totalFollowers: biz.followersCount,
+          totalReviews: biz.reviewsCount,
+          averageRating: biz.averageRating,
+        });
+      }
+    } catch (err) {
+      console.error('VendorDashboard: Error loading stats', err);
     }
-
-    setRecentOrders(mockOrders);
   };
 
   const handleSelectBusiness = (biz: Business) => {
@@ -102,52 +126,6 @@ const VendorDashboard = () => {
     </View>
   );
 
-  const renderOrderItem = ({ item }: { item: Order }) => (
-    <View style={styles.orderItem}>
-      <View style={styles.orderHeader}>
-        <View style={[
-          styles.orderStatus, 
-          { 
-            backgroundColor: 
-              item.status === 'completed' ? COLORS.success + '20' : 
-              item.status === 'processing' ? COLORS.warning + '20' : 
-              COLORS.primary[500] + '20'
-          }
-        ]}>
-          <Text style={[
-            styles.orderStatusText,
-            { 
-              color: 
-                item.status === 'completed' ? COLORS.success : 
-                item.status === 'processing' ? COLORS.warning : 
-                COLORS.primary[500]
-            }
-          ]}>
-            {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
-          </Text>
-        </View>
-        <Text style={styles.orderTime}>{formatTimeAgo(item.createdAt)}</Text>
-      </View>
-      
-      <View style={styles.orderDetails}>
-        <View style={styles.orderInfo}>
-          <Text style={styles.orderCustomer}>{item.customerName}</Text>
-          <Text style={styles.orderItems}>{item.items} {item.items === 1 ? 'item' : 'items'}</Text>
-        </View>
-        <Text style={styles.orderAmount}>${item.amount.toFixed(2)}</Text>
-      </View>
-      
-      <View style={styles.orderActions}>
-        <Button
-          title="View Details"
-          variant="outline"
-          size="sm"
-          onPress={() => {}}
-          style={styles.orderButton}
-        />
-      </View>
-    </View>
-  );
 
   if (!selectedBusiness && userBusinesses.length === 0) {
     return (
@@ -176,7 +154,11 @@ const VendorDashboard = () => {
 
   return (
     <>
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.header}>
         <Text style={styles.title}>Vendor Dashboard</Text>
         <Text style={styles.subtitle}>Manage your business and track performance</Text>
@@ -189,6 +171,7 @@ const VendorDashboard = () => {
           loading={loading}
           onBusinessPress={handleSelectBusiness}
           onFollowPress={() => {}}
+          title="Your Businesses"
         />
       )}
 
@@ -204,26 +187,26 @@ const VendorDashboard = () => {
         </View>
 
         <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Orders</Text>
-          <Text style={styles.statValue}>{stats.totalOrders}</Text>
+          <Text style={styles.statTitle}>Posts</Text>
+          <Text style={styles.statValue}>{stats.totalPosts}</Text>
           <View style={styles.statIcon}>
-            <ShoppingBag size={24} color={COLORS.success} />
+            <Megaphone size={24} color={COLORS.primary[500]} />
           </View>
         </View>
 
         <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Revenue</Text>
-          <Text style={styles.statValue}>${stats.totalRevenue.toLocaleString()}</Text>
-          <View style={styles.statIcon}>
-            <DollarSign size={24} color={COLORS.primary[500]} />
-          </View>
-        </View>
-
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Customers</Text>
-          <Text style={styles.statValue}>{stats.totalCustomers}</Text>
+          <Text style={styles.statTitle}>Followers</Text>
+          <Text style={styles.statValue}>{stats.totalFollowers}</Text>
           <View style={styles.statIcon}>
             <Users size={24} color={COLORS.secondary[500]} />
+          </View>
+        </View>
+
+        <View style={styles.statCard}>
+          <Text style={styles.statTitle}>Reviews</Text>
+          <Text style={styles.statValue}>{stats.totalReviews}</Text>
+          <View style={styles.statIcon}>
+            <MessageCircle size={24} color={COLORS.primary[500]} />
           </View>
         </View>
 
@@ -236,33 +219,34 @@ const VendorDashboard = () => {
         </View>
       </View>
 
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Recent Orders</Text>
-          <TouchableOpacity>
-            <Text style={styles.sectionAction}>View All</Text>
-          </TouchableOpacity>
-        </View>
-        
-        {recentOrders.length > 0 ? (
-          <FlatList
-            data={recentOrders}
-            renderItem={renderOrderItem}
-            keyExtractor={(item) => item.id}
-            scrollEnabled={false}
-          />
-        ) : (
-          <View style={styles.emptyState}>
-            <Clock size={24} color={COLORS.neutral[300]} />
-            <Text style={styles.emptyStateText}>No recent orders</Text>
-          </View>
-        )}
+      <View style={styles.actions}>
+        <Button
+          title="Add Product"
+          onPress={() => setShowCreateProductModal(true)}
+          style={styles.actionButton}
+        />
+        <Button
+          title="Add Post"
+          onPress={() => setShowCreatePostModal(true)}
+          style={styles.actionButton}
+        />
       </View>
-    </View>
+
+    </ScrollView>
     <CreateBusinessModal
       visible={showCreateBusinessModal}
       onClose={() => setShowCreateBusinessModal(false)}
       onCreateBusiness={handleCreateBusiness}
+    />
+    <CreateProductModal
+      visible={showCreateProductModal}
+      onClose={() => setShowCreateProductModal(false)}
+      onCreateProduct={handleCreateProduct}
+    />
+    <CreateBusinessPostModal
+      visible={showCreatePostModal}
+      onClose={() => setShowCreatePostModal(false)}
+      onCreatePost={handleCreatePost}
     />
     </>
   );
@@ -304,6 +288,9 @@ interface VendorDashboardStyles {
   emptyTitle: TextStyle;
   emptyText: TextStyle;
   createButton: ViewStyle;
+  actions: ViewStyle;
+  actionButton: ViewStyle;
+  scrollContent: ViewStyle;
   businessOption: ViewStyle;
   businessOptionText: TextStyle;
   statsContainer: ViewStyle;
@@ -527,6 +514,19 @@ const styles = StyleSheet.create<VendorDashboardStyles>({
   },
   createButton: {
     minWidth: 200,
+  },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: SPACING.lg,
+  },
+  actionButton: {
+    flex: 1,
+    marginHorizontal: SPACING.xs,
+  },
+  scrollContent: {
+    padding: SPACING.md,
+    paddingBottom: SPACING.xxl,
   },
   emptyState: {
     padding: SPACING.lg,
