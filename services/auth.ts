@@ -150,7 +150,8 @@ export class AuthService {
 
             await this.ensureSuperAdmin(username);
             const userRole = await this.loadUserRoleFromGun(username);
-            const kyc = await this.loadKycStatus(username);
+            const kycRecord = await KYCService.getStatus(username);
+            const reputation = await KYCService.getReputation(username);
 
             const authUser: AuthUser = {
               id: userData.id || generateId(),
@@ -159,9 +160,10 @@ export class AuthService {
               avatar: userData.avatar,
               token: `token_${generateId()}`,
               role: userRole,
-              kycStatus: kyc.status || undefined,
-              kycVerificationId: kyc.verificationId,
-              kycExpiresAt: kyc.expiresAt,
+              kycStatus: kycRecord?.status || 'unverified',
+              kycLevel: kycRecord?.level || 0,
+              kycExpiresAt: kycRecord?.expiresAt,
+              reputationScore: reputation,
             };
 
             try {
@@ -290,6 +292,9 @@ export class AuthService {
           gun.get('onx_admin_roles').get(username).put(defaultRoleData);
           await this.ensureSuperAdmin(username);
           const kyc = await this.loadKycStatus(username);
+
+          await KYCService.initUser(username);
+          await KYCService.setReputation(username, 0);
 
           const authUser: AuthUser = {
             id: newUserData.id,

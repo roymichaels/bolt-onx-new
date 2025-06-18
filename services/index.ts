@@ -25,5 +25,9 @@ export { KYCService } from './kyc/KYCService';
 export { NotificationService } from './notifications/NotificationService';
 export { PushNotificationService } from './notifications/PushNotificationService';
 
+// KYC
+export { KYCService } from './kyc/KYCService';
+
 // Pinata
 export { uploadImageToPinata, validateFileForPinata } from './pinata';
+

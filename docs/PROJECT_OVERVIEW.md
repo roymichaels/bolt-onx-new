@@ -195,6 +195,25 @@ UNDERGROUND supports cannabis and psychedelic businesses:
 3. **Reviews**: Customer reviews and ratings
 4. **Followers**: Build a community around your business
 
+### KYC and Verification
+
+Businesses and high‑risk users must submit identification documents. Uploaded
+files are stored in the directory defined by `EXPO_PUBLIC_VERIFICATION_DOCS_DIR`
+and reviewed through the admin dashboard before an account is marked as
+verified.
+
+### Reputation System
+
+Every profile accumulates a reputation score based on reviews and community
+interactions. Higher scores unlock additional features and help users discover
+trusted vendors.
+
+### Cross-Business Tracking
+
+Vendors can see how users engage with multiple businesses. Analytics are
+aggregated across business profiles so owners can understand reach and customer
+overlap.
+
 ## Security Considerations
 
 ### Data Encryption
