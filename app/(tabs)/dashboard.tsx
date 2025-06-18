@@ -48,6 +48,7 @@ import AdminDashboard from '@/components/organisms/Dashboard/AdminDashboard';
 import AdminPanel from '@/components/organisms/Dashboard/AdminPanel';
 import VendorDashboard from '@/components/organisms/Dashboard/VendorDashboard';
 import ClientDashboard from '@/components/organisms/Dashboard/ClientDashboard';
+import BusinessPrompt from '@/components/organisms/Dashboard/BusinessPrompt';
 import UserManagement from '@/components/organisms/Dashboard/UserManagement';
 import ContentModeration from '@/components/organisms/Dashboard/ContentModeration';
 import SystemSettings from '@/components/organisms/Dashboard/SystemSettings';
@@ -366,6 +367,18 @@ export default function DashboardScreen() {
     ]);
   };
 
+  const handleBecomeVendor = async () => {
+    if (!currentUser) return;
+
+    try {
+      await AuthService.becomeVendor();
+      setUserRole('vendor_role');
+      Alert.alert('Success', 'Your account is now a business account');
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Could not upgrade account');
+    }
+  };
+
   // Determine which dashboard view to show based on user role
   const renderDashboardContent = () => {
     if (activeView === 'admin_panel') {
@@ -378,6 +391,11 @@ export default function DashboardScreen() {
       return <SystemSettings />;
     } else if (activeView === 'analytics') {
       return <AnalyticsPanel stats={stats} />;
+    } else if (activeView === 'business') {
+      if (userRole === 'vendor_role' || userRole.includes('vendor')) {
+        return <VendorDashboard />;
+      }
+      return <BusinessPrompt onBecomeVendor={handleBecomeVendor} />;
     } else {
       // Default dashboard view based on role
       if (userRole === 'superadmin' || userRole === 'internal_admin') {
@@ -400,6 +418,7 @@ export default function DashboardScreen() {
   const getMenuItems = () => {
     const baseItems = [
       { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
+      { id: 'business', label: 'Business', icon: Building },
     ];
 
     // Admin-specific menu items
