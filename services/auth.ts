@@ -296,11 +296,16 @@ export class AuthService {
               if (roleData && roleData.role) {
                 const decrypted = await seaService.decryptSensitiveUserData(roleData.role, adminUser);
                 if (isAdminOrAbove(decrypted)) {
-                  NotificationService.create(adminUser, {
+                  await NotificationService.create(adminUser, {
                     type: 'signup',
                     title: 'New user signup',
                     content: `${username} joined the network`,
                     relatedId: username,
+                    fromUser: {
+                      username,
+                      fullName,
+                      avatar: null,
+                    },
                   });
                 }
               }

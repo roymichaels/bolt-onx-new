@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -28,6 +28,7 @@ interface GlobalHeaderProps {
   showSearch?: boolean;
   onSearch?: (query: string) => void;
   searchPlaceholder?: string;
+  autoShowSearchInput?: boolean;
 }
 
 const { width } = Dimensions.get('window');
@@ -46,6 +47,12 @@ export function GlobalHeader({
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+
+  useEffect(() => {
+    if (autoShowSearchInput) {
+      setShowSearchInput(true);
+    }
+  }, [autoShowSearchInput]);
 
   const handleSearchChange = (text: string) => {
     if (!isMounted.current) return;

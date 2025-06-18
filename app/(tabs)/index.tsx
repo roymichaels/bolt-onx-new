@@ -322,6 +322,13 @@ export default function HomeScreen() {
   };
   
   const handleUserPress = (username: string) => {
+    if (
+      userRole !== 'vendor_role' &&
+      !userRole.includes('vendor') &&
+      !isAdminOrAbove(userRole)
+    ) {
+      return;
+    }
     // Find the user in allUsers
     const user = allUsers.find(u => u.username === username);
     
