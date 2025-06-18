@@ -664,6 +664,15 @@ export class BusinessService {
     return () => listener.off();
   }
 
+  static onBusinessProducts(businessId: string, callback: (product: BusinessProduct) => void): () => void {
+    const listener = gun.get('onx_business_products').get(businessId).map().on((prodData, prodId) => {
+      if (prodData) {
+        callback({ ...prodData, id: prodId });
+      }
+    });
+    return () => listener.off();
+  }
+
   static onUserBusinesses(userId: string, callback: (businessId: string, data: Business | null) => void): () => void {
     const userNode = gun.get('onx_user_businesses').get(userId);
     const handlers: (() => void)[] = [];

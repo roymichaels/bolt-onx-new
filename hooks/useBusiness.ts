@@ -12,12 +12,31 @@ export function useBusiness(businessId?: string) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (businessId) {
-      loadBusiness();
-      loadBusinessPosts();
-      loadBusinessReviews();
-      checkFollowStatus();
-    }
+    if (!businessId) return;
+    loadBusiness();
+    loadBusinessPosts();
+    loadBusinessReviews();
+    checkFollowStatus();
+
+    const offBiz = BusinessService.onBusinessUpdate(businessId, (b) => {
+      setBusiness({ ...b, id: businessId });
+    });
+    const offPosts = BusinessService.onBusinessPosts(businessId, (p) => {
+      setPosts((prev) => {
+        const index = prev.findIndex((po) => po.id === p.id);
+        if (index !== -1) {
+          const list = [...prev];
+          list[index] = p;
+          return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        }
+        return [p, ...prev].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      });
+    });
+
+    return () => {
+      offBiz();
+      offPosts();
+    };
   }, [businessId]);
 
   const loadBusiness = async () => {
