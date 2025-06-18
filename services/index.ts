@@ -20,5 +20,8 @@ export { OrdersService } from './orders/OrdersService';
 export { SystemSettingsService } from './SystemSettingsService';
 export { AnalyticsService } from './AnalyticsService';
 
+// Notifications
+export { NotificationService } from './notifications/NotificationService';
+
 // Pinata
 export { uploadImageToPinata, validateFileForPinata } from './pinata';

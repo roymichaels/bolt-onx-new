@@ -78,6 +78,19 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
+    if (Platform.OS === 'web' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((reg) => {
+          if (currentUser) {
+            reg.active?.postMessage({ type: 'subscribe', username: currentUser.username });
+          }
+        })
+        .catch((err) => console.log('SW registration failed', err));
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
     if (fontsLoaded || fontError) {
       SplashScreen.hideAsync();
     }

@@ -1,7 +1,8 @@
 import { Tabs } from 'expo-router';
-import { Home, Search, MessageCircle, LayoutDashboard, User } from 'lucide-react-native';
+import { Home, Search, MessageCircle, LayoutDashboard, Bell } from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import { useNotifications } from '@/hooks/useNotifications';
 import { COLORS, BORDER_RADIUS } from '@/utils/constants';
 
 function TabBarBadge({ count }: { count: number }) {
@@ -18,6 +19,7 @@ function TabBarBadge({ count }: { count: number }) {
 
 export default function TabLayout() {
   const { totalUnreadCount, currentUser } = useGlobalState();
+  const { unreadCount } = useNotifications();
 
   return (
     <Tabs
@@ -65,6 +67,18 @@ export default function TabLayout() {
             <View style={styles.messageIconContainer}>
               <MessageCircle size={size} color={color} />
               <TabBarBadge count={totalUnreadCount} />
+            </View>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="notifications"
+        options={{
+          title: 'Alerts',
+          tabBarIcon: ({ size, color }) => (
+            <View style={styles.messageIconContainer}>
+              <Bell size={size} color={color} />
+              <TabBarBadge count={unreadCount} />
             </View>
           ),
         }}

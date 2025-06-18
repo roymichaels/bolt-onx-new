@@ -1,6 +1,7 @@
 import { gun } from '@/services/gun';
 import { generateId, isAdminOrAbove } from '@/utils/helpers';
 import { Post } from '@/types';
+import { NotificationService } from '@/services/notifications/NotificationService';
 import { BusinessService } from '@/services/business/BusinessService';
 import { Business } from '@/types/business';
 
@@ -393,10 +394,26 @@ export class PostsService {
         if (postData) {
           const currentLikes = postData.likesCount || 0;
           gun.get('onx_posts').get(postId).get('likesCount').put(currentLikes + 1);
-          
+
           // Also update the legacy 'likes' field for backward compatibility
           const legacyLikes = postData.likes || 0;
           gun.get('onx_posts').get(postId).get('likes').put(legacyLikes + 1);
+
+          if (postData.userId && postData.userId !== userId) {
+            gun.get('onx_users').get(userId).once((u) => {
+              NotificationService.create(postData.userId, {
+                type: 'like',
+                title: `${u?.fullName || userId} liked your post`,
+                content: '',
+                fromUser: {
+                  username: userId,
+                  fullName: u?.fullName,
+                  avatar: u?.avatar || null,
+                },
+                relatedId: postId,
+              });
+            });
+          }
         }
       });
     } catch (error) {
