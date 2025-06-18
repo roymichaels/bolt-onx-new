@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { I18nManager } from 'react-native';
+import * as Updates from 'expo-updates';
 import i18n from '@/i18n';
 
 interface LanguageContextProps {
@@ -30,6 +32,12 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
     setLanguageState(lang);
     i18n.locale = lang;
     await AsyncStorage.setItem('language', lang);
+    const rtl = lang === 'he';
+    if (I18nManager.isRTL !== rtl) {
+      I18nManager.allowRTL(rtl);
+      I18nManager.forceRTL(rtl);
+      await Updates.reloadAsync();
+    }
   };
 
   const toggleLanguage = () => {
