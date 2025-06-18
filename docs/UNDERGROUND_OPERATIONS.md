@@ -91,6 +91,13 @@ UNDERGROUND has a comprehensive role system:
 4. **Suspend User**: Temporary account suspension
 5. **Ban User**: Permanent account removal
 
+### Admin Workflow
+
+1. Review new KYC requests stored in `onx_kyc_requests`
+2. Approve or reject submissions and update the user's verification status
+3. Monitor reputation scores via `onx_reputation`
+4. Adjust scores or apply bans for repeated violations
+
 ## Security Practices
 
 ### Data Protection

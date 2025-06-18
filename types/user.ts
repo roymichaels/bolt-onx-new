@@ -14,6 +14,10 @@ export interface User {
   followingCount: number;
   postsCount: number;
   role?: string;
+  kycStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
+  kycLevel?: number;
+  kycExpiresAt?: string;
+  reputationScore?: number;
 }
 
 export interface AuthUser {
@@ -23,6 +27,10 @@ export interface AuthUser {
   avatar?: string;
   token: string;
   role?: string;
+  kycStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
+  kycLevel?: number;
+  kycExpiresAt?: string;
+  reputationScore?: number;
 }
 
 export interface UserProfile extends User {
@@ -30,3 +38,4 @@ export interface UserProfile extends User {
   isBlocked?: boolean;
   mutualConnections?: number;
 }
+

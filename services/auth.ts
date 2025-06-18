@@ -7,6 +7,7 @@ import { databaseService } from './database/DatabaseService';
 import { seaService } from './sea';
 import { globalState } from './globalState';
 import { NotificationService } from './notifications/NotificationService';
+import { KYCService, KYCStatus } from './kyc/KYCService';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
@@ -45,7 +46,14 @@ export class AuthService {
 
         await this.ensureSuperAdmin(user.username);
         const userRole = await this.loadUserRoleFromGun(user.username);
-        const userWithRole = { ...user, role: userRole };
+        const kyc = await this.loadKycStatus(user.username);
+        const userWithRole = {
+          ...user,
+          role: userRole,
+          kycStatus: kyc.status || undefined,
+          kycVerificationId: kyc.verificationId,
+          kycExpiresAt: kyc.expiresAt,
+        };
         
         this.currentUser = userWithRole;
         globalState.setCurrentUser(userWithRole);
@@ -80,6 +88,19 @@ export class AuthService {
         }
       });
     });
+  }
+
+  private static async loadKycStatus(username: string): Promise<{
+    status: KYCStatus | null;
+    verificationId?: string;
+    expiresAt?: string;
+  }> {
+    const record = await KYCService.getVerification(username);
+    return {
+      status: record ? record.status : null,
+      verificationId: record ? record.id : undefined,
+      expiresAt: record ? record.expiresAt : undefined,
+    };
   }
 
   static async login(username: string, password: string): Promise<ApiResponse<AuthUser>> {
@@ -129,6 +150,8 @@ export class AuthService {
 
             await this.ensureSuperAdmin(username);
             const userRole = await this.loadUserRoleFromGun(username);
+            const kycRecord = await KYCService.getStatus(username);
+            const reputation = await KYCService.getReputation(username);
 
             const authUser: AuthUser = {
               id: userData.id || generateId(),
@@ -137,6 +160,10 @@ export class AuthService {
               avatar: userData.avatar,
               token: `token_${generateId()}`,
               role: userRole,
+              kycStatus: kycRecord?.status || 'unverified',
+              kycLevel: kycRecord?.level || 0,
+              kycExpiresAt: kycRecord?.expiresAt,
+              reputationScore: reputation,
             };
 
             try {
@@ -264,6 +291,10 @@ export class AuthService {
 
           gun.get('onx_admin_roles').get(username).put(defaultRoleData);
           await this.ensureSuperAdmin(username);
+          const kyc = await this.loadKycStatus(username);
+
+          await KYCService.initUser(username);
+          await KYCService.setReputation(username, 0);
 
           const authUser: AuthUser = {
             id: newUserData.id,
@@ -271,6 +302,9 @@ export class AuthService {
             fullName,
             token: `token_${generateId()}`,
             role: initialRole,
+            kycStatus: kyc.status || undefined,
+            kycVerificationId: kyc.verificationId,
+            kycExpiresAt: kyc.expiresAt,
           };
 
           try {
@@ -494,6 +528,11 @@ export class AuthService {
         }
       });
     });
+  }
+
+  static async getKycStatus(): Promise<KYCStatus | undefined> {
+    await this.initialize();
+    return this.currentUser?.kycStatus;
   }
 
   private static startPresenceTracking() {

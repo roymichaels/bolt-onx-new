@@ -236,6 +236,23 @@ function AdminPanel({ user }) {
 }
 ```
 
+### KYC Verification
+
+Certain vendor accounts require identity verification. KYC requests are stored in `onx_kyc_requests` and reviewed by administrators.
+
+```javascript
+// Mark user as verified
+gun.get('onx_verified_users').get(username).put({ verifiedAt: Date.now() });
+```
+
+### Reputation Scoring
+
+Each user has a reputation score between 0 and 100 stored in `onx_reputation`. Administrators can adjust scores when addressing abuse reports.
+
+```javascript
+gun.get('onx_reputation').get(username).put({ score: 80 });
+```
+
 ### Content Access Control
 
 UNDERGROUND controls access to content based on visibility settings:
@@ -805,10 +822,10 @@ UNDERGROUND complies with relevant regulations:
    - Opt-out rights
    - Data access rights
 
-3. **Age Verification**: For cannabis/psychedelic content
-   - Age gates
-   - Content warnings
-   - Restricted access
+3. **Age Verification and KYC**
+   - Age gates and content warnings
+   - Optional KYC document upload for high‑risk accounts
+   - Files stored under `EXPO_PUBLIC_VERIFICATION_DOCS_DIR` and reviewed by admins
 
 ### Industry Standards
 
