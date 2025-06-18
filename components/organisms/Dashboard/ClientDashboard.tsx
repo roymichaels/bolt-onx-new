@@ -71,6 +71,7 @@ const ClientDashboard = () => {
       <View style={styles.header}>
         <Text style={styles.title}>My Dashboard</Text>
         <Text style={styles.subtitle}>Track your activity and engagement</Text>
+        <Text style={styles.roleText}>Role: {currentUser?.role || 'user'}</Text>
       </View>
 
       <View style={styles.profileCard}>
@@ -154,6 +155,7 @@ interface ClientDashboardStyles {
   header: ViewStyle;
   title: TextStyle;
   subtitle: TextStyle;
+  roleText: TextStyle;
   profileCard: ViewStyle;
   profileInfo: ViewStyle;
   profileName: TextStyle;
@@ -200,6 +202,12 @@ const styles = StyleSheet.create<ClientDashboardStyles>({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[300],
+  },
+  roleText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[600],
+    marginTop: SPACING.xs,
   },
   profileCard: {
     backgroundColor: COLORS.neutral[100],

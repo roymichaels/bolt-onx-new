@@ -81,6 +81,7 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
       <View style={styles.header}>
         <Text style={styles.title}>Admin Dashboard</Text>
         <Text style={styles.subtitle}>Overview of platform activity and metrics</Text>
+        <Text style={styles.roleText}>Role: {currentUser?.role || 'admin'}</Text>
       </View>
 
       <View style={styles.statsContainer}>
@@ -188,6 +189,7 @@ interface AdminDashboardStyles {
   header: ViewStyle;
   title: TextStyle;
   subtitle: TextStyle;
+  roleText: TextStyle;
   statsContainer: ViewStyle;
   statCard: ViewStyle;
   statTitle: TextStyle;
@@ -240,6 +242,12 @@ const styles = StyleSheet.create<AdminDashboardStyles>({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[300],
+  },
+  roleText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[600],
+    marginTop: SPACING.xs,
   },
   statsContainer: {
     flexDirection: 'row',
