@@ -250,7 +250,7 @@ export function useUserBusinesses() {
 
   const createBusiness = async (businessData: Partial<Business>) => {
     if (!currentUser) return;
-    
+
     try {
       console.log("useUserBusinesses: Creating new business");
       const newBusiness = await BusinessService.createBusiness({
@@ -260,6 +260,8 @@ export function useUserBusinesses() {
       });
       console.log("useUserBusinesses: Business created:", newBusiness.id);
       setUserBusinesses(prev => [newBusiness, ...prev]);
+      // Refresh from Gun to ensure new business shows up in all lists
+      await loadUserBusinesses();
       return newBusiness;
     } catch (error) {
       console.error('Error creating business:', error);

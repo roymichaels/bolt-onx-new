@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimension
 import { ChartBar as BarChart3, Users, MessageCircle, Building, Flag, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
+import { useGlobalState } from '@/hooks/useGlobalState';
 import { formatTimeAgo } from '@/utils/helpers';
 
 const { width } = Dimensions.get('window');
@@ -22,6 +23,7 @@ interface AdminDashboardProps {
 }
 
 const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProps) => {
+  const { currentUser } = useGlobalState();
   const renderFlaggedItem = ({ item }: { item: any }) => (
     <View style={styles.flaggedItem}>
       <View style={styles.flaggedHeader}>
