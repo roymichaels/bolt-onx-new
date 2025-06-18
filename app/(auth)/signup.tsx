@@ -67,7 +67,7 @@ export default function SignupScreen() {
       if (result.success) {
         router.replace('/(tabs)');
       } else {
-        setErrors({ general: result.error });
+        setErrors({ general: result.error || 'Signup failed. Please try again.' });
       }
     } catch (error) {
       setErrors({ general: 'An unexpected error occurred. Please try again.' });
