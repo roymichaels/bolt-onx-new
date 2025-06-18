@@ -182,6 +182,7 @@ describe('AuthService', () => {
     globalState.clear();
     Object.keys(mockStorage).forEach(k => delete mockStorage[k]);
     jest.clearAllMocks();
+    AuthService.__resetRateLimiters();
   });
 
   it('signs up a new user', async () => {
@@ -213,6 +214,17 @@ describe('AuthService', () => {
     const token = await StorageService.get(STORAGE_KEYS.AUTH_TOKEN);
     expect(token).toBeNull();
     expect(globalState.getCurrentUser()).toBeNull();
+  });
+
+  it('blocks login after too many attempts', async () => {
+    gunMock.get('onx_users').get('dave').put({ id: '4', username: 'dave', fullName: 'Dave' });
+    gunMock.get('onx_auth').get('dave').put({ passwordHash: 'hashed_secret' });
+
+    await AuthService.login('dave', 'secret');
+    await AuthService.login('dave', 'secret');
+    await AuthService.login('dave', 'secret');
+    const res = await AuthService.login('dave', 'secret');
+    expect(res.success).toBe(false);
   });
 });
 
