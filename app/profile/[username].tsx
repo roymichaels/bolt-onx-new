@@ -14,6 +14,7 @@ import { useUserPosts } from '@/hooks/useUserPosts';
 import { useUserBusinessProducts } from '@/hooks/useUserBusinessProducts';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
+import i18n from '@/i18n';
 
 interface UserProfile {
   username: string;
@@ -171,7 +172,7 @@ export default function UserProfileScreen() {
         </View>
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>User not found</Text>
-          <Button title="Go Back" onPress={goBack} variant="outline" />
+          <Button title={i18n.t('general.back')} onPress={goBack} variant="outline" />
         </View>
       </SafeAreaView>
     );
@@ -217,7 +218,7 @@ export default function UserProfileScreen() {
           <View style={styles.joinedContainer}>
             <Calendar size={16} color={COLORS.neutral[500]} />
             <Text style={styles.joinedText}>
-              Joined {formatTimeAgo(userProfile.joinedAt)}
+              {i18n.t('profileScreen.joined')} {formatTimeAgo(userProfile.joinedAt)}
             </Text>
           </View>
 
@@ -228,21 +229,21 @@ export default function UserProfileScreen() {
           <View style={styles.stats}>
             <View style={styles.stat}>
               <Text style={styles.statNumber}>{formatNumber(userProfile.followersCount)}</Text>
-              <Text style={styles.statLabel}>Followers</Text>
+              <Text style={styles.statLabel}>{i18n.t('profileScreen.followers')}</Text>
             </View>
             <View style={styles.stat}>
               <Text style={styles.statNumber}>{formatNumber(userProfile.followingCount)}</Text>
-              <Text style={styles.statLabel}>Following</Text>
+              <Text style={styles.statLabel}>{i18n.t('profileScreen.following')}</Text>
             </View>
             <View style={styles.stat}>
               <Text style={styles.statNumber}>{formatNumber(userProfile.postsCount)}</Text>
-              <Text style={styles.statLabel}>Posts</Text>
+              <Text style={styles.statLabel}>{i18n.t('profileScreen.posts')}</Text>
             </View>
           </View>
 
           <View style={styles.actionButtons}>
             <Button
-              title={isFollowing ? "Following" : "Follow"}
+              title={isFollowing ? i18n.t('profileScreen.followingBtn') : i18n.t('profileScreen.follow')}
               onPress={handleFollow}
               variant={isFollowing ? "outline" : "primary"}
               size="md"
@@ -261,7 +262,7 @@ export default function UserProfileScreen() {
         {/* Interests */}
         {userProfile.interests.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Interests</Text>
+            <Text style={styles.sectionTitle}>{i18n.t('profileScreen.interests')}</Text>
             <View style={styles.interests}>
               {userProfile.interests.map((interest, index) => (
                 <View key={index} style={styles.interestTag}>
@@ -307,7 +308,7 @@ export default function UserProfileScreen() {
               />
             ))
           ) : (
-            <Text style={styles.emptyText}>No posts found</Text>
+            <Text style={styles.emptyText}>{i18n.t('profileScreen.noPosts')}</Text>
           )}
         </View>
 

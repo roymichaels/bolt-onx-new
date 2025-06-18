@@ -42,24 +42,23 @@ export default function SignupScreen() {
     const newErrors: { [key: string]: string } = {};
 
     if (!formData.fullName.trim()) {
-      newErrors.fullName = 'Full name is required';
+      newErrors.fullName = i18n.t('errors.fullNameRequired');
     }
 
     if (!formData.username.trim()) {
-      newErrors.username = 'Username is required';
+      newErrors.username = i18n.t('errors.usernameRequired');
     } else if (!/^[a-zA-Z0-9_]{3,20}$/.test(formData.username.trim())) {
-      newErrors.username =
-        'Username must be 3-20 characters, letters, numbers, and underscores only';
+      newErrors.username = i18n.t('errors.usernameInvalid');
     }
 
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = i18n.t('errors.passwordRequired');
     } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+      newErrors.password = i18n.t('errors.passwordTooShort');
     }
 
     if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
+      newErrors.confirmPassword = i18n.t('errors.passwordsNoMatch');
     }
 
     setErrors(newErrors);
@@ -81,11 +80,11 @@ export default function SignupScreen() {
       if (result.success) {
         router.replace('/(tabs)');
       } else {
-        const errorMsg = result.error ?? 'Signup failed. Please try again.';
+        const errorMsg = result.error ?? i18n.t('errors.signupFailed');
         setErrors({ general: errorMsg });
       }
     } catch (error) {
-      setErrors({ general: 'An unexpected error occurred. Please try again.' });
+      setErrors({ general: i18n.t('errors.unexpected') });
     } finally {
       setLoading(false);
     }
