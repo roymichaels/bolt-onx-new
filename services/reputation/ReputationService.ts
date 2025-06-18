@@ -1,6 +1,7 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { CrossBusinessActivity, UserReputation } from '@/types/kyc';
+import { loggingService } from '@/services/logging/LoggingService';
 
 export class ReputationService {
   private static async _get(userId: string): Promise<UserReputation> {
@@ -44,7 +45,7 @@ export class ReputationService {
   }
 
   static async updateBusinessReputation(userId: string, businessId: string, score: number, reason: string): Promise<void> {
-    console.log('ReputationService: update business score', userId, businessId, score);
+    loggingService.info('ReputationService: update business score', userId, businessId, score);
     const rep = await this._get(userId);
     rep.businessScores[businessId] = score;
     if (reason) rep.flags.push(reason);
@@ -63,7 +64,7 @@ export class ReputationService {
   }
 
   static async addCrossBusinessActivity(userId: string, businessId: string, activity: CrossBusinessActivity): Promise<void> {
-    console.log('ReputationService: add activity', userId, businessId, activity.activityType);
+    loggingService.info('ReputationService: add activity', userId, businessId, activity.activityType);
     const act = { ...activity, id: generateId(), userId, businessId };
     await new Promise<void>((resolve, reject) => {
       gun

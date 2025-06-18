@@ -1,10 +1,13 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { NotificationService } from '@/services/notifications/NotificationService';
+import { TenantService } from '@/services/tenant/TenantService';
+import { loggingService } from '@/services/logging/LoggingService';
 
 export interface Comment {
   id: string;
   postId: string;
+  tenantId: string;
   userId: string;
   userName: string;
   userAvatar?: string | null;
@@ -18,10 +21,11 @@ export class CommentsService {
   static async createComment(commentData: Partial<Comment>): Promise<Comment> {
     const commentId = generateId();
     const timestamp = new Date().toISOString();
-    
+
     const comment: Comment = {
       id: commentId,
       postId: commentData.postId!,
+      tenantId: commentData.tenantId || TenantService.getCurrentTenantId(),
       userId: commentData.userId!,
       userName: commentData.userName!,
       userAvatar: commentData.userAvatar || null,
@@ -31,24 +35,24 @@ export class CommentsService {
       isLiked: false,
     };
     
-    console.log('CommentsService: Creating comment with ID:', commentId);
+    loggingService.info('CommentsService: Creating comment with ID:', commentId);
     
     return new Promise((resolve, reject) => {
-      gun.get('onx_comments').get(commentId).put(comment, (ack) => {
+      gun.get(TenantService.dbKey('comments')).get(commentId).put(comment, (ack) => {
         if (ack.err) {
-          console.error('CommentsService: Error creating comment:', ack.err);
+          loggingService.error('CommentsService: Error creating comment:', ack.err);
           reject(new Error(ack.err));
           return;
         }
         
-        console.log('CommentsService: Comment created successfully');
+        loggingService.info('CommentsService: Comment created successfully');
 
         // Update post comment count
-        gun.get('onx_posts').get(comment.postId).get('comments').once((count) => {
-          gun.get('onx_posts').get(comment.postId).get('comments').put((count || 0) + 1);
+        gun.get(TenantService.dbKey('posts')).get(comment.postId).get('comments').once((count) => {
+          gun.get(TenantService.dbKey('posts')).get(comment.postId).get('comments').put((count || 0) + 1);
         });
 
-        gun.get('onx_posts').get(comment.postId).once((postData) => {
+        gun.get(TenantService.dbKey('posts')).get(comment.postId).once((postData) => {
           if (postData && postData.userId && postData.userId !== comment.userId) {
             NotificationService.create(postData.userId, {
               type: 'comment',
@@ -70,14 +74,14 @@ export class CommentsService {
   }
   
   static async getComments(postId: string): Promise<Comment[]> {
-    console.log('CommentsService: Getting comments for post:', postId);
+    loggingService.info('CommentsService: Getting comments for post:', postId);
     
     return new Promise((resolve) => {
       const comments: Comment[] = [];
       
-      gun.get('onx_comments').map().once((commentData, commentId) => {
+      gun.get(TenantService.dbKey('comments')).map().once((commentData, commentId) => {
         if (commentData && commentData.postId === postId) {
-          console.log('CommentsService: Found comment:', commentId);
+          loggingService.info('CommentsService: Found comment:', commentId);
           comments.push({
             ...commentData,
             id: commentId,
@@ -88,7 +92,7 @@ export class CommentsService {
       
       // Give some time for Gun.js to fetch all comments
       setTimeout(() => {
-        console.log('CommentsService: Returning', comments.length, 'comments');
+        loggingService.info('CommentsService: Returning', comments.length, 'comments');
         resolve(comments.sort((a, b) => 
           new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
         ));
@@ -97,7 +101,7 @@ export class CommentsService {
   }
   
   static async updateComment(commentId: string, updates: Partial<Comment>): Promise<boolean> {
-    console.log('CommentsService: Updating comment:', commentId);
+    loggingService.info('CommentsService: Updating comment:', commentId);
     
     return new Promise((resolve, reject) => {
       const cleanUpdates = {
@@ -105,25 +109,25 @@ export class CommentsService {
         updatedAt: new Date().toISOString(),
       };
       
-      gun.get('onx_comments').get(commentId).put(cleanUpdates, (ack) => {
+      gun.get(TenantService.dbKey('comments')).get(commentId).put(cleanUpdates, (ack) => {
         if (ack.err) {
-          console.error('CommentsService: Error updating comment:', ack.err);
+          loggingService.error('CommentsService: Error updating comment:', ack.err);
           reject(new Error(ack.err));
           return;
         }
         
-        console.log('CommentsService: Comment updated successfully');
+        loggingService.info('CommentsService: Comment updated successfully');
         resolve(true);
       });
     });
   }
   
   static async deleteComment(commentId: string): Promise<boolean> {
-    console.log('CommentsService: Deleting comment:', commentId);
+    loggingService.info('CommentsService: Deleting comment:', commentId);
     
     return new Promise((resolve, reject) => {
       // First get the comment to get the postId
-      gun.get('onx_comments').get(commentId).once((commentData) => {
+      gun.get(TenantService.dbKey('comments')).get(commentId).once((commentData) => {
         if (!commentData) {
           reject(new Error('Comment not found'));
           return;
@@ -132,18 +136,18 @@ export class CommentsService {
         const postId = commentData.postId;
         
         // Delete the comment
-        gun.get('onx_comments').get(commentId).put(null, (ack) => {
+        gun.get(TenantService.dbKey('comments')).get(commentId).put(null, (ack) => {
           if (ack.err) {
-            console.error('CommentsService: Error deleting comment:', ack.err);
+            loggingService.error('CommentsService: Error deleting comment:', ack.err);
             reject(new Error(ack.err));
             return;
           }
           
-          console.log('CommentsService: Comment deleted successfully');
+          loggingService.info('CommentsService: Comment deleted successfully');
           
           // Update post comment count
-          gun.get('onx_posts').get(postId).get('comments').once((count) => {
-            gun.get('onx_posts').get(postId).get('comments').put(Math.max(0, (count || 0) - 1));
+          gun.get(TenantService.dbKey('posts')).get(postId).get('comments').once((count) => {
+            gun.get(TenantService.dbKey('posts')).get(postId).get('comments').put(Math.max(0, (count || 0) - 1));
           });
           
           resolve(true);
@@ -153,44 +157,44 @@ export class CommentsService {
   }
   
   static async likeComment(commentId: string, userId: string): Promise<void> {
-    console.log('CommentsService: Toggling like for comment:', commentId, 'by user:', userId);
+    loggingService.info('CommentsService: Toggling like for comment:', commentId, 'by user:', userId);
     
     return new Promise((resolve, reject) => {
       // Check if user already liked the comment
-      gun.get('onx_comment_likes').get(commentId).get(userId).once((likeData) => {
+      gun.get(TenantService.dbKey('comment_likes')).get(commentId).get(userId).once((likeData) => {
         if (likeData) {
-          console.log('CommentsService: User already liked comment, removing like');
+          loggingService.info('CommentsService: User already liked comment, removing like');
           // Unlike the comment
-          gun.get('onx_comment_likes').get(commentId).get(userId).put(null, (ack) => {
+          gun.get(TenantService.dbKey('comment_likes')).get(commentId).get(userId).put(null, (ack) => {
             if (ack.err) {
-              console.error('CommentsService: Error removing like:', ack.err);
+              loggingService.error('CommentsService: Error removing like:', ack.err);
               reject(new Error(ack.err));
               return;
             }
             
             // Decrement like count
-            gun.get('onx_comments').get(commentId).get('likesCount').once((likes) => {
+            gun.get(TenantService.dbKey('comments')).get(commentId).get('likesCount').once((likes) => {
               const newCount = Math.max(0, (likes || 0) - 1);
-              gun.get('onx_comments').get(commentId).get('likesCount').put(newCount);
+              gun.get(TenantService.dbKey('comments')).get(commentId).get('likesCount').put(newCount);
               resolve();
             });
           });
         } else {
-          console.log('CommentsService: User has not liked comment, adding like');
+          loggingService.info('CommentsService: User has not liked comment, adding like');
           // Like the comment
-          gun.get('onx_comment_likes').get(commentId).get(userId).put({
+          gun.get(TenantService.dbKey('comment_likes')).get(commentId).get(userId).put({
             userId,
             timestamp: new Date().toISOString(),
           }, (ack) => {
             if (ack.err) {
-              console.error('CommentsService: Error adding like:', ack.err);
+              loggingService.error('CommentsService: Error adding like:', ack.err);
               reject(new Error(ack.err));
               return;
             }
             
             // Increment like count
-            gun.get('onx_comments').get(commentId).get('likesCount').once((likes) => {
-              gun.get('onx_comments').get(commentId).get('likesCount').put((likes || 0) + 1);
+            gun.get(TenantService.dbKey('comments')).get(commentId).get('likesCount').once((likes) => {
+              gun.get(TenantService.dbKey('comments')).get(commentId).get('likesCount').put((likes || 0) + 1);
               resolve();
             });
           });
@@ -200,11 +204,11 @@ export class CommentsService {
   }
   
   static onCommentsUpdate(postId: string, callback: (comment: Comment) => void): () => void {
-    console.log('CommentsService: Setting up real-time comment listener for post:', postId);
+    loggingService.info('CommentsService: Setting up real-time comment listener for post:', postId);
     
-    const listener = gun.get('onx_comments').map().on((commentData, commentId) => {
+    const listener = gun.get(TenantService.dbKey('comments')).map().on((commentData, commentId) => {
       if (commentData && commentData.postId === postId) {
-        console.log('CommentsService: Real-time update for comment:', commentId);
+        loggingService.info('CommentsService: Real-time update for comment:', commentId);
         callback({
           ...commentData,
           id: commentId,
@@ -214,7 +218,7 @@ export class CommentsService {
     });
     
     return () => {
-      console.log('CommentsService: Removing real-time comment listener');
+      loggingService.info('CommentsService: Removing real-time comment listener');
       listener.off();
     };
   }

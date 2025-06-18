@@ -1,6 +1,7 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { hashPassword } from '@/utils/security';
+import { loggingService } from '@/services/logging/LoggingService';
 
 export interface DatabaseUser {
   id: string;
@@ -78,7 +79,7 @@ class DatabaseService {
         .once((userData) => {
           if (userData && userData.password) {
             gun.get('onx_users').get(username).get('password').put(null);
-            console.log(
+            loggingService.info(
               'DatabaseService: Removed legacy password for',
               username
             );

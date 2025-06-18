@@ -2,6 +2,9 @@ import { gun } from '@/services/gun';
 import { generateId, removeUndefinedFields as importedRemoveUndefinedFields } from '@/utils/helpers';
 import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
 import { KYCService } from '@/services/kyc/KYCService';
+import { TenantService } from '@/services/tenant/TenantService';
+
+import { loggingService } from '@/services/logging/LoggingService';
 
 // Remove keys with undefined values using helper if available
 const removeUndefined = <T extends Record<string, any>>(obj: T): T => {
@@ -26,7 +29,7 @@ export class BusinessService {
 
   // Business CRUD Operations
   static async createBusiness(businessData: Partial<Business>): Promise<Business> {
-    console.log('BusinessService: Creating business with data:', businessData.name);
+    loggingService.info('BusinessService: Creating business with data:', businessData.name);
 
     if (businessData.ownerId) {
       await KYCService.ensureVerified(businessData.ownerId);
@@ -34,6 +37,7 @@ export class BusinessService {
     
     const business: Business = {
       id: generateId(),
+      tenantId: TenantService.getCurrentTenantId(),
       name: businessData.name!,
       description: businessData.description!,
       category: businessData.category!,
@@ -84,16 +88,16 @@ export class BusinessService {
     // Gun.js cannot store arrays directly. Separate them from the main object
     const { tags, chatRepresentatives, ...businessRecord } = sanitizedBusiness as any;
 
-    console.log('BusinessService: Storing business in Gun.js:', business.id);
+    loggingService.info('BusinessService: Storing business in Gun.js:', business.id);
     await new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(resolve, 1000); // resolve if ack doesn't arrive
       gun
-        .get('onx_businesses')
+        .get(TenantService.dbKey('businesses'))
         .get(business.id)
         .put(businessRecord, (ack: any) => {
           clearTimeout(timeout);
           if (ack.err) {
-            console.error('BusinessService: Error storing business:', ack.err);
+            loggingService.error('BusinessService: Error storing business:', ack.err);
             reject(new Error(ack.err));
           } else {
             resolve();
@@ -105,7 +109,7 @@ export class BusinessService {
     if (tags && tags.length > 0) {
       tags.forEach((tag, index) => {
         gun
-          .get('onx_businesses')
+          .get(TenantService.dbKey('businesses'))
           .get(business.id)
           .get('tags')
           .get(index.toString())
@@ -117,7 +121,7 @@ export class BusinessService {
     if (chatRepresentatives && chatRepresentatives.length > 0) {
       chatRepresentatives.forEach((rep, index) => {
         gun
-          .get('onx_businesses')
+          .get(TenantService.dbKey('businesses'))
           .get(business.id)
           .get('chatRepresentatives')
           .get(index.toString())
@@ -126,11 +130,11 @@ export class BusinessService {
     }
 
     // Add to owner's business list
-    console.log('BusinessService: Adding business to owner list:', business.ownerId);
+    loggingService.info('BusinessService: Adding business to owner list:', business.ownerId);
     await new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(resolve, 1000);
       gun
-        .get('onx_user_businesses')
+        .get(TenantService.dbKey('user_businesses'))
         .get(business.ownerId)
         .get(business.id)
         .put(
@@ -142,7 +146,7 @@ export class BusinessService {
           (ack: any) => {
             clearTimeout(timeout);
             if (ack.err) {
-              console.error('BusinessService: Error adding business to owner list:', ack.err);
+              loggingService.error('BusinessService: Error adding business to owner list:', ack.err);
               reject(new Error(ack.err));
             } else {
               resolve();
@@ -161,15 +165,15 @@ export class BusinessService {
       });
     });
 
-    console.log('BusinessService: Business created successfully:', business.id);
+    loggingService.info('BusinessService: Business created successfully:', business.id);
     return sanitizedBusiness;
   }
 
   static async getBusiness(businessId: string): Promise<Business | null> {
-    console.log('BusinessService: Getting business:', businessId);
+    loggingService.info('BusinessService: Getting business:', businessId);
     
     return new Promise((resolve) => {
-      gun.get('onx_businesses').get(businessId).once((businessData) => {
+      gun.get(TenantService.dbKey('businesses')).get(businessId).once((businessData) => {
         console.log('BusinessService: Business data received:', businessData ? 'found' : 'not found');
 
         if (!businessData) {
@@ -185,7 +189,7 @@ export class BusinessService {
         } as Business;
 
         gun
-          .get('onx_businesses')
+          .get(TenantService.dbKey('businesses'))
           .get(businessId)
           .get('tags')
           .map()
@@ -196,7 +200,7 @@ export class BusinessService {
           });
 
         gun
-          .get('onx_businesses')
+          .get(TenantService.dbKey('businesses'))
           .get(businessId)
           .get('chatRepresentatives')
           .map()
@@ -217,14 +221,14 @@ export class BusinessService {
       updatedAt: new Date().toISOString(),
     };
 
-    gun.get('onx_businesses').get(businessId).put(updatedData);
+    gun.get(TenantService.dbKey('businesses')).get(businessId).put(updatedData);
   }
 
   static async getAllBusinesses(): Promise<Business[]> {
     return new Promise((resolve) => {
       const businesses: Business[] = [];
 
-      gun.get('onx_businesses').map().once((businessData, businessId) => {
+      gun.get(TenantService.dbKey('businesses')).map().once((businessData, businessId) => {
         if (businessData && businessData.isActive) {
           const biz: Business = {
             ...businessData,
@@ -234,7 +238,7 @@ export class BusinessService {
           } as Business;
 
           gun
-            .get('onx_businesses')
+            .get(TenantService.dbKey('businesses'))
             .get(businessId)
             .get('tags')
             .map()
@@ -245,7 +249,7 @@ export class BusinessService {
             });
 
           gun
-            .get('onx_businesses')
+            .get(TenantService.dbKey('businesses'))
             .get(businessId)
             .get('chatRepresentatives')
             .map()
@@ -271,14 +275,14 @@ export class BusinessService {
   }
 
   static async getUserBusinesses(userId: string): Promise<Business[]> {
-    console.log('BusinessService: Getting businesses for user:', userId);
+    loggingService.info('BusinessService: Getting businesses for user:', userId);
     
     return new Promise((resolve) => {
       const businesses: Business[] = [];
       const businessIds = new Set<string>();
       
       // First get all business IDs owned by the user
-      gun.get('onx_user_businesses').get(userId).map().once((businessRef, businessId) => {
+      gun.get(TenantService.dbKey('user_businesses')).get(userId).map().once((businessRef, businessId) => {
         if (businessRef) {
           businessIds.add(businessId);
         }
@@ -286,7 +290,7 @@ export class BusinessService {
       
       // Wait a bit for all business IDs to be collected
       setTimeout(() => {
-        console.log('BusinessService: Found business IDs:', Array.from(businessIds));
+        loggingService.info('BusinessService: Found business IDs:', Array.from(businessIds));
         
         // If no businesses found, resolve with empty array
         if (businessIds.size === 0) {
@@ -335,7 +339,7 @@ export class BusinessService {
 
             // When all businesses are loaded, resolve
             if (loadedCount === businessIds.size) {
-              console.log('BusinessService: Loaded all businesses:', businesses.length);
+              loggingService.info('BusinessService: Loaded all businesses:', businesses.length);
               resolve(
                 businesses.sort((a, b) =>
                   new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -348,7 +352,7 @@ export class BusinessService {
         // Failsafe: if some businesses don't load, resolve after a timeout
         setTimeout(() => {
           if (businesses.length < businessIds.size) {
-            console.log('BusinessService: Timeout reached, resolving with partial data:', businesses.length);
+            loggingService.info('BusinessService: Timeout reached, resolving with partial data:', businesses.length);
             resolve(businesses.sort((a, b) => 
               new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
             ));
@@ -998,13 +1002,13 @@ export class BusinessService {
   }
 
   static onUserBusinesses(userId: string, callback: (businessId: string, data: Business | null) => void): () => void {
-    const userNode = gun.get('onx_user_businesses').get(userId);
+    const userNode = gun.get(TenantService.dbKey('user_businesses')).get(userId);
     const handlers: (() => void)[] = [];
 
     const userListener = userNode.map().on((ref, bizId) => {
       if (ref) {
         const bizListener = gun
-          .get('onx_businesses')
+          .get(TenantService.dbKey('businesses'))
           .get(bizId)
           .on((bizData) => {
             callback(bizId, bizData as Business);

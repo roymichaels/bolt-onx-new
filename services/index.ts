@@ -21,6 +21,7 @@ export { SystemSettingsService } from './SystemSettingsService';
 export { AnalyticsService } from './AnalyticsService';
 export { KYCService } from './kyc/KYCService';
 export { ReputationService } from './reputation/ReputationService';
+export { UserSettingsService } from './UserSettingsService';
 
 // Notifications
 export { NotificationService } from './notifications/NotificationService';
@@ -29,3 +30,8 @@ export { PushNotificationService } from './notifications/PushNotificationService
 // Pinata
 export { uploadImageToPinata, validateFileForPinata } from './pinata';
 
+// Tenancy
+export { TenantService, tenantMiddleware } from './tenant/TenantService';
+
+// Logging
+export { loggingService } from './logging/LoggingService';
