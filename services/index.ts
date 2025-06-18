@@ -29,3 +29,6 @@ export { PushNotificationService } from './notifications/PushNotificationService
 // Pinata
 export { uploadImageToPinata, validateFileForPinata } from './pinata';
 
+// Tenancy
+export { TenantService, tenantMiddleware } from './tenant/TenantService';
+
