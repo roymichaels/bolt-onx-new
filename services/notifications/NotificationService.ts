@@ -3,7 +3,11 @@ import { generateId } from '@/utils/helpers';
 import { Notification } from '@/types';
 
 export class NotificationService {
-  static async create(userId: string, data: Omit<Notification, 'id' | 'isRead' | 'createdAt'>): Promise<Notification> {
+  static async create(userId: string, data: Omit<Notification, 'id' | 'isRead' | 'createdAt'>): Promise<Notification | null> {
+    const exists = await this.findByTypeAndRelatedId(userId, data.type, data.relatedId);
+    if (exists) {
+      return null;
+    }
     const id = generateId();
     const notification: Notification = {
       id,
@@ -37,5 +41,10 @@ export class NotificationService {
         gun.get('onx_notifications').get(userId).get(id).get('isRead').put(true);
       }
     });
+  }
+
+  static async findByTypeAndRelatedId(userId: string, type: string, relatedId?: string): Promise<Notification | null> {
+    const all = await this.getAll(userId);
+    return all.find(n => n.type === type && n.relatedId === relatedId) || null;
   }
 }
