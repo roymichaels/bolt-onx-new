@@ -9,6 +9,7 @@ import { globalState } from './globalState';
 import { NotificationService } from './notifications/NotificationService';
 import { KYCService, KYCStatus } from './kyc/KYCService';
 import { ReputationService } from './reputation/ReputationService';
+import { RateLimitService } from './security/RateLimitService';
 import { loggingService } from '@/services/logging/LoggingService';
 
 export class AuthService {
@@ -16,6 +17,13 @@ export class AuthService {
   private static userPresenceInterval: NodeJS.Timeout | null = null;
   private static isInitialized = false;
   private static initPromise: Promise<void> | null = null;
+  private static loginLimiter = new RateLimitService(3, 60_000);
+  private static signupLimiter = new RateLimitService(3, 60_000);
+
+  static __resetRateLimiters() {
+    this.loginLimiter.reset();
+    this.signupLimiter.reset();
+  }
 
   static async initialize(): Promise<void> {
     if (this.initPromise) {
@@ -109,6 +117,11 @@ export class AuthService {
 
   static async login(username: string, password: string): Promise<ApiResponse<AuthUser>> {
     try {
+      console.log('Auth: Attempting login for:', username);
+
+      if (!this.loginLimiter.isAllowed(username)) {
+        return { success: false, error: 'Too many login attempts. Please try again later.' };
+      }
       loggingService.info('Auth: Attempting login for:', username);
       
       if (!validateUsername(username)) {
@@ -230,6 +243,11 @@ export class AuthService {
     fullName: string
   ): Promise<ApiResponse<AuthUser>> {
     try {
+      console.log('Auth: Attempting signup for:', username);
+
+      if (!this.signupLimiter.isAllowed(username)) {
+        return { success: false, error: 'Too many signup attempts. Please try again later.' };
+      }
       loggingService.info('Auth: Attempting signup for:', username);
       
       if (!validateUsername(username)) {

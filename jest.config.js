@@ -1,10 +1,10 @@
 module.exports = {
   preset: 'ts-jest',
-  testEnvironment: 'jsdom',
   setupFilesAfterEnv: [],
   moduleNameMapper: {
-    '^@/(.*)$': '<rootDir>/$1'
+    '^@/(.*)$': '<rootDir>/$1',
   },
+  testEnvironment: 'jsdom',
   transform: {
     '^.+\\.[tj]sx?$': 'ts-jest',
   },
