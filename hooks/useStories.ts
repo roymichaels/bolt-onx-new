@@ -25,16 +25,23 @@ export function useStories() {
 
   const createStory = async (content: string, mediaUrl?: string) => {
     if (!currentUser) return null;
-    if (!isAdminOrAbove(currentUser.role)) return null;
     const story = await StoriesService.createStory({
       userId: currentUser.username,
       content,
       mediaUrl,
-      role: currentUser.role,
     });
     if (isMounted.current) setStories(prev => [story, ...prev]);
     return story;
   };
 
-  return { stories, createStory, refresh: loadStories };
+  const deleteStory = async (storyId: string) => {
+    if (!currentUser) return;
+    const story = stories.find(s => s.id === storyId);
+    if (!story) return;
+    if (story.userId !== currentUser.username && !isAdminOrAbove(currentUser.role)) return;
+    await StoriesService.deleteStory(storyId);
+    if (isMounted.current) setStories(prev => prev.filter(s => s.id !== storyId));
+  };
+
+  return { stories, createStory, deleteStory, refresh: loadStories };
 }
