@@ -103,6 +103,13 @@ export function GlobalHeader({
 
   return (
     <View style={styles.container}>
+      <View style={styles.headerLeft}>
+        <Image
+          source={require('@/assets/images/logo.png')}
+          style={[styles.logo, isSmallScreen && styles.logoSmall]}
+        />
+      </View>
+
       {showSearchInput ? (
         <View style={styles.searchContainer}>
           <TextInput
@@ -123,13 +130,6 @@ export function GlobalHeader({
         </View>
       ) : (
         <>
-          <View style={styles.headerLeft}>
-            <Image
-              source={require('@/assets/images/logo.png')}
-              style={[styles.logo, isSmallScreen && styles.logoSmall]}
-            />
-          </View>
-
           <View style={styles.headerMiddle}>
             <Text style={styles.headerTitle}>{title}</Text>
           </View>
@@ -221,7 +221,8 @@ interface GlobalHeaderStyles {
 const styles = StyleSheet.create<GlobalHeaderStyles>({
   container: {
     backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
+    paddingLeft: 0,
+    paddingRight: SPACING.lg,
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
@@ -234,23 +235,26 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     ...Platform.select({
       web: {
         maxWidth: '100%',
+        display: 'grid',
+        gridTemplateColumns: '1fr 1fr 1fr',
       },
     }),
   },
   headerLeft: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
+    alignItems: 'center',
     flex: 1,
   },
   logo: {
-    width: '100%',
+    width: 120,
     height: 32,
     marginRight: SPACING.sm,
     resizeMode: 'contain',
   },
   logoSmall: {
-    width: '100%',
-    height: 24,
+    width: 90,
+    height: 28,
   },
   welcomeContainer: {
     flexDirection: 'column',
@@ -274,11 +278,7 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
   headerMiddle: {
     flex: 1,
     alignItems: 'center',
-    ...Platform.select({
-      web: {
-        display: width > 768 ? 'flex' : 'none',
-      },
-    }),
+    justifyContent: 'center',
   },
   headerTitle: {
     fontSize: FONT_SIZES.lg,
