@@ -137,3 +137,36 @@ export const isAdminOrAbove = (role?: string): boolean => {
   if (!role) return false;
   return role === 'superadmin' || role.includes('admin');
 };
+
+export const getRandomAvatarColor = (): string => {
+  const palette = [
+    '#FFB703',
+    '#219EBC',
+    '#FB5607',
+    '#FF006E',
+    '#8338EC',
+    '#3A86FF',
+  ];
+  return palette[Math.floor(Math.random() * palette.length)];
+};
+
+// Use a global cache so dynamically loaded chunks share the same color map
+// across the entire app session.
+const globalCacheKey = '__onxAvatarColorCache__';
+const avatarColorCache: Record<string, string> =
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (globalThis as any)[globalCacheKey] || {};
+// @ts-ignore - storing on global object
+(globalThis as any)[globalCacheKey] = avatarColorCache;
+
+export const getSessionAvatarColor = (key: string): string => {
+  if (!key) {
+    return getRandomAvatarColor();
+  }
+
+  if (!avatarColorCache[key]) {
+    avatarColorCache[key] = getRandomAvatarColor();
+  }
+
+  return avatarColorCache[key];
+};
