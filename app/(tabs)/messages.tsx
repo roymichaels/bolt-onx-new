@@ -13,6 +13,7 @@ import Button from '@/components/ui/Button';
 import MessageBubble from '@/components/ui/MessageBubble';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, generateId } from '@/utils/helpers';
+import { eventEmitter } from '@/utils';
 
 interface Message {
   id: string;
@@ -541,21 +542,15 @@ export default function MessagesScreen() {
   };
   
   const handleUserPress = (user: any) => {
-    // Dispatch event to open user profile modal
-    if (typeof window !== 'undefined') {
-      const event = new CustomEvent('openProfileModal', {
-        detail: {
-          username: user.username,
-          fullName: user.fullName,
-          avatar: user.avatar,
-          isOnline: user.isOnline,
-          lastSeen: user.lastSeen,
-          joinedAt: user.joinedAt || new Date().toISOString(),
-          interests: user.interests || ['Cannabis', 'Wellness']
-        }
-      });
-      window.dispatchEvent(event);
-    }
+    eventEmitter.emit('openProfileModal', {
+      username: user.username,
+      fullName: user.fullName,
+      avatar: user.avatar,
+      isOnline: user.isOnline,
+      lastSeen: user.lastSeen,
+      joinedAt: user.joinedAt || new Date().toISOString(),
+      interests: user.interests || ['Cannabis', 'Wellness']
+    });
   };
 
   const renderUserItem = ({ item }: { item: any }) => (

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle, ScrollView } from 'react-native';
 import { ChartBar as BarChart3, Users, MessageCircle, Building, Flag, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
@@ -77,7 +77,7 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
   );
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
       <View style={styles.header}>
         <Text style={styles.title}>Admin Dashboard</Text>
         <Text style={styles.subtitle}>Overview of platform activity and metrics</Text>
@@ -178,12 +178,13 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
           )}
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
 interface AdminDashboardStyles {
   container: ViewStyle;
+  scrollContent: ViewStyle;
   header: ViewStyle;
   title: TextStyle;
   subtitle: TextStyle;
@@ -191,14 +192,27 @@ interface AdminDashboardStyles {
   statCard: ViewStyle;
   statTitle: TextStyle;
   statValue: TextStyle;
+  statIcon: ViewStyle;
   section: ViewStyle;
   sectionHeader: ViewStyle;
   sectionTitle: TextStyle;
   sectionAction: TextStyle;
-  userItem: ViewStyle;
-  userInfo: ViewStyle;
-  userName: TextStyle;
-  userEmail: TextStyle;
+  flaggedItem: ViewStyle;
+  flaggedHeader: ViewStyle;
+  flaggedType: ViewStyle;
+  flaggedContent: ViewStyle;
+  flaggedText: TextStyle;
+  flaggedReason: TextStyle;
+  flaggedTime: TextStyle;
+  flaggedActions: ViewStyle;
+  flaggedAction: ViewStyle;
+  flaggedActionText: TextStyle;
+  recentUser: ViewStyle;
+  recentUserInfo: ViewStyle;
+  recentUserName: TextStyle;
+  recentUserUsername: TextStyle;
+  recentUserTime: TextStyle;
+  recentUserAction: ViewStyle;
   emptyState: ViewStyle;
   emptyStateText: TextStyle;
   contentContainer: ViewStyle;
@@ -208,6 +222,9 @@ const styles = StyleSheet.create<AdminDashboardStyles>({
   container: {
     flex: 1,
     backgroundColor: COLORS.neutral[50],
+  },
+  scrollContent: {
+    paddingBottom: SPACING.xl,
   },
   header: {
     marginBottom: SPACING.lg,

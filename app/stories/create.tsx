@@ -15,7 +15,7 @@ export default function StoryCreationScreen() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [hasMediaPermission, setHasMediaPermission] = useState<boolean | null>(null);
   const [recentImage, setRecentImage] = useState<string | null>(null);
-  const [flash, setFlash] = useState<FlashMode>(Camera.Constants.FlashMode.off);
+  const [flash, setFlash] = useState<FlashMode>(FlashMode.off);
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -89,8 +89,8 @@ export default function StoryCreationScreen() {
             <TouchableOpacity onPress={() => router.back()} style={styles.iconButton}>
               <X color="#fff" size={24} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setFlash(flash === Camera.Constants.FlashMode.off ? Camera.Constants.FlashMode.on : Camera.Constants.FlashMode.off)} style={styles.iconButton}>
-              <Zap color={flash === Camera.Constants.FlashMode.on ? COLORS.primary[500] : '#fff'} size={24} />
+            <TouchableOpacity onPress={() => setFlash(flash === FlashMode.off ? FlashMode.on : FlashMode.off)} style={styles.iconButton}>
+              <Zap color={flash === FlashMode.on ? COLORS.primary[500] : '#fff'} size={24} />
             </TouchableOpacity>
           </View>
           <View style={styles.bottomBar}>

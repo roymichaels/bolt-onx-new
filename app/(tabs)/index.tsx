@@ -19,21 +19,8 @@ import PostCard from '@/components/ui/PostCard';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
-
-interface Post {
-  id: string;
-  username: string;
-  fullName: string;
-  avatar?: string;
-  content: string;
-  images?: string[];
-  location?: string;
-  tags?: string[];
-  timestamp: string;
-  likes: number;
-  comments: number;
-  isLiked: boolean;
-}
+import { eventEmitter } from '@/utils';
+import { Post } from '@/types';
 
 const { width } = Dimensions.get('window');
 const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width; // Full width on mobile, 90% on web up to 600px
@@ -334,23 +321,17 @@ export default function HomeScreen() {
     const user = allUsers.find(u => u.username === username);
     
     if (user) {
-      // Dispatch event to open user profile modal
-      if (typeof window !== 'undefined') {
-        const event = new CustomEvent('openProfileModal', {
-          detail: {
-            username: user.username,
-            fullName: user.fullName,
-            avatar: user.avatar,
-            role: user.role || 'user',
-            isOnline: user.isOnline,
-            lastSeen: user.lastSeen,
-            joinedAt: user.joinedAt,
-            interests: user.interests || ['Cannabis', 'Wellness'],
-            location: user.location
-          }
-        });
-        window.dispatchEvent(event);
-      }
+      eventEmitter.emit('openProfileModal', {
+        username: user.username,
+        fullName: user.fullName,
+        avatar: user.avatar,
+        role: user.role || 'user',
+        isOnline: user.isOnline,
+        lastSeen: user.lastSeen,
+        joinedAt: user.joinedAt,
+        interests: user.interests || ['Cannabis', 'Wellness'],
+        location: user.location
+      });
     }
   };
 

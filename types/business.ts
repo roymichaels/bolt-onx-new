@@ -6,7 +6,6 @@ export interface Business {
   logo?: string;
   banner?: string;
   website?: string;
-  email?: string;
   phone?: string;
   address?: {
     street: string;

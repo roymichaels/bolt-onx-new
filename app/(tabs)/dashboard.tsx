@@ -1,15 +1,46 @@
-import React, { useState, useEffect, useRef } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, FlatList, Alert, Platform, Dimensions } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  FlatList,
+  Alert,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Users, MessageCircle, Building, Shield, Flag, User as UserIcon, Settings, ChevronRight, ChartBar as BarChart3, Layers, Megaphone, Briefcase, UserCog, ShieldCheck, TriangleAlert as AlertTriangle, Ban } from 'lucide-react-native';
+import {
+  Users,
+  MessageCircle,
+  Building,
+  Shield,
+  Flag,
+  User as UserIcon,
+  Settings,
+  ChevronRight,
+  ChartBar as BarChart3,
+  Layers,
+  Megaphone,
+  Briefcase,
+  UserCog,
+  ShieldCheck,
+  TriangleAlert as AlertTriangle,
+  Ban,
+} from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import {
+  COLORS,
+  SPACING,
+  FONT_SIZES,
+  BORDER_RADIUS,
+  SHADOWS,
+} from '@/utils/constants';
 import { formatTimeAgo } from '@/utils/helpers';
 
 // Dashboard Components
@@ -22,8 +53,6 @@ import ContentModeration from '@/components/organisms/Dashboard/ContentModeratio
 import SystemSettings from '@/components/organisms/Dashboard/SystemSettings';
 import AnalyticsPanel from '@/components/organisms/Dashboard/AnalyticsPanel';
 
-const { width } = Dimensions.get('window');
-const isSmallScreen = width < 768;
 
 export default function DashboardScreen() {
   const isMounted = useRef(true);
@@ -127,9 +156,12 @@ export default function DashboardScreen() {
   const countUsers = async (): Promise<number> => {
     return new Promise((resolve) => {
       let count = 0;
-      gun.get('onx_users').map().once(() => {
-        count++;
-      });
+      gun
+        .get('onx_users')
+        .map()
+        .once(() => {
+          count++;
+        });
 
       setTimeout(() => resolve(count), 500);
     });
@@ -138,11 +170,14 @@ export default function DashboardScreen() {
   const countActiveUsers = async (): Promise<number> => {
     return new Promise((resolve) => {
       let count = 0;
-      gun.get('onx_users').map().once((userData) => {
-        if (userData && userData.isOnline) {
-          count++;
-        }
-      });
+      gun
+        .get('onx_users')
+        .map()
+        .once((userData) => {
+          if (userData && userData.isOnline) {
+            count++;
+          }
+        });
 
       setTimeout(() => resolve(count), 500);
     });
@@ -151,9 +186,12 @@ export default function DashboardScreen() {
   const countPosts = async (): Promise<number> => {
     return new Promise((resolve) => {
       let count = 0;
-      gun.get('onx_posts').map().once(() => {
-        count++;
-      });
+      gun
+        .get('onx_posts')
+        .map()
+        .once(() => {
+          count++;
+        });
 
       setTimeout(() => resolve(count), 500);
     });
@@ -162,11 +200,18 @@ export default function DashboardScreen() {
   const countMessages = async (): Promise<number> => {
     return new Promise((resolve) => {
       let count = 0;
-      gun.get('onx_chats').map().once((chatData, chatId) => {
-        gun.get('onx_chats').get(chatId).map().once(() => {
-          count++;
+      gun
+        .get('onx_chats')
+        .map()
+        .once((chatData, chatId) => {
+          gun
+            .get('onx_chats')
+            .get(chatId)
+            .map()
+            .once(() => {
+              count++;
+            });
         });
-      });
 
       setTimeout(() => resolve(count), 500);
     });
@@ -175,9 +220,12 @@ export default function DashboardScreen() {
   const countBusinesses = async (): Promise<number> => {
     return new Promise((resolve) => {
       let count = 0;
-      gun.get('onx_businesses').map().once(() => {
-        count++;
-      });
+      gun
+        .get('onx_businesses')
+        .map()
+        .once(() => {
+          count++;
+        });
 
       setTimeout(() => resolve(count), 500);
     });
@@ -186,9 +234,12 @@ export default function DashboardScreen() {
   const countFlaggedContent = async (): Promise<number> => {
     return new Promise((resolve) => {
       let count = 0;
-      gun.get('onx_flagged_content').map().once(() => {
-        count++;
-      });
+      gun
+        .get('onx_flagged_content')
+        .map()
+        .once(() => {
+          count++;
+        });
 
       setTimeout(() => resolve(count), 500);
     });
@@ -197,20 +248,29 @@ export default function DashboardScreen() {
   const loadFlaggedContent = async (): Promise<any[]> => {
     return new Promise((resolve) => {
       const items: any[] = [];
-      gun.get('onx_flagged_content').map().once((flaggedData, flaggedId) => {
-        if (flaggedData) {
-          items.push({
-            id: flaggedId,
-            ...flaggedData,
-            timestamp: flaggedData.timestamp || new Date().toISOString(),
-          });
-        }
-      });
+      gun
+        .get('onx_flagged_content')
+        .map()
+        .once((flaggedData, flaggedId) => {
+          if (flaggedData) {
+            items.push({
+              id: flaggedId,
+              ...flaggedData,
+              timestamp: flaggedData.timestamp || new Date().toISOString(),
+            });
+          }
+        });
 
       setTimeout(() => {
-        resolve(items.sort((a, b) => 
-          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-        ).slice(0, 5));
+        resolve(
+          items
+            .sort(
+              (a, b) =>
+                new Date(b.timestamp).getTime() -
+                new Date(a.timestamp).getTime(),
+            )
+            .slice(0, 5),
+        );
       }, 500);
     });
   };
@@ -218,22 +278,31 @@ export default function DashboardScreen() {
   const loadRecentUsers = async (): Promise<any[]> => {
     return new Promise((resolve) => {
       const users: any[] = [];
-      gun.get('onx_users').map().once((userData, username) => {
-        if (userData) {
-          users.push({
-            username,
-            fullName: userData.fullName || username,
-            avatar: userData.avatar,
-            createdAt: userData.createdAt || new Date().toISOString(),
-            isOnline: userData.isOnline || false,
-          });
-        }
-      });
+      gun
+        .get('onx_users')
+        .map()
+        .once((userData, username) => {
+          if (userData) {
+            users.push({
+              username,
+              fullName: userData.fullName || username,
+              avatar: userData.avatar,
+              createdAt: userData.createdAt || new Date().toISOString(),
+              isOnline: userData.isOnline || false,
+            });
+          }
+        });
 
       setTimeout(() => {
-        resolve(users.sort((a, b) => 
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        ).slice(0, 5));
+        resolve(
+          users
+            .sort(
+              (a, b) =>
+                new Date(b.createdAt).getTime() -
+                new Date(a.createdAt).getTime(),
+            )
+            .slice(0, 5),
+        );
       }, 500);
     });
   };
@@ -241,31 +310,37 @@ export default function DashboardScreen() {
   const handleDeletePost = async (postId: string) => {
     try {
       // Get post data first
-      gun.get('onx_posts').get(postId).once((postData) => {
-        if (!postData) {
-          Alert.alert('Error', 'Post not found');
-          return;
-        }
-
-        // Delete the post
-        gun.get('onx_posts').get(postId).put(null);
-
-        // Delete associated data
-        gun.get('onx_post_likes').get(postId).put(null);
-        gun.get('onx_comments').get(postId).put(null);
-
-        // Remove from flagged content if it exists
-        gun.get('onx_flagged_content').map().once((flaggedData, flaggedId) => {
-          if (flaggedData && flaggedData.contentId === postId) {
-            gun.get('onx_flagged_content').get(flaggedId).put(null);
+      gun
+        .get('onx_posts')
+        .get(postId)
+        .once((postData) => {
+          if (!postData) {
+            Alert.alert('Error', 'Post not found');
+            return;
           }
-        });
 
-        Alert.alert('Success', 'Post deleted successfully');
-        
-        // Refresh data
-        loadDashboardData();
-      });
+          // Delete the post
+          gun.get('onx_posts').get(postId).put(null);
+
+          // Delete associated data
+          gun.get('onx_post_likes').get(postId).put(null);
+          gun.get('onx_comments').get(postId).put(null);
+
+          // Remove from flagged content if it exists
+          gun
+            .get('onx_flagged_content')
+            .map()
+            .once((flaggedData, flaggedId) => {
+              if (flaggedData && flaggedData.contentId === postId) {
+                gun.get('onx_flagged_content').get(flaggedId).put(null);
+              }
+            });
+
+          Alert.alert('Success', 'Post deleted successfully');
+
+          // Refresh data
+          loadDashboardData();
+        });
     } catch (error) {
       console.error('Error deleting post:', error);
       Alert.alert('Error', 'Failed to delete post');
@@ -273,26 +348,22 @@ export default function DashboardScreen() {
   };
 
   const handleBanUser = (username: string) => {
-    Alert.alert(
-      'Ban User',
-      `Are you sure you want to ban ${username}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Ban',
-          style: 'destructive',
-          onPress: () => {
-            gun.get('onx_user_status').get(username).put({
-              status: 'banned',
-              reason: 'Violation of community guidelines',
-              actionBy: currentUser?.username,
-              actionAt: new Date().toISOString(),
-            });
-            Alert.alert('Success', `User ${username} has been banned`);
-          },
+    Alert.alert('Ban User', `Are you sure you want to ban ${username}?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Ban',
+        style: 'destructive',
+        onPress: () => {
+          gun.get('onx_user_status').get(username).put({
+            status: 'banned',
+            reason: 'Violation of community guidelines',
+            actionBy: currentUser?.username,
+            actionAt: new Date().toISOString(),
+          });
+          Alert.alert('Success', `User ${username} has been banned`);
         },
-      ]
-    );
+      },
+    ]);
   };
 
   // Determine which dashboard view to show based on user role
@@ -310,7 +381,13 @@ export default function DashboardScreen() {
     } else {
       // Default dashboard view based on role
       if (userRole === 'superadmin' || userRole === 'internal_admin') {
-        return <AdminDashboard stats={stats} flaggedItems={flaggedItems} recentUsers={recentUsers} />;
+        return (
+          <AdminDashboard
+            stats={stats}
+            flaggedItems={flaggedItems}
+            recentUsers={recentUsers}
+          />
+        );
       } else if (userRole === 'vendor_role' || userRole.includes('vendor')) {
         return <VendorDashboard />;
       } else {
@@ -356,39 +433,11 @@ export default function DashboardScreen() {
     ];
   };
 
-  // Render sidebar for larger screens
-  const renderSidebar = () => (
-    <ScrollView style={styles.sidebar}>
-      {getMenuItems().map((item) => (
-        <TouchableOpacity
-          key={item.id}
-          style={[
-            styles.menuItem,
-            activeView === item.id && styles.activeMenuItem
-          ]}
-          onPress={() => setActiveView(item.id)}
-        >
-          <item.icon
-            size={20}
-            color={activeView === item.id ? COLORS.primary[500] : COLORS.neutral[300]}
-          />
-          <Text
-            style={[
-              styles.menuItemText,
-              activeView === item.id && styles.activeMenuItemText
-            ]}
-          >
-            {item.label}
-          </Text>
-        </TouchableOpacity>
-      ))}
-    </ScrollView>
-  );
 
   // Render top tabs for mobile screens
   const renderTopTabs = () => (
-    <ScrollView 
-      horizontal 
+    <ScrollView
+      horizontal
       showsHorizontalScrollIndicator={false}
       style={styles.topTabs}
       contentContainerStyle={styles.topTabsContent}
@@ -398,18 +447,20 @@ export default function DashboardScreen() {
           key={item.id}
           style={[
             styles.topTabItem,
-            activeView === item.id && styles.activeTopTabItem
+            activeView === item.id && styles.activeTopTabItem,
           ]}
           onPress={() => setActiveView(item.id)}
         >
           <item.icon
             size={18}
-            color={activeView === item.id ? COLORS.primary[500] : COLORS.neutral[300]}
+            color={
+              activeView === item.id ? COLORS.primary[500] : COLORS.neutral[300]
+            }
           />
           <Text
             style={[
               styles.topTabText,
-              activeView === item.id && styles.activeTopTabText
+              activeView === item.id && styles.activeTopTabText,
             ]}
           >
             {item.label}
@@ -423,41 +474,37 @@ export default function DashboardScreen() {
     return null;
   }
 
-
   return (
     <SafeAreaView style={styles.container}>
-      <GlobalHeader
-        title="Dashboard"
-        subtitle={`Welcome back, ${currentUser?.fullName}`}
-        showSearch={false}
-      />
-      {Platform.OS === 'web' && width >= 768 ? (
-        <View style={{ flex: 1, flexDirection: 'row' }}>
-          {renderSidebar()}
-          <View style={{ flex: 1 }}>{renderDashboardContent()}</View>
-        </View>
-      ) : (
-        <>
-          {renderTopTabs()}
-          {renderDashboardContent()}
-        </>
-      )}
+      <GlobalHeader title="Dashboard" showSearch={false} />
+      <View>{renderTopTabs()}</View>
+      {renderDashboardContent()}
     </SafeAreaView>
   );
 }
 
-
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  sidebar: { padding: 0 },
-  menuItem: { flexDirection: 'row', alignItems: 'center', padding: 8 },
-  activeMenuItem: { backgroundColor: COLORS.neutral[100] },
-  menuItemText: { marginLeft: 8, color: COLORS.neutral[600] },
-  activeMenuItemText: { color: COLORS.primary[500] },
-  topTabs: { borderBottomWidth: 1, borderColor: COLORS.neutral[100] },
-  topTabsContent: { alignItems: 'center' },
-  topTabItem: { padding: 12, flexDirection: 'row', alignItems: 'center' },
-  activeTopTabItem: { borderBottomWidth: 2, borderColor: COLORS.primary[500] },
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.white,
+    paddingTop: 0,
+    marginTop: 0,
+  },
+  topTabs: {
+    borderBottomWidth: 1,
+    borderColor: COLORS.primary[100],
+  },
+  topTabsContent: {
+    height: '100%',
+    justifyContent: 'center',
+  },
+  topTabItem: {
+    padding: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+  },
+  activeTopTabItem: { borderBottomWidth: 2, borderColor: COLORS.neutral[100] },
   topTabText: { marginLeft: 4, color: COLORS.neutral[600] },
   activeTopTabText: { color: COLORS.primary[500] },
 });

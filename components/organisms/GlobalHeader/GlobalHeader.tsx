@@ -18,6 +18,7 @@ import Avatar from '@/components/ui/Avatar';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import { eventEmitter } from '@/utils';
 
 interface GlobalHeaderProps {
   title?: string;
@@ -83,25 +84,20 @@ export function GlobalHeader({
     setShowDropdown(false);
     
     if (currentUser) {
-      // Create a custom event to open the profile modal
-      const event = new CustomEvent('openProfileModal', {
-        detail: {
-          username: currentUser.username,
-          fullName: currentUser.fullName,
-          avatar: currentUser.avatar,
-          role: currentUser.role || 'user',
-          roleLevel: 1,
-          roleCategory: 'user',
-          grantedAt: new Date().toISOString(),
-          grantedBy: 'system',
-          isOnline: true,
-          lastSeen: new Date().toISOString(),
-          joinedAt: new Date().toISOString(),
-          interests: ['Cannabis', 'Wellness']
-        }
+      eventEmitter.emit('openProfileModal', {
+        username: currentUser.username,
+        fullName: currentUser.fullName,
+        avatar: currentUser.avatar,
+        role: currentUser.role || 'user',
+        roleLevel: 1,
+        roleCategory: 'user',
+        grantedAt: new Date().toISOString(),
+        grantedBy: 'system',
+        isOnline: true,
+        lastSeen: new Date().toISOString(),
+        joinedAt: new Date().toISOString(),
+        interests: ['Cannabis', 'Wellness']
       });
-      
-      window.dispatchEvent(event);
     }
   };
 
@@ -159,7 +155,6 @@ export function GlobalHeader({
                 source={currentUser?.avatar}
                 name={currentUser?.fullName || ''}
                 size="sm"
-                onPress={openProfileModal}
               />
             </TouchableOpacity>
           </View>

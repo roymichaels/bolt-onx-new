@@ -10,7 +10,7 @@ import {
   Alert,
   Platform,
 } from 'react-native';
-import { X, Store, MapPin, Globe, Phone, Mail, Cannabis, Pill } from 'lucide-react-native';
+import { X, Store, MapPin, Globe, Phone, Cannabis, Pill } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { Business } from '@/types/business';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -53,7 +53,6 @@ export default function CreateBusinessModal({
     category: '',
     businessType: 'other' as Business['businessType'],
     website: '',
-    email: '',
     phone: '',
     address: {
       street: '',
@@ -110,7 +109,6 @@ export default function CreateBusinessModal({
         category: formData.category,
         businessType: formData.businessType,
         website: formData.website.trim() || undefined,
-        email: formData.email.trim() || undefined,
         phone: formData.phone.trim() || undefined,
         address: formData.address.street.trim() ? formData.address : undefined,
         tags: formData.tags
@@ -137,7 +135,6 @@ export default function CreateBusinessModal({
       category: '',
       businessType: 'other',
       website: '',
-      email: '',
       phone: '',
       address: {
         street: '',
@@ -301,21 +298,6 @@ export default function CreateBusinessModal({
               </View>
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email</Text>
-              <View style={styles.inputWithIcon}>
-                <Mail size={20} color={COLORS.neutral[400]} />
-                <TextInput
-                  style={styles.inputWithIconText}
-                  value={formData.email}
-                  onChangeText={(value) => handleInputChange('email', value)}
-                  placeholder="business@example.com"
-                  placeholderTextColor={COLORS.neutral[400]}
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                />
-              </View>
-            </View>
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Phone</Text>

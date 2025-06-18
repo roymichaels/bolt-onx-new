@@ -18,7 +18,6 @@ export class BusinessService {
       logo: businessData.logo,
       banner: businessData.banner,
       website: businessData.website,
-      email: businessData.email,
       phone: businessData.phone,
       address: businessData.address,
       socialMedia: businessData.socialMedia,

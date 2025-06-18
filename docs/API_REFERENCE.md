@@ -761,20 +761,6 @@ const isValid = validateUsername('user123');
 // Output: true
 ```
 
-### validateEmail
-
-Validates an email address.
-
-```typescript
-function validateEmail(email: string): boolean
-```
-
-#### Usage Example
-
-```typescript
-const isValid = validateEmail('user@example.com');
-// Output: true
-```
 
 ### getInitials
 
@@ -815,29 +801,29 @@ Color palette for the application.
 ```typescript
 export const COLORS = {
   primary: {
-    50: '#e8f5fd',
-    100: '#d1ebfb',
-    500: '#1DA1F2', // Twitter blue as primary color
-    600: '#1A91DA',
-    700: '#1681C2',
-    900: '#0D4D73',
+    50: '#FFF8E1',
+    100: '#FFECB3',
+    500: '#C88F00', // Gold primary color
+    600: '#B37F00',
+    700: '#996A00',
+    900: '#664600',
   },
   neutral: {
-    50: '#15202B', // Darkest background (Twitter dark mode)
-    100: '#192734', // Card background
-    200: '#22303C', // Borders
-    300: '#8899A6', // Secondary text
-    400: '#8899A6', // Placeholder text
-    500: '#8899A6', // Secondary text
-    600: '#FFFFFF', // Primary text
-    700: '#FFFFFF', // Highlighted text
-    800: '#FFFFFF', // Bright text
+    50: '#0E0D0A', // Darkest background
+    100: '#1B1A17', // Card background
+    200: '#262521', // Borders
+    300: '#403F3B', // Disabled text
+    400: '#6B6A65', // Placeholder text
+    500: '#9E9D96', // Secondary text
+    600: '#DAD7CE', // Primary text
+    700: '#EDEBE6', // Highlighted text
+    800: '#F6F5F2', // Bright text
     900: '#FFFFFF', // White text
   },
-  success: '#17BF63', // Twitter green
-  warning: '#FFAD1F', // Twitter yellow
-  error: '#E0245E', // Twitter red
-  white: '#192734', // Card background in dark mode
+  success: '#17BF63',
+  warning: '#FFAD1F',
+  error: '#E0245E',
+  white: '#1B1A17', // Card background in dark mode
   black: '#000000',
 };
 ```
@@ -934,7 +920,6 @@ Represents an authenticated user.
 export interface AuthUser {
   id: string;
   username: string;
-  email?: string;
   fullName: string;
   avatar?: string;
   token: string;
@@ -1003,7 +988,6 @@ export interface Business {
   logo?: string;
   banner?: string;
   website?: string;
-  email?: string;
   phone?: string;
   address?: {
     street: string;
