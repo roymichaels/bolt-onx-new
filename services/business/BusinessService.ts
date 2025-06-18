@@ -75,10 +75,12 @@ export class BusinessService {
     // Store business data directly in Gun.js
     console.log('BusinessService: Storing business in Gun.js:', business.id);
     await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(resolve, 1000); // resolve if ack doesn't arrive
       gun
         .get('onx_businesses')
         .get(business.id)
         .put(sanitizedBusiness, (ack: any) => {
+          clearTimeout(timeout);
           if (ack.err) {
             console.error('BusinessService: Error storing business:', ack.err);
             reject(new Error(ack.err));
@@ -91,6 +93,7 @@ export class BusinessService {
     // Add to owner's business list
     console.log('BusinessService: Adding business to owner list:', business.ownerId);
     await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(resolve, 1000);
       gun
         .get('onx_user_businesses')
         .get(business.ownerId)
@@ -102,6 +105,7 @@ export class BusinessService {
             createdAt: business.createdAt,
           },
           (ack: any) => {
+            clearTimeout(timeout);
             if (ack.err) {
               console.error('BusinessService: Error adding business to owner list:', ack.err);
               reject(new Error(ack.err));
