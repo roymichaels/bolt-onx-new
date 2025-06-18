@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { StoriesService } from '@/services/stories/StoriesService';
 import { Story } from '@/types';
 import { useGlobalState } from './useGlobalState';
+import { isAdminOrAbove } from '@/utils/helpers';
 
 export function useStories() {
   const { currentUser } = useGlobalState();
@@ -24,10 +25,12 @@ export function useStories() {
 
   const createStory = async (content: string, mediaUrl?: string) => {
     if (!currentUser) return null;
+    if (!isAdminOrAbove(currentUser.role)) return null;
     const story = await StoriesService.createStory({
       userId: currentUser.username,
       content,
       mediaUrl,
+      role: currentUser.role,
     });
     if (isMounted.current) setStories(prev => [story, ...prev]);
     return story;

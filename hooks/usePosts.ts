@@ -3,6 +3,7 @@ import { PostsService } from '@/services/posts/PostsService';
 import { Post } from '@/types';
 import { useGlobalState } from './useGlobalState';
 import { Alert, Platform } from 'react-native';
+import { isAdminOrAbove } from '@/utils/helpers';
 
 export function usePosts() {
   const { currentUser } = useGlobalState();
@@ -76,6 +77,7 @@ export function usePosts() {
 
   const createPost = async (content: string, images?: string[], tags?: string[], location?: string) => {
     if (!currentUser) return null;
+    if (!isAdminOrAbove(currentUser.role)) return null;
     
     setError(null);
     try {
@@ -87,7 +89,8 @@ export function usePosts() {
         content,
         images,
         tags,
-        location
+        location,
+        role: currentUser.role
       });
       
       if (isMounted.current) {

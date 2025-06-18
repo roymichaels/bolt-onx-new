@@ -155,6 +155,7 @@ export default function CreatePostModal({
           images: images.length > 0 ? images : undefined,
           tags: tags.length > 0 ? tags : undefined,
           location: location || undefined,
+          role: currentUser.role,
         });
         
         if (post) {
