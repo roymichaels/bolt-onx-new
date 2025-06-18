@@ -227,7 +227,7 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-evenly',
     alignItems: 'center',
     position: 'relative',
     zIndex: 10,
@@ -237,21 +237,25 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
         maxWidth: '100%',
       },
     }),
+    ...(Platform.OS === 'web'
+      ? ({ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr' } as any)
+      : {}),
   },
   headerLeft: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
+    alignItems: 'center',
     flex: 1,
   },
   logo: {
-    width: '100%',
+    width: 120,
     height: 32,
     marginRight: SPACING.sm,
     resizeMode: 'contain',
   },
   logoSmall: {
-    width: '100%',
-    height: 36,
+    width: 90,
+    height: 28,
   },
   welcomeContainer: {
     flexDirection: 'column',
@@ -275,11 +279,7 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
   headerMiddle: {
     flex: 1,
     alignItems: 'center',
-    ...Platform.select({
-      web: {
-        display: width > 768 ? 'flex' : 'none',
-      },
-    }),
+    justifyContent: 'center',
   },
   headerTitle: {
     fontSize: FONT_SIZES.lg,
