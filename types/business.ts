@@ -26,6 +26,7 @@ export interface Business {
   ownerName: string;
   businessType: 'retail' | 'service' | 'producer' | 'delivery' | 'education' | 'wellness' | 'other';
   tags: string[];
+  chatRepresentatives?: string[];
   
   // Store Features
   isOnline: boolean;

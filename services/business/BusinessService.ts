@@ -26,6 +26,7 @@ export class BusinessService {
       ownerName: businessData.ownerName!,
       businessType: businessData.businessType || 'other',
       tags: businessData.tags || [],
+      chatRepresentatives: businessData.chatRepresentatives || [],
       
       isOnline: businessData.isOnline || true,
       acceptsOrders: businessData.acceptsOrders || false,
