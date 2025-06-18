@@ -353,6 +353,80 @@ export class BusinessService {
     });
   }
 
+  static async getBusinessesFollowedByUser(userId: string): Promise<Business[]> {
+    return new Promise((resolve) => {
+      const businessIds = new Set<string>();
+      gun.get('onx_business_followers').map().once((_, bizId) => {
+        gun
+          .get('onx_business_followers')
+          .get(bizId)
+          .get(userId)
+          .once((followData) => {
+            if (followData) {
+              businessIds.add(bizId);
+            }
+          });
+      });
+
+      setTimeout(() => {
+        if (businessIds.size === 0) {
+          resolve([]);
+          return;
+        }
+
+        const businesses: Business[] = [];
+        let loaded = 0;
+        businessIds.forEach((bizId) => {
+          gun.get('onx_businesses').get(bizId).once((bizData) => {
+            loaded++;
+            if (bizData) {
+              businesses.push({ ...bizData, id: bizId } as Business);
+            }
+            if (loaded === businessIds.size) {
+              resolve(
+                businesses.sort(
+                  (a, b) =>
+                    new Date(b.createdAt).getTime() -
+                    new Date(a.createdAt).getTime()
+                )
+              );
+            }
+          });
+        });
+
+        setTimeout(() => {
+          if (businesses.length < businessIds.size) {
+            resolve(
+              businesses.sort(
+                (a, b) =>
+                  new Date(b.createdAt).getTime() -
+                  new Date(a.createdAt).getTime()
+              )
+            );
+          }
+        }, 1000);
+      }, 300);
+    });
+  }
+
+  static async getFollowedBusinessPosts(userId: string): Promise<BusinessPost[]> {
+    const businesses = await this.getBusinessesFollowedByUser(userId);
+    const postsArrays = await Promise.all(
+      businesses.map((b) => this.getBusinessPosts(b.id))
+    );
+    return postsArrays.flat();
+  }
+
+  static async getFollowedBusinessProducts(
+    userId: string
+  ): Promise<BusinessProduct[]> {
+    const businesses = await this.getBusinessesFollowedByUser(userId);
+    const prodArrays = await Promise.all(
+      businesses.map((b) => this.getBusinessProducts(b.id))
+    );
+    return prodArrays.flat();
+  }
+
   // Business Posts
   static async createBusinessPost(postData: Partial<BusinessPost>): Promise<BusinessPost> {
     const post: BusinessPost = {

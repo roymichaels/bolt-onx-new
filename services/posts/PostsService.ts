@@ -1,6 +1,8 @@
 import { gun } from '@/services/gun';
 import { generateId, isAdminOrAbove } from '@/utils/helpers';
 import { Post } from '@/types';
+import { BusinessService } from '@/services/business/BusinessService';
+import { Business } from '@/types/business';
 
 export class PostsService {
   static async createPost(data: {
@@ -213,6 +215,127 @@ export class PostsService {
           return bTime - aTime;
         }));
       }, 500);
+    });
+  }
+
+  static async getFeedPosts(userId: string): Promise<Post[]> {
+    const feedPosts: Post[] = [];
+
+    const following: string[] = await new Promise((resolve) => {
+      const ids = new Set<string>();
+      gun.get('onx_connections').get(userId).map().once((connection, target) => {
+        if (connection && connection.status === 'following') {
+          ids.add(target);
+        }
+      });
+      setTimeout(() => resolve(Array.from(ids)), 300);
+    });
+
+    following.push(userId);
+
+    await new Promise<void>((resolve) => {
+      gun.get('onx_posts').map().once((postData, postId) => {
+        if (postData && following.includes(postData.userId)) {
+          const post: Post = {
+            ...postData,
+            id: postId,
+            images: [],
+            tags: [],
+            isLiked: false,
+            isBookmarked: false,
+          };
+
+          feedPosts.push(post);
+
+          gun
+            .get('onx_posts')
+            .get(postId)
+            .get('images')
+            .map()
+            .once((img) => {
+              if (img && typeof img === 'string') {
+                post.images.push(img);
+              }
+            });
+
+          gun
+            .get('onx_posts')
+            .get(postId)
+            .get('tags')
+            .map()
+            .once((tag) => {
+              if (tag && typeof tag === 'string') {
+                post.tags.push(tag);
+              }
+            });
+
+          gun
+            .get('onx_posts')
+            .get(postId)
+            .get('location')
+            .once((loc) => {
+              if (loc && typeof loc === 'string') {
+                post.location = loc;
+              }
+            });
+        }
+      });
+
+      setTimeout(() => resolve(), 500);
+    });
+
+    const bizPosts = await BusinessService.getFollowedBusinessPosts(userId);
+    const bizProducts = await BusinessService.getFollowedBusinessProducts(userId);
+    const followedBusinesses = await BusinessService.getBusinessesFollowedByUser(userId);
+    const bizMap: Record<string, Business> = {};
+    followedBusinesses.forEach((b) => {
+      bizMap[b.id] = b;
+    });
+
+    bizPosts.forEach((bp) => {
+      const biz = bizMap[bp.businessId];
+      feedPosts.push({
+        id: `bizpost-${bp.id}`,
+        userId: bp.businessId,
+        username: biz?.name,
+        fullName: biz?.name,
+        avatar: biz?.logo,
+        content: `${bp.title}\n${bp.content}`,
+        images: bp.images || [],
+        timestamp: bp.createdAt,
+        createdAt: bp.createdAt,
+        likesCount: bp.likesCount,
+        commentsCount: bp.commentsCount,
+        sharesCount: bp.sharesCount,
+        isLiked: false,
+        isBookmarked: false,
+      });
+    });
+
+    bizProducts.forEach((prod) => {
+      const biz = bizMap[prod.businessId];
+      feedPosts.push({
+        id: `product-${prod.id}`,
+        userId: prod.businessId,
+        username: biz?.name,
+        fullName: biz?.name,
+        avatar: biz?.logo,
+        content: `${prod.name} - $${prod.price.toFixed(2)}\n${prod.description}`,
+        images: prod.images || [],
+        timestamp: prod.createdAt,
+        createdAt: prod.createdAt,
+        likesCount: 0,
+        commentsCount: 0,
+        sharesCount: 0,
+        isLiked: false,
+        isBookmarked: false,
+      });
+    });
+
+    return feedPosts.sort((a, b) => {
+      const aTime = a.timestamp ? new Date(a.timestamp).getTime() : new Date(a.createdAt).getTime();
+      const bTime = b.timestamp ? new Date(b.timestamp).getTime() : new Date(b.createdAt).getTime();
+      return bTime - aTime;
     });
   }
 
