@@ -1,59 +1,5 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
-
-export type KYCStatus = 'pending' | 'approved' | 'rejected';
-
-export interface KYCRecord {
-  id: string;
-  status: KYCStatus;
-  startedAt: string;
-  updatedAt: string;
-  expiresAt?: string;
-}
-
-export class KYCService {
-  static async startVerification(username: string): Promise<KYCRecord> {
-    const id = generateId();
-    const now = new Date().toISOString();
-    const record: KYCRecord = {
-      id,
-      status: 'pending',
-      startedAt: now,
-      updatedAt: now,
-    };
-    gun.get('onx_kyc_verifications').get(username).put(record);
-    return record;
-  }
-
-  static async updateStatus(
-    username: string,
-    status: KYCStatus
-  ): Promise<void> {
-    const now = new Date().toISOString();
-    gun.get('onx_kyc_verifications').get(username).get('status').put(status);
-    gun.get('onx_kyc_verifications').get(username).get('updatedAt').put(now);
-
-    if (status === 'approved') {
-      const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
-      gun.get('onx_kyc_verifications').get(username).get('expiresAt').put(expiresAt);
-    }
-  }
-
-  static async getVerification(username: string): Promise<KYCRecord | null> {
-    return new Promise((resolve) => {
-      gun.get('onx_kyc_verifications').get(username).once((data) => {
-        resolve(data ? (data as KYCRecord) : null);
-      });
-    });
-  }
-
-  static async isExpired(username: string): Promise<boolean> {
-    const record = await this.getVerification(username);
-    if (!record || !record.expiresAt) return true;
-    return new Date(record.expiresAt).getTime() < Date.now();
-  }
-}
-=======
 import { uploadImageToPinata } from '@/services/pinata';
 
 export interface KYCRecord {
@@ -77,7 +23,7 @@ export class KYCService {
             level: 0,
             updatedAt: new Date().toISOString(),
           },
-          () => resolve(),
+          () => resolve()
         );
     });
   }
@@ -88,7 +34,7 @@ export class KYCService {
   static async submitVerification(
     username: string,
     file: File,
-    level: number = 1,
+    level: number = 1
   ): Promise<KYCRecord> {
     const url = await this.uploadDocument(file);
     const record: KYCRecord = {
@@ -112,9 +58,12 @@ export class KYCService {
 
   static async getStatus(username: string): Promise<KYCRecord | null> {
     return new Promise((resolve) => {
-      gun.get('onx_kyc_verifications').get(username).once((data) => {
-        resolve(data || null);
-      });
+      gun
+        .get('onx_kyc_verifications')
+        .get(username)
+        .once((data) => {
+          resolve(data || null);
+        });
     });
   }
 
@@ -122,7 +71,7 @@ export class KYCService {
     username: string,
     status: 'verified' | 'rejected',
     level?: number,
-    expiresAt?: string,
+    expiresAt?: string
   ): Promise<void> {
     const updates: Partial<KYCRecord> = {
       status,
@@ -156,9 +105,12 @@ export class KYCService {
 
   static async getReputation(username: string): Promise<number> {
     return new Promise((resolve) => {
-      gun.get('onx_user_reputation').get(username).once((data) => {
-        resolve(data?.score || 0);
-      });
+      gun
+        .get('onx_user_reputation')
+        .get(username)
+        .once((data) => {
+          resolve(data?.score || 0);
+        });
     });
   }
 
@@ -177,7 +129,7 @@ export class KYCService {
   static logBusinessActivity(
     username: string,
     businessId: string,
-    action: string,
+    action: string
   ): void {
     gun
       .get('onx_cross_business_activity')
@@ -186,4 +138,3 @@ export class KYCService {
       .put({ businessId, action, timestamp: new Date().toISOString() });
   }
 }
-
