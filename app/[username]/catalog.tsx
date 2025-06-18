@@ -9,7 +9,7 @@ import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 
 export default function CatalogScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { username: id } = useLocalSearchParams<{ username: string }>();
   const { products, loading } = useBusinessProducts(id);
   const [selectedCategory, setSelectedCategory] = useState('All');
 
@@ -61,7 +61,7 @@ export default function CatalogScreen() {
       <ProductList
         products={filteredProducts}
         loading={loading}
-        onProductPress={(p) => router.push(`/business/${id}/product/${p.id}`)}
+        onProductPress={(p) => router.push(`/${id}/product/${p.id}`)}
       />
     </SafeAreaView>
   );

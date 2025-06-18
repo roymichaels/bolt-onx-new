@@ -185,8 +185,8 @@ export default function HomeScreen() {
 
   const navigateToBusiness = (business: Business) => {
     router.push({
-      pathname: '/business/[id]',
-      params: { id: business.id }
+      pathname: '/[username]',
+      params: { username: business.id }
     });
   };
 

@@ -9,7 +9,7 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 export default function ProductDetailScreen() {
-  const { id, productId } = useLocalSearchParams<{ id: string; productId: string }>();
+  const { username: id, productId } = useLocalSearchParams<{ username: string; productId: string }>();
   const [product, setProduct] = useState<BusinessProduct | null>(null);
 
   useEffect(() => {
