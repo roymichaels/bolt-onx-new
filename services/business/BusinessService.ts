@@ -5,6 +5,7 @@ import { KYCService } from '@/services/kyc/KYCService';
 import { TenantService } from '@/services/tenant/TenantService';
 
 import { loggingService } from '@/services/logging/LoggingService';
+import { eventEmitter } from '@/utils';
 
 // Remove keys with undefined values using helper if available
 const removeUndefined = <T extends Record<string, any>>(obj: T): T => {
@@ -863,6 +864,8 @@ export class BusinessService {
         });
       }
     });
+
+    eventEmitter.emit('businessFollowed', { businessId, userId });
   }
 
   static async unfollowBusiness(businessId: string, userId: string): Promise<void> {

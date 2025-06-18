@@ -518,4 +518,29 @@ describe('useAuth Hook', () => {
 3. **Access control**: Role-based permissions
 4. **Secure storage**: Protect stored credentials
 
+## Common Events
+
+Generic App uses a lightweight `eventEmitter` (`utils/eventEmitter.ts`) for cross-service communication. Services emit events so other parts of the app can react without tight coupling.
+
+### Event List
+
+- `postCreated` – fired by `PostsService.createPost` when a new post is saved.
+- `userLoggedIn` – fired by `AuthService.login` after a session is initialized.
+- `businessFollowed` – fired by `BusinessService.followBusiness` when a user follows a business.
+- `notificationCreated` – fired by `NotificationService.create` whenever a notification is stored.
+
+### Subscribing via Hooks
+
+```typescript
+import { useEffect } from 'react';
+import { eventEmitter } from '@/utils';
+
+useEffect(() => {
+  const unsubscribe = eventEmitter.on('postCreated', post => {
+    console.log('New post', post.id);
+  });
+  return unsubscribe;
+}, []);
+```
+
 This architecture ensures Generic App remains maintainable, scalable, and enjoyable to develop as it grows! 🚀

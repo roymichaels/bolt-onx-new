@@ -6,6 +6,7 @@ import { BusinessService } from '@/services/business/BusinessService';
 import { Business } from '@/types/business';
 import { TenantService } from '@/services/tenant/TenantService';
 import { loggingService } from '@/services/logging/LoggingService';
+import { eventEmitter } from '@/utils';
 
 export class PostsService {
   static async createPost(data: {
@@ -78,16 +79,19 @@ export class PostsService {
       });
       
       loggingService.info('PostsService: Post created successfully:', postId);
-      
-      // Return the post with the arrays included for the client
-      return {
+
+      const finalPost = {
         ...postData,
         images: data.images || [],
         tags: data.tags || [],
         location: data.location,
         isLiked: false,
         isBookmarked: false
-      };
+      } as Post;
+
+      eventEmitter.emit('postCreated', finalPost);
+
+      return finalPost;
     } catch (error) {
       loggingService.error('PostsService: Error creating post:', error);
       throw error;
