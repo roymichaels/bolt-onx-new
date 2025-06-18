@@ -1,7 +1,7 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { Notification } from '@/types';
-import { PushNotificationService } from '@/src/services/PushNotificationService';
+import { PushNotificationService } from '@/services/notifications/PushNotificationService';
 import { WebPushService } from '@/src/services/WebPushService';
 import { ENV } from '@/config/environment';
 
