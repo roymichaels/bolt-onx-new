@@ -15,7 +15,7 @@ const peers = [
 const gun = typeof Gun !== 'undefined' ? Gun({ peers }) : null;
 let subscribedUser = null;
 
-const CACHE_NAME = 'core-cache-v1';
+const CORE_CACHE_NAME = 'core-cache-v1';
 const CORE_ASSETS = [
   '/',
   '/manifest.json',
@@ -27,7 +27,7 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CORE_CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
   );
   self.skipWaiting();
 });
@@ -43,7 +43,7 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : null))
+          keys.map((key) => (key !== CORE_CACHE_NAME ? caches.delete(key) : null))
         )
       )
       .then(() => self.clients.claim())
