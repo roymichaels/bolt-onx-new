@@ -30,3 +30,5 @@ export { PushNotificationService } from './notifications/PushNotificationService
 // Pinata
 export { uploadImageToPinata, validateFileForPinata } from './pinata';
 
+// Logging
+export { loggingService } from './logging/LoggingService';

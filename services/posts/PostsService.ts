@@ -4,6 +4,7 @@ import { Post } from '@/types';
 import { NotificationService } from '@/services/notifications/NotificationService';
 import { BusinessService } from '@/services/business/BusinessService';
 import { Business } from '@/types/business';
+import { loggingService } from '@/services/logging/LoggingService';
 
 export class PostsService {
   static async createPost(data: {
@@ -21,7 +22,7 @@ export class PostsService {
       if (!isAdminOrAbove(data.role)) {
         throw new Error('Unauthorized');
       }
-      console.log('PostsService: Creating post for user:', data.userId);
+      loggingService.info('PostsService: Creating post for user:', data.userId);
       
       const postId = generateId();
       const timestamp = new Date().toISOString();
@@ -74,7 +75,7 @@ export class PostsService {
         }
       });
       
-      console.log('PostsService: Post created successfully:', postId);
+      loggingService.info('PostsService: Post created successfully:', postId);
       
       // Return the post with the arrays included for the client
       return {
@@ -86,7 +87,7 @@ export class PostsService {
         isBookmarked: false
       };
     } catch (error) {
-      console.error('PostsService: Error creating post:', error);
+      loggingService.error('PostsService: Error creating post:', error);
       throw error;
     }
   }
@@ -99,7 +100,7 @@ export class PostsService {
     visibility?: string;
   }): Promise<boolean> {
     try {
-      console.log('PostsService: Updating post:', postId);
+      loggingService.info('PostsService: Updating post:', postId);
       
       // Update basic post data
       if (updates.content) {
@@ -149,10 +150,10 @@ export class PostsService {
         gun.get('onx_posts').get(postId).get('visibility').put(updates.visibility);
       }
       
-      console.log('PostsService: Post updated successfully:', postId);
+      loggingService.info('PostsService: Post updated successfully:', postId);
       return true;
     } catch (error) {
-      console.error('PostsService: Error updating post:', error);
+      loggingService.error('PostsService: Error updating post:', error);
       return false;
     }
   }
@@ -417,7 +418,7 @@ export class PostsService {
         }
       });
     } catch (error) {
-      console.error('PostsService: Error liking post:', error);
+      loggingService.error('PostsService: Error liking post:', error);
       throw error;
     }
   }
@@ -439,7 +440,7 @@ export class PostsService {
         }
       });
     } catch (error) {
-      console.error('PostsService: Error unliking post:', error);
+      loggingService.error('PostsService: Error unliking post:', error);
       throw error;
     }
   }
@@ -459,7 +460,7 @@ export class PostsService {
         createdAt: new Date().toISOString()
       });
     } catch (error) {
-      console.error('PostsService: Error bookmarking post:', error);
+      loggingService.error('PostsService: Error bookmarking post:', error);
       throw error;
     }
   }
@@ -468,7 +469,7 @@ export class PostsService {
     try {
       gun.get('onx_bookmarks').get(userId).get(postId).put(null);
     } catch (error) {
-      console.error('PostsService: Error unbookmarking post:', error);
+      loggingService.error('PostsService: Error unbookmarking post:', error);
       throw error;
     }
   }
@@ -482,7 +483,7 @@ export class PostsService {
   }
 
   static async deletePost(postId: string): Promise<void> {
-    console.log('PostsService: Deleting post:', postId);
+    loggingService.info('PostsService: Deleting post:', postId);
 
     return new Promise((resolve, reject) => {
       try {
@@ -564,19 +565,19 @@ export class PostsService {
                   }, 50);
                 });
 
-                console.log('PostsService: Post deleted successfully');
+                loggingService.info('PostsService: Post deleted successfully');
                 resolve();
               } catch (err) {
-                console.error('PostsService: Error deleting post:', err);
+                loggingService.error('PostsService: Error deleting post:', err);
                 reject(err);
               }
             } else {
-              console.log('PostsService: Post not found or missing userId');
+              loggingService.info('PostsService: Post not found or missing userId');
               resolve();
             }
           });
       } catch (error) {
-        console.error('PostsService: Error deleting post:', error);
+        loggingService.error('PostsService: Error deleting post:', error);
         reject(error);
       }
     });
