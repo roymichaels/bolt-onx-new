@@ -14,6 +14,9 @@ export const ENV = {
     'https://relay.peer.ooo/gun',
     'https://peer.wallie.io/gun',
   ],
+
+  // Web push notifications
+  WEB_PUSH_PUBLIC_KEY: process.env.WEB_PUSH_PUBLIC_KEY || '',
   
   // Storage configuration
   STORAGE_PREFIX: 'app_',
