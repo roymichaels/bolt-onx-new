@@ -1,0 +1,189 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { View, StyleSheet, TouchableOpacity, Image, Text } from 'react-native';
+import { Camera, CameraType, FlashMode } from 'expo-camera';
+import * as ImagePicker from 'expo-image-picker';
+import * as MediaLibrary from 'expo-media-library';
+import { router } from 'expo-router';
+import { X, Image as ImageIcon, Zap } from 'lucide-react-native';
+import { BORDER_RADIUS, COLORS, SPACING } from '@/utils/constants';
+import { uploadImageToPinata } from '@/services/pinata';
+import { useStories } from '@/hooks/useStories';
+
+export default function StoryCreationScreen() {
+  const cameraRef = useRef<Camera | null>(null);
+  const { createStory } = useStories();
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [hasMediaPermission, setHasMediaPermission] = useState<boolean | null>(null);
+  const [recentImage, setRecentImage] = useState<string | null>(null);
+  const [flash, setFlash] = useState<FlashMode>(Camera.Constants.FlashMode.off);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const cam = await Camera.requestCameraPermissionsAsync();
+      setHasCameraPermission(cam.status === 'granted');
+      const lib = await MediaLibrary.requestPermissionsAsync();
+      setHasMediaPermission(lib.status === 'granted');
+      if (lib.status === 'granted') {
+        const assets = await MediaLibrary.getAssetsAsync({ first: 1, mediaType: MediaLibrary.MediaType.photo });
+        if (assets.assets.length > 0) setRecentImage(assets.assets[0].uri);
+      }
+    })();
+  }, []);
+
+  const takePhoto = async () => {
+    if (!cameraRef.current) return;
+    const result = await cameraRef.current.takePictureAsync({ quality: 1 });
+    setPreview(result.uri);
+  };
+
+  const pickFromGallery = async () => {
+    if (!hasMediaPermission) return;
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.All, quality: 1 });
+    if (!result.canceled && result.assets.length > 0) {
+      setPreview(result.assets[0].uri);
+    }
+  };
+
+  const submitStory = async () => {
+    if (!preview) return;
+    setLoading(true);
+    try {
+      const blob = await fetch(preview).then(res => res.blob());
+      const file = new File([blob], 'story', { type: blob.type });
+      const url = await uploadImageToPinata(file);
+      await createStory('', url || preview);
+      router.back();
+    } catch (e) {
+      console.error('Failed to create story', e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      {preview ? (
+        <>
+          <Image source={{ uri: preview }} style={styles.preview} />
+          <View style={styles.previewActions}>
+            <TouchableOpacity onPress={() => setPreview(null)} style={styles.actionButton}>
+              <Text style={styles.actionText}>Retake</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={submitStory} style={styles.actionButton} disabled={loading}>
+              <Text style={styles.actionText}>Post</Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      ) : (
+        <>
+          {hasCameraPermission ? (
+            <Camera ref={cameraRef} style={StyleSheet.absoluteFill} type={CameraType.back} flashMode={flash} />
+          ) : (
+            <View style={styles.permissionContainer}>
+              <Text style={styles.permissionText}>Camera access denied</Text>
+            </View>
+          )}
+          <View style={styles.topBar}>
+            <TouchableOpacity onPress={() => router.back()} style={styles.iconButton}>
+              <X color="#fff" size={24} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setFlash(flash === Camera.Constants.FlashMode.off ? Camera.Constants.FlashMode.on : Camera.Constants.FlashMode.off)} style={styles.iconButton}>
+              <Zap color={flash === Camera.Constants.FlashMode.on ? COLORS.primary[500] : '#fff'} size={24} />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.bottomBar}>
+            <TouchableOpacity onPress={pickFromGallery} style={styles.recentImageContainer}>
+              {recentImage && <Image source={{ uri: recentImage }} style={styles.recentImage} />}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={takePhoto} style={styles.captureButton} />
+            <TouchableOpacity onPress={pickFromGallery} style={styles.iconButton}>
+              <ImageIcon color="#fff" size={28} />
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
+      <View style={styles.overlay} pointerEvents="none" />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#000',
+  },
+  permissionContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  permissionText: {
+    color: '#fff',
+  },
+  topBar: {
+    position: 'absolute',
+    top: SPACING.xl,
+    left: SPACING.lg,
+    right: SPACING.lg,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  bottomBar: {
+    position: 'absolute',
+    bottom: SPACING.xl,
+    left: SPACING.lg,
+    right: SPACING.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  iconButton: {
+    padding: SPACING.sm,
+  },
+  recentImageContainer: {
+    width: 60,
+    height: 60,
+    borderRadius: BORDER_RADIUS.sm,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#fff',
+  },
+  recentImage: {
+    width: '100%',
+    height: '100%',
+  },
+  captureButton: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    borderWidth: 4,
+    borderColor: '#fff',
+  },
+  preview: {
+    flex: 1,
+  },
+  previewActions: {
+    position: 'absolute',
+    bottom: SPACING.xl,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  actionButton: {
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.lg,
+    borderRadius: BORDER_RADIUS.md,
+  },
+  actionText: {
+    color: '#fff',
+    fontSize: 16,
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+  },
+});
