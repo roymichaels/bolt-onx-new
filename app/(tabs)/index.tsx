@@ -17,6 +17,9 @@ import StoriesList from '@/components/organisms/StoriesList/StoriesList';
 import PostCard from '@/components/ui/PostCard';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { isAdminOrAbove } from '@/utils/helpers';
+import { formatTimeAgo, formatNumber, generateId, isAdminOrAbove } from '@/utils/helpers';
+import i18n from '@/i18n';
+import { seaService } from '@/services/sea';
 import { Business } from '@/types/business';
 import { eventEmitter } from '@/utils';
 import { Post } from '@/types';
@@ -258,9 +261,9 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <GlobalHeader 
-        title="UNDERGROUND"
-        subtitle={`Welcome back, ${currentUser?.fullName}`}
+      <GlobalHeader
+        title={i18n.t('appName')}
+        subtitle={`${i18n.t('login.welcome')}, ${currentUser?.fullName}`}
         onSearch={handleSearch}
       />
 

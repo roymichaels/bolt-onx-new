@@ -4,6 +4,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useNotifications } from '@/hooks/useNotifications';
 import { COLORS, BORDER_RADIUS } from '@/utils/constants';
+import i18n from '@/i18n';
 
 function TabBarBadge({ count }: { count: number }) {
   if (count === 0) return null;
@@ -44,7 +45,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: i18n.t('tabs.home'),
           tabBarIcon: ({ size, color }) => (
             <Home size={size} color={color} />
           ),
@@ -53,7 +54,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="discovery"
         options={{
-          title: 'Discover',
+          title: i18n.t('tabs.discover'),
           tabBarIcon: ({ size, color }) => (
             <Search size={size} color={color} />
           ),
@@ -62,7 +63,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="messages"
         options={{
-          title: 'Messages',
+          title: i18n.t('tabs.messages'),
           tabBarIcon: ({ size, color }) => (
             <View style={styles.messageIconContainer}>
               <MessageCircle size={size} color={color} />
@@ -74,7 +75,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="notifications"
         options={{
-          title: 'Alerts',
+          title: i18n.t('tabs.alerts'),
           tabBarIcon: ({ size, color }) => (
             <View style={styles.messageIconContainer}>
               <Bell size={size} color={color} />
@@ -86,7 +87,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="dashboard"
         options={{
-          title: 'Dashboard',
+          title: i18n.t('tabs.dashboard'),
           tabBarIcon: ({ size, color }) => (
             <LayoutDashboard size={size} color={color} />
           ),

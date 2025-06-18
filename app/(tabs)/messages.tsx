@@ -814,7 +814,13 @@ export default function MessagesScreen() {
                           }}
                         >
                           <Avatar source={u.avatar} name={u.fullName} size="sm" />
-                          <Text style={styles.userSelectText}>{u.fullName}</Text>
+                          <Text style={[
+                            styles.userSelectText,
+                            selectedMembers.includes(u.username) && styles.userSelectTextSelected,
+                          ]}
+                          >
+                            {u.fullName}
+                          </Text>
                         </TouchableOpacity>
                       ))}
                     </ScrollView>
@@ -866,7 +872,13 @@ export default function MessagesScreen() {
                           }}
                         >
                           <Avatar source={u.avatar} name={u.fullName} size="sm" />
-                          <Text style={styles.userSelectText}>{u.fullName}</Text>
+                          <Text style={[
+                            styles.userSelectText,
+                            selectedMembers.includes(u.username) && styles.userSelectTextSelected,
+                          ]}
+                          >
+                            {u.fullName}
+                          </Text>
                         </TouchableOpacity>
                       ))}
                     </ScrollView>
@@ -886,9 +898,12 @@ export default function MessagesScreen() {
     ? chatUser?.fullName || selectedChat
     : groupChat?.name || 'Group Chat';
 
+  const selectedGroup = groupChat || groupChats.find(g => g.id === selectedChat);
   const currentChatSubtitle = selectedChatType === 'direct'
     ? (isTyping ? 'typing...' : chatUser?.isOnline ? 'Online' : 'Offline')
-    : groupChat ? `${groupChat.members.length} members` : '';
+    : selectedGroup && Array.isArray(selectedGroup.members)
+      ? `${selectedGroup.members.length} members`
+      : '';
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1358,5 +1373,8 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[700],
+  },
+  userSelectTextSelected: {
+    color: COLORS.black,
   },
 });

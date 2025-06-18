@@ -13,6 +13,7 @@ import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { AuthService } from '@/services/auth';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import i18n from '@/i18n';
 
 export default function SignupScreen() {
   const [formData, setFormData] = useState<{
@@ -101,14 +102,14 @@ export default function SignupScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.header}>
-            <Text style={styles.logo}>UNDERGROUND</Text>
-            <Text style={styles.subtitle}>Join the community</Text>
+            <Text style={styles.logo}>{i18n.t('appName')}</Text>
+            <Text style={styles.subtitle}>{i18n.t('signup.join')}</Text>
           </View>
 
           <View style={styles.form}>
-            <Text style={styles.title}>Create account</Text>
+            <Text style={styles.title}>{i18n.t('signup.createAccount')}</Text>
             <Text style={styles.description}>
-              Sign up to connect with the community
+              {i18n.t('signup.description')}
             </Text>
 
             {errors.general && (
@@ -118,51 +119,51 @@ export default function SignupScreen() {
             )}
 
             <Input
-              label="Full Name"
+              label={i18n.t('signup.fullName')}
               value={formData.fullName}
               onChangeText={(value) => updateFormData('fullName', value)}
-              placeholder="Enter your full name"
+              placeholder={i18n.t('signup.fullName')}
               error={errors.fullName}
             />
 
             <Input
-              label="Username"
+              label={i18n.t('signup.username')}
               value={formData.username}
               onChangeText={(value) => updateFormData('username', value)}
-              placeholder="Choose a username"
+              placeholder={i18n.t('signup.username')}
               autoCapitalize="none"
               error={errors.username}
             />
 
             <Input
-              label="Password"
+              label={i18n.t('signup.password')}
               value={formData.password}
               onChangeText={(value) => updateFormData('password', value)}
-              placeholder="Create a password"
+              placeholder={i18n.t('signup.password')}
               secureTextEntry
               error={errors.password}
             />
 
             <Input
-              label="Confirm Password"
+              label={i18n.t('signup.confirmPassword')}
               value={formData.confirmPassword}
               onChangeText={(value) => updateFormData('confirmPassword', value)}
-              placeholder="Confirm your password"
+              placeholder={i18n.t('signup.confirmPassword')}
               secureTextEntry
               error={errors.confirmPassword}
             />
 
             <Button
-              title="Create Account"
+              title={i18n.t('signup.create')}
               onPress={handleSignup}
               loading={loading}
               style={styles.signupButton}
             />
 
             <View style={styles.footer}>
-              <Text style={styles.footerText}>Already have an account? </Text>
+              <Text style={styles.footerText}>{i18n.t('signup.hasAccount')} </Text>
               <Link href="/(auth)/login" style={styles.link}>
-                <Text style={styles.linkText}>Sign in</Text>
+                <Text style={styles.linkText}>{i18n.t('signup.signIn')}</Text>
               </Link>
             </View>
           </View>
