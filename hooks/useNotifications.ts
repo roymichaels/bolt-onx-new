@@ -3,12 +3,36 @@ import { useGlobalState } from './useGlobalState';
 import { Notification } from '@/types';
 import { NotificationService } from '@/services/notifications/NotificationService';
 import { gun } from '@/services/gun';
+import { UserSettingsService } from '@/services/UserSettingsService';
+import { NotificationSettings } from '@/types/settings';
 
 export function useNotifications() {
   const { currentUser } = useGlobalState();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [settings, setSettings] = useState<NotificationSettings | null>(null);
+
+  useEffect(() => {
+    if (!currentUser) return;
+    UserSettingsService.getNotificationSettings(currentUser.username).then(setSettings);
+  }, [currentUser]);
+
+  const withinQuietHours = () => {
+    if (!settings || !settings.quietHours) return false;
+    const hour = new Date().getHours();
+    const { start, end } = settings.quietHours;
+    if (start <= end) {
+      return hour >= start && hour < end;
+    }
+    return hour >= start || hour < end;
+  };
+
+  const shouldDisplay = () => {
+    if (!settings) return true;
+    if (settings.inApp === false) return false;
+    return !withinQuietHours();
+  };
 
   useEffect(() => {
     if (!currentUser) return;
@@ -60,5 +84,7 @@ export function useNotifications() {
     setUnreadCount(0);
   };
 
-  return { notifications, unreadCount, loading, markAsRead, markAllAsRead };
+  const displayCount = shouldDisplay() ? unreadCount : 0;
+
+  return { notifications, unreadCount: displayCount, loading, markAsRead, markAllAsRead };
 }

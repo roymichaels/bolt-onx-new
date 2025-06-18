@@ -17,4 +17,7 @@ module.exports = {
     'node_modules/(?!(jest-)?react-native|@react-native|@expo|expo|@expo-google-fonts)/',
   ],
   testPathIgnorePatterns: ['<rootDir>/components/'],
+  transformIgnorePatterns: [
+    'node_modules/(?!(jest-)?react-native|@react-native|@expo|expo|@expo-google-fonts)/'
+  ],
 };

@@ -4,6 +4,7 @@ import { Notification } from '@/types';
 import { PushNotificationService } from '@/services/notifications/PushNotificationService';
 import { WebPushService } from '@/src/services/WebPushService';
 import { ENV } from '@/config/environment';
+import { loggingService } from '@/services/logging/LoggingService';
 
 export class NotificationService {
   static async create(userId: string, data: Omit<Notification, 'id' | 'isRead' | 'createdAt'>): Promise<Notification | null> {
@@ -28,7 +29,7 @@ export class NotificationService {
           body: notification.content,
         }, vapidKey);
       } catch (err) {
-        console.warn('NotificationService: Push failed', err);
+        loggingService.warn('NotificationService: Push failed', err);
       }
     }
 

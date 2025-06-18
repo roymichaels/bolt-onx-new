@@ -6,6 +6,9 @@ export const ENV = {
   // API configuration
   API_URL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000',
   API_TIMEOUT: 10000,
+
+  // Sentry configuration
+  SENTRY_DSN: process.env.EXPO_PUBLIC_SENTRY_DSN || '',
   
   // Gun.js configuration
   GUN_PEERS: [
