@@ -11,15 +11,15 @@ import { isAdminOrAbove } from '@/utils/helpers';
 import { Story } from '@/types';
 
 interface StoriesListProps {
-  userRole: string;
+  userRole?: string;
 }
 
 export default function StoriesList({ userRole }: StoriesListProps) {
-  const { stories, refresh } = useStories();
-  const { allUsers } = useGlobalState();
+  const { stories, deleteStory, refresh } = useStories();
+  const { allUsers, currentUser } = useGlobalState();
   const [activeStory, setActiveStory] = useState<Story | null>(null);
 
-  const canPost = isAdminOrAbove(userRole);
+  const canPost = !!currentUser;
 
   const getUser = (userId: string) => allUsers.find(u => u.username === userId);
 
@@ -58,6 +58,18 @@ export default function StoriesList({ userRole }: StoriesListProps) {
         onClose={() => setActiveStory(null)}
         userAvatar={activeStory ? getUser(activeStory.userId)?.avatar : undefined}
         userName={activeStory ? getUser(activeStory.userId)?.fullName : undefined}
+        canDelete={
+          !!activeStory &&
+          !!currentUser &&
+          (activeStory.userId === currentUser.username ||
+            isAdminOrAbove(currentUser.role))
+        }
+        onDelete={async () => {
+          if (activeStory) {
+            await deleteStory(activeStory.id);
+            setActiveStory(null);
+          }
+        }}
       />
     </View>
   );

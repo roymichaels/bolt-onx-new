@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, Modal, Image, TouchableOpacity } from 'react-native';
-import { X } from 'lucide-react-native';
+import { X, Trash2 } from 'lucide-react-native';
 import { COLORS, SPACING } from '@/utils/constants';
 import { Story } from '@/types';
 import Avatar from '@/components/ui/Avatar';
@@ -9,11 +9,13 @@ interface StoryViewerProps {
   visible: boolean;
   story: Story | null;
   onClose: () => void;
+  onDelete?: (id: string) => void;
+  canDelete?: boolean;
   userAvatar?: string;
   userName?: string;
 }
 
-export default function StoryViewer({ visible, story, onClose, userAvatar, userName }: StoryViewerProps) {
+export default function StoryViewer({ visible, story, onClose, onDelete, canDelete, userAvatar, userName }: StoryViewerProps) {
   if (!story) return null;
 
   return (
@@ -22,6 +24,11 @@ export default function StoryViewer({ visible, story, onClose, userAvatar, userN
         <View style={styles.header}>
           <Avatar source={userAvatar} name={userName} size="sm" />
           <Text style={styles.username}>{userName}</Text>
+          {canDelete && (
+            <TouchableOpacity onPress={() => story && onDelete && onDelete(story.id)} style={styles.deleteButton}>
+              <Trash2 size={20} color="#fff" />
+            </TouchableOpacity>
+          )}
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
             <X size={20} color="#fff" />
           </TouchableOpacity>
@@ -58,8 +65,12 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.sm,
     fontSize: 16,
   },
-  closeButton: {
+  deleteButton: {
     marginLeft: 'auto',
+    marginRight: SPACING.sm,
+  },
+  closeButton: {
+    
   },
   content: {
     width: '90%',

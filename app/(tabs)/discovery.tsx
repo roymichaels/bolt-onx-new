@@ -9,7 +9,7 @@ import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
-import { formatTimeAgo } from '@/utils/helpers';
+import { formatTimeAgo, isAdminOrAbove } from '@/utils/helpers';
 import { eventEmitter } from '@/utils';
 import { gun } from '@/services/gun';
 
@@ -128,6 +128,13 @@ export default function DiscoveryScreen() {
   };
 
   const handleUserPress = (user: DiscoveryUser) => {
+    if (
+      currentUser?.role !== 'vendor_role' &&
+      !currentUser?.role?.includes('vendor') &&
+      !isAdminOrAbove(currentUser?.role)
+    ) {
+      return;
+    }
     eventEmitter.emit('openProfileModal', {
       username: user.username,
       fullName: user.fullName,

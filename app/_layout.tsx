@@ -21,6 +21,8 @@ import UserProfileModal from '@/components/ui/UserProfileModal';
 import ProfileModal from '@/components/ui/ProfileModal';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { eventEmitter } from '@/utils';
+import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
+import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
 
 // Import debug tools in development
 if (__DEV__) {
@@ -35,6 +37,7 @@ export default function RootLayout() {
   const [showUserModal, setShowUserModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [profileUser, setProfileUser] = useState(null);
+  const { confirmed, confirm } = useAgeConfirmation();
   useFrameworkReady();
 
   const [fontsLoaded, fontError] = useFonts({
@@ -78,12 +81,25 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
+    if (Platform.OS === 'web' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('/sw.js')
+        .then((reg) => {
+          if (currentUser) {
+            reg.active?.postMessage({ type: 'subscribe', username: currentUser.username });
+          }
+        })
+        .catch((err) => console.log('SW registration failed', err));
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
     if (fontsLoaded || fontError) {
       SplashScreen.hideAsync();
     }
   }, [fontsLoaded, fontError]);
 
-  if (!fontsLoaded && !fontError) {
+  if ((!fontsLoaded && !fontError) || confirmed === null) {
     return null;
   }
 
@@ -110,6 +126,9 @@ export default function RootLayout() {
         onClose={() => setShowUserModal(false)}
         user={profileUser}
       />
+
+      {/* Age confirmation modal shown on first launch */}
+      <AgeConfirmationModal visible={confirmed === false} onConfirm={confirm} />
     </View>
   );
 }

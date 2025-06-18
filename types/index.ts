@@ -68,4 +68,6 @@ export interface Connection {
   status: 'pending' | 'accepted' | 'blocked';
   createdAt: string;
 }
+
+export type { Notification } from './notification';
 export type { Story } from "./story";
