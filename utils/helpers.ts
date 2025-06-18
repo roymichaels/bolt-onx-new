@@ -137,3 +137,7 @@ export const isAdminOrAbove = (role?: string): boolean => {
   if (!role) return false;
   return role === 'superadmin' || role.includes('admin');
 };
+
+export const removeUndefinedFields = <T>(obj: T): T => {
+  return JSON.parse(JSON.stringify(obj));
+};
