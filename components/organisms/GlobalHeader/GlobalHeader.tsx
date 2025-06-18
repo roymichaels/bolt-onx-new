@@ -239,6 +239,9 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
         gridTemplateColumns: '1fr 1fr 1fr',
       },
     }),
+    ...(Platform.OS === 'web'
+      ? ({ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr' } as any)
+      : {}),
   },
   headerLeft: {
     flexDirection: 'row',
