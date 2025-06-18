@@ -14,6 +14,9 @@ export interface User {
   followingCount: number;
   postsCount: number;
   role?: string;
+  kycStatus?: 'pending' | 'approved' | 'rejected';
+  kycVerificationId?: string;
+  kycExpiresAt?: string;
 }
 
 export interface AuthUser {
@@ -23,6 +26,9 @@ export interface AuthUser {
   avatar?: string;
   token: string;
   role?: string;
+  kycStatus?: 'pending' | 'approved' | 'rejected';
+  kycVerificationId?: string;
+  kycExpiresAt?: string;
 }
 
 export interface UserProfile extends User {
