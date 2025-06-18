@@ -1,6 +1,7 @@
 import { gun } from '@/services/gun';
 import { generateId, removeUndefinedFields as importedRemoveUndefinedFields } from '@/utils/helpers';
 import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
+import { KYCService } from '@/services/kyc/KYCService';
 
 // Remove keys with undefined values using helper if available
 const removeUndefined = <T extends Record<string, any>>(obj: T): T => {
@@ -26,6 +27,10 @@ export class BusinessService {
   // Business CRUD Operations
   static async createBusiness(businessData: Partial<Business>): Promise<Business> {
     console.log('BusinessService: Creating business with data:', businessData.name);
+
+    if (businessData.ownerId) {
+      await KYCService.ensureVerified(businessData.ownerId);
+    }
     
     const business: Business = {
       id: generateId(),
@@ -709,6 +714,8 @@ export class BusinessService {
 
   // Business Reviews
   static async createBusinessReview(reviewData: Partial<BusinessReview>): Promise<BusinessReview> {
+    await KYCService.ensureVerified(reviewData.userId!);
+
     const review: BusinessReview = {
       id: generateId(),
       businessId: reviewData.businessId!,
@@ -773,6 +780,8 @@ export class BusinessService {
       }
     });
 
+    KYCService.logBusinessActivity(review.userId, review.businessId, 'review');
+
     return review;
   }
 
@@ -826,6 +835,8 @@ export class BusinessService {
 
     gun.get('onx_business_followers').get(businessId).get(userId).put(follower);
 
+    KYCService.logBusinessActivity(userId, businessId, 'follow');
+
     // Update follower count
     gun.get('onx_businesses').get(businessId).get('followersCount').once((count) => {
       gun.get('onx_businesses').get(businessId).get('followersCount').put((count || 0) + 1);
@@ -852,6 +863,8 @@ export class BusinessService {
 
   static async unfollowBusiness(businessId: string, userId: string): Promise<void> {
     gun.get('onx_business_followers').get(businessId).get(userId).put(null);
+
+    KYCService.logBusinessActivity(userId, businessId, 'unfollow');
 
     // Update follower count
     gun.get('onx_businesses').get(businessId).get('followersCount').once((count) => {

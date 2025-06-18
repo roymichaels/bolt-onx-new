@@ -7,6 +7,7 @@ import { databaseService } from './database/DatabaseService';
 import { seaService } from './sea';
 import { globalState } from './globalState';
 import { NotificationService } from './notifications/NotificationService';
+import { KYCService } from './kyc/KYCService';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
@@ -129,6 +130,8 @@ export class AuthService {
 
             await this.ensureSuperAdmin(username);
             const userRole = await this.loadUserRoleFromGun(username);
+            const kycRecord = await KYCService.getStatus(username);
+            const reputation = await KYCService.getReputation(username);
 
             const authUser: AuthUser = {
               id: userData.id || generateId(),
@@ -137,6 +140,10 @@ export class AuthService {
               avatar: userData.avatar,
               token: `token_${generateId()}`,
               role: userRole,
+              kycStatus: kycRecord?.status || 'unverified',
+              kycLevel: kycRecord?.level || 0,
+              kycExpiresAt: kycRecord?.expiresAt,
+              reputationScore: reputation,
             };
 
             try {
@@ -265,12 +272,18 @@ export class AuthService {
           gun.get('onx_admin_roles').get(username).put(defaultRoleData);
           await this.ensureSuperAdmin(username);
 
+          await KYCService.initUser(username);
+          await KYCService.setReputation(username, 0);
+
           const authUser: AuthUser = {
             id: newUserData.id,
             username,
             fullName,
             token: `token_${generateId()}`,
             role: initialRole,
+            kycStatus: 'unverified',
+            kycLevel: 0,
+            reputationScore: 0,
           };
 
           try {
