@@ -30,8 +30,8 @@ export function usePosts() {
     setLoading(true);
     setError(null);
     try {
-      console.log('usePosts: Loading posts...');
-      const allPosts = await PostsService.getPosts();
+      console.log('usePosts: Loading feed posts...');
+      const allPosts = await PostsService.getFeedPosts(currentUser.username);
       
       // Initialize arrays to store liked and bookmarked post IDs
       const likedIds: string[] = [];
