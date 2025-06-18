@@ -150,7 +150,14 @@ export const getRandomAvatarColor = (): string => {
   return palette[Math.floor(Math.random() * palette.length)];
 };
 
-const avatarColorCache: Record<string, string> = {};
+// Use a global cache so dynamically loaded chunks share the same color map
+// across the entire app session.
+const globalCacheKey = '__onxAvatarColorCache__';
+const avatarColorCache: Record<string, string> =
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (globalThis as any)[globalCacheKey] || {};
+// @ts-ignore - storing on global object
+(globalThis as any)[globalCacheKey] = avatarColorCache;
 
 export const getSessionAvatarColor = (key: string): string => {
   if (!key) {
