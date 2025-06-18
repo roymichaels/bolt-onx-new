@@ -32,6 +32,8 @@ This is a React Native Expo app built with Expo Router for social networking fun
 
 When running on the web, a service worker in `public/sw.js` listens for new Gun.js notifications and displays browser alerts. The worker now registers automatically once a user logs in, so push alerts work out of the box. You can toggle push support at any time through `config/features.ts`.
 
+To enable Web Push API delivery, define `WEB_PUSH_PUBLIC_KEY` in your environment. The key should match the VAPID public key used by your push server.
+
 
 ## Project Structure
 

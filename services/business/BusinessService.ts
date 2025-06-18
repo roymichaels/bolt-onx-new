@@ -757,6 +757,22 @@ export class BusinessService {
     // Update business review stats
     this.updateBusinessReviewStats(review.businessId);
 
+    gun.get('onx_businesses').get(review.businessId).once((biz) => {
+      if (biz && biz.ownerId && biz.ownerId !== review.userId) {
+        NotificationService.create(biz.ownerId, {
+          type: 'business_review',
+          title: `${review.userName} reviewed your business`,
+          content: review.content,
+          fromUser: {
+            username: review.userId,
+            fullName: review.userName,
+            avatar: review.userAvatar || null,
+          },
+          relatedId: review.id,
+        });
+      }
+    });
+
     return review;
   }
 
@@ -813,6 +829,24 @@ export class BusinessService {
     // Update follower count
     gun.get('onx_businesses').get(businessId).get('followersCount').once((count) => {
       gun.get('onx_businesses').get(businessId).get('followersCount').put((count || 0) + 1);
+    });
+
+    gun.get('onx_businesses').get(businessId).once((biz) => {
+      if (biz && biz.ownerId && biz.ownerId !== userId) {
+        gun.get('onx_users').get(userId).once((u) => {
+          NotificationService.create(biz.ownerId, {
+            type: 'business_follow',
+            title: `${u?.fullName || userId} followed your business`,
+            content: '',
+            fromUser: {
+              username: userId,
+              fullName: u?.fullName,
+              avatar: u?.avatar || null,
+            },
+            relatedId: businessId,
+          });
+        });
+      }
     });
   }
 
