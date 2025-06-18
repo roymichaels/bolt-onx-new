@@ -427,6 +427,14 @@ export class BusinessService {
     return prodArrays.flat();
   }
 
+  static async getUserBusinessProducts(userId: string): Promise<BusinessProduct[]> {
+    const businesses = await this.getUserBusinesses(userId);
+    const prodArrays = await Promise.all(
+      businesses.map((b) => this.getBusinessProducts(b.id))
+    );
+    return prodArrays.flat();
+  }
+
   // Business Posts
   static async createBusinessPost(postData: Partial<BusinessPost>): Promise<BusinessPost> {
     const post: BusinessPost = {

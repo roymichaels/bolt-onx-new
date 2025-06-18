@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, MessageCircle, Calendar, MapPin, UserPlus, UserCheck } from 'lucide-react-native';
@@ -8,6 +8,10 @@ import { gun } from '@/services/gun';
 import { AuthUser } from '@/types';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
+import PostCard from '@/components/ui/PostCard';
+import ProductCard from '@/components/organisms/ProductCard/ProductCard';
+import { useUserPosts } from '@/hooks/useUserPosts';
+import { useUserBusinessProducts } from '@/hooks/useUserBusinessProducts';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 
@@ -33,6 +37,8 @@ export default function UserProfileScreen() {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const { posts: userPosts, loading: postsLoading, refresh: refreshPosts } = useUserPosts(username);
+  const { products: userProducts, loading: productsLoading, refresh: refreshProducts } = useUserBusinessProducts(username);
 
   useEffect(() => {
     checkAuthAndLoadProfile();
@@ -271,7 +277,7 @@ export default function UserProfileScreen() {
           <Text style={styles.sectionTitle}>Recent Activity</Text>
           <View style={styles.activityCard}>
             <Text style={styles.activityText}>
-              {userProfile.isOnline 
+              {userProfile.isOnline
                 ? `${userProfile.fullName} is currently online`
                 : `${userProfile.fullName} was last seen ${formatTimeAgo(userProfile.lastSeen)}`
               }
@@ -280,6 +286,47 @@ export default function UserProfileScreen() {
               {userProfile.isOnline ? 'Now' : formatTimeAgo(userProfile.lastSeen)}
             </Text>
           </View>
+        </View>
+
+        {/* User Posts */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Posts</Text>
+          {postsLoading ? (
+            <ActivityIndicator color={COLORS.primary[500]} />
+          ) : userPosts.length > 0 ? (
+            userPosts.map((post) => (
+              <PostCard
+                key={post.id}
+                post={post}
+                currentUsername={currentUser?.username}
+                currentUserRole={currentUser?.role}
+                onLike={() => {}}
+                onComment={() => {}}
+                onBookmark={() => {}}
+                isBookmarked={false}
+              />
+            ))
+          ) : (
+            <Text style={styles.emptyText}>No posts found</Text>
+          )}
+        </View>
+
+        {/* User Products */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Products</Text>
+          {productsLoading ? (
+            <ActivityIndicator color={COLORS.primary[500]} />
+          ) : userProducts.length > 0 ? (
+            userProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onPress={() => router.push(`/business/${product.businessId}/product/${product.id}`)}
+              />
+            ))
+          ) : (
+            <Text style={styles.emptyText}>No products found</Text>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -497,5 +544,11 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[500],
+  },
+  emptyText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    textAlign: 'center',
   },
 });
