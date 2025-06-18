@@ -1,6 +1,6 @@
 import { gun } from '@/services/gun';
-import { generateId } from '@/utils/helpers';
-import { Business, BusinessPost, BusinessReview, BusinessFollower, BusinessProduct } from '@/types/business';
+import { generateId, removeUndefinedFields } from '@/utils/helpers';
+import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
 
 export class BusinessService {
   static readonly SETUP_COST = 1500;
@@ -56,13 +56,15 @@ export class BusinessService {
       },
     };
 
+    const sanitizedBusiness: Business = removeUndefinedFields(business);
+
     // Store business data directly in Gun.js
     console.log('BusinessService: Storing business in Gun.js:', business.id);
     await new Promise<void>((resolve, reject) => {
       gun
         .get('onx_businesses')
         .get(business.id)
-        .put(business, (ack: any) => {
+        .put(sanitizedBusiness, (ack: any) => {
           if (ack.err) {
             console.error('BusinessService: Error storing business:', ack.err);
             reject(new Error(ack.err));
@@ -97,17 +99,17 @@ export class BusinessService {
     });
 
     // Update business count for category
-    gun.get('onx_business_categories').get(business.category).once((categoryData) => {
+    gun.get('onx_business_categories').get(sanitizedBusiness.category).once((categoryData) => {
       const count = (categoryData?.count || 0) + 1;
-      gun.get('onx_business_categories').get(business.category).put({
-        name: business.category,
+      gun.get('onx_business_categories').get(sanitizedBusiness.category).put({
+        name: sanitizedBusiness.category,
         count,
         updatedAt: new Date().toISOString(),
       });
     });
 
     console.log('BusinessService: Business created successfully:', business.id);
-    return business;
+    return sanitizedBusiness;
   }
 
   static async getBusiness(businessId: string): Promise<Business | null> {
