@@ -1,9 +1,12 @@
 import { gun } from '@/services/gun';
-import { generateId } from '@/utils/helpers';
+import { generateId, isAdminOrAbove } from '@/utils/helpers';
 import { Story } from '@/types';
 
 export class StoriesService {
-  static async createStory(data: { userId: string; content: string; mediaUrl?: string }): Promise<Story> {
+  static async createStory(data: { userId: string; content: string; mediaUrl?: string; role?: string }): Promise<Story> {
+    if (!isAdminOrAbove(data.role)) {
+      throw new Error('Unauthorized');
+    }
     const id = generateId();
     const createdAt = new Date().toISOString();
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
