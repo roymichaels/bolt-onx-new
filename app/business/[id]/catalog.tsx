@@ -58,7 +58,11 @@ export default function CatalogScreen() {
           </TouchableOpacity>
         ))}
       </ScrollView>
-      <ProductList products={filteredProducts} loading={loading} />
+      <ProductList
+        products={filteredProducts}
+        loading={loading}
+        onProductPress={(p) => router.push(`/business/${id}/product/${p.id}`)}
+      />
     </SafeAreaView>
   );
 }
