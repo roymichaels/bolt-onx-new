@@ -1,5 +1,6 @@
 export interface Business {
   id: string;
+  tenantId: string;
   name: string;
   description: string;
   category: string;
@@ -70,6 +71,7 @@ export interface Business {
 export interface BusinessPost {
   id: string;
   businessId: string;
+  tenantId: string;
   type: 'announcement' | 'product' | 'service' | 'event' | 'promotion';
   title: string;
   content: string;
@@ -112,6 +114,7 @@ export interface BusinessPost {
 export interface BusinessProduct {
   id: string;
   businessId: string;
+  tenantId: string;
   name: string;
   description: string;
   price: number;
@@ -126,6 +129,7 @@ export interface BusinessProduct {
 export interface BusinessReview {
   id: string;
   businessId: string;
+  tenantId: string;
   userId: string;
   userName: string;
   userAvatar?: string;
@@ -146,6 +150,7 @@ export interface BusinessReview {
 
 export interface BusinessFollower {
   businessId: string;
+  tenantId: string;
   userId: string;
   followedAt: string;
   isNotificationsEnabled: boolean;

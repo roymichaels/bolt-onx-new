@@ -2,6 +2,7 @@ import { gun } from '@/services/gun';
 import { generateId, removeUndefinedFields as importedRemoveUndefinedFields } from '@/utils/helpers';
 import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
 import { KYCService } from '@/services/kyc/KYCService';
+import { TenantService } from '@/services/tenant/TenantService';
 
 // Remove keys with undefined values using helper if available
 const removeUndefined = <T extends Record<string, any>>(obj: T): T => {
@@ -34,6 +35,7 @@ export class BusinessService {
     
     const business: Business = {
       id: generateId(),
+      tenantId: TenantService.getCurrentTenantId(),
       name: businessData.name!,
       description: businessData.description!,
       category: businessData.category!,
@@ -88,7 +90,7 @@ export class BusinessService {
     await new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(resolve, 1000); // resolve if ack doesn't arrive
       gun
-        .get('onx_businesses')
+        .get(TenantService.dbKey('businesses'))
         .get(business.id)
         .put(businessRecord, (ack: any) => {
           clearTimeout(timeout);
@@ -105,7 +107,7 @@ export class BusinessService {
     if (tags && tags.length > 0) {
       tags.forEach((tag, index) => {
         gun
-          .get('onx_businesses')
+          .get(TenantService.dbKey('businesses'))
           .get(business.id)
           .get('tags')
           .get(index.toString())
@@ -117,7 +119,7 @@ export class BusinessService {
     if (chatRepresentatives && chatRepresentatives.length > 0) {
       chatRepresentatives.forEach((rep, index) => {
         gun
-          .get('onx_businesses')
+          .get(TenantService.dbKey('businesses'))
           .get(business.id)
           .get('chatRepresentatives')
           .get(index.toString())
@@ -130,7 +132,7 @@ export class BusinessService {
     await new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(resolve, 1000);
       gun
-        .get('onx_user_businesses')
+        .get(TenantService.dbKey('user_businesses'))
         .get(business.ownerId)
         .get(business.id)
         .put(
@@ -169,7 +171,7 @@ export class BusinessService {
     console.log('BusinessService: Getting business:', businessId);
     
     return new Promise((resolve) => {
-      gun.get('onx_businesses').get(businessId).once((businessData) => {
+      gun.get(TenantService.dbKey('businesses')).get(businessId).once((businessData) => {
         console.log('BusinessService: Business data received:', businessData ? 'found' : 'not found');
 
         if (!businessData) {
@@ -185,7 +187,7 @@ export class BusinessService {
         } as Business;
 
         gun
-          .get('onx_businesses')
+          .get(TenantService.dbKey('businesses'))
           .get(businessId)
           .get('tags')
           .map()
@@ -196,7 +198,7 @@ export class BusinessService {
           });
 
         gun
-          .get('onx_businesses')
+          .get(TenantService.dbKey('businesses'))
           .get(businessId)
           .get('chatRepresentatives')
           .map()
@@ -217,14 +219,14 @@ export class BusinessService {
       updatedAt: new Date().toISOString(),
     };
 
-    gun.get('onx_businesses').get(businessId).put(updatedData);
+    gun.get(TenantService.dbKey('businesses')).get(businessId).put(updatedData);
   }
 
   static async getAllBusinesses(): Promise<Business[]> {
     return new Promise((resolve) => {
       const businesses: Business[] = [];
 
-      gun.get('onx_businesses').map().once((businessData, businessId) => {
+      gun.get(TenantService.dbKey('businesses')).map().once((businessData, businessId) => {
         if (businessData && businessData.isActive) {
           const biz: Business = {
             ...businessData,
@@ -234,7 +236,7 @@ export class BusinessService {
           } as Business;
 
           gun
-            .get('onx_businesses')
+            .get(TenantService.dbKey('businesses'))
             .get(businessId)
             .get('tags')
             .map()
@@ -245,7 +247,7 @@ export class BusinessService {
             });
 
           gun
-            .get('onx_businesses')
+            .get(TenantService.dbKey('businesses'))
             .get(businessId)
             .get('chatRepresentatives')
             .map()
@@ -278,7 +280,7 @@ export class BusinessService {
       const businessIds = new Set<string>();
       
       // First get all business IDs owned by the user
-      gun.get('onx_user_businesses').get(userId).map().once((businessRef, businessId) => {
+      gun.get(TenantService.dbKey('user_businesses')).get(userId).map().once((businessRef, businessId) => {
         if (businessRef) {
           businessIds.add(businessId);
         }
@@ -998,13 +1000,13 @@ export class BusinessService {
   }
 
   static onUserBusinesses(userId: string, callback: (businessId: string, data: Business | null) => void): () => void {
-    const userNode = gun.get('onx_user_businesses').get(userId);
+    const userNode = gun.get(TenantService.dbKey('user_businesses')).get(userId);
     const handlers: (() => void)[] = [];
 
     const userListener = userNode.map().on((ref, bizId) => {
       if (ref) {
         const bizListener = gun
-          .get('onx_businesses')
+          .get(TenantService.dbKey('businesses'))
           .get(bizId)
           .on((bizData) => {
             callback(bizId, bizData as Business);

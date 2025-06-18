@@ -4,6 +4,7 @@ import { Post } from '@/types';
 import { NotificationService } from '@/services/notifications/NotificationService';
 import { BusinessService } from '@/services/business/BusinessService';
 import { Business } from '@/types/business';
+import { TenantService } from '@/services/tenant/TenantService';
 
 export class PostsService {
   static async createPost(data: {
@@ -30,6 +31,7 @@ export class PostsService {
       const postData = {
         id: postId,
         userId: data.userId,
+        tenantId: TenantService.getCurrentTenantId(),
         username: data.username,
         fullName: data.fullName,
         avatar: data.avatar,
@@ -45,25 +47,25 @@ export class PostsService {
       };
       
       // Store the basic post data
-      gun.get('onx_posts').get(postId).put(postData);
+      gun.get(TenantService.dbKey('posts')).get(postId).put(postData);
       
       // Store images individually (Gun.js doesn't handle arrays well)
       if (data.images && data.images.length > 0) {
         data.images.forEach((imageUrl, index) => {
-          gun.get('onx_posts').get(postId).get('images').get(index.toString()).put(imageUrl);
+          gun.get(TenantService.dbKey('posts')).get(postId).get('images').get(index.toString()).put(imageUrl);
         });
       }
       
       // Store tags individually
       if (data.tags && data.tags.length > 0) {
         data.tags.forEach((tag, index) => {
-          gun.get('onx_posts').get(postId).get('tags').get(index.toString()).put(tag);
+          gun.get(TenantService.dbKey('posts')).get(postId).get('tags').get(index.toString()).put(tag);
         });
       }
       
       // Store location if provided
       if (data.location) {
-        gun.get('onx_posts').get(postId).get('location').put(data.location);
+        gun.get(TenantService.dbKey('posts')).get(postId).get('location').put(data.location);
       }
       
       // Update user's post count
@@ -103,21 +105,21 @@ export class PostsService {
       
       // Update basic post data
       if (updates.content) {
-        gun.get('onx_posts').get(postId).get('content').put(updates.content);
+        gun.get(TenantService.dbKey('posts')).get(postId).get('content').put(updates.content);
       }
       
       // Update updatedAt timestamp
-      gun.get('onx_posts').get(postId).get('updatedAt').put(new Date().toISOString());
+      gun.get(TenantService.dbKey('posts')).get(postId).get('updatedAt').put(new Date().toISOString());
       
       // Update images if provided
       if (updates.images !== undefined) {
         // Clear existing images
-        gun.get('onx_posts').get(postId).get('images').put(null);
+        gun.get(TenantService.dbKey('posts')).get(postId).get('images').put(null);
         
         // Add new images if any
         if (updates.images && updates.images.length > 0) {
           updates.images.forEach((imageUrl, index) => {
-            gun.get('onx_posts').get(postId).get('images').get(index.toString()).put(imageUrl);
+            gun.get(TenantService.dbKey('posts')).get(postId).get('images').get(index.toString()).put(imageUrl);
           });
         }
       }
@@ -125,12 +127,12 @@ export class PostsService {
       // Update tags if provided
       if (updates.tags !== undefined) {
         // Clear existing tags
-        gun.get('onx_posts').get(postId).get('tags').put(null);
+        gun.get(TenantService.dbKey('posts')).get(postId).get('tags').put(null);
         
         // Add new tags if any
         if (updates.tags && updates.tags.length > 0) {
           updates.tags.forEach((tag, index) => {
-            gun.get('onx_posts').get(postId).get('tags').get(index.toString()).put(tag);
+            gun.get(TenantService.dbKey('posts')).get(postId).get('tags').get(index.toString()).put(tag);
           });
         }
       }
@@ -138,15 +140,15 @@ export class PostsService {
       // Update location if provided
       if (updates.location !== undefined) {
         if (updates.location) {
-          gun.get('onx_posts').get(postId).get('location').put(updates.location);
+          gun.get(TenantService.dbKey('posts')).get(postId).get('location').put(updates.location);
         } else {
-          gun.get('onx_posts').get(postId).get('location').put(null);
+          gun.get(TenantService.dbKey('posts')).get(postId).get('location').put(null);
         }
       }
       
       // Update visibility if provided
       if (updates.visibility) {
-        gun.get('onx_posts').get(postId).get('visibility').put(updates.visibility);
+        gun.get(TenantService.dbKey('posts')).get(postId).get('visibility').put(updates.visibility);
       }
       
       console.log('PostsService: Post updated successfully:', postId);
@@ -162,7 +164,7 @@ export class PostsService {
       const posts: Post[] = [];
       const processedPosts = new Set<string>();
       
-      gun.get('onx_posts').map().once((postData, postId) => {
+      gun.get(TenantService.dbKey('posts')).map().once((postData, postId) => {
         if (postData && postData.userId && !processedPosts.has(postId)) {
           processedPosts.add(postId);
           
@@ -179,21 +181,21 @@ export class PostsService {
           posts.push(post);
           
           // Get images
-          gun.get('onx_posts').get(postId).get('images').map().once((imageUrl, imageIndex) => {
+          gun.get(TenantService.dbKey('posts')).get(postId).get('images').map().once((imageUrl, imageIndex) => {
             if (imageUrl && typeof imageUrl === 'string') {
               post.images.push(imageUrl);
             }
           });
           
           // Get tags
-          gun.get('onx_posts').get(postId).get('tags').map().once((tag, tagIndex) => {
+          gun.get(TenantService.dbKey('posts')).get(postId).get('tags').map().once((tag, tagIndex) => {
             if (tag && typeof tag === 'string') {
               post.tags.push(tag);
             }
           });
           
           // Get location
-          gun.get('onx_posts').get(postId).get('location').once((location) => {
+          gun.get(TenantService.dbKey('posts')).get(postId).get('location').once((location) => {
             if (location && typeof location === 'string') {
               post.location = location;
             }
@@ -235,7 +237,7 @@ export class PostsService {
     following.push(userId);
 
     await new Promise<void>((resolve) => {
-      gun.get('onx_posts').map().once((postData, postId) => {
+      gun.get(TenantService.dbKey('posts')).map().once((postData, postId) => {
         if (postData && following.includes(postData.userId)) {
           const post: Post = {
             ...postData,
@@ -249,7 +251,7 @@ export class PostsService {
           feedPosts.push(post);
 
           gun
-            .get('onx_posts')
+            .get(TenantService.dbKey('posts'))
             .get(postId)
             .get('images')
             .map()
@@ -260,7 +262,7 @@ export class PostsService {
             });
 
           gun
-            .get('onx_posts')
+            .get(TenantService.dbKey('posts'))
             .get(postId)
             .get('tags')
             .map()
@@ -271,7 +273,7 @@ export class PostsService {
             });
 
           gun
-            .get('onx_posts')
+            .get(TenantService.dbKey('posts'))
             .get(postId)
             .get('location')
             .once((loc) => {
@@ -343,23 +345,23 @@ export class PostsService {
   static async getUserPosts(userId: string): Promise<Post[]> {
     return new Promise((resolve) => {
       const posts: Post[] = [];
-      gun.get('onx_posts').map().once((postData, postId) => {
+      gun.get(TenantService.dbKey('posts')).map().once((postData, postId) => {
         if (postData && postData.userId === userId) {
           const post: Post = { ...postData, id: postId, images: [], tags: [], isLiked: false, isBookmarked: false };
 
-          gun.get('onx_posts').get(postId).get('images').map().once((img) => {
+          gun.get(TenantService.dbKey('posts')).get(postId).get('images').map().once((img) => {
             if (img && typeof img === 'string') {
               post.images.push(img);
             }
           });
 
-          gun.get('onx_posts').get(postId).get('tags').map().once((tag) => {
+          gun.get(TenantService.dbKey('posts')).get(postId).get('tags').map().once((tag) => {
             if (tag && typeof tag === 'string') {
               post.tags.push(tag);
             }
           });
 
-          gun.get('onx_posts').get(postId).get('location').once((loc) => {
+          gun.get(TenantService.dbKey('posts')).get(postId).get('location').once((loc) => {
             if (loc && typeof loc === 'string') {
               post.location = loc;
             }
@@ -384,20 +386,20 @@ export class PostsService {
   static async likePost(postId: string, userId: string): Promise<void> {
     try {
       // Store the like
-      gun.get('onx_post_likes').get(postId).get(userId).put({
+      gun.get(TenantService.dbKey('post_likes')).get(postId).get(userId).put({
         userId,
         createdAt: new Date().toISOString()
       });
       
       // Update like count
-      gun.get('onx_posts').get(postId).once((postData) => {
+      gun.get(TenantService.dbKey('posts')).get(postId).once((postData) => {
         if (postData) {
           const currentLikes = postData.likesCount || 0;
-          gun.get('onx_posts').get(postId).get('likesCount').put(currentLikes + 1);
+          gun.get(TenantService.dbKey('posts')).get(postId).get('likesCount').put(currentLikes + 1);
 
           // Also update the legacy 'likes' field for backward compatibility
           const legacyLikes = postData.likes || 0;
-          gun.get('onx_posts').get(postId).get('likes').put(legacyLikes + 1);
+          gun.get(TenantService.dbKey('posts')).get(postId).get('likes').put(legacyLikes + 1);
 
           if (postData.userId && postData.userId !== userId) {
             gun.get('onx_users').get(userId).once((u) => {
@@ -425,17 +427,17 @@ export class PostsService {
   static async unlikePost(postId: string, userId: string): Promise<void> {
     try {
       // Remove the like
-      gun.get('onx_post_likes').get(postId).get(userId).put(null);
+      gun.get(TenantService.dbKey('post_likes')).get(postId).get(userId).put(null);
       
       // Update like count
-      gun.get('onx_posts').get(postId).once((postData) => {
+      gun.get(TenantService.dbKey('posts')).get(postId).once((postData) => {
         if (postData) {
           const currentLikes = postData.likesCount || 0;
-          gun.get('onx_posts').get(postId).get('likesCount').put(Math.max(0, currentLikes - 1));
+          gun.get(TenantService.dbKey('posts')).get(postId).get('likesCount').put(Math.max(0, currentLikes - 1));
           
           // Also update the legacy 'likes' field for backward compatibility
           const legacyLikes = postData.likes || 0;
-          gun.get('onx_posts').get(postId).get('likes').put(Math.max(0, legacyLikes - 1));
+          gun.get(TenantService.dbKey('posts')).get(postId).get('likes').put(Math.max(0, legacyLikes - 1));
         }
       });
     } catch (error) {
@@ -446,7 +448,7 @@ export class PostsService {
 
   static async isPostLiked(postId: string, userId: string): Promise<boolean> {
     return new Promise((resolve) => {
-      gun.get('onx_post_likes').get(postId).get(userId).once((likeData) => {
+      gun.get(TenantService.dbKey('post_likes')).get(postId).get(userId).once((likeData) => {
         resolve(!!likeData);
       });
     });
@@ -454,7 +456,7 @@ export class PostsService {
 
   static async bookmarkPost(postId: string, userId: string): Promise<void> {
     try {
-      gun.get('onx_bookmarks').get(userId).get(postId).put({
+      gun.get(TenantService.dbKey('bookmarks')).get(userId).get(postId).put({
         postId,
         createdAt: new Date().toISOString()
       });
@@ -466,7 +468,7 @@ export class PostsService {
 
   static async unbookmarkPost(postId: string, userId: string): Promise<void> {
     try {
-      gun.get('onx_bookmarks').get(userId).get(postId).put(null);
+      gun.get(TenantService.dbKey('bookmarks')).get(userId).get(postId).put(null);
     } catch (error) {
       console.error('PostsService: Error unbookmarking post:', error);
       throw error;
@@ -475,7 +477,7 @@ export class PostsService {
 
   static async isPostBookmarked(postId: string, userId: string): Promise<boolean> {
     return new Promise((resolve) => {
-      gun.get('onx_bookmarks').get(userId).get(postId).once((bookmarkData) => {
+      gun.get(TenantService.dbKey('bookmarks')).get(userId).get(postId).once((bookmarkData) => {
         resolve(!!bookmarkData);
       });
     });
@@ -487,7 +489,7 @@ export class PostsService {
     return new Promise((resolve, reject) => {
       try {
         gun
-          .get('onx_posts')
+          .get(TenantService.dbKey('posts'))
           .get(postId)
           .once(async (postData) => {
             if (postData && postData.userId) {
@@ -518,7 +520,7 @@ export class PostsService {
                 // Delete the post itself
                 await new Promise<void>((res, rej) => {
                   gun
-                    .get('onx_posts')
+                    .get(TenantService.dbKey('posts'))
                     .get(postId)
                     .put(null, (ack: any) => {
                       ack.err ? rej(new Error(ack.err)) : res();
@@ -528,7 +530,7 @@ export class PostsService {
                 // Delete likes node
                 await new Promise<void>((res, rej) => {
                   gun
-                    .get('onx_post_likes')
+                    .get(TenantService.dbKey('post_likes'))
                     .get(postId)
                     .put(null, (ack: any) => {
                       ack.err ? rej(new Error(ack.err)) : res();
@@ -540,14 +542,14 @@ export class PostsService {
                   const deletePromises: Promise<void>[] = [];
 
                   gun
-                    .get('onx_comments')
+                    .get(TenantService.dbKey('comments'))
                     .map()
                     .once((commentData, commentId) => {
                       if (commentData && commentData.postId === postId) {
                         deletePromises.push(
                           new Promise<void>((r, j) => {
                             gun
-                              .get('onx_comments')
+                              .get(TenantService.dbKey('comments'))
                               .get(commentId)
                               .put(null, (ack: any) => {
                                 ack.err ? j(new Error(ack.err)) : r();
