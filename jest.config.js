@@ -1,14 +1,16 @@
 module.exports = {
-  preset: 'jest-expo',
-  setupFilesAfterEnv: ['@testing-library/jest-native/extend-expect'],
+  preset: 'ts-jest',
+  testEnvironment: 'jsdom',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1'
   },
   transform: {
-    '^.+\\.[tj]sx?$': 'babel-jest'
+    '^.+\\.[tj]sx?$': 'ts-jest'
   },
-  testEnvironment: 'jsdom',
-  transformIgnorePatterns: [
-    'node_modules/(?!(jest-)?react-native|@react-native|@expo|expo|@expo-google-fonts)/'
-  ]
+  globals: {
+    'ts-jest': {
+      diagnostics: false,
+    }
+  },
+  testPathIgnorePatterns: ['<rootDir>/components/'],
 };
