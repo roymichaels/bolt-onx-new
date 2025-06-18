@@ -4,6 +4,7 @@ import { Notification } from '@/types';
 import { PushNotificationService } from '@/services/notifications/PushNotificationService';
 import { ENV } from '@/config/environment';
 import { loggingService } from '@/services/logging/LoggingService';
+import { eventEmitter } from '@/utils';
 
 export class NotificationService {
   static async create(userId: string, data: Omit<Notification, 'id' | 'isRead' | 'createdAt'>): Promise<Notification | null> {
@@ -32,6 +33,7 @@ export class NotificationService {
       }
     }
 
+    eventEmitter.emit('notificationCreated', notification);
     return notification;
   }
 
@@ -81,5 +83,9 @@ export class NotificationService {
     if (subscription) {
       await WebPushService.sendNotification(subscription as any, payload);
     }
+  }
+
+  static onNotificationCreated(handler: (n: Notification) => void): () => void {
+    return eventEmitter.on('notificationCreated', handler);
   }
 }

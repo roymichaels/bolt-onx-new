@@ -11,6 +11,7 @@ import { KYCService, KYCStatus } from './kyc/KYCService';
 import { ReputationService } from './reputation/ReputationService';
 import { RateLimitService } from './security/RateLimitService';
 import { loggingService } from '@/services/logging/LoggingService';
+import { eventEmitter } from '@/utils';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
@@ -207,6 +208,7 @@ export class AuthService {
               this.currentUser = authUser;
               globalState.setCurrentUser(authUser);
               this.startPresenceTracking();
+              eventEmitter.emit('userLoggedIn', authUser);
               
               loggingService.info('Auth: Login successful, user stored and verified:', username);
               resolve({ success: true, data: authUser });
