@@ -8,6 +8,7 @@ import {
   FlatList,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import {
   Users,
@@ -474,11 +475,11 @@ export default function DashboardScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <GlobalHeader title="Dashboard" showSearch={false} />
       <View>{renderTopTabs()}</View>
       {renderDashboardContent()}
-    </View>
+    </SafeAreaView>
   );
 }
 
