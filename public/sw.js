@@ -15,6 +15,42 @@ const peers = [
 const gun = typeof Gun !== 'undefined' ? Gun({ peers }) : null;
 let subscribedUser = null;
 
+const CACHE_NAME = 'core-cache-v1';
+const CORE_ASSETS = [
+  '/',
+  '/manifest.json',
+  '/assets/images/icon-192.png',
+  '/assets/images/icon-512.png',
+  '/gun.js',
+  '/sw.js',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  const updateClients = self.clients
+    .matchAll({ type: 'window', includeUncontrolled: true })
+    .then((clients) => {
+      clients.forEach((client) => client.postMessage({ type: 'sw-updated' }));
+    });
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : null))
+        )
+      )
+      .then(() => self.clients.claim())
+      .then(() => updateClients)
+  );
+});
+
 const params = new URL(self.location.href).searchParams;
 const tenant = params.get('slug');
 const CACHE_NAME = tenant ? `tenant-${tenant}` : 'app-cache';
@@ -44,6 +80,26 @@ self.addEventListener('message', (event) => {
         });
     }
   }
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') {
+    return;
+  }
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) {
+        return cached;
+      }
+      return fetch(event.request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return response;
+        })
+        .catch(() => caches.match('/'));
+    })
+  );
 });
 
 const queuedMessages = [];
