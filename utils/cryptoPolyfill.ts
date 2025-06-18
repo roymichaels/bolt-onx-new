@@ -1,7 +1,11 @@
-import { Crypto } from '@peculiar/webcrypto';
+import * as Random from 'expo-random';
 
 if (typeof globalThis.crypto === 'undefined') {
-  // Provide a minimal WebCrypto implementation for libraries like bcryptjs
-  // that expect the global crypto object to be available.
-  (globalThis as any).crypto = new Crypto();
+  (globalThis as any).crypto = {
+    getRandomValues(array: Uint8Array) {
+      const bytes = Random.getRandomBytes(array.length);
+      array.set(bytes);
+      return array;
+    },
+  };
 }
