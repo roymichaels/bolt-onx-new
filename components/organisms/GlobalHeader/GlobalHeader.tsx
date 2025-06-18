@@ -41,6 +41,7 @@ export function GlobalHeader({
   showSearch = true,
   onSearch,
   searchPlaceholder = i18n.t('header.searchPlaceholder'),
+  autoShowSearchInput = false,
 }: GlobalHeaderProps) {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
