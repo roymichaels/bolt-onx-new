@@ -19,6 +19,7 @@ export { CryptoPaymentService } from './payments/CryptoPaymentService';
 export { OrdersService } from './orders/OrdersService';
 export { SystemSettingsService } from './SystemSettingsService';
 export { AnalyticsService } from './AnalyticsService';
+export { KYCService } from './kyc/KYCService';
 
 // Notifications
 export { NotificationService } from './notifications/NotificationService';
