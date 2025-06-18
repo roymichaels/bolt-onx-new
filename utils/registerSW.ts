@@ -1,10 +1,14 @@
-export async function registerSW(username: string) {
+export async function registerSW(username?: string, businessSlug?: string) {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
     return;
   }
 
   try {
-    const reg = await navigator.serviceWorker.register('/sw.js');
+    const swPath = businessSlug
+      ? `/sw.js?slug=${businessSlug}`
+      : '/sw.js';
+    const scope = businessSlug ? `/${businessSlug}/` : undefined;
+    const reg = await navigator.serviceWorker.register(swPath, { scope });
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
       try {
@@ -13,11 +17,13 @@ export async function registerSW(username: string) {
         console.warn('SW: Push subscription failed', err);
       }
     }
-    if (sub) {
+    if (sub && username) {
       const { PushNotificationService } = await import('@/services/notifications/PushNotificationService');
       await PushNotificationService.saveSubscription(username, sub.toJSON());
     }
-    reg.active?.postMessage({ type: 'subscribe', username });
+    if (username) {
+      reg.active?.postMessage({ type: 'subscribe', username });
+    }
   } catch (err) {
     console.error('SW registration failed', err);
   }

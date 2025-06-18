@@ -15,7 +15,15 @@ const peers = [
 const gun = typeof Gun !== 'undefined' ? Gun({ peers }) : null;
 let subscribedUser = null;
 
-self.addEventListener('install', () => self.skipWaiting());
+const params = new URL(self.location.href).searchParams;
+const tenant = params.get('slug');
+const CACHE_NAME = tenant ? `tenant-${tenant}` : 'app-cache';
+const FALLBACK_LOGO = '/assets/images/logo.png';
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.add(FALLBACK_LOGO)));
+});
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('message', (event) => {
@@ -88,6 +96,26 @@ self.addEventListener('sync', (event) => {
       ).then(() => {
         queuedMessages.length = 0;
       })
+    );
+  }
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  if (!tenant) return;
+  if (event.request.destination === 'image') {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((resp) => {
+          if (resp) return resp;
+          return fetch(event.request)
+            .then((network) => {
+              if (network.ok) cache.put(event.request, network.clone());
+              return network;
+            })
+            .catch(() => cache.match(FALLBACK_LOGO));
+        })
+      )
     );
   }
 });
