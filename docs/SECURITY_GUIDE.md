@@ -805,10 +805,10 @@ UNDERGROUND complies with relevant regulations:
    - Opt-out rights
    - Data access rights
 
-3. **Age Verification**: For cannabis/psychedelic content
-   - Age gates
-   - Content warnings
-   - Restricted access
+3. **Age Verification and KYC**
+   - Age gates and content warnings
+   - Optional KYC document upload for high‑risk accounts
+   - Files stored under `EXPO_PUBLIC_VERIFICATION_DOCS_DIR` and reviewed by admins
 
 ### Industry Standards
 
