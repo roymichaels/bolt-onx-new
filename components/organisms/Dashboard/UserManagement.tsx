@@ -10,9 +10,10 @@ import { formatTimeAgo } from '@/utils/helpers';
 
 interface UserManagementProps {
   onRefresh: () => void;
+  filterByRole?: boolean;
 }
 
-const UserManagement = ({ onRefresh }: UserManagementProps) => {
+const UserManagement = ({ onRefresh, filterByRole = false }: UserManagementProps) => {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
   const [users, setUsers] = useState<any[]>([]);
@@ -97,9 +98,13 @@ const UserManagement = ({ onRefresh }: UserManagementProps) => {
       );
     }
     
-    // Apply status filter
+    // Apply status or role filter
     if (selectedFilter !== 'all') {
-      filtered = filtered.filter(user => user.status === selectedFilter);
+      if (filterByRole) {
+        filtered = filtered.filter(user => user.role === selectedFilter);
+      } else {
+        filtered = filtered.filter(user => user.status === selectedFilter);
+      }
     }
     
     setFilteredUsers(filtered);
@@ -276,38 +281,67 @@ const UserManagement = ({ onRefresh }: UserManagementProps) => {
           />
         </View>
         <View style={styles.filterContainer}>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'all' && styles.activeFilter]}
-            onPress={() => setSelectedFilter('all')}
-          >
-            <Text style={[styles.filterText, selectedFilter === 'all' && styles.activeFilterText]}>
-              All
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'active' && styles.activeFilter]}
-            onPress={() => setSelectedFilter('active')}
-          >
-            <Text style={[styles.filterText, selectedFilter === 'active' && styles.activeFilterText]}>
-              Active
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'suspended' && styles.activeFilter]}
-            onPress={() => setSelectedFilter('suspended')}
-          >
-            <Text style={[styles.filterText, selectedFilter === 'suspended' && styles.activeFilterText]}>
-              Suspended
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'banned' && styles.activeFilter]}
-            onPress={() => setSelectedFilter('banned')}
-          >
-            <Text style={[styles.filterText, selectedFilter === 'banned' && styles.activeFilterText]}>
-              Banned
-            </Text>
-          </TouchableOpacity>
+          {filterByRole ? (
+            <>
+              <TouchableOpacity
+                style={[styles.filterButton, selectedFilter === 'all' && styles.activeFilter]}
+                onPress={() => setSelectedFilter('all')}
+              >
+                <Text style={[styles.filterText, selectedFilter === 'all' && styles.activeFilterText]}>All</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.filterButton, selectedFilter === 'user' && styles.activeFilter]}
+                onPress={() => setSelectedFilter('user')}
+              >
+                <Text style={[styles.filterText, selectedFilter === 'user' && styles.activeFilterText]}>Users</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.filterButton, selectedFilter === 'vendor_role' && styles.activeFilter]}
+                onPress={() => setSelectedFilter('vendor_role')}
+              >
+                <Text style={[styles.filterText, selectedFilter === 'vendor_role' && styles.activeFilterText]}>Vendors</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.filterButton, selectedFilter === 'internal_admin' && styles.activeFilter]}
+                onPress={() => setSelectedFilter('internal_admin')}
+              >
+                <Text style={[styles.filterText, selectedFilter === 'internal_admin' && styles.activeFilterText]}>Admins</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.filterButton, selectedFilter === 'superadmin' && styles.activeFilter]}
+                onPress={() => setSelectedFilter('superadmin')}
+              >
+                <Text style={[styles.filterText, selectedFilter === 'superadmin' && styles.activeFilterText]}>Superadmins</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              <TouchableOpacity
+                style={[styles.filterButton, selectedFilter === 'all' && styles.activeFilter]}
+                onPress={() => setSelectedFilter('all')}
+              >
+                <Text style={[styles.filterText, selectedFilter === 'all' && styles.activeFilterText]}>All</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.filterButton, selectedFilter === 'active' && styles.activeFilter]}
+                onPress={() => setSelectedFilter('active')}
+              >
+                <Text style={[styles.filterText, selectedFilter === 'active' && styles.activeFilterText]}>Active</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.filterButton, selectedFilter === 'suspended' && styles.activeFilter]}
+                onPress={() => setSelectedFilter('suspended')}
+              >
+                <Text style={[styles.filterText, selectedFilter === 'suspended' && styles.activeFilterText]}>Suspended</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.filterButton, selectedFilter === 'banned' && styles.activeFilter]}
+                onPress={() => setSelectedFilter('banned')}
+              >
+                <Text style={[styles.filterText, selectedFilter === 'banned' && styles.activeFilterText]}>Banned</Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </View>
 

@@ -1,5 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import eventEmitter from '@/utils/eventEmitter';
 import { ChartBar as BarChart3, Users, MessageCircle, Building, Flag, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
@@ -24,6 +27,22 @@ interface AdminDashboardProps {
 
 const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProps) => {
   const { currentUser } = useGlobalState();
+  const handleRecentUserPress = (user: any) => {
+    eventEmitter.emit('openProfileModal', {
+      username: user.username,
+      fullName: user.fullName,
+      avatar: user.avatar,
+      role: user.role || 'user',
+      isOnline: user.isOnline,
+      lastSeen: user.lastSeen,
+      joinedAt: user.createdAt,
+      interests: user.interests || ['Cannabis', 'Wellness'],
+      location: user.location,
+    });
+  };
+  const handleViewAllUsers = () => {
+    router.push('/users');
+  };
   const renderFlaggedItem = ({ item }: { item: any }) => (
     <View style={styles.flaggedItem}>
       <View style={styles.flaggedHeader}>
@@ -59,7 +78,7 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
   );
 
   const renderRecentUser = ({ item }: { item: any }) => (
-    <View style={styles.recentUser}>
+    <TouchableOpacity style={styles.recentUser} onPress={() => handleRecentUserPress(item)}>
       <Avatar
         source={item.avatar}
         name={item.fullName}
@@ -72,14 +91,15 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
         <Text style={styles.recentUserUsername}>@{item.username}</Text>
         <Text style={styles.recentUserTime}>Joined {formatTimeAgo(item.createdAt)}</Text>
       </View>
-      <TouchableOpacity style={styles.recentUserAction}>
+      <View style={styles.recentUserAction}>
         <ChevronRight size={16} color={COLORS.neutral[300]} />
-      </TouchableOpacity>
-    </View>
+      </View>
+    </TouchableOpacity>
   );
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
       <View style={styles.header}>
         <Text style={styles.title}>Admin Dashboard</Text>
         <Text style={styles.subtitle}>Overview of platform activity and metrics</Text>
@@ -162,7 +182,7 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
         <View style={[styles.section, isSmallScreen && { marginLeft: 0 }]}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Recent Users</Text>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={handleViewAllUsers}>
               <Text style={styles.sectionAction}>View All</Text>
             </TouchableOpacity>
           </View>
@@ -181,7 +201,8 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
           )}
         </View>
       </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
