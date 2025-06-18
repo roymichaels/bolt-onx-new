@@ -1,11 +1,12 @@
 import { AuthUser, ApiResponse } from '@/types';
 import { StorageService, STORAGE_KEYS } from './storage';
-import { validateUsername, generateId } from '@/utils/helpers';
+import { validateUsername, generateId, isAdminOrAbove } from '@/utils/helpers';
 import { hashPassword, verifyPassword } from '@/utils/security';
 import { gun } from './gun';
 import { databaseService } from './database/DatabaseService';
 import { seaService } from './sea';
 import { globalState } from './globalState';
+import { NotificationService } from './notifications/NotificationService';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
@@ -290,6 +291,20 @@ export class AuthService {
             this.currentUser = authUser;
             globalState.setCurrentUser(authUser);
             this.startPresenceTracking();
+
+            gun.get('onx_admin_roles').map().once(async (roleData, adminUser) => {
+              if (roleData && roleData.role) {
+                const decrypted = await seaService.decryptSensitiveUserData(roleData.role, adminUser);
+                if (isAdminOrAbove(decrypted)) {
+                  NotificationService.create(adminUser, {
+                    type: 'signup',
+                    title: 'New user signup',
+                    content: `${username} joined the network`,
+                    relatedId: username,
+                  });
+                }
+              }
+            });
             
             console.log('Auth: Signup successful, user stored and verified:', username);
             resolve({ success: true, data: authUser });

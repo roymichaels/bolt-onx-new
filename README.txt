@@ -8,6 +8,7 @@ This is a React Native Expo app built with Expo Router for social networking fun
 - Real-time messaging
 - Social discovery
 - Admin panel
+- In-app and push notifications via Gun.js and Service Workers
 - Modern component architecture
 
 ## Tech Stack
@@ -25,6 +26,10 @@ This is a React Native Expo app built with Expo Router for social networking fun
 3. Use Expo Go app to scan QR code or run on simulator
 4. (Optional) Clear old Gun DB data (users, roles, keys, auth): `npm run clear-db`
 5. (Optional) Remove any plaintext passwords from user records: `npm run sanitize-db`
+
+### Web Push Notifications
+
+When running on the web, a service worker in `public/sw.js` listens for new Gun.js notifications and displays browser alerts. The service worker is registered automatically when a user is logged in.
 
 
 ## Project Structure
