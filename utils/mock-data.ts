@@ -5,7 +5,6 @@ export const MOCK_USERS: User[] = [
   {
     id: '1',
     username: 'alex_dev',
-    email: 'alex@example.com',
     fullName: 'Alex Johnson',
     bio: 'Full-stack developer passionate about creating amazing user experiences',
     avatar: 'https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
@@ -22,7 +21,6 @@ export const MOCK_USERS: User[] = [
   {
     id: '2',
     username: 'sarah_designs',
-    email: 'sarah@example.com',
     fullName: 'Sarah Chen',
     bio: 'UI/UX Designer crafting beautiful digital experiences',
     avatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',
@@ -39,7 +37,6 @@ export const MOCK_USERS: User[] = [
   {
     id: '3',
     username: 'mike_photo',
-    email: 'mike@example.com',
     fullName: 'Mike Rodriguez',
     bio: 'Travel photographer capturing moments around the world',
     avatar: 'https://images.pexels.com/photos/1222271/pexels-photo-1222271.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop',

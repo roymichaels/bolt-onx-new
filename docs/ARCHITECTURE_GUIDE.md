@@ -304,7 +304,6 @@ export const seaService = SEAService.getInstance();
 ### Data Validation
 
 ```typescript
-// utils/validation.ts
 export const validateUser = (userData: any): { isValid: boolean; errors: string[] } => {
   const errors: string[] = [];
   

@@ -6,9 +6,8 @@ import {
   ArrowLeft, 
   Cannabis, 
   MapPin, 
-  Globe, 
-  Phone, 
-  Mail, 
+  Globe,
+  Phone,
   Star, 
   Clock, 
   Share2, 
@@ -203,7 +202,7 @@ export default function BusinessScreen() {
             </View>
 
             {/* Contact Info */}
-            {(business.address?.street || business.phone || business.email || business.website) && (
+            {(business.address?.street || business.phone || business.website) && (
               <View style={styles.contactInfo}>
                 {business.address?.street && (
                   <View style={styles.contactItem}>
@@ -221,12 +220,6 @@ export default function BusinessScreen() {
                   </TouchableOpacity>
                 )}
                 
-                {business.email && (
-                  <TouchableOpacity style={styles.contactItem}>
-                    <Mail size={16} color={COLORS.neutral[500]} />
-                    <Text style={styles.contactText}>{business.email}</Text>
-                  </TouchableOpacity>
-                )}
                 
                 {business.website && (
                   <TouchableOpacity style={styles.contactItem}>

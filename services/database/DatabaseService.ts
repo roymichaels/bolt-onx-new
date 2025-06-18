@@ -6,7 +6,6 @@ export interface DatabaseUser {
   id: string;
   username: string;
   fullName: string;
-  email?: string;
   avatar?: string;
   bio?: string;
   location?: string;
@@ -47,7 +46,6 @@ class DatabaseService {
       id: generateId(),
       username: userData.username!,
       fullName: userData.fullName!,
-      email: userData.email,
       avatar: userData.avatar,
       bio: userData.bio,
       location: userData.location,

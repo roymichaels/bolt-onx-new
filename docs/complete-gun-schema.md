@@ -22,7 +22,6 @@ gun.get('onx_users').get(username).put({
   id: 'unique_user_id',
   username: 'user123',
   fullName: 'John Doe',
-  email: 'john@example.com', // Optional, for recovery
   password: 'hashed_password', // Use proper hashing (bcrypt, etc.)
   
   // Profile Information
@@ -65,7 +64,7 @@ gun.get('onx_users').get(username).put({
   
   // Verification & Trust
   isVerified: false,
-  verificationLevel: 'none', // none, email, phone, identity
+  verificationLevel: 'none', // none, phone, identity
   trustScore: 85, // 0-100 based on community interactions
   
   // Preferences
@@ -79,7 +78,6 @@ gun.get('onx_users').get(username).put({
     follows: true,
     mentions: true,
     communities: true,
-    email: false,
     push: true
   }
 });
@@ -155,8 +153,7 @@ gun.get('onx_chats').get(chatId).get(messageId).put({
   // Contact Data (for contact messages)
   contact: {
     name: 'John Doe',
-    phone: '+1234567890',
-    email: 'john@example.com'
+    phone: '+1234567890'
   },
   
   // Message Priority & Flags
@@ -560,7 +557,7 @@ gun.get('onx_notifications').get(userId).get(notificationId).put({
   
   // Priority & Delivery
   priority: 'normal', // low, normal, high, urgent
-  channels: ['in_app', 'push'], // in_app, push, email, sms
+  channels: ['in_app', 'push'], // in_app, push, sms
   
   // Rich Content
   image: 'https://example.com/notification-image.jpg',
@@ -1238,9 +1235,6 @@ const validateUser = (userData) => {
     errors.push('Full name must be at least 2 characters');
   }
   
-  if (userData.email && !isValidEmail(userData.email)) {
-    errors.push('Invalid email format');
-  }
   
   return errors;
 };
