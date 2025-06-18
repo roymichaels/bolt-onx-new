@@ -6,6 +6,7 @@ import { BusinessService } from '@/services/business/BusinessService';
 import { BusinessProduct } from '@/types/business';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 export default function ProductDetailScreen() {
   const { id, productId } = useLocalSearchParams<{ id: string; productId: string }>();
@@ -23,6 +24,7 @@ export default function ProductDetailScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <GlobalHeader title={product.name} showSearch={false} />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <ArrowLeft size={24} color={COLORS.neutral[600]} />

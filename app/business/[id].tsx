@@ -27,6 +27,7 @@ import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductList from '@/components/organisms/ProductList/ProductList';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 import { BusinessPost } from '@/types/business';
@@ -130,6 +131,7 @@ export default function BusinessScreen() {
   if (loading || !business) {
     return (
       <SafeAreaView style={styles.container}>
+        <GlobalHeader title="Vendor" showSearch={false} />
         <View style={styles.header}>
           {canGoBack && (
             <TouchableOpacity style={styles.backButton} onPress={goBack}>
@@ -150,11 +152,12 @@ export default function BusinessScreen() {
     ? business.chatRepresentatives
     : [business.ownerId];
   return (
-    <ImageBackground 
+    <ImageBackground
       source={{ uri: 'https://images.pexels.com/photos/7667731/pexels-photo-7667731.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }}
       style={styles.backgroundImage}
     >
       <SafeAreaView style={styles.container}>
+        <GlobalHeader title={business.name} showSearch={false} />
         <View style={styles.header}>
           {canGoBack && (
             <TouchableOpacity style={styles.backButton} onPress={goBack}>
