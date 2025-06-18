@@ -22,6 +22,7 @@ import { AuthService } from '@/services/auth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import Button from '@/components/ui/Button';
+import ChatWidget from '@/components/ui/ChatWidget';
 import ProductList from '@/components/organisms/ProductList/ProductList';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
@@ -30,6 +31,7 @@ import { BusinessPost } from '@/types/business';
 export default function BusinessScreen() {
   const isMounted = useRef(true);
   const { id } = useLocalSearchParams<{ id: string }>();
+  const canGoBack = router.canGoBack();
   const {
     business,
     posts,
@@ -65,7 +67,11 @@ export default function BusinessScreen() {
   };
 
   const goBack = () => {
-    router.back();
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.push('/(tabs)/discovery');
+    }
   };
 
   const handleFollowPress = () => {
@@ -114,9 +120,11 @@ export default function BusinessScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={goBack}>
-            <ArrowLeft size={24} color={COLORS.neutral[600]} />
-          </TouchableOpacity>
+          {canGoBack && (
+            <TouchableOpacity style={styles.backButton} onPress={goBack}>
+              <ArrowLeft size={24} color={COLORS.neutral[600]} />
+            </TouchableOpacity>
+          )}
           <Text style={styles.headerTitle}>Vendor</Text>
           <View style={styles.headerSpacer} />
         </View>
@@ -127,6 +135,9 @@ export default function BusinessScreen() {
     );
   }
 
+  const chatUsernames = business.chatRepresentatives?.length
+    ? business.chatRepresentatives
+    : [business.ownerId];
   return (
     <ImageBackground 
       source={{ uri: 'https://images.pexels.com/photos/7667731/pexels-photo-7667731.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }}
@@ -134,9 +145,11 @@ export default function BusinessScreen() {
     >
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={goBack}>
-            <ArrowLeft size={24} color={COLORS.neutral[600]} />
-          </TouchableOpacity>
+          {canGoBack && (
+            <TouchableOpacity style={styles.backButton} onPress={goBack}>
+              <ArrowLeft size={24} color={COLORS.neutral[600]} />
+            </TouchableOpacity>
+          )}
           <Text style={styles.headerTitle}>{business.name}</Text>
           <TouchableOpacity style={styles.shareButton}>
             <Share2 size={20} color={COLORS.neutral[600]} />
@@ -592,6 +605,7 @@ export default function BusinessScreen() {
             )}
           </View>
         </ScrollView>
+        <ChatWidget usernames={chatUsernames} />
       </SafeAreaView>
     </ImageBackground>
   );
