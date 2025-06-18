@@ -14,10 +14,10 @@ import {
   FlatList,
   Dimensions
 } from 'react-native';
-import { 
-  Image as ImageIcon, 
-  X, 
-  Send, 
+import {
+  Image as ImageIcon,
+  X,
+  Send,
   Smile, 
   MapPin, 
   Hash, 
@@ -29,6 +29,7 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { uploadImageToPinata, compressImage } from '@/services/pinata';
@@ -38,6 +39,7 @@ import { isAdminOrAbove } from '@/utils/helpers';
 import EmojiPicker from '@/components/ui/EmojiPicker';
 import LocationPicker from '@/components/ui/LocationPicker';
 import TagPicker from '@/components/ui/TagPicker';
+import MediaPickerModal from '@/components/ui/MediaPickerModal';
 import { Post } from '@/types';
 
 interface CreatePostModalProps {
@@ -71,6 +73,7 @@ export default function CreatePostModal({
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [showTagPicker, setShowTagPicker] = useState(false);
+  const [showMediaPicker, setShowMediaPicker] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMounted = useRef(true);
@@ -191,8 +194,71 @@ export default function CreatePostModal({
         fileInputRef.current.click();
       }
     } else {
-      // Mobile implementation would use expo-image-picker
-      Alert.alert('Camera', 'Camera functionality not available in web preview');
+      setShowMediaPicker(true);
+    }
+  };
+
+  const pickFromLibrary = async () => {
+    if (isUploading) return;
+    const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (lib.status !== 'granted') {
+      Alert.alert('Permission Required', 'Allow access to your library to select media.');
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.All,
+        allowsMultipleSelection: true,
+        quality: 1,
+      });
+      if (!result.canceled && result.assets.length > 0) {
+        for (const asset of result.assets) {
+          const blob = await fetch(asset.uri).then(res => res.blob());
+          const file = new File([blob], asset.fileName || 'upload', { type: blob.type });
+          const url = await uploadImageToPinata(file);
+          if (url && isMounted.current) {
+            setImages(prev => [...prev, url]);
+          }
+        }
+      }
+    } catch (error: any) {
+      console.error('Image upload error:', error);
+      Alert.alert('Error', error.message || 'Failed to upload image.');
+    } finally {
+      if (isMounted.current) setIsUploading(false);
+    }
+  };
+
+  const pickFromCamera = async () => {
+    if (isUploading) return;
+    const cam = await ImagePicker.requestCameraPermissionsAsync();
+    if (cam.status !== 'granted') {
+      Alert.alert('Permission Required', 'Camera permission is required.');
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.All,
+        quality: 1,
+      });
+      if (!result.canceled && result.assets.length > 0) {
+        const asset = result.assets[0];
+        const blob = await fetch(asset.uri).then(res => res.blob());
+        const file = new File([blob], asset.fileName || 'photo', { type: blob.type });
+        const url = await uploadImageToPinata(file);
+        if (url && isMounted.current) {
+          setImages(prev => [...prev, url]);
+        }
+      }
+    } catch (error: any) {
+      console.error('Image upload error:', error);
+      Alert.alert('Error', error.message || 'Failed to upload image.');
+    } finally {
+      if (isMounted.current) setIsUploading(false);
     }
   };
 
@@ -622,6 +688,14 @@ export default function CreatePostModal({
         onClose={() => setShowTagPicker(false)}
         onTagsSelected={handleTagsSelected}
         selectedTags={tags}
+      />
+
+      {/* Media Picker for mobile */}
+      <MediaPickerModal
+        visible={showMediaPicker}
+        onClose={() => setShowMediaPicker(false)}
+        onCamera={pickFromCamera}
+        onLibrary={pickFromLibrary}
       />
     </Modal>
   );

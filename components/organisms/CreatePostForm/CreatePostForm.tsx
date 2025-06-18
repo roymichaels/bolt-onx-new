@@ -8,6 +8,7 @@ import {
   Image, 
   ScrollView,
   Platform,
+  Alert,
   ActivityIndicator
 } from 'react-native';
 import { 
@@ -23,11 +24,13 @@ import {
   Lock,
   Users
 } from 'lucide-react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { generateId } from '@/utils/helpers';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { uploadImageToPinata, compressImage } from '@/services/pinata';
+import MediaPickerModal from '@/components/ui/MediaPickerModal';
 
 interface CreatePostFormProps {
   onPostCreated?: () => void;
@@ -42,6 +45,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
   const [privacy, setPrivacy] = useState<'public' | 'friends' | 'private'>('public');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMounted = useRef(true);
+  const [showMediaPicker, setShowMediaPicker] = useState(false);
 
   React.useEffect(() => {
     return () => {
@@ -155,8 +159,71 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
         fileInputRef.current.click();
       }
     } else {
-      // Mobile implementation would use expo-image-picker
-      console.log('Image picker not available in web preview');
+      setShowMediaPicker(true);
+    }
+  };
+
+  const pickFromLibrary = async () => {
+    if (isUploading) return;
+    const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (lib.status !== 'granted') {
+      Alert.alert('Permission Required', 'Allow access to your library to select media.');
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.All,
+        allowsMultipleSelection: true,
+        quality: 1,
+      });
+      if (!result.canceled && result.assets.length > 0) {
+        for (const asset of result.assets) {
+          const blob = await fetch(asset.uri).then(res => res.blob());
+          const file = new File([blob], asset.fileName || 'upload', { type: blob.type });
+          const url = await uploadImageToPinata(file);
+          if (url && isMounted.current) {
+            setImages(prev => [...prev, url]);
+          }
+        }
+      }
+    } catch (error: any) {
+      console.error('Image upload error:', error);
+      Alert.alert('Error', error.message || 'Failed to upload image.');
+    } finally {
+      if (isMounted.current) setIsUploading(false);
+    }
+  };
+
+  const pickFromCamera = async () => {
+    if (isUploading) return;
+    const cam = await ImagePicker.requestCameraPermissionsAsync();
+    if (cam.status !== 'granted') {
+      Alert.alert('Permission Required', 'Camera permission is required.');
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.All,
+        quality: 1,
+      });
+      if (!result.canceled && result.assets.length > 0) {
+        const asset = result.assets[0];
+        const blob = await fetch(asset.uri).then(res => res.blob());
+        const file = new File([blob], asset.fileName || 'photo', { type: blob.type });
+        const url = await uploadImageToPinata(file);
+        if (url && isMounted.current) {
+          setImages(prev => [...prev, url]);
+        }
+      }
+    } catch (error: any) {
+      console.error('Image upload error:', error);
+      Alert.alert('Error', error.message || 'Failed to upload image.');
+    } finally {
+      if (isMounted.current) setIsUploading(false);
     }
   };
 
@@ -346,12 +413,20 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
           onChange={handleFileSelect}
         />
       )}
-      
+
       {postText.length > 0 && (
         <Text style={styles.charCount}>
           {postText.length}/500
         </Text>
       )}
+
+      {/* Media Picker for mobile */}
+      <MediaPickerModal
+        visible={showMediaPicker}
+        onClose={() => setShowMediaPicker(false)}
+        onCamera={pickFromCamera}
+        onLibrary={pickFromLibrary}
+      />
     </View>
   );
 }
