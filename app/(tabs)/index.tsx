@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Users, MessageCircle, LogOut, Building, Plus, Heart, MessageSquare, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
-import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useUserBusinesses } from '@/hooks/useBusiness';
 import { usePosts } from '@/hooks/usePosts';
@@ -17,6 +16,7 @@ import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import StoriesList from '@/components/organisms/StoriesList/StoriesList';
 import PostCard from '@/components/ui/PostCard';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import { isAdminOrAbove } from '@/utils/helpers';
 import { formatTimeAgo, formatNumber, generateId, isAdminOrAbove } from '@/utils/helpers';
 import i18n from '@/i18n';
 import { seaService } from '@/services/sea';
@@ -29,16 +29,16 @@ const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : widt
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
-  const { currentUser, setCurrentUser, allUsers, searchUsers, addUser } = useGlobalState();
+  const { currentUser, allUsers } = useGlobalState();
   const { userBusinesses, createBusiness } = useUserBusinesses();
   const { posts, loading: postsLoading, likedPostIds, bookmarkedPostIds, createPost, updatePost, likePost, bookmarkPost, deletePost, refresh: refreshPosts } = usePosts();
+
+  const userRole = currentUser?.role || 'user';
   
   const [searchQuery, setSearchQuery] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const [loading, setLoading] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
-  const [userRole, setUserRole] = useState<string>('user');
-  const [showRoleAccessModal, setShowRoleAccessModal] = useState(false);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [canCreateBusiness, setCanCreateBusiness] = useState(false);
   const [canCreatePost, setCanCreatePost] = useState(false);
@@ -47,9 +47,6 @@ export default function HomeScreen() {
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const [showPostDetail, setShowPostDetail] = useState(false);
   
-  // Use refs to prevent infinite loops
-  const roleListenerRef = useRef<any>(null);
-  const lastRoleRef = useRef<string>('user');
 
   useEffect(() => {
     checkAuthAndLoadData();
@@ -57,23 +54,16 @@ export default function HomeScreen() {
     // Cleanup on unmount
     return () => {
       isMounted.current = false;
-      if (roleListenerRef.current) {
-        roleListenerRef.current.off();
-        roleListenerRef.current = null;
-      }
     };
   }, []);
 
   useEffect(() => {
     if (currentUser && authChecked && isMounted.current) {
-      loadUsers();
-      loadUserRole();
       refreshPosts();
     }
   }, [currentUser, authChecked]);
 
   useEffect(() => {
-    // Check if user can create a business based on role
     if (isMounted.current) {
       setCanCreateBusiness(
         userRole === 'vendor_role' ||
@@ -131,95 +121,6 @@ export default function HomeScreen() {
     }
   };
 
-  const loadUsers = () => {
-    if (!currentUser) return;
-
-    console.log('Home: Loading users for:', currentUser.username);
-    
-    // Listen for all users from Gun.js with proper scoping
-    gun.get('onx_users').map().on((userData, username) => {
-      if (userData && username !== currentUser.username && isMounted.current) {
-        const userInfo = {
-          username,
-          fullName: userData.fullName || username,
-          avatar: userData.avatar,
-          lastSeen: userData.lastSeen || new Date().toISOString(),
-          isOnline: userData.isOnline || false,
-          joinedAt: userData.createdAt || new Date().toISOString(),
-          role: userData.adminRole || 'user',
-        };
-
-        addUser(userInfo as any);
-      }
-    });
-  };
-
-  const loadUserRole = () => {
-    if (!currentUser) return;
-
-    console.log('Home: Loading user role for:', currentUser.username);
-    
-    // Clean up previous listener
-    if (roleListenerRef.current) {
-      roleListenerRef.current.off();
-      roleListenerRef.current = null;
-    }
-
-    // Check once immediately
-    gun.get('onx_admin_roles').get(currentUser.username).once(async (roleData) => {
-      console.log('Home: Initial role check result:', roleData);
-
-      if (roleData && roleData.role && isMounted.current) {
-        const decrypted = await seaService.decryptSensitiveUserData(
-          roleData.role,
-          currentUser.username
-        );
-        const role = decrypted || roleData.role;
-        console.log('Home: Found existing role:', role);
-        
-        // Only update if role actually changed
-        if (role !== lastRoleRef.current) {
-          lastRoleRef.current = role;
-          setUserRole(role);
-          AuthService.updateUserRole(role);
-        }
-      } else if (isMounted.current) {
-        console.log('Home: No role found, defaulting to user');
-        if (lastRoleRef.current !== 'user') {
-          lastRoleRef.current = 'user';
-          setUserRole('user');
-        }
-      }
-    });
-
-    // Set up real-time listener with debouncing
-    let updateTimeout: NodeJS.Timeout;
-    roleListenerRef.current = gun.get('onx_admin_roles').get(currentUser.username);
-    
-    roleListenerRef.current.on((roleData: any) => {
-      // Clear previous timeout
-      if (updateTimeout) {
-        clearTimeout(updateTimeout);
-      }
-
-      // Debounce updates to prevent rapid changes
-      updateTimeout = setTimeout(async () => {
-        if (roleData && roleData.role && isMounted.current) {
-          const decrypted = await seaService.decryptSensitiveUserData(
-            roleData.role,
-            currentUser.username
-          );
-          const role = decrypted || roleData.role;
-          if (role !== lastRoleRef.current) {
-            console.log('Home: Role updated via real-time listener:', role);
-            lastRoleRef.current = role;
-            setUserRole(role);
-            AuthService.updateUserRole(role);
-          }
-        }
-      }, 500); // 500ms debounce
-    });
-  };
 
   const handleLogout = async () => {
     Alert.alert(
@@ -239,11 +140,6 @@ export default function HomeScreen() {
               setLoading(true);
             }
             
-            // Clean up listeners before logout
-            if (roleListenerRef.current) {
-              roleListenerRef.current.off();
-              roleListenerRef.current = null;
-            }
             
             await AuthService.logout();
             router.replace('/(auth)/login');
@@ -279,7 +175,7 @@ export default function HomeScreen() {
 
     try {
       await AuthService.becomeVendor();
-      setUserRole('vendor_role');
+      AuthService.updateUserRole('vendor_role');
       setCanCreateBusiness(true);
       Alert.alert('Success', 'Your account is now a business account');
     } catch (error: any) {

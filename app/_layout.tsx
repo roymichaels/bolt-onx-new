@@ -20,6 +20,7 @@ import { COLORS } from '@/utils/constants';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import ProfileModal from '@/components/ui/ProfileModal';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import { useGlobalUserData } from '@/hooks/useGlobalUserData';
 import { eventEmitter } from '@/utils';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
@@ -35,6 +36,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
+  useGlobalUserData();
   const [showUserModal, setShowUserModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [profileUser, setProfileUser] = useState(null);
