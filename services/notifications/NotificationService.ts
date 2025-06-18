@@ -3,6 +3,7 @@ import { generateId } from '@/utils/helpers';
 import { Notification } from '@/types';
 import { PushNotificationService } from '@/src/services/PushNotificationService';
 import { WebPushService } from '@/src/services/WebPushService';
+import { ENV } from '@/config/environment';
 
 export class NotificationService {
   static async create(userId: string, data: Omit<Notification, 'id' | 'isRead' | 'createdAt'>): Promise<Notification | null> {
@@ -18,6 +19,19 @@ export class NotificationService {
       ...data,
     };
     gun.get('onx_notifications').get(userId).get(id).put(notification);
+
+    const vapidKey = ENV.WEB_PUSH_PUBLIC_KEY;
+    if (vapidKey) {
+      try {
+        await this.sendPushNotification(userId, {
+          title: notification.title,
+          body: notification.content,
+        }, vapidKey);
+      } catch (err) {
+        console.warn('NotificationService: Push failed', err);
+      }
+    }
+
     return notification;
   }
 
