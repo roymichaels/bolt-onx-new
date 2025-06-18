@@ -339,6 +339,47 @@ export class PostsService {
     });
   }
 
+  static async getUserPosts(userId: string): Promise<Post[]> {
+    return new Promise((resolve) => {
+      const posts: Post[] = [];
+      gun.get('onx_posts').map().once((postData, postId) => {
+        if (postData && postData.userId === userId) {
+          const post: Post = { ...postData, id: postId, images: [], tags: [], isLiked: false, isBookmarked: false };
+
+          gun.get('onx_posts').get(postId).get('images').map().once((img) => {
+            if (img && typeof img === 'string') {
+              post.images.push(img);
+            }
+          });
+
+          gun.get('onx_posts').get(postId).get('tags').map().once((tag) => {
+            if (tag && typeof tag === 'string') {
+              post.tags.push(tag);
+            }
+          });
+
+          gun.get('onx_posts').get(postId).get('location').once((loc) => {
+            if (loc && typeof loc === 'string') {
+              post.location = loc;
+            }
+          });
+
+          posts.push(post);
+        }
+      });
+
+      setTimeout(() => {
+        resolve(
+          posts.sort((a, b) => {
+            const aTime = a.timestamp ? new Date(a.timestamp).getTime() : new Date(a.createdAt).getTime();
+            const bTime = b.timestamp ? new Date(b.timestamp).getTime() : new Date(b.createdAt).getTime();
+            return bTime - aTime;
+          })
+        );
+      }, 500);
+    });
+  }
+
   static async likePost(postId: string, userId: string): Promise<void> {
     try {
       // Store the like
