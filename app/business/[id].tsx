@@ -2,10 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { 
-  ArrowLeft, 
-  Cannabis, 
-  MapPin, 
+import {
+  ArrowLeft,
+  Cannabis,
+  MapPin,
   Globe,
   Phone,
   Star, 
@@ -20,7 +20,9 @@ import {
 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useBusiness } from '@/hooks/useBusiness';
+import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import Button from '@/components/ui/Button';
+import ProductList from '@/components/organisms/ProductList/ProductList';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 import { BusinessPost } from '@/types/business';
@@ -28,15 +30,16 @@ import { BusinessPost } from '@/types/business';
 export default function BusinessScreen() {
   const isMounted = useRef(true);
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { 
-    business, 
-    posts, 
-    reviews, 
-    isFollowing, 
-    loading, 
-    followBusiness, 
-    createPost 
+  const {
+    business,
+    posts,
+    reviews,
+    isFollowing,
+    loading,
+    followBusiness,
+    createPost
   } = useBusiness(id);
+  const { products, loading: productsLoading } = useBusinessProducts(id);
   
   const [activeTab, setActiveTab] = useState('feed');
   const [showCreatePost, setShowCreatePost] = useState(false);
@@ -162,8 +165,32 @@ export default function BusinessScreen() {
 
           {/* Business Info */}
           <View style={styles.businessInfo}>
+            <View style={styles.profileRow}>
+              {business.logo ? (
+                <Image source={{ uri: business.logo }} style={styles.avatar} />
+              ) : (
+                <View style={styles.placeholderAvatar}>
+                  <Cannabis size={32} color={COLORS.primary[500]} />
+                </View>
+              )}
+              <View style={styles.profileStats}>
+                <View style={styles.profileStatItem}>
+                  <Text style={styles.profileStatValue}>{business.postsCount}</Text>
+                  <Text style={styles.profileStatLabel}>Posts</Text>
+                </View>
+                <View style={styles.profileStatItem}>
+                  <Text style={styles.profileStatValue}>{business.productsCount}</Text>
+                  <Text style={styles.profileStatLabel}>Products</Text>
+                </View>
+                <View style={styles.profileStatItem}>
+                  <Text style={styles.profileStatValue}>{formatNumber(business.followersCount)}</Text>
+                  <Text style={styles.profileStatLabel}>Followers</Text>
+                </View>
+              </View>
+            </View>
+
             <Text style={styles.businessName}>{business.name}</Text>
-            
+
             <View style={styles.categoryRow}>
               <View style={styles.categoryBadge}>
                 <Text style={styles.categoryText}>{business.category}</Text>
@@ -177,7 +204,7 @@ export default function BusinessScreen() {
 
             <Text style={styles.businessDescription}>{business.description}</Text>
 
-            {/* Stats */}
+            {/* Rating */}
             <View style={styles.statsContainer}>
               <View style={styles.statItem}>
                 <Star size={20} color={COLORS.warning} />
@@ -188,16 +215,6 @@ export default function BusinessScreen() {
                 <MessageCircle size={20} color={COLORS.neutral[500]} />
                 <Text style={styles.statValue}>{business.reviewsCount}</Text>
                 <Text style={styles.statLabel}>Reviews</Text>
-              </View>
-              <View style={styles.statItem}>
-                <ShoppingBag size={20} color={COLORS.neutral[500]} />
-                <Text style={styles.statValue}>{business.productsCount}</Text>
-                <Text style={styles.statLabel}>Products</Text>
-              </View>
-              <View style={styles.statItem}>
-                <Plus size={20} color={COLORS.neutral[500]} />
-                <Text style={styles.statValue}>{formatNumber(business.followersCount)}</Text>
-                <Text style={styles.statLabel}>Followers</Text>
               </View>
             </View>
 
@@ -502,13 +519,11 @@ export default function BusinessScreen() {
             )}
 
             {activeTab === 'products' && (
-              <View style={styles.emptyState}>
-                <ShoppingBag size={48} color={COLORS.neutral[600]} />
-                <Text style={styles.emptyStateTitle}>No products yet</Text>
-                <Text style={styles.emptyStateDescription}>
-                  This vendor hasn't added any products yet.
-                </Text>
-              </View>
+              <ProductList
+                products={products}
+                loading={productsLoading}
+                onProductPress={(p) => router.push(`/business/${id}/product/${p.id}`)}
+              />
             )}
 
             {activeTab === 'reviews' && (
@@ -670,6 +685,52 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.xl + 20, // Extra space for logo
     paddingBottom: SPACING.lg,
+  },
+  profileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: SPACING.lg,
+  },
+  avatar: {
+    width: 90,
+    height: 90,
+    borderRadius: BORDER_RADIUS.full,
+    borderWidth: 3,
+    borderColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[800],
+    marginRight: SPACING.lg,
+    ...SHADOWS.md,
+  },
+  placeholderAvatar: {
+    width: 90,
+    height: 90,
+    borderRadius: BORDER_RADIUS.full,
+    borderWidth: 3,
+    borderColor: COLORS.neutral[900],
+    backgroundColor: COLORS.neutral[800],
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: SPACING.lg,
+    ...SHADOWS.md,
+  },
+  profileStats: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    flex: 1,
+  },
+  profileStatItem: {
+    alignItems: 'center',
+  },
+  profileStatValue: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[600],
+  },
+  profileStatLabel: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
   },
   businessName: {
     fontSize: FONT_SIZES.xxl,

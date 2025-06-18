@@ -108,6 +108,20 @@ export interface BusinessPost {
   tags: string[];
 }
 
+export interface BusinessProduct {
+  id: string;
+  businessId: string;
+  name: string;
+  description: string;
+  price: number;
+  images: string[];
+  category: string;
+  tags?: string[];
+  isAvailable: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface BusinessReview {
   id: string;
   businessId: string;
