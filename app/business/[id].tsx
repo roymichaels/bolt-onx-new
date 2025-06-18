@@ -31,6 +31,7 @@ import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 import { BusinessPost } from '@/types/business';
+import i18n from '@/i18n';
 
 export default function BusinessScreen() {
   const isMounted = useRef(true);
@@ -131,18 +132,18 @@ export default function BusinessScreen() {
   if (loading || !business) {
     return (
       <SafeAreaView style={styles.container}>
-        <GlobalHeader title="Vendor" showSearch={false} />
+        <GlobalHeader title={i18n.t('businessScreen.vendor')} showSearch={false} />
         <View style={styles.header}>
           {canGoBack && (
             <TouchableOpacity style={styles.backButton} onPress={goBack}>
               <ArrowLeft size={24} color={COLORS.neutral[600]} />
             </TouchableOpacity>
           )}
-          <Text style={styles.headerTitle}>Vendor</Text>
+          <Text style={styles.headerTitle}>{i18n.t('businessScreen.vendor')}</Text>
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Loading vendor...</Text>
+          <Text style={styles.loadingText}>{i18n.t('businessScreen.loadingVendor')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -309,13 +310,13 @@ export default function BusinessScreen() {
                 style={styles.followButton}
               />
               <Button
-                title="Message"
+                title={i18n.t('businessScreen.message')}
                 onPress={() => {}}
                 variant="outline"
                 style={styles.messageButton}
               />
               <Button
-                title="Catalog"
+                title={i18n.t('businessScreen.catalog')}
                 onPress={() => router.push(`/business/${id}/catalog`)}
                 style={styles.catalogButton}
               />
@@ -450,7 +451,7 @@ export default function BusinessScreen() {
                         
                         <TextInput
                           style={styles.postTitleInput}
-                          placeholder="Post title"
+                          placeholder={i18n.t('businessScreen.postTitlePlaceholder')}
                           value={newPostData.title}
                           onChangeText={(text) => {
                             if (isMounted.current) {
@@ -462,7 +463,7 @@ export default function BusinessScreen() {
                         
                         <TextInput
                           style={styles.postContentInput}
-                          placeholder="Write your post content..."
+                          placeholder={i18n.t('businessScreen.postContentPlaceholder')}
                           value={newPostData.content}
                           onChangeText={(text) => {
                             if (isMounted.current) {
@@ -477,7 +478,7 @@ export default function BusinessScreen() {
                         
                         <View style={styles.postFormActions}>
                           <Button
-                            title="Cancel"
+                            title={i18n.t('businessScreen.cancel')}
                             onPress={() => {
                               if (isMounted.current) {
                                 setShowCreatePost(false);

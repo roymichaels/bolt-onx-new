@@ -36,6 +36,96 @@ export const translations = {
       alerts: 'Alerts',
       dashboard: 'Dashboard',
     },
+    errors: {
+      usernameRequired: 'Username is required',
+      passwordRequired: 'Password is required',
+      fullNameRequired: 'Full name is required',
+      usernameInvalid:
+        'Username must be 3-20 characters, letters, numbers, and underscores only',
+      passwordTooShort: 'Password must be at least 6 characters',
+      passwordsNoMatch: 'Passwords do not match',
+      signupFailed: 'Signup failed. Please try again.',
+      unexpected: 'An unexpected error occurred. Please try again.',
+    },
+    notFound: {
+      title: 'Oops!',
+      message: "This screen doesn't exist.",
+      home: 'Go to home screen!'
+    },
+    general: {
+      loading: 'Loading...',
+      cancel: 'Cancel',
+      back: 'Back',
+      success: 'Success',
+      error: 'Error'
+    },
+    homeScreen: {
+      whatsOnMind: "What's on your mind?",
+      myVendors: 'My Vendors',
+      noPosts: 'No posts yet',
+      beFirst: 'Be the first to share something with the community!',
+      createPost: 'Create Post',
+      vendorCreated: 'Vendor profile created successfully!',
+      vendorCreateFailed: 'Failed to create vendor profile',
+      upgradeSuccess: 'Your account is now a business account',
+      upgradeError: 'Could not upgrade account',
+      signOutConfirm: 'Are you sure you want to sign out?',
+      signOut: 'Sign Out'
+    },
+    dashboardScreen: {
+      postNotFound: 'Post not found',
+      postDeleted: 'Post deleted successfully',
+      postDeleteFailed: 'Failed to delete post',
+      banUser: 'Ban User',
+      banConfirm: 'Are you sure you want to ban',
+      userBanned: 'User has been banned'
+    },
+    messagesScreen: {
+      title: 'Messages',
+      subtitle: 'Your conversations',
+      searchPlaceholder: 'Search users...',
+      filterAll: 'All',
+      filterDMs: 'DMs',
+      filterGroups: 'Groups',
+      noUsersFound: 'No users found',
+      startTyping: 'Start typing to search users',
+      noConversations: 'No conversations yet',
+      startConversation: 'Start a conversation or create a group!',
+      loadingConversations: 'Your chat history is loading...',
+      tryDifferentSearch: 'Try a different search term',
+      addMembers: 'Add Members',
+      namePlaceholder: 'Name',
+      create: 'Create',
+      back: 'Back',
+      startNew: 'Start New',
+      privateMessage: 'Private Message',
+      group: 'Group',
+      channel: 'Channel',
+      groupChat: 'Group Chat'
+    },
+    businessScreen: {
+      vendor: 'Vendor',
+      loadingVendor: 'Loading vendor...',
+      message: 'Message',
+      catalog: 'Catalog',
+      postTitlePlaceholder: 'Post title',
+      postContentPlaceholder: 'Write your post content...',
+      cancel: 'Cancel'
+    },
+    productScreen: {
+      price: 'Price',
+      description: 'Description'
+    },
+    profileScreen: {
+      followers: 'Followers',
+      following: 'Following',
+      posts: 'Posts',
+      interests: 'Interests',
+      joined: 'Joined',
+      follow: 'Follow',
+      followingBtn: 'Following',
+      noPosts: 'No posts found'
+    },
   },
   he: {
     appName: 'אנדרגראונד',
@@ -73,6 +163,96 @@ export const translations = {
       messages: 'הודעות',
       alerts: 'התראות',
       dashboard: 'לוח בקרה',
+    },
+    errors: {
+      usernameRequired: 'יש להזין שם משתמש',
+      passwordRequired: 'יש להזין סיסמה',
+      fullNameRequired: 'יש להזין שם מלא',
+      usernameInvalid:
+        'שם המשתמש חייב להיות בין 3 ל־20 תווים ויכול להכיל אותיות, מספרים וקו תחתי בלבד',
+      passwordTooShort: 'הסיסמה חייבת להכיל לפחות 6 תווים',
+      passwordsNoMatch: 'הסיסמאות אינן תואמות',
+      signupFailed: 'ההרשמה נכשלה. נסה שוב.',
+      unexpected: 'אירעה שגיאה בלתי צפויה. נסה שוב.',
+    },
+    notFound: {
+      title: 'אופס!',
+      message: 'המסך הזה לא קיים.',
+      home: 'חזור למסך הבית'
+    },
+    general: {
+      loading: 'טוען...',
+      cancel: 'ביטול',
+      back: 'חזרה',
+      success: 'הצלחה',
+      error: 'שגיאה'
+    },
+    homeScreen: {
+      whatsOnMind: 'מה דעתך?',
+      myVendors: 'העסקים שלי',
+      noPosts: 'אין פוסטים',
+      beFirst: 'היה הראשון לשתף משהו עם הקהילה!',
+      createPost: 'צור פוסט',
+      vendorCreated: 'פרופיל העסק נוצר בהצלחה!',
+      vendorCreateFailed: 'יצירת פרופיל העסק נכשלה',
+      upgradeSuccess: 'החשבון עודכן לעסק',
+      upgradeError: 'לא ניתן לשדרג את החשבון',
+      signOutConfirm: 'האם אתה בטוח שברצונך להתנתק?',
+      signOut: 'התנתק'
+    },
+    dashboardScreen: {
+      postNotFound: 'הפוסט לא נמצא',
+      postDeleted: 'הפוסט נמחק בהצלחה',
+      postDeleteFailed: 'מחיקת הפוסט נכשלה',
+      banUser: 'חסום משתמש',
+      banConfirm: 'האם אתה בטוח שברצונך לחסום את',
+      userBanned: 'המשתמש נחסם'
+    },
+    messagesScreen: {
+      title: 'הודעות',
+      subtitle: 'השיחות שלך',
+      searchPlaceholder: 'חפש משתמשים...',
+      filterAll: 'הכל',
+      filterDMs: 'הודעות',
+      filterGroups: 'קבוצות',
+      noUsersFound: 'לא נמצאו משתמשים',
+      startTyping: 'התחל להקליד כדי לחפש משתמשים',
+      noConversations: 'אין שיחות עדיין',
+      startConversation: 'התחל שיחה או צור קבוצה!',
+      loadingConversations: 'היסטוריית הצ\'אט נטענת...',
+      tryDifferentSearch: 'נסה מונח חיפוש אחר',
+      addMembers: 'הוסף חברים',
+      namePlaceholder: 'שם',
+      create: 'צור',
+      back: 'חזרה',
+      startNew: 'התחל חדש',
+      privateMessage: 'הודעה פרטית',
+      group: 'קבוצה',
+      channel: 'ערוץ',
+      groupChat: 'צ\'אט קבוצתי'
+    },
+    businessScreen: {
+      vendor: 'עסק',
+      loadingVendor: 'טוען עסק...',
+      message: 'הודעה',
+      catalog: 'קטלוג',
+      postTitlePlaceholder: 'כותרת הפוסט',
+      postContentPlaceholder: 'כתוב את תוכן הפוסט...',
+      cancel: 'ביטול'
+    },
+    productScreen: {
+      price: 'מחיר',
+      description: 'תיאור'
+    },
+    profileScreen: {
+      followers: 'עוקבים',
+      following: 'נעקבים',
+      posts: 'פוסטים',
+      interests: 'תחומי עניין',
+      joined: 'הצטרף',
+      follow: 'עקוב',
+      followingBtn: 'עוקב',
+      noPosts: 'לא נמצאו פוסטים'
     },
   },
 };

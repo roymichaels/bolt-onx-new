@@ -7,6 +7,7 @@ import { BusinessProduct } from '@/types/business';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
+import i18n from '@/i18n';
 
 export default function ProductDetailScreen() {
   const { id, productId } = useLocalSearchParams<{ id: string; productId: string }>();
@@ -38,8 +39,12 @@ export default function ProductDetailScreen() {
         )}
         <View style={styles.info}>
           <Text style={styles.name}>{product.name}</Text>
-          <Text style={styles.price}>${product.price.toFixed(2)}</Text>
-          <Text style={styles.description}>{product.description}</Text>
+          <Text style={styles.price}>
+            {i18n.t('productScreen.price')}: ${product.price.toFixed(2)}
+          </Text>
+          <Text style={styles.description}>
+            {i18n.t('productScreen.description')}: {product.description}
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>

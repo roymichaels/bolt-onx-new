@@ -124,15 +124,15 @@ export default function HomeScreen() {
 
   const handleLogout = async () => {
     Alert.alert(
-      'Sign Out',
-      'Are you sure you want to sign out?',
+      i18n.t('homeScreen.signOut'),
+      i18n.t('homeScreen.signOutConfirm'),
       [
         {
-          text: 'Cancel',
+          text: i18n.t('general.cancel'),
           style: 'cancel',
         },
         {
-          text: 'Sign Out',
+          text: i18n.t('homeScreen.signOut'),
           style: 'destructive',
           onPress: async () => {
             console.log('Home: Logging out...');
@@ -164,9 +164,12 @@ export default function HomeScreen() {
 
     try {
       await createBusiness(businessData);
-      Alert.alert('Success', 'Vendor profile created successfully!');
+      Alert.alert(i18n.t('general.success'), i18n.t('homeScreen.vendorCreated'));
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to create vendor profile');
+      Alert.alert(
+        i18n.t('general.error'),
+        error.message || i18n.t('homeScreen.vendorCreateFailed')
+      );
     }
   };
 
@@ -177,9 +180,15 @@ export default function HomeScreen() {
       await AuthService.becomeVendor();
       AuthService.updateUserRole('vendor_role');
       setCanCreateBusiness(true);
-      Alert.alert('Success', 'Your account is now a business account');
+      Alert.alert(
+        i18n.t('general.success'),
+        i18n.t('homeScreen.upgradeSuccess')
+      );
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Could not upgrade account');
+      Alert.alert(
+        i18n.t('general.error'),
+        error.message || i18n.t('homeScreen.upgradeError')
+      );
     }
   };
 
@@ -248,7 +257,7 @@ export default function HomeScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Loading...</Text>
+          <Text style={styles.loadingText}>{i18n.t('general.loading')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -307,7 +316,9 @@ export default function HomeScreen() {
               {userBusinesses.length > 0 && (
                 <View style={styles.myBusinessesSection}>
                   <View style={styles.sectionHeader}>
-                    <Text style={styles.sectionTitle}>My Vendors</Text>
+                    <Text style={styles.sectionTitle}>
+                      {i18n.t('homeScreen.myVendors')}
+                    </Text>
                     {canCreateBusiness && (
                       <TouchableOpacity 
                         style={styles.addButton}
@@ -365,7 +376,7 @@ export default function HomeScreen() {
                       size="sm"
                     />
                     <Text style={styles.createPostPlaceholder}>
-                      What's on your mind?
+                      {i18n.t('homeScreen.whatsOnMind')}
                     </Text>
                   </View>
                   <Plus size={20} color={COLORS.primary[500]} />
@@ -377,13 +388,15 @@ export default function HomeScreen() {
         ListEmptyComponent={
           !searchQuery ? (
             <View style={styles.emptyFeedContainer}>
-              <Text style={styles.emptyFeedTitle}>No posts yet</Text>
+              <Text style={styles.emptyFeedTitle}>
+                {i18n.t('homeScreen.noPosts')}
+              </Text>
               <Text style={styles.emptyFeedText}>
-                Be the first to share something with the community!
+                {i18n.t('homeScreen.beFirst')}
               </Text>
               {canCreatePost && (
                 <Button
-                  title="Create Post"
+                  title={i18n.t('homeScreen.createPost')}
                   onPress={() => setShowCreatePostModal(true)}
                   variant="primary"
                   style={styles.emptyFeedButton}
