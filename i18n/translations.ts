@@ -57,7 +57,11 @@ export const translations = {
       cancel: 'Cancel',
       back: 'Back',
       success: 'Success',
-      error: 'Error'
+      error: 'Error',
+      clear: 'Clear',
+      yesterday: 'Yesterday',
+      en: 'EN',
+      he: 'HE'
     },
     homeScreen: {
       whatsOnMind: "What's on your mind?",
@@ -78,7 +82,17 @@ export const translations = {
       postDeleteFailed: 'Failed to delete post',
       banUser: 'Ban User',
       banConfirm: 'Are you sure you want to ban',
-      userBanned: 'User has been banned'
+      userBanned: 'User has been banned',
+      menuDashboard: 'Dashboard',
+      menuUsers: 'Users',
+      menuBusiness: 'Business',
+      menuProducts: 'Products',
+      menuOrders: 'Orders',
+      menuAnalytics: 'Analytics',
+      menuAdminPanel: 'Admin Panel',
+      menuContent: 'Content Moderation',
+      menuSystemSettings: 'System Settings',
+      menuMyOrders: 'My Orders'
     },
     messagesScreen: {
       title: 'Messages',
@@ -101,7 +115,29 @@ export const translations = {
       privateMessage: 'Private Message',
       group: 'Group',
       channel: 'Channel',
-      groupChat: 'Group Chat'
+      groupChat: 'Group Chat',
+      startDirect: 'Start the conversation!',
+      welcomeGroup: 'Welcome to the group!',
+      sendPrompt: 'Send a message to {{name}}',
+      groupPrompt: 'Say hello to everyone in the group',
+      placeholderDirect: 'Type a message...',
+      placeholderGroup: 'Message the group...',
+      typing: 'typing...',
+      online: 'Online',
+      offline: 'Offline',
+      membersCount: '{{count}} members'
+    },
+    discoveryScreen: {
+      subtitle: 'Find and connect with people',
+      searchPlaceholder: 'Search people... (min 3 characters)',
+      recentSearches: 'Recent Searches',
+      searching: 'Searching...',
+      noUsersFound: 'No users found',
+      tryDifferentSearch: 'Try a different search term',
+      defaultTitle: 'Discover People',
+      defaultSubtitle:
+        'Search for people by name, username, or bio.\nType at least 3 characters to start searching.',
+      viewProfile: 'View Profile'
     },
     businessScreen: {
       vendor: 'Vendor',
@@ -110,7 +146,11 @@ export const translations = {
       catalog: 'Catalog',
       postTitlePlaceholder: 'Post title',
       postContentPlaceholder: 'Write your post content...',
-      cancel: 'Cancel'
+      cancel: 'Cancel',
+      noUpdates: "This vendor hasn't posted any updates yet.",
+      noReviews: 'No reviews yet',
+      beFirstReview: 'Be the first to review this vendor!',
+      writeReview: 'Write a Review'
     },
     productScreen: {
       price: 'Price',
@@ -185,7 +225,11 @@ export const translations = {
       cancel: 'ביטול',
       back: 'חזרה',
       success: 'הצלחה',
-      error: 'שגיאה'
+      error: 'שגיאה',
+      clear: 'נקה',
+      yesterday: 'אתמול',
+      en: 'EN',
+      he: 'HE'
     },
     homeScreen: {
       whatsOnMind: 'מה דעתך?',
@@ -206,7 +250,17 @@ export const translations = {
       postDeleteFailed: 'מחיקת הפוסט נכשלה',
       banUser: 'חסום משתמש',
       banConfirm: 'האם אתה בטוח שברצונך לחסום את',
-      userBanned: 'המשתמש נחסם'
+      userBanned: 'המשתמש נחסם',
+      menuDashboard: 'לוח בקרה',
+      menuUsers: 'משתמשים',
+      menuBusiness: 'עסקים',
+      menuProducts: 'מוצרים',
+      menuOrders: 'הזמנות',
+      menuAnalytics: 'אנליטיקה',
+      menuAdminPanel: 'פאנל ניהול',
+      menuContent: 'ניהול תוכן',
+      menuSystemSettings: 'הגדרות מערכת',
+      menuMyOrders: 'ההזמנות שלי'
     },
     messagesScreen: {
       title: 'הודעות',
@@ -229,7 +283,29 @@ export const translations = {
       privateMessage: 'הודעה פרטית',
       group: 'קבוצה',
       channel: 'ערוץ',
-      groupChat: 'צ\'אט קבוצתי'
+      groupChat: 'צ\'אט קבוצתי',
+      startDirect: 'התחל את השיחה!',
+      welcomeGroup: 'ברוך הבא לקבוצה!',
+      sendPrompt: 'שלח הודעה ל{{name}}',
+      groupPrompt: 'אמור שלום לכל החברים בקבוצה',
+      placeholderDirect: 'כתוב הודעה...',
+      placeholderGroup: 'כתוב לקבוצה...',
+      typing: 'מקליד...',
+      online: 'מחובר',
+      offline: 'לא מקוון',
+      membersCount: '{{count}} חברים'
+    },
+    discoveryScreen: {
+      subtitle: 'מצא והתחבר לאנשים',
+      searchPlaceholder: 'חפש אנשים... (מינימום 3 תווים)',
+      recentSearches: 'חיפושים אחרונים',
+      searching: 'מחפש...',
+      noUsersFound: 'לא נמצאו משתמשים',
+      tryDifferentSearch: 'נסה מונח חיפוש אחר',
+      defaultTitle: 'גלה אנשים',
+      defaultSubtitle:
+        'חפש אנשים לפי שם, שם משתמש או ביוגרפיה.\nהקלד לפחות 3 תווים כדי להתחיל לחפש.',
+      viewProfile: 'צפה בפרופיל'
     },
     businessScreen: {
       vendor: 'עסק',
@@ -238,7 +314,11 @@ export const translations = {
       catalog: 'קטלוג',
       postTitlePlaceholder: 'כותרת הפוסט',
       postContentPlaceholder: 'כתוב את תוכן הפוסט...',
-      cancel: 'ביטול'
+      cancel: 'ביטול',
+      noUpdates: 'העסק הזה עדיין לא פרסם עדכונים.',
+      noReviews: 'אין ביקורות עדיין',
+      beFirstReview: 'היה הראשון לכתוב ביקורת!',
+      writeReview: 'כתוב ביקורת'
     },
     productScreen: {
       price: 'מחיר',

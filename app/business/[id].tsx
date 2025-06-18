@@ -547,9 +547,9 @@ export default function BusinessScreen() {
                 ) : (
                   <View style={styles.emptyState}>
                     <Megaphone size={48} color={COLORS.neutral[600]} />
-                    <Text style={styles.emptyStateTitle}>No posts yet</Text>
+                    <Text style={styles.emptyStateTitle}>{i18n.t('homeScreen.noPosts')}</Text>
                     <Text style={styles.emptyStateDescription}>
-                      This vendor hasn't posted any updates yet.
+                      {i18n.t('businessScreen.noUpdates')}
                     </Text>
                   </View>
                 )}
@@ -567,12 +567,12 @@ export default function BusinessScreen() {
             {activeTab === 'reviews' && (
               <View style={styles.emptyState}>
                 <Star size={48} color={COLORS.neutral[600]} />
-                <Text style={styles.emptyStateTitle}>No reviews yet</Text>
+                <Text style={styles.emptyStateTitle}>{i18n.t('businessScreen.noReviews')}</Text>
                 <Text style={styles.emptyStateDescription}>
-                  Be the first to review this vendor!
+                  {i18n.t('businessScreen.beFirstReview')}
                 </Text>
                 <Button
-                  title="Write a Review"
+                  title={i18n.t('businessScreen.writeReview')}
                   onPress={() => {}}
                   variant="outline"
                   style={styles.emptyStateButton}

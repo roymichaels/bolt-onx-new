@@ -907,9 +907,13 @@ export default function MessagesScreen() {
 
   const selectedGroup = groupChat || groupChats.find(g => g.id === selectedChat);
   const currentChatSubtitle = selectedChatType === 'direct'
-    ? (isTyping ? 'typing...' : chatUser?.isOnline ? 'Online' : 'Offline')
+    ? (isTyping
+        ? i18n.t('messagesScreen.typing')
+        : chatUser?.isOnline
+          ? i18n.t('messagesScreen.online')
+          : i18n.t('messagesScreen.offline'))
     : selectedGroup && Array.isArray(selectedGroup.members)
-      ? `${selectedGroup.members.length} members`
+      ? i18n.t('messagesScreen.membersCount', { count: selectedGroup.members.length })
       : '';
 
   return (
@@ -1000,14 +1004,14 @@ export default function MessagesScreen() {
             <View style={styles.emptyMessagesContainer}>
               <MessageIcon size={48} color={COLORS.neutral[400]} />
               <Text style={styles.emptyMessagesText}>
-                {selectedChatType === 'direct' 
-                  ? 'Start the conversation!' 
-                  : 'Welcome to the group!'}
+                {selectedChatType === 'direct'
+                  ? i18n.t('messagesScreen.startDirect')
+                  : i18n.t('messagesScreen.welcomeGroup')}
               </Text>
               <Text style={styles.emptyMessagesSubtext}>
                 {selectedChatType === 'direct'
-                  ? `Send a message to ${currentChatName}`
-                  : 'Say hello to everyone in the group'}
+                  ? i18n.t('messagesScreen.sendPrompt', { name: currentChatName })
+                  : i18n.t('messagesScreen.groupPrompt')}
               </Text>
             </View>
           }
@@ -1018,7 +1022,11 @@ export default function MessagesScreen() {
             style={styles.messageInput}
             value={messageText}
             onChangeText={handleTyping}
-            placeholder={selectedChatType === 'direct' ? 'Type a message...' : 'Message the group...'}
+            placeholder={
+              selectedChatType === 'direct'
+                ? i18n.t('messagesScreen.placeholderDirect')
+                : i18n.t('messagesScreen.placeholderGroup')
+            }
             placeholderTextColor={COLORS.neutral[400]}
             multiline
             maxLength={500}
@@ -1046,7 +1054,7 @@ function formatChatTime(timestamp: number): string {
   if (diffInDays === 0) {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } else if (diffInDays === 1) {
-    return 'Yesterday';
+    return i18n.t('general.yesterday');
   } else if (diffInDays < 7) {
     return date.toLocaleDateString([], { weekday: 'short' });
   } else {

@@ -42,6 +42,7 @@ import {
   SHADOWS,
 } from '@/utils/constants';
 import { formatTimeAgo, isAdminOrAbove } from '@/utils/helpers';
+import i18n from '@/i18n';
 
 // Dashboard Components
 import AdminDashboard from '@/components/organisms/Dashboard/AdminDashboard';
@@ -437,19 +438,19 @@ export default function DashboardScreen() {
   // Determine which menu items to show based on user role
   const getMenuItems = () => {
     const baseItems = [
-      { id: 'dashboard', label: 'Dashboard', icon: BarChart3 },
-      { id: 'business', label: 'Business', icon: Building },
+      { id: 'dashboard', label: i18n.t('dashboardScreen.menuDashboard'), icon: BarChart3 },
+      { id: 'business', label: i18n.t('dashboardScreen.menuBusiness'), icon: Building },
     ];
 
     // Admin-specific menu items
     if (userRole === 'superadmin' || userRole === 'internal_admin') {
       return [
         ...baseItems,
-        { id: 'admin_panel', label: 'Admin Panel', icon: Shield },
-        { id: 'users', label: 'User Management', icon: UserCog },
-        { id: 'content', label: 'Content Moderation', icon: ShieldCheck },
-        { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-        { id: 'system_settings', label: 'System Settings', icon: Settings },
+        { id: 'admin_panel', label: i18n.t('dashboardScreen.menuAdminPanel'), icon: Shield },
+        { id: 'users', label: i18n.t('dashboardScreen.menuUsers'), icon: UserCog },
+        { id: 'content', label: i18n.t('dashboardScreen.menuContent'), icon: ShieldCheck },
+        { id: 'analytics', label: i18n.t('dashboardScreen.menuAnalytics'), icon: BarChart3 },
+        { id: 'system_settings', label: i18n.t('dashboardScreen.menuSystemSettings'), icon: Settings },
       ];
     }
 
@@ -461,16 +462,16 @@ export default function DashboardScreen() {
     ) {
       return [
         ...baseItems,
-        { id: 'products', label: 'Products', icon: Layers },
-        { id: 'orders', label: 'Orders', icon: Briefcase },
-        { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+        { id: 'products', label: i18n.t('dashboardScreen.menuProducts'), icon: Layers },
+        { id: 'orders', label: i18n.t('dashboardScreen.menuOrders'), icon: Briefcase },
+        { id: 'analytics', label: i18n.t('dashboardScreen.menuAnalytics'), icon: BarChart3 },
       ];
     }
 
     // Client/user menu items
     return [
       ...baseItems,
-      { id: 'orders', label: 'My Orders', icon: Briefcase },
+      { id: 'orders', label: i18n.t('dashboardScreen.menuMyOrders'), icon: Briefcase },
     ];
   };
 
@@ -516,7 +517,7 @@ export default function DashboardScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <GlobalHeader title="Dashboard" showSearch={false} />
+      <GlobalHeader title={i18n.t('tabs.dashboard')} showSearch={false} />
       <View>{renderTopTabs()}</View>
       {renderDashboardContent()}
     </SafeAreaView>
