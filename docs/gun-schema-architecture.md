@@ -1,8 +1,8 @@
-# Gun.js Schema Architecture for Generic App Social App
+# Gun.js Schema Architecture for UNDERGROUND Social App
 
 ## Overview
 
-This document outlines the complete Gun.js schema architecture for the Generic App social application. Gun.js is a decentralized, real-time database that provides peer-to-peer data synchronization.
+This document outlines the complete Gun.js schema architecture for the UNDERGROUND social application. Gun.js is a decentralized, real-time database that provides peer-to-peer data synchronization.
 
 ## Core Principles
 

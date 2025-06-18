@@ -1,8 +1,8 @@
-# Generic App Component Guide
+# UNDERGROUND Component Guide
 
 ## Component Architecture Overview
 
-Generic App uses **Atomic Design** principles to create a scalable, maintainable component system.
+UNDERGROUND uses **Atomic Design** principles to create a scalable, maintainable component system.
 
 ## 🧩 Component Hierarchy
 
@@ -55,7 +55,7 @@ export function Text({
 
 // Usage
 <Text variant="h1" weight="bold" color={COLORS.primary[500]}>
-  Welcome to Generic App
+  Welcome to UNDERGROUND
 </Text>
 ```
 
@@ -593,7 +593,7 @@ export function AuthTemplate({ children, title, subtitle }: AuthTemplateProps) {
         >
           <View style={styles.header}>
             <Text variant="h1" weight="bold" color={COLORS.primary[500]} align="center">
-              Generic App
+              UNDERGROUND
             </Text>
             <Text variant="body" color={COLORS.neutral[600]} align="center">
               Connect with like-minded people
@@ -894,4 +894,4 @@ This component uses the following design tokens:
 3. **Visual Tests**: Test component appearance
 4. **Accessibility Tests**: Test screen reader support
 
-This component system ensures Generic App remains scalable, maintainable, and enjoyable to develop! 🚀
+This component system ensures UNDERGROUND remains scalable, maintainable, and enjoyable to develop! 🚀

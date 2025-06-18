@@ -1,6 +1,6 @@
 export const translations = {
   en: {
-    appName: 'Generic App',
+    appName: 'UNDERGROUND',
     login: {
       connect: 'Connect with the community',
       welcome: 'Welcome back',
