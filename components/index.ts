@@ -26,3 +26,4 @@ export * from './templates/MainTemplate/MainTemplate';
 export { default as Avatar } from './ui/Avatar';
 export { default as Button } from './ui/Button';
 export { default as Input } from './ui/Input';
+export * from './ErrorBoundary';

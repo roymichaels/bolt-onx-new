@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { MapPin, Star, Users, Clock, Phone, Globe, Cannabis, Pill } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
@@ -21,6 +21,7 @@ export default function BusinessCard({
   isFollowing = false,
   showActions = true,
 }: BusinessCardProps) {
+  const [logoError, setLogoError] = useState(false);
   const renderStars = (rating: number) => {
     const stars = [];
     const fullStars = Math.floor(rating);
@@ -78,8 +79,12 @@ export default function BusinessCard({
       <View style={styles.content}>
         <View style={styles.header}>
           <View style={styles.logoContainer}>
-            {business.logo ? (
-              <Image source={{ uri: business.logo }} style={styles.logo} />
+            {business.logo && !logoError ? (
+              <Image
+                source={{ uri: business.logo }}
+                style={styles.logo}
+                onError={() => setLogoError(true)}
+              />
             ) : (
               <View style={styles.placeholderLogo}>
                 {getCategoryIcon() || <Cannabis size={24} color={COLORS.primary[500]} />}
