@@ -62,10 +62,38 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
   const loadUserProfile = () => {
     if (!currentUser) return;
 
-    gun.get('onx_users').get(currentUser.username).on((userData) => {
+    gun.get('onx_users').get(currentUser.username).on(async (userData) => {
       if (userData && isMounted.current) {
+        let bio = userData.bio;
+        let location = userData.location;
+        let interests: any = userData.interests;
+
+        if (bio) {
+          const decrypted = await seaService.decryptData(bio);
+          bio = typeof decrypted === 'string' ? decrypted : bio;
+        }
+
+        if (location) {
+          const decrypted = await seaService.decryptData(location);
+          location = typeof decrypted === 'string' ? decrypted : location;
+        }
+
+        if (interests) {
+          const decrypted = await seaService.decryptData(interests);
+          if (typeof decrypted === 'string') {
+            try {
+              interests = JSON.parse(decrypted);
+            } catch {
+              interests = [];
+            }
+          }
+        }
+
         setUserProfile({
           ...userData,
+          bio,
+          location,
+          interests,
           joinedAt: userData.createdAt || new Date().toISOString(),
         });
 
@@ -125,9 +153,22 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
     if (!currentUser || !isMounted.current) return;
 
     try {
+      const encryptedBio = profileData.bio
+        ? await seaService.encryptData(profileData.bio)
+        : null;
+      const encryptedLocation = profileData.location
+        ? await seaService.encryptData(profileData.location)
+        : null;
+      const encryptedInterests = profileData.interests
+        ? await seaService.encryptData(JSON.stringify(profileData.interests))
+        : null;
+
       const updatedData = {
         ...userProfile,
         ...profileData,
+        bio: encryptedBio || null,
+        location: encryptedLocation || null,
+        interests: encryptedInterests || null,
         updatedAt: new Date().toISOString(),
       };
 

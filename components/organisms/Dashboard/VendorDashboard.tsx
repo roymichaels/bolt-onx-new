@@ -43,7 +43,6 @@ const VendorDashboard = () => {
       const newBiz = await createBusiness(businessData);
       if (newBiz) {
         setSelectedBusiness(newBiz);
-        await refresh();
         loadBusinessStats(newBiz.id);
       }
       setShowCreateBusinessModal(false);

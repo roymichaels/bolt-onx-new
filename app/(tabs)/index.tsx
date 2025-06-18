@@ -146,14 +146,11 @@ export default function HomeScreen() {
           avatar: userData.avatar,
           lastSeen: userData.lastSeen || new Date().toISOString(),
           isOnline: userData.isOnline || false,
-          bio: userData.bio || `Hello! I'm ${userData.fullName || username}. Nice to meet you!`,
-          interests: userData.interests || ['Cannabis', 'Wellness'],
-          location: userData.location || 'Earth',
           joinedAt: userData.createdAt || new Date().toISOString(),
           role: userData.adminRole || 'user',
         };
 
-        addUser(userInfo);
+        addUser(userInfo as any);
       }
     });
   };

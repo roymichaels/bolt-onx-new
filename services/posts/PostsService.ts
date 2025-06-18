@@ -1,5 +1,5 @@
 import { gun } from '@/services/gun';
-import { generateId } from '@/utils/helpers';
+import { generateId, isAdminOrAbove } from '@/utils/helpers';
 import { Post } from '@/types';
 
 export class PostsService {
@@ -12,8 +12,12 @@ export class PostsService {
     images?: string[];
     tags?: string[];
     location?: string;
+    role?: string;
   }): Promise<Post> {
     try {
+      if (!isAdminOrAbove(data.role)) {
+        throw new Error('Unauthorized');
+      }
       console.log('PostsService: Creating post for user:', data.userId);
       
       const postId = generateId();
