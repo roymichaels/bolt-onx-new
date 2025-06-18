@@ -19,6 +19,8 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { eventEmitter } from '@/utils';
+import i18n from '@/i18n';
+import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 
 interface GlobalHeaderProps {
   title?: string;
@@ -33,11 +35,11 @@ const MAX_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width;
 const isSmallScreen = width < 768;
 
 export function GlobalHeader({
-  title = 'Home',
+  title = i18n.t('tabs.home'),
   subtitle,
   showSearch = true,
   onSearch,
-  searchPlaceholder = 'Search...',
+  searchPlaceholder = i18n.t('header.searchPlaceholder'),
 }: GlobalHeaderProps) {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
@@ -167,7 +169,7 @@ export function GlobalHeader({
             onPress={openProfileModal}
           >
             <User size={20} color={COLORS.neutral[600]} />
-            <Text style={styles.dropdownItemText}>Profile</Text>
+            <Text style={styles.dropdownItemText}>{i18n.t('header.profile')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -178,15 +180,17 @@ export function GlobalHeader({
             }}
           >
             <Settings size={20} color={COLORS.neutral[600]} />
-            <Text style={styles.dropdownItemText}>Dashboard</Text>
+            <Text style={styles.dropdownItemText}>{i18n.t('header.dashboard')}</Text>
           </TouchableOpacity>
+
+          <LanguageSwitcher />
 
           <TouchableOpacity
             style={[styles.dropdownItem, styles.logoutItem]}
             onPress={handleLogout}
           >
             <LogOut size={20} color={COLORS.error} />
-            <Text style={styles.logoutText}>Sign Out</Text>
+            <Text style={styles.logoutText}>{i18n.t('header.signOut')}</Text>
           </TouchableOpacity>
         </View>
       )}
