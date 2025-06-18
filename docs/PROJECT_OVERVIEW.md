@@ -13,6 +13,8 @@ UNDERGROUND is a social networking application built with React Native and Expo,
 - **Discovery**: User search and connection features for finding like-minded individuals
 - **Admin Dashboard**: Comprehensive user management, content moderation, and analytics
 - **Business Profiles**: Vendor profiles for cannabis and psychedelic businesses with posts, reviews, and followers
+- **KYC Verification**: Optional identity checks for vendors and high-trust users
+- **Reputation Scoring**: Community-driven metrics that reward positive contributions
 
 ## Tech Stack
 
@@ -185,6 +187,15 @@ The admin dashboard provides comprehensive tools for platform management:
 2. **Content Moderation**: Review and moderate flagged content
 3. **Analytics**: Track platform usage and growth metrics
 4. **System Settings**: Configure platform-wide settings
+5. **KYC Review**: Approve or reject submitted identity documents
+6. **Reputation Management**: Adjust user scores based on community reports
+
+### Admin Workflow
+
+1. Review pending KYC submissions in the dashboard
+2. Approve or reject each request with notes
+3. Monitor user reputation scores and flag abusive accounts
+4. Apply suspensions or bans when policies are violated
 
 ## Business Features
 
@@ -194,6 +205,25 @@ UNDERGROUND supports cannabis and psychedelic businesses:
 2. **Business Posts**: Share products, services, and announcements
 3. **Reviews**: Customer reviews and ratings
 4. **Followers**: Build a community around your business
+
+### KYC and Verification
+
+Businesses and high‑risk users must submit identification documents. Uploaded
+files are stored in the directory defined by `EXPO_PUBLIC_VERIFICATION_DOCS_DIR`
+and reviewed through the admin dashboard before an account is marked as
+verified.
+
+### Reputation System
+
+Every profile accumulates a reputation score based on reviews and community
+interactions. Higher scores unlock additional features and help users discover
+trusted vendors.
+
+### Cross-Business Tracking
+
+Vendors can see how users engage with multiple businesses. Analytics are
+aggregated across business profiles so owners can understand reach and customer
+overlap.
 
 ## Security Considerations
 
@@ -205,6 +235,14 @@ Sensitive data is encrypted using Gun.js SEA:
 // Example of encrypting sensitive data
 const encryptedData = await seaService.encryptSensitiveUserData(data, username);
 ```
+
+### KYC Verification
+
+Vendor accounts can submit identity documents for review. Approved users receive a verification badge, improving trust during transactions.
+
+### Reputation Scoring
+
+User interactions contribute to a reputation score stored in `onx_reputation`. Higher scores unlock additional privileges and visibility.
 
 ### Access Control
 
