@@ -36,6 +36,7 @@
     "expo-status-bar": "~2.2.2",
     "expo-symbols": "~0.4.3",
     "expo-system-ui": "~5.0.5",
+    "expo-updates": "^0.28.15",
     "expo-web-browser": "~14.1.5",
     "gun": "^0.2020.1240",
     "i18n-js": "^3.9.2",
