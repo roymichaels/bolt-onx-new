@@ -60,10 +60,17 @@ export default function StoryCreationScreen() {
   const submitStory = async () => {
     if (!preview) return;
     setLoading(true);
+    let url: string | null = null;
+
     try {
       const blob = await fetch(preview).then((res) => res.blob());
       const file = new File([blob], 'story', { type: blob.type });
-      const url = await uploadImageToPinata(file);
+      url = await uploadImageToPinata(file);
+    } catch (err) {
+      console.error('Image upload failed', err);
+    }
+
+    try {
       await createStory('', url || preview);
       router.back();
     } catch (e) {
