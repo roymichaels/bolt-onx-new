@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Image, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { COLORS, BORDER_RADIUS, FONT_SIZES } from '@/utils/constants';
-import { getInitials, getSessionAvatarColor } from '@/utils/helpers';
+import { getInitials, getRandomAvatarColor } from '@/utils/helpers';
 
 interface AvatarProps {
   source?: string | null;
@@ -22,11 +22,11 @@ export default function Avatar({
   style,
   onPress,
 }: AvatarProps) {
-  const persistentColor = useMemo(() => getSessionAvatarColor(name), [name]);
+  const randomColor = useMemo(() => getRandomAvatarColor(), []);
   const containerStyle = [
     styles.container,
     styles[size],
-    !source && { backgroundColor: persistentColor },
+    !source && { backgroundColor: randomColor },
     style,
   ];
   const initialsStyle = [styles.initials, styles[`${size}Text`]];

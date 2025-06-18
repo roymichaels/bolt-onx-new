@@ -24,7 +24,7 @@ export interface Business {
   // Business Details
   ownerId: string;
   ownerName: string;
-  businessType: 'retail' | 'service' | 'restaurant' | 'technology' | 'healthcare' | 'other';
+  businessType: 'retail' | 'service' | 'producer' | 'delivery' | 'education' | 'wellness' | 'other';
   tags: string[];
   
   // Store Features
@@ -106,6 +106,20 @@ export interface BusinessPost {
   isPromoted: boolean;
   isFeatured: boolean;
   tags: string[];
+}
+
+export interface BusinessProduct {
+  id: string;
+  businessId: string;
+  name: string;
+  description: string;
+  price: number;
+  images: string[];
+  category: string;
+  tags?: string[];
+  isAvailable: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface BusinessReview {

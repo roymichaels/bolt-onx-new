@@ -7,20 +7,19 @@ import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
 import StoryViewer from '@/components/organisms/StoryViewer/StoryViewer';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
+import { isAdminOrAbove } from '@/utils/helpers';
 import { Story } from '@/types';
 
 interface StoriesListProps {
   userRole: string;
 }
 
-const isAdminRole = (role: string) => role === 'superadmin' || role.includes('admin');
-
 export default function StoriesList({ userRole }: StoriesListProps) {
   const { stories, refresh } = useStories();
   const { allUsers } = useGlobalState();
   const [activeStory, setActiveStory] = useState<Story | null>(null);
 
-  const canPost = isAdminRole(userRole);
+  const canPost = isAdminOrAbove(userRole);
 
   const getUser = (userId: string) => allUsers.find(u => u.username === userId);
 
