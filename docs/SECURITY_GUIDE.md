@@ -236,6 +236,23 @@ function AdminPanel({ user }) {
 }
 ```
 
+### KYC Verification
+
+Certain vendor accounts require identity verification. KYC requests are stored in `onx_kyc_requests` and reviewed by administrators.
+
+```javascript
+// Mark user as verified
+gun.get('onx_verified_users').get(username).put({ verifiedAt: Date.now() });
+```
+
+### Reputation Scoring
+
+Each user has a reputation score between 0 and 100 stored in `onx_reputation`. Administrators can adjust scores when addressing abuse reports.
+
+```javascript
+gun.get('onx_reputation').get(username).put({ score: 80 });
+```
+
 ### Content Access Control
 
 UNDERGROUND controls access to content based on visibility settings:

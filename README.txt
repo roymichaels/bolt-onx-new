@@ -8,6 +8,9 @@ This is a React Native Expo app built with Expo Router for social networking fun
 - Real-time messaging
 - Social discovery
 - Admin panel
+- KYC verification for vendors and high-trust users
+- Reputation scoring for community interactions
+- Admin workflow for reviewing KYC and adjusting reputation
 - In-app and push notifications via Gun.js and Service Workers (enabled by default)
 - Modern component architecture
 
