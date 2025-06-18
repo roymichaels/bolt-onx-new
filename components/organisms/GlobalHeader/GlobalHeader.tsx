@@ -37,7 +37,7 @@ export function GlobalHeader({
   subtitle,
   showSearch = true,
   onSearch,
-  searchPlaceholder = 'Search...'
+  searchPlaceholder = 'Search...',
 }: GlobalHeaderProps) {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
@@ -47,7 +47,7 @@ export function GlobalHeader({
 
   const handleSearchChange = (text: string) => {
     if (!isMounted.current) return;
-    
+
     setSearchQuery(text);
     if (onSearch) {
       onSearch(text);
@@ -56,7 +56,7 @@ export function GlobalHeader({
 
   const toggleSearch = () => {
     if (!isMounted.current) return;
-    
+
     setShowSearchInput(!showSearchInput);
     if (showSearchInput) {
       setSearchQuery('');
@@ -82,7 +82,7 @@ export function GlobalHeader({
 
   const openProfileModal = () => {
     setShowDropdown(false);
-    
+
     if (currentUser) {
       eventEmitter.emit('openProfileModal', {
         username: currentUser.username,
@@ -96,7 +96,7 @@ export function GlobalHeader({
         isOnline: true,
         lastSeen: new Date().toISOString(),
         joinedAt: new Date().toISOString(),
-        interests: ['Cannabis', 'Wellness']
+        interests: ['Cannabis', 'Wellness'],
       });
     }
   };
@@ -113,8 +113,8 @@ export function GlobalHeader({
             placeholderTextColor={COLORS.neutral[300]}
             autoFocus
           />
-          <TouchableOpacity 
-            style={styles.searchButton} 
+          <TouchableOpacity
+            style={styles.searchButton}
             onPress={toggleSearch}
             activeOpacity={0.7}
           >
@@ -129,22 +129,22 @@ export function GlobalHeader({
               style={[styles.logo, isSmallScreen && styles.logoSmall]}
             />
           </View>
-          
+
           <View style={styles.headerMiddle}>
             <Text style={styles.headerTitle}>{title}</Text>
           </View>
-          
+
           <View style={styles.headerActions}>
             {showSearch && (
-              <TouchableOpacity 
-                style={styles.actionButton} 
+              <TouchableOpacity
+                style={styles.actionButton}
                 onPress={toggleSearch}
                 activeOpacity={0.7}
               >
                 <Search size={24} color={COLORS.neutral[300]} />
               </TouchableOpacity>
             )}
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.profileButton}
               onPress={() => setShowDropdown(!showDropdown)}
               activeOpacity={0.7}
@@ -162,15 +162,15 @@ export function GlobalHeader({
       {/* Dropdown Menu */}
       {showDropdown && (
         <View style={styles.dropdownMenu}>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.dropdownItem}
             onPress={openProfileModal}
           >
             <User size={20} color={COLORS.neutral[600]} />
             <Text style={styles.dropdownItemText}>Profile</Text>
           </TouchableOpacity>
-          
-          <TouchableOpacity 
+
+          <TouchableOpacity
             style={styles.dropdownItem}
             onPress={() => {
               setShowDropdown(false);
@@ -180,8 +180,8 @@ export function GlobalHeader({
             <Settings size={20} color={COLORS.neutral[600]} />
             <Text style={styles.dropdownItemText}>Dashboard</Text>
           </TouchableOpacity>
-          
-          <TouchableOpacity 
+
+          <TouchableOpacity
             style={[styles.dropdownItem, styles.logoutItem]}
             onPress={handleLogout}
           >
@@ -226,7 +226,7 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-evenly',
     alignItems: 'center',
     position: 'relative',
     zIndex: 10,
@@ -234,22 +234,22 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     ...Platform.select({
       web: {
         maxWidth: '100%',
-      }
-    })
+      },
+    }),
   },
   headerLeft: {
     flexDirection: 'row',
-    alignItems: 'center',
+    justifyContent: 'flex-start',
     flex: 1,
   },
   logo: {
-    width: 32,
+    width: '100%',
     height: 32,
     marginRight: SPACING.sm,
     resizeMode: 'contain',
   },
   logoSmall: {
-    width: 24,
+    width: '100%',
     height: 24,
   },
   welcomeContainer: {
@@ -257,8 +257,8 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     ...Platform.select({
       web: {
         display: width > 768 ? 'flex' : 'none',
-      }
-    })
+      },
+    }),
   },
   welcomeText: {
     fontSize: FONT_SIZES.xs,
@@ -277,8 +277,8 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     ...Platform.select({
       web: {
         display: width > 768 ? 'flex' : 'none',
-      }
-    })
+      },
+    }),
   },
   headerTitle: {
     fontSize: FONT_SIZES.lg,
