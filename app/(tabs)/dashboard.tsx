@@ -390,7 +390,7 @@ export default function DashboardScreen() {
       return <UserManagement onRefresh={loadDashboardData} />;
     } else if (activeView === 'content') {
       return <ContentModeration onRefresh={loadDashboardData} />;
-    } else if (activeView === 'settings') {
+    } else if (activeView === 'system_settings') {
       return <SystemSettings />;
     } else if (activeView === 'analytics') {
       return <AnalyticsPanel stats={stats} />;
@@ -449,7 +449,7 @@ export default function DashboardScreen() {
         { id: 'users', label: 'User Management', icon: UserCog },
         { id: 'content', label: 'Content Moderation', icon: ShieldCheck },
         { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-        { id: 'settings', label: 'System Settings', icon: Settings },
+        { id: 'system_settings', label: 'System Settings', icon: Settings },
       ];
     }
 
@@ -464,7 +464,6 @@ export default function DashboardScreen() {
         { id: 'products', label: 'Products', icon: Layers },
         { id: 'orders', label: 'Orders', icon: Briefcase },
         { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-        { id: 'settings', label: 'Settings', icon: Settings },
       ];
     }
 
@@ -472,7 +471,6 @@ export default function DashboardScreen() {
     return [
       ...baseItems,
       { id: 'orders', label: 'My Orders', icon: Briefcase },
-      { id: 'settings', label: 'Settings', icon: Settings },
     ];
   };
 
