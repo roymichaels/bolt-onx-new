@@ -321,7 +321,7 @@ export default function UserProfileScreen() {
               <ProductCard
                 key={product.id}
                 product={product}
-                onPress={() => router.push(`/business/${product.businessId}/product/${product.id}`)}
+                onPress={() => router.push(`/${product.businessId}/product/${product.id}`)}
               />
             ))
           ) : (

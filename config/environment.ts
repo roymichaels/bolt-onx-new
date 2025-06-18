@@ -1,6 +1,6 @@
 export const ENV = {
   // App configuration
-  APP_NAME: 'ONX',
+  APP_NAME: 'GenericApp',
   APP_VERSION: '1.0.0',
   
   // API configuration
@@ -16,7 +16,7 @@ export const ENV = {
   ],
   
   // Storage configuration
-  STORAGE_PREFIX: 'onx_',
+  STORAGE_PREFIX: 'app_',
   CACHE_DURATION: 5 * 60 * 1000, // 5 minutes
   
   // UI configuration

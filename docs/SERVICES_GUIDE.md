@@ -1,8 +1,8 @@
-# ONX Services Guide
+# Generic App Services Guide
 
 ## Service Architecture Overview
 
-ONX services provide a clean abstraction layer between your components/hooks and external systems like databases, APIs, and storage.
+Generic App services provide a clean abstraction layer between your components/hooks and external systems like databases, APIs, and storage.
 
 ## 🏗️ Service Structure
 
@@ -935,4 +935,4 @@ class DatabaseService {
 }
 ```
 
-This service architecture ensures ONX has clean, maintainable, and testable business logic! 🔧
+This service architecture ensures Generic App has clean, maintainable, and testable business logic! 🔧
