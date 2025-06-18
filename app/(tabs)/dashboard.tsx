@@ -48,6 +48,8 @@ import AdminDashboard from '@/components/organisms/Dashboard/AdminDashboard';
 import AdminPanel from '@/components/organisms/Dashboard/AdminPanel';
 import VendorDashboard from '@/components/organisms/Dashboard/VendorDashboard';
 import ClientDashboard from '@/components/organisms/Dashboard/ClientDashboard';
+import VendorOrders from '@/components/organisms/Dashboard/VendorOrders';
+import ClientOrders from '@/components/organisms/Dashboard/ClientOrders';
 import BusinessPrompt from '@/components/organisms/Dashboard/BusinessPrompt';
 import UserManagement from '@/components/organisms/Dashboard/UserManagement';
 import ContentModeration from '@/components/organisms/Dashboard/ContentModeration';
@@ -396,6 +398,11 @@ export default function DashboardScreen() {
         return <VendorDashboard />;
       }
       return <BusinessPrompt onBecomeVendor={handleBecomeVendor} />;
+    } else if (activeView === 'orders') {
+      if (userRole === 'vendor_role' || userRole.includes('vendor')) {
+        return <VendorOrders />;
+      }
+      return <ClientOrders />;
     } else {
       // Default dashboard view based on role
       if (userRole === 'superadmin' || userRole === 'internal_admin') {

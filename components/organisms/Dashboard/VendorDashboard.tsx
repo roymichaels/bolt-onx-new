@@ -169,6 +169,7 @@ const VendorDashboard = () => {
       <View style={styles.header}>
         <Text style={styles.title}>Vendor Dashboard</Text>
         <Text style={styles.subtitle}>Manage your business and track performance</Text>
+        <Text style={styles.roleText}>Role: {currentUser?.role || 'vendor_role'}</Text>
       </View>
 
       {userBusinesses.length > 1 && renderBusinessSelector()}
@@ -253,6 +254,7 @@ interface VendorDashboardStyles {
   header: ViewStyle;
   title: TextStyle;
   subtitle: TextStyle;
+  roleText: TextStyle;
   businessSelector: ViewStyle;
   businessSelectorLabel: TextStyle;
   businessDropdown: ViewStyle;
@@ -327,6 +329,12 @@ const styles = StyleSheet.create<VendorDashboardStyles>({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[300],
+  },
+  roleText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[600],
+    marginTop: SPACING.xs,
   },
   businessSelector: {
     flexDirection: 'row',
