@@ -1,6 +1,8 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { Notification } from '@/types';
+import { PushNotificationService } from '@/src/services/PushNotificationService';
+import { WebPushService } from '@/src/services/WebPushService';
 
 export class NotificationService {
   static async create(userId: string, data: Omit<Notification, 'id' | 'isRead' | 'createdAt'>): Promise<Notification | null> {
@@ -46,5 +48,19 @@ export class NotificationService {
   static async findByTypeAndRelatedId(userId: string, type: string, relatedId?: string): Promise<Notification | null> {
     const all = await this.getAll(userId);
     return all.find(n => n.type === type && n.relatedId === relatedId) || null;
+  }
+
+  static async sendPushNotification(
+    username: string,
+    payload: { title: string; body: string },
+    applicationServerKey: string
+  ): Promise<void> {
+    const subscription = await PushNotificationService.subscribe(
+      username,
+      applicationServerKey
+    );
+    if (subscription) {
+      await WebPushService.sendNotification(subscription as any, payload);
+    }
   }
 }

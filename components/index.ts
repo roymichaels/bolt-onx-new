@@ -14,6 +14,7 @@ export * from './molecules/MessageBubble/MessageBubble';
 export * from './organisms/UserCard/UserCard';
 export * from './organisms/ChatList/ChatList';
 export * from './organisms/StorageInfo/StorageInfo';
+export { default as PushNotificationSettings } from './organisms/Settings/PushNotificationSettings';
 
 // Templates
 export * from './templates/AuthTemplate/AuthTemplate';

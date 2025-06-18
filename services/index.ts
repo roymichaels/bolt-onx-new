@@ -22,6 +22,7 @@ export { AnalyticsService } from './AnalyticsService';
 
 // Notifications
 export { NotificationService } from './notifications/NotificationService';
+export { PushNotificationService } from './notifications/PushNotificationService';
 
 // Pinata
 export { uploadImageToPinata, validateFileForPinata } from './pinata';

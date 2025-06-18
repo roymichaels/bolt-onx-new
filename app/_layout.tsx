@@ -16,6 +16,7 @@ import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
 import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/OfflineIndicator';
 import { View, Platform } from 'react-native';
+import { registerSW } from '@/utils/registerSW';
 import { COLORS } from '@/utils/constants';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import ProfileModal from '@/components/ui/ProfileModal';
@@ -83,16 +84,18 @@ export default function RootLayout() {
     };
   }, []);
 
+  const previousUser = useRef<typeof currentUser>(null);
+
   useEffect(() => {
     if (Platform.OS === 'web' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker
-        .register('/sw.js')
-        .then((reg) => {
-          if (currentUser) {
-            reg.active?.postMessage({ type: 'subscribe', username: currentUser.username });
-          }
-        })
-        .catch((err) => console.log('SW registration failed', err));
+      if (currentUser) {
+        registerSW(currentUser.username);
+      } else if (previousUser.current) {
+        navigator.serviceWorker.getRegistration('/sw.js').then(reg => {
+          reg?.active?.postMessage({ type: 'unsubscribe' });
+        });
+      }
+      previousUser.current = currentUser;
     }
   }, [currentUser]);
 

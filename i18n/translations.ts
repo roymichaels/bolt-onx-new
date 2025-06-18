@@ -1,6 +1,6 @@
 export const translations = {
   en: {
-    appName: 'UNDERGROUND',
+    appName: 'Generic App',
     login: {
       connect: 'Connect with the community',
       welcome: 'Welcome back',
@@ -168,7 +168,7 @@ export const translations = {
     },
   },
   he: {
-    appName: 'אנדרגראונד',
+    appName: 'אפליקציה כללית',
     login: {
       connect: 'התחבר לקהילה',
       welcome: 'ברוך שובך',
