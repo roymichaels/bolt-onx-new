@@ -5,6 +5,7 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import ProductList from '@/components/organisms/ProductList/ProductList';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 
 export default function CatalogScreen() {
@@ -24,6 +25,7 @@ export default function CatalogScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <GlobalHeader title="Catalog" showSearch={false} />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <ArrowLeft size={24} color={COLORS.neutral[600]} />
