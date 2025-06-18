@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle, Alert } from 'react-native';
 import { ShoppingBag, DollarSign, Users, Star, ChevronRight, Package, Clock } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useUserBusinesses } from '@/hooks/useBusiness';
+import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
+import { Business } from '@/types/business';
 import { formatTimeAgo } from '@/utils/helpers';
 import Button from '@/components/ui/Button';
 
@@ -12,8 +14,9 @@ const isSmallScreen = width < 768;
 
 const VendorDashboard = () => {
   const { currentUser } = useGlobalState();
-  const { userBusinesses, loading } = useUserBusinesses();
+  const { userBusinesses, loading, createBusiness } = useUserBusinesses();
   const [selectedBusiness, setSelectedBusiness] = useState<any>(null);
+  const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [stats, setStats] = useState({
     totalProducts: 0,
     totalOrders: 0,
@@ -31,6 +34,17 @@ const VendorDashboard = () => {
   }
 
   const [recentOrders, setRecentOrders] = useState<Order[]>([]);
+
+  const handleCreateBusiness = async (businessData: Partial<Business>) => {
+    if (!currentUser) return;
+
+    try {
+      await createBusiness(businessData);
+      Alert.alert('Success', 'Vendor profile created successfully!');
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to create vendor profile');
+    }
+  };
 
   useEffect(() => {
     if (userBusinesses.length > 0) {
@@ -126,23 +140,31 @@ const VendorDashboard = () => {
 
   if (!selectedBusiness && userBusinesses.length === 0) {
     return (
-      <View style={styles.emptyContainer}>
-        <ShoppingBag size={48} color={COLORS.neutral[300]} />
-        <Text style={styles.emptyTitle}>No Business Found</Text>
-        <Text style={styles.emptyText}>
-          You don't have any vendor profiles yet. Create one to access your vendor dashboard.
-        </Text>
-        <Button
-          title="Create Vendor Profile"
-          variant="primary"
-          onPress={() => {}}
-          style={styles.createButton}
+      <>
+        <View style={styles.emptyContainer}>
+          <ShoppingBag size={48} color={COLORS.neutral[300]} />
+          <Text style={styles.emptyTitle}>No Business Found</Text>
+          <Text style={styles.emptyText}>
+            You don't have any vendor profiles yet. Create one to access your vendor dashboard.
+          </Text>
+          <Button
+            title="Create Vendor Profile"
+            variant="primary"
+            onPress={() => setShowCreateBusinessModal(true)}
+            style={styles.createButton}
+          />
+        </View>
+        <CreateBusinessModal
+          visible={showCreateBusinessModal}
+          onClose={() => setShowCreateBusinessModal(false)}
+          onCreateBusiness={handleCreateBusiness}
         />
-      </View>
+      </>
     );
   }
 
   return (
+    <>
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Vendor Dashboard</Text>
@@ -216,6 +238,12 @@ const VendorDashboard = () => {
         )}
       </View>
     </View>
+    <CreateBusinessModal
+      visible={showCreateBusinessModal}
+      onClose={() => setShowCreateBusinessModal(false)}
+      onCreateBusiness={handleCreateBusiness}
+    />
+    </>
   );
 };
 
