@@ -1,0 +1,48 @@
+export interface Tenant {
+  id: string;
+  name: string;
+  slug: string;
+  domain: string;
+}
+
+const TENANTS: Tenant[] = [
+  { id: 'default', name: 'Default Tenant', slug: 'default', domain: 'localhost' },
+];
+
+export class TenantService {
+  private static currentTenantId = 'default';
+
+  static getCurrentTenantId(): string {
+    return this.currentTenantId;
+  }
+
+  static setCurrentTenantId(tenantId: string) {
+    this.currentTenantId = tenantId;
+  }
+
+  static resolveByDomain(domain: string): Tenant | null {
+    return TENANTS.find(t => t.domain === domain) || null;
+  }
+
+  static resolveBySlug(slug: string): Tenant | null {
+    return TENANTS.find(t => t.slug === slug) || null;
+  }
+
+  static resolve(domainOrSlug: string): Tenant | null {
+    return this.resolveByDomain(domainOrSlug) || this.resolveBySlug(domainOrSlug);
+  }
+
+  static dbKey(base: string, tenantId: string = TenantService.currentTenantId): string {
+    return `onx_${tenantId}_${base}`;
+  }
+}
+
+export const tenantMiddleware = (req: any, res: any, next: any) => {
+  const host = (req.headers?.host || '').split(':')[0];
+  const tenant = TenantService.resolve(host);
+  TenantService.setCurrentTenantId(tenant?.id || 'default');
+  if (res && res.locals) {
+    res.locals.tenant = tenant;
+  }
+  next();
+};
