@@ -38,7 +38,10 @@ export class PushNotificationService {
       });
     }
 
-    gun.get('onx_push_subscriptions').get(username).put(subscription.toJSON());
+    gun
+      .get('onx_push_subscriptions')
+      .get(username)
+      .put(subscription.toJSON());
 
     return subscription;
   }
