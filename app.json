@@ -14,7 +14,29 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "icon": "./assets/web/icon-512.png",
+      "manifest": {
+        "name": "TheCongress",
+        "short_name": "Congress",
+        "start_url": "/",
+        "display": "standalone",
+        "theme_color": "#000",
+        "background_color": "#121212",
+        "orientation": "portrait",
+        "icons": [
+          {
+            "src": "./assets/web/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+          },
+          {
+            "src": "./assets/web/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+          }
+        ]
+      }
     },
     "plugins": ["expo-router", "expo-font", "expo-web-browser"],
     "experiments": {
