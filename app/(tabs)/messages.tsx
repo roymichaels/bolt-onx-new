@@ -12,7 +12,7 @@ import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import MessageBubble from '@/components/ui/MessageBubble';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
-import { formatTimeAgo, generateId } from '@/utils/helpers';
+import { formatTimeAgo, generateId, isAdminOrAbove } from '@/utils/helpers';
 import { eventEmitter } from '@/utils';
 
 interface Message {
@@ -550,6 +550,13 @@ export default function MessagesScreen() {
   };
   
   const handleUserPress = (user: any) => {
+    if (
+      currentUser?.role !== 'vendor_role' &&
+      !currentUser?.role?.includes('vendor') &&
+      !isAdminOrAbove(currentUser?.role)
+    ) {
+      return;
+    }
     eventEmitter.emit('openProfileModal', {
       username: user.username,
       fullName: user.fullName,
