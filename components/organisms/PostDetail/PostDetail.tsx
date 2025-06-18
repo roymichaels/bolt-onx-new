@@ -15,6 +15,7 @@ import CommentSection from '@/components/ui/CommentSection';
 import { formatTimeAgo } from '@/utils/helpers';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import PostCarousel from '../PostCarousel/PostCarousel';
+import { eventEmitter } from '@/utils';
 
 interface Post {
   id: string;
@@ -76,21 +77,15 @@ export default function PostDetail({
   const displayDate = post.timestamp || post.createdAt;
   
   const handleUserPress = () => {
-    // Dispatch event to open user profile modal
-    if (typeof window !== 'undefined') {
-      const event = new CustomEvent('openProfileModal', {
-        detail: {
-          username: post.username,
-          fullName: post.fullName,
-          avatar: post.avatar,
-          isOnline: false,
-          lastSeen: new Date().toISOString(),
-          joinedAt: post.createdAt,
-          interests: ['Cannabis', 'Wellness']
-        }
-      });
-      window.dispatchEvent(event);
-    }
+    eventEmitter.emit('openProfileModal', {
+      username: post.username,
+      fullName: post.fullName,
+      avatar: post.avatar,
+      isOnline: false,
+      lastSeen: new Date().toISOString(),
+      joinedAt: post.createdAt,
+      interests: ['Cannabis', 'Wellness']
+    });
   };
 
   return (

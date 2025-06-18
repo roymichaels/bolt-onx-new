@@ -10,6 +10,7 @@ import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo } from '@/utils/helpers';
+import { eventEmitter } from '@/utils';
 import { gun } from '@/services/gun';
 
 interface DiscoveryUser {
@@ -127,23 +128,17 @@ export default function DiscoveryScreen() {
   };
 
   const handleUserPress = (user: DiscoveryUser) => {
-    // Dispatch event to open user profile modal
-    if (typeof window !== 'undefined') {
-      const event = new CustomEvent('openProfileModal', {
-        detail: {
-          username: user.username,
-          fullName: user.fullName,
-          avatar: user.avatar,
-          bio: user.bio,
-          interests: user.interests,
-          location: user.location,
-          isOnline: user.isOnline,
-          lastSeen: user.lastSeen,
-          joinedAt: user.joinedAt
-        }
-      });
-      window.dispatchEvent(event);
-    }
+    eventEmitter.emit('openProfileModal', {
+      username: user.username,
+      fullName: user.fullName,
+      avatar: user.avatar,
+      bio: user.bio,
+      interests: user.interests,
+      location: user.location,
+      isOnline: user.isOnline,
+      lastSeen: user.lastSeen,
+      joinedAt: user.joinedAt
+    });
   };
 
   const startDirectChat = (username: string) => {
