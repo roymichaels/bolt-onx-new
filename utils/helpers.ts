@@ -137,3 +137,15 @@ export const isAdminOrAbove = (role?: string): boolean => {
   if (!role) return false;
   return role === 'superadmin' || role.includes('admin');
 };
+
+export const getRandomAvatarColor = (): string => {
+  const palette = [
+    '#FFB703',
+    '#219EBC',
+    '#FB5607',
+    '#FF006E',
+    '#8338EC',
+    '#3A86FF',
+  ];
+  return palette[Math.floor(Math.random() * palette.length)];
+};
