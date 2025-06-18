@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle, Alert } from 'react-native';
 import { ShoppingBag, DollarSign, Users, Star, ChevronRight, Package, Clock } from 'lucide-react-native';
+import BusinessList from '@/components/organisms/BusinessList/BusinessList';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useUserBusinesses } from '@/hooks/useBusiness';
@@ -14,7 +15,7 @@ const isSmallScreen = width < 768;
 
 const VendorDashboard = () => {
   const { currentUser } = useGlobalState();
-  const { userBusinesses, loading, createBusiness } = useUserBusinesses();
+  const { userBusinesses, loading, createBusiness, refresh } = useUserBusinesses();
   const [selectedBusiness, setSelectedBusiness] = useState<any>(null);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [stats, setStats] = useState({
@@ -39,7 +40,13 @@ const VendorDashboard = () => {
     if (!currentUser) return;
 
     try {
-      await createBusiness(businessData);
+      const newBiz = await createBusiness(businessData);
+      if (newBiz) {
+        setSelectedBusiness(newBiz);
+        await refresh();
+        loadBusinessStats(newBiz.id);
+      }
+      setShowCreateBusinessModal(false);
       Alert.alert('Success', 'Vendor profile created successfully!');
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to create vendor profile');
@@ -77,6 +84,11 @@ const VendorDashboard = () => {
     }
 
     setRecentOrders(mockOrders);
+  };
+
+  const handleSelectBusiness = (biz: Business) => {
+    setSelectedBusiness(biz);
+    loadBusinessStats(biz.id);
   };
 
   const renderBusinessSelector = () => (
@@ -171,6 +183,15 @@ const VendorDashboard = () => {
         <Text style={styles.subtitle}>Manage your business and track performance</Text>
         <Text style={styles.roleText}>Role: {currentUser?.role || 'vendor_role'}</Text>
       </View>
+
+      {userBusinesses.length > 0 && (
+        <BusinessList
+          businesses={userBusinesses}
+          loading={loading}
+          onBusinessPress={handleSelectBusiness}
+          onFollowPress={() => {}}
+        />
+      )}
 
       {userBusinesses.length > 1 && renderBusinessSelector()}
 
