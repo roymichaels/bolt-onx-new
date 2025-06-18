@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Image, Text } from 'react-native';
-import { Camera, CameraType, FlashMode } from 'expo-camera';
+import { Camera, CameraView } from 'expo-camera';
+import type { FlashMode } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
 import { router } from 'expo-router';
@@ -10,12 +11,16 @@ import { uploadImageToPinata } from '@/services/pinata';
 import { useStories } from '@/hooks/useStories';
 
 export default function StoryCreationScreen() {
-  const cameraRef = useRef<Camera | null>(null);
+  const cameraRef = useRef<CameraView | null>(null);
   const { createStory } = useStories();
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-  const [hasMediaPermission, setHasMediaPermission] = useState<boolean | null>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState<
+    boolean | null
+  >(null);
+  const [hasMediaPermission, setHasMediaPermission] = useState<boolean | null>(
+    null,
+  );
   const [recentImage, setRecentImage] = useState<string | null>(null);
-  const [flash, setFlash] = useState<FlashMode>(FlashMode.off);
+  const [flash, setFlash] = useState<FlashMode>('off');
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -26,7 +31,10 @@ export default function StoryCreationScreen() {
       const lib = await MediaLibrary.requestPermissionsAsync();
       setHasMediaPermission(lib.status === 'granted');
       if (lib.status === 'granted') {
-        const assets = await MediaLibrary.getAssetsAsync({ first: 1, mediaType: MediaLibrary.MediaType.photo });
+        const assets = await MediaLibrary.getAssetsAsync({
+          first: 1,
+          mediaType: MediaLibrary.MediaType.photo,
+        });
         if (assets.assets.length > 0) setRecentImage(assets.assets[0].uri);
       }
     })();
@@ -40,7 +48,10 @@ export default function StoryCreationScreen() {
 
   const pickFromGallery = async () => {
     if (!hasMediaPermission) return;
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ImagePicker.MediaTypeOptions.All, quality: 1 });
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      quality: 1,
+    });
     if (!result.canceled && result.assets.length > 0) {
       setPreview(result.assets[0].uri);
     }
@@ -50,7 +61,7 @@ export default function StoryCreationScreen() {
     if (!preview) return;
     setLoading(true);
     try {
-      const blob = await fetch(preview).then(res => res.blob());
+      const blob = await fetch(preview).then((res) => res.blob());
       const file = new File([blob], 'story', { type: blob.type });
       const url = await uploadImageToPinata(file);
       await createStory('', url || preview);
@@ -68,10 +79,17 @@ export default function StoryCreationScreen() {
         <>
           <Image source={{ uri: preview }} style={styles.preview} />
           <View style={styles.previewActions}>
-            <TouchableOpacity onPress={() => setPreview(null)} style={styles.actionButton}>
+            <TouchableOpacity
+              onPress={() => setPreview(null)}
+              style={styles.actionButton}
+            >
               <Text style={styles.actionText}>Retake</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={submitStory} style={styles.actionButton} disabled={loading}>
+            <TouchableOpacity
+              onPress={submitStory}
+              style={styles.actionButton}
+              disabled={loading}
+            >
               <Text style={styles.actionText}>Post</Text>
             </TouchableOpacity>
           </View>
@@ -79,26 +97,54 @@ export default function StoryCreationScreen() {
       ) : (
         <>
           {hasCameraPermission ? (
-            <Camera ref={cameraRef} style={StyleSheet.absoluteFill} type={CameraType.back} flashMode={flash} />
+            <CameraView
+              ref={cameraRef}
+              style={StyleSheet.absoluteFill}
+              facing="back"
+              flash={flash}
+            />
           ) : (
             <View style={styles.permissionContainer}>
               <Text style={styles.permissionText}>Camera access denied</Text>
             </View>
           )}
           <View style={styles.topBar}>
-            <TouchableOpacity onPress={() => router.back()} style={styles.iconButton}>
+            <TouchableOpacity
+              onPress={() => router.back()}
+              style={styles.iconButton}
+            >
               <X color="#fff" size={24} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setFlash(flash === FlashMode.off ? FlashMode.on : FlashMode.off)} style={styles.iconButton}>
-              <Zap color={flash === FlashMode.on ? COLORS.primary[500] : '#fff'} size={24} />
+            <TouchableOpacity
+              onPress={() => setFlash(flash === 'off' ? 'on' : 'off')}
+              style={styles.iconButton}
+            >
+              <Zap
+                color={flash === 'on' ? COLORS.primary[500] : '#fff'}
+                size={24}
+              />
             </TouchableOpacity>
           </View>
           <View style={styles.bottomBar}>
-            <TouchableOpacity onPress={pickFromGallery} style={styles.recentImageContainer}>
-              {recentImage && <Image source={{ uri: recentImage }} style={styles.recentImage} />}
+            <TouchableOpacity
+              onPress={pickFromGallery}
+              style={styles.recentImageContainer}
+            >
+              {recentImage && (
+                <Image
+                  source={{ uri: recentImage }}
+                  style={styles.recentImage}
+                />
+              )}
             </TouchableOpacity>
-            <TouchableOpacity onPress={takePhoto} style={styles.captureButton} />
-            <TouchableOpacity onPress={pickFromGallery} style={styles.iconButton}>
+            <TouchableOpacity
+              onPress={takePhoto}
+              style={styles.captureButton}
+            />
+            <TouchableOpacity
+              onPress={pickFromGallery}
+              style={styles.iconButton}
+            >
               <ImageIcon color="#fff" size={28} />
             </TouchableOpacity>
           </View>
