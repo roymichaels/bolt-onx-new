@@ -138,6 +138,14 @@ export const isAdminOrAbove = (role?: string): boolean => {
   return role === 'superadmin' || role.includes('admin');
 };
 
-export const removeUndefinedFields = <T>(obj: T): T => {
-  return JSON.parse(JSON.stringify(obj));
+export const getRandomAvatarColor = (): string => {
+  const palette = [
+    '#FFB703',
+    '#219EBC',
+    '#FB5607',
+    '#FF006E',
+    '#8338EC',
+    '#3A86FF',
+  ];
+  return palette[Math.floor(Math.random() * palette.length)];
 };
