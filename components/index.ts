@@ -9,12 +9,14 @@ export * from './molecules/UserInfo/UserInfo';
 export * from './molecules/StatusBadge/StatusBadge';
 export * from './molecules/StatCard/StatCard';
 export * from './molecules/MessageBubble/MessageBubble';
+export * from './molecules/NotificationBell/NotificationBell';
 
 // Organisms
 export * from './organisms/UserCard/UserCard';
 export * from './organisms/ChatList/ChatList';
 export * from './organisms/StorageInfo/StorageInfo';
 export { default as PushNotificationSettings } from './organisms/Settings/PushNotificationSettings';
+export { default as NotificationPreferences } from './organisms/Settings/NotificationPreferences';
 
 // Templates
 export * from './templates/AuthTemplate/AuthTemplate';
