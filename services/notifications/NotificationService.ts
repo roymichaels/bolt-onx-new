@@ -2,7 +2,6 @@ import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { Notification } from '@/types';
 import { PushNotificationService } from '@/services/notifications/PushNotificationService';
-import { WebPushService } from '@/src/services/WebPushService';
 import { ENV } from '@/config/environment';
 import { loggingService } from '@/services/logging/LoggingService';
 import { eventEmitter } from '@/utils';
@@ -72,6 +71,11 @@ export class NotificationService {
     payload: { title: string; body: string },
     applicationServerKey: string
   ): Promise<void> {
+    if (typeof window !== 'undefined') {
+      return;
+    }
+
+    const { WebPushService } = await import('@/src/services/WebPushService');
     const subscription = await PushNotificationService.subscribe(
       username,
       applicationServerKey

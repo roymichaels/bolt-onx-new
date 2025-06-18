@@ -1,6 +1,6 @@
 export const ENV = {
   // App configuration
-  APP_NAME: 'GenericApp',
+  APP_NAME: 'UNDERGROUND',
   APP_VERSION: '1.0.0',
   
   // API configuration

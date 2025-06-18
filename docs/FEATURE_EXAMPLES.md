@@ -1,6 +1,6 @@
-# Generic App Feature Examples 🎯
+# UNDERGROUND Feature Examples 🎯
 
-Real examples of how to build features in the Generic App architecture.
+Real examples of how to build features in the UNDERGROUND architecture.
 
 ## 🔔 Example 1: Notifications System
 
