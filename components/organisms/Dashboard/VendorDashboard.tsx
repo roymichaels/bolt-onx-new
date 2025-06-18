@@ -15,7 +15,7 @@ const isSmallScreen = width < 768;
 
 const VendorDashboard = () => {
   const { currentUser } = useGlobalState();
-  const { userBusinesses, loading, createBusiness } = useUserBusinesses();
+  const { userBusinesses, loading, createBusiness, refresh } = useUserBusinesses();
   const [selectedBusiness, setSelectedBusiness] = useState<any>(null);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [stats, setStats] = useState({
