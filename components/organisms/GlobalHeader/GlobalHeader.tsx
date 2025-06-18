@@ -221,7 +221,8 @@ interface GlobalHeaderStyles {
 const styles = StyleSheet.create<GlobalHeaderStyles>({
   container: {
     backgroundColor: COLORS.neutral[100],
-    paddingHorizontal: SPACING.lg,
+    paddingLeft: 0,
+    paddingRight: SPACING.lg,
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
@@ -250,7 +251,7 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
   },
   logoSmall: {
     width: '100%',
-    height: 24,
+    height: 36,
   },
   welcomeContainer: {
     flexDirection: 'column',
