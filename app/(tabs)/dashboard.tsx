@@ -41,7 +41,7 @@ import {
   BORDER_RADIUS,
   SHADOWS,
 } from '@/utils/constants';
-import { formatTimeAgo } from '@/utils/helpers';
+import { formatTimeAgo, isAdminOrAbove } from '@/utils/helpers';
 
 // Dashboard Components
 import AdminDashboard from '@/components/organisms/Dashboard/AdminDashboard';
@@ -373,8 +373,10 @@ export default function DashboardScreen() {
     if (!currentUser) return;
 
     try {
-      await AuthService.becomeVendor();
-      setUserRole('vendor_role');
+      if (!isAdminOrAbove(userRole) && !userRole.includes('vendor')) {
+        await AuthService.becomeVendor();
+        setUserRole('vendor_role');
+      }
       Alert.alert('Success', 'Your account is now a business account');
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Could not upgrade account');
@@ -394,12 +396,20 @@ export default function DashboardScreen() {
     } else if (activeView === 'analytics') {
       return <AnalyticsPanel stats={stats} />;
     } else if (activeView === 'business') {
-      if (userRole === 'vendor_role' || userRole.includes('vendor')) {
+      if (
+        userRole === 'vendor_role' ||
+        userRole.includes('vendor') ||
+        isAdminOrAbove(userRole)
+      ) {
         return <VendorDashboard />;
       }
       return <BusinessPrompt onBecomeVendor={handleBecomeVendor} />;
     } else if (activeView === 'orders') {
-      if (userRole === 'vendor_role' || userRole.includes('vendor')) {
+      if (
+        userRole === 'vendor_role' ||
+        userRole.includes('vendor') ||
+        isAdminOrAbove(userRole)
+      ) {
         return <VendorOrders />;
       }
       return <ClientOrders />;
@@ -413,7 +423,11 @@ export default function DashboardScreen() {
             recentUsers={recentUsers}
           />
         );
-      } else if (userRole === 'vendor_role' || userRole.includes('vendor')) {
+      } else if (
+        userRole === 'vendor_role' ||
+        userRole.includes('vendor') ||
+        isAdminOrAbove(userRole)
+      ) {
         return <VendorDashboard />;
       } else {
         return <ClientDashboard />;
@@ -441,7 +455,11 @@ export default function DashboardScreen() {
     }
 
     // Vendor-specific menu items
-    if (userRole === 'vendor_role' || userRole.includes('vendor')) {
+    if (
+      userRole === 'vendor_role' ||
+      userRole.includes('vendor') ||
+      isAdminOrAbove(userRole)
+    ) {
       return [
         ...baseItems,
         { id: 'products', label: 'Products', icon: Layers },

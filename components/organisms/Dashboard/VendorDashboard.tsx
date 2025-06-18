@@ -42,6 +42,8 @@ const VendorDashboard = () => {
     try {
       const newBiz = await createBusiness(businessData);
       if (newBiz) {
+        // Refresh the list to ensure the new business appears immediately
+        await refresh();
         setSelectedBusiness(newBiz);
         loadBusinessStats(newBiz.id);
       }
@@ -189,6 +191,7 @@ const VendorDashboard = () => {
           loading={loading}
           onBusinessPress={handleSelectBusiness}
           onFollowPress={() => {}}
+          title="Your Businesses"
         />
       )}
 

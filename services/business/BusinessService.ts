@@ -76,14 +76,16 @@ export class BusinessService {
 
     const sanitizedBusiness: Business = removeUndefined(business);
 
-    // Store business data directly in Gun.js
+    // Gun.js cannot store arrays directly. Separate them from the main object
+    const { tags, chatRepresentatives, ...businessRecord } = sanitizedBusiness as any;
+
     console.log('BusinessService: Storing business in Gun.js:', business.id);
     await new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(resolve, 1000); // resolve if ack doesn't arrive
       gun
         .get('onx_businesses')
         .get(business.id)
-        .put(sanitizedBusiness, (ack: any) => {
+        .put(businessRecord, (ack: any) => {
           clearTimeout(timeout);
           if (ack.err) {
             console.error('BusinessService: Error storing business:', ack.err);
@@ -93,6 +95,30 @@ export class BusinessService {
           }
         });
     });
+
+    // Store tags individually
+    if (tags && tags.length > 0) {
+      tags.forEach((tag, index) => {
+        gun
+          .get('onx_businesses')
+          .get(business.id)
+          .get('tags')
+          .get(index.toString())
+          .put(tag);
+      });
+    }
+
+    // Store chat representatives individually
+    if (chatRepresentatives && chatRepresentatives.length > 0) {
+      chatRepresentatives.forEach((rep, index) => {
+        gun
+          .get('onx_businesses')
+          .get(business.id)
+          .get('chatRepresentatives')
+          .get(index.toString())
+          .put(rep);
+      });
+    }
 
     // Add to owner's business list
     console.log('BusinessService: Adding business to owner list:', business.ownerId);
@@ -140,16 +166,42 @@ export class BusinessService {
     return new Promise((resolve) => {
       gun.get('onx_businesses').get(businessId).once((businessData) => {
         console.log('BusinessService: Business data received:', businessData ? 'found' : 'not found');
-        
+
         if (!businessData) {
           resolve(null);
           return;
         }
 
-        resolve({
+        const business: Business = {
           ...businessData,
-          id: businessId
-        });
+          id: businessId,
+          tags: [],
+          chatRepresentatives: [],
+        } as Business;
+
+        gun
+          .get('onx_businesses')
+          .get(businessId)
+          .get('tags')
+          .map()
+          .once((tag) => {
+            if (tag && typeof tag === 'string') {
+              business.tags.push(tag);
+            }
+          });
+
+        gun
+          .get('onx_businesses')
+          .get(businessId)
+          .get('chatRepresentatives')
+          .map()
+          .once((rep) => {
+            if (rep && typeof rep === 'string') {
+              business.chatRepresentatives!.push(rep);
+            }
+          });
+
+        setTimeout(() => resolve(business), 300);
       });
     });
   }
@@ -166,20 +218,49 @@ export class BusinessService {
   static async getAllBusinesses(): Promise<Business[]> {
     return new Promise((resolve) => {
       const businesses: Business[] = [];
-      
+
       gun.get('onx_businesses').map().once((businessData, businessId) => {
         if (businessData && businessData.isActive) {
-          businesses.push({
+          const biz: Business = {
             ...businessData,
             id: businessId,
-          });
+            tags: [],
+            chatRepresentatives: [],
+          } as Business;
+
+          gun
+            .get('onx_businesses')
+            .get(businessId)
+            .get('tags')
+            .map()
+            .once((tag) => {
+              if (tag && typeof tag === 'string') {
+                biz.tags.push(tag);
+              }
+            });
+
+          gun
+            .get('onx_businesses')
+            .get(businessId)
+            .get('chatRepresentatives')
+            .map()
+            .once((rep) => {
+              if (rep && typeof rep === 'string') {
+                biz.chatRepresentatives!.push(rep);
+              }
+            });
+
+          businesses.push(biz);
         }
       });
 
       setTimeout(() => {
-        resolve(businesses.sort((a, b) => 
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        ));
+        resolve(
+          businesses.sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          )
+        );
       }, 500);
     });
   }
@@ -213,20 +294,48 @@ export class BusinessService {
         businessIds.forEach(businessId => {
           gun.get('onx_businesses').get(businessId).once((businessData) => {
             loadedCount++;
-            
+
             if (businessData) {
-              businesses.push({
+              const biz: Business = {
                 ...businessData,
                 id: businessId,
-              });
+                tags: [],
+                chatRepresentatives: [],
+              } as Business;
+
+              gun
+                .get('onx_businesses')
+                .get(businessId)
+                .get('tags')
+                .map()
+                .once((tag) => {
+                  if (tag && typeof tag === 'string') {
+                    biz.tags.push(tag);
+                  }
+                });
+
+              gun
+                .get('onx_businesses')
+                .get(businessId)
+                .get('chatRepresentatives')
+                .map()
+                .once((rep) => {
+                  if (rep && typeof rep === 'string') {
+                    biz.chatRepresentatives!.push(rep);
+                  }
+                });
+
+              businesses.push(biz);
             }
-            
+
             // When all businesses are loaded, resolve
             if (loadedCount === businessIds.size) {
               console.log('BusinessService: Loaded all businesses:', businesses.length);
-              resolve(businesses.sort((a, b) => 
-                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-              ));
+              resolve(
+                businesses.sort((a, b) =>
+                  new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+                )
+              );
             }
           });
         });
