@@ -16,11 +16,14 @@ import {
   ShoppingBag,
   Calendar,
   Megaphone,
-  Tag
+  Tag,
+  Camera
 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
+import { useGlobalState } from '@/hooks/useGlobalState';
+import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductList from '@/components/organisms/ProductList/ProductList';
@@ -32,6 +35,7 @@ export default function BusinessScreen() {
   const isMounted = useRef(true);
   const { id } = useLocalSearchParams<{ id: string }>();
   const canGoBack = router.canGoBack();
+  const { currentUser } = useGlobalState();
   const {
     business,
     posts,
@@ -39,9 +43,12 @@ export default function BusinessScreen() {
     isFollowing,
     loading,
     followBusiness,
-    createPost
+    createPost,
+    refresh
   } = useBusiness(id);
   const { products, loading: productsLoading } = useBusinessProducts(id);
+
+  const [showEditImages, setShowEditImages] = useState(false);
   
   const [activeTab, setActiveTab] = useState('feed');
   const [showCreatePost, setShowCreatePost] = useState(false);
@@ -50,6 +57,10 @@ export default function BusinessScreen() {
     title: '',
     content: '',
   });
+  const canEditImages =
+    currentUser &&
+    business &&
+    (business.ownerId === currentUser.username || business.chatRepresentatives?.includes(currentUser.username));
 
   useEffect(() => {
     checkAuth();
@@ -163,6 +174,11 @@ export default function BusinessScreen() {
               <Image source={{ uri: business.banner }} style={styles.banner} />
             ) : (
               <View style={styles.placeholderBanner} />
+            )}
+            {canEditImages && (
+              <TouchableOpacity style={styles.editBannerBtn} onPress={() => setShowEditImages(true)}>
+                <Camera size={20} color={COLORS.neutral[600]} />
+              </TouchableOpacity>
             )}
             
             <View style={styles.logoContainer}>
@@ -606,6 +622,19 @@ export default function BusinessScreen() {
           </View>
         </ScrollView>
         <ChatWidget usernames={chatUsernames} />
+        <EditBusinessImagesModal
+          visible={showEditImages}
+          onClose={() => setShowEditImages(false)}
+          businessId={id as string}
+          currentLogo={business.logo}
+          currentBanner={business.banner}
+          onSaved={() => {
+            // refresh data after update
+            if (business) {
+              refresh();
+            }
+          }}
+        />
       </SafeAreaView>
     </ImageBackground>
   );
@@ -668,6 +697,15 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 180,
     backgroundColor: COLORS.neutral[800],
+  },
+  editBannerBtn: {
+    position: 'absolute',
+    right: SPACING.sm,
+    top: SPACING.sm,
+    backgroundColor: COLORS.neutral[100],
+    padding: SPACING.sm,
+    borderRadius: BORDER_RADIUS.full,
+    opacity: 0.8,
   },
   logoContainer: {
     position: 'absolute',

@@ -7,9 +7,22 @@ export function useBusinessProducts(businessId?: string) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (businessId) {
-      loadProducts();
-    }
+    if (!businessId) return;
+    loadProducts();
+    const off = BusinessService.onBusinessProducts(businessId, (p) => {
+      setProducts((prev) => {
+        const index = prev.findIndex((pr) => pr.id === p.id);
+        if (index !== -1) {
+          const list = [...prev];
+          list[index] = p;
+          return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        }
+        return [p, ...prev].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      });
+    });
+    return () => {
+      off();
+    };
   }, [businessId]);
 
   const loadProducts = async () => {
