@@ -26,6 +26,9 @@ import { eventEmitter } from '@/utils';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
 import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
+import * as Sentry from 'sentry-expo';
+import { ENV } from '@/config/environment';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 // Import debug tools in development
 if (__DEV__) {
@@ -33,6 +36,12 @@ if (__DEV__) {
 }
 
 SplashScreen.preventAutoHideAsync();
+
+Sentry.init({
+  dsn: ENV.SENTRY_DSN,
+  enableInExpoDevelopment: true,
+  debug: ENV.DEBUG_MODE,
+});
 
 export default function RootLayout() {
   const isMounted = useRef(true);
@@ -99,6 +108,15 @@ export default function RootLayout() {
     }
   }, [currentUser]);
 
+  // Update Sentry user context when authentication state changes
+  useEffect(() => {
+    if (currentUser) {
+      Sentry.setUser({ id: currentUser.id, username: currentUser.username });
+    } else {
+      Sentry.setUser(null);
+    }
+  }, [currentUser]);
+
   useEffect(() => {
     if (fontsLoaded || fontError) {
       SplashScreen.hideAsync();
@@ -110,6 +128,7 @@ export default function RootLayout() {
   }
 
   return (
+    <ErrorBoundary>
     <LanguageProvider>
     <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
       <OfflineIndicator />
@@ -138,5 +157,6 @@ export default function RootLayout() {
       <AgeConfirmationModal visible={confirmed === false} onConfirm={confirm} />
     </View>
     </LanguageProvider>
+    </ErrorBoundary>
   );
 }

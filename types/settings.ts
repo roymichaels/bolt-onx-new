@@ -14,3 +14,13 @@ export interface SystemSettings {
   analyticsEnabled: boolean;
   updatedAt?: string;
 }
+
+export interface NotificationSettings {
+  push: boolean;
+  email: boolean;
+  inApp: boolean;
+  quietHours?: {
+    start: number; // hour in 0-23
+    end: number; // hour in 0-23
+  };
+}

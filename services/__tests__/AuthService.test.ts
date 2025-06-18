@@ -1,6 +1,7 @@
 import { AuthService } from '../auth';
 import { __resetStore, gun } from '../test-utils/mockGun';
 import { StorageService, STORAGE_KEYS, __resetStorage } from '../test-utils/mockStorage';
+import { jest } from '@jest/globals';
 
 jest.mock('../gun', () => require('../test-utils/mockGun'));
 jest.mock('../storage', () => require('../test-utils/mockStorage'));
@@ -56,14 +57,12 @@ describe('AuthService', () => {
     expect(StorageService.set).toHaveBeenCalledWith(STORAGE_KEYS.AUTH_TOKEN, expect.any(String));
   });
 
-  it('signs up new user', async () => {
+it('signs up new user', async () => {
     const res = await AuthService.signup('newuser', 'secret1', 'New User');
     expect(res.success).toBe(true);
     expect(StorageService.set).toHaveBeenCalledWith(STORAGE_KEYS.CURRENT_USER, expect.objectContaining({ username: 'newuser' }));
   });
 });
-=======
-import { jest } from '@jest/globals';
 
 // --- Mocks ---
 const mockStorage: Record<string, any> = {};
@@ -182,6 +181,7 @@ describe('AuthService', () => {
     globalState.clear();
     Object.keys(mockStorage).forEach(k => delete mockStorage[k]);
     jest.clearAllMocks();
+    AuthService.__resetRateLimiters();
   });
 
   it('signs up a new user', async () => {
@@ -213,6 +213,17 @@ describe('AuthService', () => {
     const token = await StorageService.get(STORAGE_KEYS.AUTH_TOKEN);
     expect(token).toBeNull();
     expect(globalState.getCurrentUser()).toBeNull();
+  });
+
+  it('blocks login after too many attempts', async () => {
+    gunMock.get('onx_users').get('dave').put({ id: '4', username: 'dave', fullName: 'Dave' });
+    gunMock.get('onx_auth').get('dave').put({ passwordHash: 'hashed_secret' });
+
+    await AuthService.login('dave', 'secret');
+    await AuthService.login('dave', 'secret');
+    await AuthService.login('dave', 'secret');
+    const res = await AuthService.login('dave', 'secret');
+    expect(res.success).toBe(false);
   });
 });
 

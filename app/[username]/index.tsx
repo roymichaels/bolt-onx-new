@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, Modal } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, Modal, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
@@ -32,6 +32,7 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/con
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 import { BusinessPost } from '@/types/business';
 import i18n from '@/i18n';
+import { registerSW } from '@/utils/registerSW';
 
 export default function BusinessScreen() {
   const isMounted = useRef(true);
@@ -67,6 +68,10 @@ export default function BusinessScreen() {
 
   useEffect(() => {
     checkAuth();
+
+    if (Platform.OS === 'web') {
+      registerSW(currentUser ? currentUser.username : undefined, id);
+    }
 
     return () => {
       isMounted.current = false;

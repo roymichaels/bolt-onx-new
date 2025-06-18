@@ -4,6 +4,8 @@ import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/type
 import { KYCService } from '@/services/kyc/KYCService';
 import { TenantService } from '@/services/tenant/TenantService';
 
+import { loggingService } from '@/services/logging/LoggingService';
+
 // Remove keys with undefined values using helper if available
 const removeUndefined = <T extends Record<string, any>>(obj: T): T => {
   if (typeof importedRemoveUndefinedFields === 'function') {
@@ -27,7 +29,7 @@ export class BusinessService {
 
   // Business CRUD Operations
   static async createBusiness(businessData: Partial<Business>): Promise<Business> {
-    console.log('BusinessService: Creating business with data:', businessData.name);
+    loggingService.info('BusinessService: Creating business with data:', businessData.name);
 
     if (businessData.ownerId) {
       await KYCService.ensureVerified(businessData.ownerId);
@@ -86,7 +88,7 @@ export class BusinessService {
     // Gun.js cannot store arrays directly. Separate them from the main object
     const { tags, chatRepresentatives, ...businessRecord } = sanitizedBusiness as any;
 
-    console.log('BusinessService: Storing business in Gun.js:', business.id);
+    loggingService.info('BusinessService: Storing business in Gun.js:', business.id);
     await new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(resolve, 1000); // resolve if ack doesn't arrive
       gun
@@ -95,7 +97,7 @@ export class BusinessService {
         .put(businessRecord, (ack: any) => {
           clearTimeout(timeout);
           if (ack.err) {
-            console.error('BusinessService: Error storing business:', ack.err);
+            loggingService.error('BusinessService: Error storing business:', ack.err);
             reject(new Error(ack.err));
           } else {
             resolve();
@@ -128,7 +130,7 @@ export class BusinessService {
     }
 
     // Add to owner's business list
-    console.log('BusinessService: Adding business to owner list:', business.ownerId);
+    loggingService.info('BusinessService: Adding business to owner list:', business.ownerId);
     await new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(resolve, 1000);
       gun
@@ -144,7 +146,7 @@ export class BusinessService {
           (ack: any) => {
             clearTimeout(timeout);
             if (ack.err) {
-              console.error('BusinessService: Error adding business to owner list:', ack.err);
+              loggingService.error('BusinessService: Error adding business to owner list:', ack.err);
               reject(new Error(ack.err));
             } else {
               resolve();
@@ -163,12 +165,12 @@ export class BusinessService {
       });
     });
 
-    console.log('BusinessService: Business created successfully:', business.id);
+    loggingService.info('BusinessService: Business created successfully:', business.id);
     return sanitizedBusiness;
   }
 
   static async getBusiness(businessId: string): Promise<Business | null> {
-    console.log('BusinessService: Getting business:', businessId);
+    loggingService.info('BusinessService: Getting business:', businessId);
     
     return new Promise((resolve) => {
       gun.get(TenantService.dbKey('businesses')).get(businessId).once((businessData) => {
@@ -273,7 +275,7 @@ export class BusinessService {
   }
 
   static async getUserBusinesses(userId: string): Promise<Business[]> {
-    console.log('BusinessService: Getting businesses for user:', userId);
+    loggingService.info('BusinessService: Getting businesses for user:', userId);
     
     return new Promise((resolve) => {
       const businesses: Business[] = [];
@@ -288,7 +290,7 @@ export class BusinessService {
       
       // Wait a bit for all business IDs to be collected
       setTimeout(() => {
-        console.log('BusinessService: Found business IDs:', Array.from(businessIds));
+        loggingService.info('BusinessService: Found business IDs:', Array.from(businessIds));
         
         // If no businesses found, resolve with empty array
         if (businessIds.size === 0) {
@@ -337,7 +339,7 @@ export class BusinessService {
 
             // When all businesses are loaded, resolve
             if (loadedCount === businessIds.size) {
-              console.log('BusinessService: Loaded all businesses:', businesses.length);
+              loggingService.info('BusinessService: Loaded all businesses:', businesses.length);
               resolve(
                 businesses.sort((a, b) =>
                   new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -350,7 +352,7 @@ export class BusinessService {
         // Failsafe: if some businesses don't load, resolve after a timeout
         setTimeout(() => {
           if (businesses.length < businessIds.size) {
-            console.log('BusinessService: Timeout reached, resolving with partial data:', businesses.length);
+            loggingService.info('BusinessService: Timeout reached, resolving with partial data:', businesses.length);
             resolve(businesses.sort((a, b) => 
               new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
             ));

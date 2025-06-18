@@ -4,7 +4,7 @@ import { KYCService } from '../kyc/KYCService';
 jest.mock('../gun', () => {
   const store: Record<string, any> = {};
   const chain = (path: string[]) => ({
-    put(data: any) {
+    put(data: any, cb?: (ack: any) => void) {
       let ref = store;
       for (let i = 0; i < path.length - 1; i++) {
         const key = path[i];
@@ -17,6 +17,7 @@ jest.mock('../gun', () => {
       } else {
         ref[last] = data;
       }
+      cb && cb({ ok: true });
       return chain(path);
     },
     get(key: string) {
@@ -28,6 +29,19 @@ jest.mock('../gun', () => {
         ref = ref ? ref[p] : undefined;
       }
       cb(ref);
+    },
+    map() {
+      return {
+        once(cb: (data: any, key: string) => void) {
+          let ref = store;
+          for (const p of path) {
+            ref = ref ? ref[p] : undefined;
+          }
+          if (ref && typeof ref === 'object') {
+            Object.keys(ref).forEach(k => cb(ref[k], k));
+          }
+        },
+      };
     },
   });
   return { gun: { get: (key: string) => chain([key]) }, __store: store };
@@ -41,18 +55,18 @@ describe('KYCService', () => {
   });
 
   it('starts verification and retrieves record', async () => {
-    const record = await KYCService.startVerification('alice');
-    const stored = await KYCService.getVerification('alice');
-    expect(stored).toEqual(record);
+    const record = await KYCService.initiateVerification('alice', []);
+    const stored = await KYCService.getVerificationStatus('alice');
+    expect(stored?.id).toBe(record.id);
     expect(stored?.status).toBe('pending');
   });
 
   it('updates status and checks expiry', async () => {
-    await KYCService.startVerification('bob');
-    await KYCService.updateStatus('bob', 'approved');
-    const updated = await KYCService.getVerification('bob');
+    const record = await KYCService.initiateVerification('bob', []);
+    await KYCService.updateVerificationStatus(record.id, 'approved', 'tester');
+    const updated = await KYCService.getVerificationStatus('bob');
     expect(updated?.status).toBe('approved');
-    const expired = await KYCService.isExpired('bob');
+    const expired = await KYCService.checkVerificationExpiry('bob');
     expect(typeof expired).toBe('boolean');
   });
 });
