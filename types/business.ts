@@ -24,7 +24,7 @@ export interface Business {
   // Business Details
   ownerId: string;
   ownerName: string;
-  businessType: 'retail' | 'service' | 'restaurant' | 'technology' | 'healthcare' | 'other';
+  businessType: 'retail' | 'service' | 'producer' | 'delivery' | 'education' | 'wellness' | 'other';
   tags: string[];
   
   // Store Features
