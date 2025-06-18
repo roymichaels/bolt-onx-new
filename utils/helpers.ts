@@ -170,3 +170,18 @@ export const getSessionAvatarColor = (key: string): string => {
 
   return avatarColorCache[key];
 };
+
+// Remove keys with undefined values from an object recursively
+export const removeUndefinedFields = <T extends Record<string, any>>(obj: T): T => {
+  return Object.entries(obj).reduce((acc, [key, value]) => {
+    if (value !== undefined) {
+      // Recursively process nested objects
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        acc[key] = removeUndefinedFields(value as Record<string, any>);
+      } else {
+        acc[key] = value;
+      }
+    }
+    return acc as T;
+  }, {} as T);
+};
