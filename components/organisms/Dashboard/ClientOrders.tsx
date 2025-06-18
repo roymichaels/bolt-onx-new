@@ -1,31 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
-
-interface Order {
-  id: string;
-  businessName: string;
-  amount: number;
-  status: string;
-  createdAt: string;
-}
+import { useOrders } from '@/hooks/useOrders';
+import { Order } from '@/types/order';
 
 export default function ClientOrders() {
-  const [orders, setOrders] = useState<Order[]>([]);
-
-  useEffect(() => {
-    const mock: Order[] = [];
-    for (let i = 0; i < 5; i++) {
-      mock.push({
-        id: `order_${i + 1}`,
-        businessName: `Business ${i + 1}`,
-        amount: Math.floor(Math.random() * 200) + 20,
-        status: ['pending', 'processing', 'completed'][Math.floor(Math.random() * 3)],
-        createdAt: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000).toISOString(),
-      });
-    }
-    setOrders(mock);
-  }, []);
+  const { orders } = useOrders();
 
   const renderItem = ({ item }: { item: Order }) => (
     <View style={styles.orderItem}>

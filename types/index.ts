@@ -6,6 +6,7 @@ export type { Message, Chat, ChatParticipant } from './message';
 export type { Business, BusinessPost, BusinessReview, BusinessFollower } from './business';
 
 export type { CryptoSettings } from './payment';
+export type { Order } from './order';
 
 // Post types
 export interface Post {
