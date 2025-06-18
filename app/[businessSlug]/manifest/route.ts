@@ -1,4 +1,3 @@
-import { NextResponse } from 'next/server';
 import { BusinessService } from '@/services/business/BusinessService';
 
 export async function GET(
@@ -8,7 +7,7 @@ export async function GET(
   try {
     const business = await BusinessService.getBusiness(params.businessSlug);
     if (!business) {
-      return new NextResponse('Not Found', { status: 404 });
+      return new Response('Not Found', { status: 404 });
     }
 
     const logo = business.logo || '/assets/images/icon-192.png';
@@ -26,8 +25,10 @@ export async function GET(
       ],
     };
 
-    return NextResponse.json(manifest);
+    return new Response(JSON.stringify(manifest), {
+      headers: { 'Content-Type': 'application/json' },
+    });
   } catch (err) {
-    return new NextResponse('Error generating manifest', { status: 500 });
+    return new Response('Error generating manifest', { status: 500 });
   }
 }
