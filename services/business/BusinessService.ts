@@ -440,12 +440,12 @@ export class BusinessService {
       currency: postData.currency || 'USD',
       productDetails: postData.productDetails,
       eventDetails: postData.eventDetails,
-      
+
       likesCount: 0,
       commentsCount: 0,
       sharesCount: 0,
       viewsCount: 0,
-      
+
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       isPromoted: false,
@@ -453,9 +453,42 @@ export class BusinessService {
       tags: postData.tags || [],
     };
 
-    gun.get('onx_business_posts').get(post.businessId).get(post.id).put(post);
+    const { images, tags, ...postRecord } = post;
 
-    // Update business post count
+    await new Promise<void>((resolve, reject) => {
+      gun
+        .get('onx_business_posts')
+        .get(post.businessId)
+        .get(post.id)
+        .put(postRecord, (ack: any) => {
+          if (ack.err) {
+            reject(new Error(ack.err));
+          } else {
+            resolve();
+          }
+        });
+    });
+
+    images.forEach((img, index) => {
+      gun
+        .get('onx_business_posts')
+        .get(post.businessId)
+        .get(post.id)
+        .get('images')
+        .get(index.toString())
+        .put(img);
+    });
+
+    tags.forEach((tag, index) => {
+      gun
+        .get('onx_business_posts')
+        .get(post.businessId)
+        .get(post.id)
+        .get('tags')
+        .get(index.toString())
+        .put(tag);
+    });
+
     gun.get('onx_businesses').get(post.businessId).get('postsCount').once((count) => {
       gun.get('onx_businesses').get(post.businessId).get('postsCount').put((count || 0) + 1);
     });
@@ -466,17 +499,50 @@ export class BusinessService {
   static async getBusinessPosts(businessId: string): Promise<BusinessPost[]> {
     return new Promise((resolve) => {
       const posts: BusinessPost[] = [];
-      
-      gun.get('onx_business_posts').get(businessId).map().once((postData, postId) => {
-        if (postData) {
-          posts.push({ ...postData, id: postId });
-        }
-      });
+
+      gun
+        .get('onx_business_posts')
+        .get(businessId)
+        .map()
+        .once((postData, postId) => {
+          if (postData) {
+            const post: BusinessPost = { ...postData, id: postId, images: [], tags: [] };
+
+            gun
+              .get('onx_business_posts')
+              .get(businessId)
+              .get(postId)
+              .get('images')
+              .map()
+              .once((img) => {
+                if (img && typeof img === 'string') {
+                  post.images.push(img);
+                }
+              });
+
+            gun
+              .get('onx_business_posts')
+              .get(businessId)
+              .get(postId)
+              .get('tags')
+              .map()
+              .once((tag) => {
+                if (tag && typeof tag === 'string') {
+                  post.tags!.push(tag);
+                }
+              });
+
+            posts.push(post);
+          }
+        });
 
       setTimeout(() => {
-        resolve(posts.sort((a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        ));
+        resolve(
+          posts.sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          )
+        );
       }, 500);
     });
   }
@@ -497,7 +563,41 @@ export class BusinessService {
       updatedAt: new Date().toISOString(),
     };
 
-    gun.get('onx_business_products').get(product.businessId).get(product.id).put(product);
+    const { images, tags, ...productRecord } = product;
+
+    await new Promise<void>((resolve, reject) => {
+      gun
+        .get('onx_business_products')
+        .get(product.businessId)
+        .get(product.id)
+        .put(productRecord, (ack: any) => {
+          if (ack.err) {
+            reject(new Error(ack.err));
+          } else {
+            resolve();
+          }
+        });
+    });
+
+    images.forEach((img, index) => {
+      gun
+        .get('onx_business_products')
+        .get(product.businessId)
+        .get(product.id)
+        .get('images')
+        .get(index.toString())
+        .put(img);
+    });
+
+    tags.forEach((tag, index) => {
+      gun
+        .get('onx_business_products')
+        .get(product.businessId)
+        .get(product.id)
+        .get('tags')
+        .get(index.toString())
+        .put(tag);
+    });
 
     gun.get('onx_businesses').get(product.businessId).get('productsCount').once((count) => {
       gun.get('onx_businesses').get(product.businessId).get('productsCount').put((count || 0) + 1);
@@ -509,16 +609,49 @@ export class BusinessService {
   static async getBusinessProducts(businessId: string): Promise<BusinessProduct[]> {
     return new Promise((resolve) => {
       const products: BusinessProduct[] = [];
-      gun.get('onx_business_products').get(businessId).map().once((prodData, prodId) => {
-        if (prodData) {
-          products.push({ ...prodData, id: prodId });
-        }
-      });
+      gun
+        .get('onx_business_products')
+        .get(businessId)
+        .map()
+        .once((prodData, prodId) => {
+          if (prodData) {
+            const prod: BusinessProduct = { ...prodData, id: prodId, images: [], tags: [] };
+
+            gun
+              .get('onx_business_products')
+              .get(businessId)
+              .get(prodId)
+              .get('images')
+              .map()
+              .once((img) => {
+                if (img && typeof img === 'string') {
+                  prod.images.push(img);
+                }
+              });
+
+            gun
+              .get('onx_business_products')
+              .get(businessId)
+              .get(prodId)
+              .get('tags')
+              .map()
+              .once((tag) => {
+                if (tag && typeof tag === 'string') {
+                  prod.tags!.push(tag);
+                }
+              });
+
+            products.push(prod);
+          }
+        });
 
       setTimeout(() => {
-        resolve(products.sort((a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        ));
+        resolve(
+          products.sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          )
+        );
       }, 500);
     });
   }
@@ -530,7 +663,38 @@ export class BusinessService {
         .get(businessId)
         .get(productId)
         .once((data) => {
-          resolve(data ? { ...data, id: productId } : null);
+          if (!data) {
+            resolve(null);
+            return;
+          }
+
+          const product: BusinessProduct = { ...data, id: productId, images: [], tags: [] };
+
+          gun
+            .get('onx_business_products')
+            .get(businessId)
+            .get(productId)
+            .get('images')
+            .map()
+            .once((img) => {
+              if (img && typeof img === 'string') {
+                product.images.push(img);
+              }
+            });
+
+          gun
+            .get('onx_business_products')
+            .get(businessId)
+            .get(productId)
+            .get('tags')
+            .map()
+            .once((tag) => {
+              if (tag && typeof tag === 'string') {
+                product.tags!.push(tag);
+              }
+            });
+
+          setTimeout(() => resolve(product), 200);
         });
     });
   }
@@ -556,7 +720,31 @@ export class BusinessService {
       isHelpful: false,
     };
 
-    gun.get('onx_business_reviews').get(review.businessId).get(review.id).put(review);
+    const { images, ...reviewRecord } = review;
+
+    await new Promise<void>((resolve, reject) => {
+      gun
+        .get('onx_business_reviews')
+        .get(review.businessId)
+        .get(review.id)
+        .put(reviewRecord, (ack: any) => {
+          if (ack.err) {
+            reject(new Error(ack.err));
+          } else {
+            resolve();
+          }
+        });
+    });
+
+    images.forEach((img, index) => {
+      gun
+        .get('onx_business_reviews')
+        .get(review.businessId)
+        .get(review.id)
+        .get('images')
+        .get(index.toString())
+        .put(img);
+    });
 
     // Update business review stats
     this.updateBusinessReviewStats(review.businessId);
@@ -567,17 +755,38 @@ export class BusinessService {
   static async getBusinessReviews(businessId: string): Promise<BusinessReview[]> {
     return new Promise((resolve) => {
       const reviews: BusinessReview[] = [];
-      
-      gun.get('onx_business_reviews').get(businessId).map().once((reviewData, reviewId) => {
-        if (reviewData) {
-          reviews.push({ ...reviewData, id: reviewId });
-        }
-      });
+
+      gun
+        .get('onx_business_reviews')
+        .get(businessId)
+        .map()
+        .once((reviewData, reviewId) => {
+          if (reviewData) {
+            const rev: BusinessReview = { ...reviewData, id: reviewId, images: [] };
+
+            gun
+              .get('onx_business_reviews')
+              .get(businessId)
+              .get(reviewId)
+              .get('images')
+              .map()
+              .once((img) => {
+                if (img && typeof img === 'string') {
+                  rev.images!.push(img);
+                }
+              });
+
+            reviews.push(rev);
+          }
+        });
 
       setTimeout(() => {
-        resolve(reviews.sort((a, b) => 
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        ));
+        resolve(
+          reviews.sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          )
+        );
       }, 500);
     });
   }
@@ -656,20 +865,80 @@ export class BusinessService {
   }
 
   static onBusinessPosts(businessId: string, callback: (post: BusinessPost) => void): () => void {
-    const listener = gun.get('onx_business_posts').get(businessId).map().on((postData, postId) => {
-      if (postData) {
-        callback({ ...postData, id: postId });
-      }
-    });
+    const listener = gun
+      .get('onx_business_posts')
+      .get(businessId)
+      .map()
+      .on((postData, postId) => {
+        if (postData) {
+          const post: BusinessPost = { ...postData, id: postId, images: [], tags: [] };
+
+          gun
+            .get('onx_business_posts')
+            .get(businessId)
+            .get(postId)
+            .get('images')
+            .map()
+            .once((img) => {
+              if (img && typeof img === 'string') {
+                post.images.push(img);
+              }
+            });
+
+          gun
+            .get('onx_business_posts')
+            .get(businessId)
+            .get(postId)
+            .get('tags')
+            .map()
+            .once((tag) => {
+              if (tag && typeof tag === 'string') {
+                post.tags!.push(tag);
+              }
+            });
+
+          callback(post);
+        }
+      });
     return () => listener.off();
   }
 
   static onBusinessProducts(businessId: string, callback: (product: BusinessProduct) => void): () => void {
-    const listener = gun.get('onx_business_products').get(businessId).map().on((prodData, prodId) => {
-      if (prodData) {
-        callback({ ...prodData, id: prodId });
-      }
-    });
+    const listener = gun
+      .get('onx_business_products')
+      .get(businessId)
+      .map()
+      .on((prodData, prodId) => {
+        if (prodData) {
+          const prod: BusinessProduct = { ...prodData, id: prodId, images: [], tags: [] };
+
+          gun
+            .get('onx_business_products')
+            .get(businessId)
+            .get(prodId)
+            .get('images')
+            .map()
+            .once((img) => {
+              if (img && typeof img === 'string') {
+                prod.images.push(img);
+              }
+            });
+
+          gun
+            .get('onx_business_products')
+            .get(businessId)
+            .get(prodId)
+            .get('tags')
+            .map()
+            .once((tag) => {
+              if (tag && typeof tag === 'string') {
+                prod.tags!.push(tag);
+              }
+            });
+
+          callback(prod);
+        }
+      });
     return () => listener.off();
   }
 
