@@ -2,9 +2,12 @@
   "extends": "./node_modules/expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
+    "baseUrl": ".",
     "types": ["node"],
+    "jsx": "react-native",
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@organisms/*": ["components/organisms/*"]
     }
   },
   "include": [
