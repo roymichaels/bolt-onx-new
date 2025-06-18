@@ -155,7 +155,6 @@ export function GlobalHeader({
                 source={currentUser?.avatar}
                 name={currentUser?.fullName || ''}
                 size="sm"
-                onPress={openProfileModal}
               />
             </TouchableOpacity>
           </View>
