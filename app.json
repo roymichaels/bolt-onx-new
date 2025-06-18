@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Underground",
-    "slug": "underground-community",
+    "name": "TheCongress",
+    "slug": "TheCongress-community",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "underground",
+    "scheme": "TheCongress",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {

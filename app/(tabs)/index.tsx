@@ -1,8 +1,34 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, FlatList, StyleSheet, Text, TouchableOpacity, Alert, Platform, Modal, Dimensions, ScrollView } from 'react-native';
+import {
+  View,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  Alert,
+  Platform,
+  Modal,
+  Dimensions,
+  ScrollView,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { Users, MessageCircle, LogOut, Building, Plus, Heart, MessageSquare, Bookmark, Image as ImageIcon, MapPin, Smile, CreditCard as Edit2, MoveVertical as MoreVertical, Trash2 } from 'lucide-react-native';
+import {
+  Users,
+  MessageCircle,
+  LogOut,
+  Building,
+  Plus,
+  Heart,
+  MessageSquare,
+  Bookmark,
+  Image as ImageIcon,
+  MapPin,
+  Smile,
+  CreditCard as Edit2,
+  MoveVertical as MoreVertical,
+  Trash2,
+} from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useUserBusinesses } from '@/hooks/useBusiness';
@@ -15,9 +41,19 @@ import PostDetail from '@/components/organisms/PostDetail/PostDetail';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import StoriesList from '@/components/organisms/StoriesList/StoriesList';
 import PostCard from '@/components/ui/PostCard';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
-import { isAdminOrAbove } from '@/utils/helpers';
-import { formatTimeAgo, formatNumber, generateId, isAdminOrAbove } from '@/utils/helpers';
+import {
+  COLORS,
+  SPACING,
+  FONT_SIZES,
+  BORDER_RADIUS,
+  SHADOWS,
+} from '@/utils/constants';
+import {
+  formatTimeAgo,
+  formatNumber,
+  generateId,
+  isAdminOrAbove,
+} from '@/utils/helpers';
 import i18n from '@/i18n';
 import { seaService } from '@/services/sea';
 import { Business } from '@/types/business';
@@ -25,16 +61,28 @@ import { eventEmitter } from '@/utils';
 import { Post } from '@/types';
 
 const { width } = Dimensions.get('window');
-const MAX_POST_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width; // Full width on mobile, 90% on web up to 600px
+const MAX_POST_WIDTH =
+  Platform.OS === 'web' ? Math.min(600, width * 0.9) : width; // Full width on mobile, 90% on web up to 600px
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
   const { currentUser, allUsers } = useGlobalState();
   const { userBusinesses, createBusiness } = useUserBusinesses();
-  const { posts, loading: postsLoading, likedPostIds, bookmarkedPostIds, createPost, updatePost, likePost, bookmarkPost, deletePost, refresh: refreshPosts } = usePosts();
+  const {
+    posts,
+    loading: postsLoading,
+    likedPostIds,
+    bookmarkedPostIds,
+    createPost,
+    updatePost,
+    likePost,
+    bookmarkPost,
+    deletePost,
+    refresh: refreshPosts,
+  } = usePosts();
 
   const userRole = currentUser?.role || 'user';
-  
+
   const [searchQuery, setSearchQuery] = useState('');
   const [showSettings, setShowSettings] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -46,11 +94,10 @@ export default function HomeScreen() {
   const [showEditPostModal, setShowEditPostModal] = useState(false);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const [showPostDetail, setShowPostDetail] = useState(false);
-  
 
   useEffect(() => {
     checkAuthAndLoadData();
-    
+
     // Cleanup on unmount
     return () => {
       isMounted.current = false;
@@ -67,8 +114,8 @@ export default function HomeScreen() {
     if (isMounted.current) {
       setCanCreateBusiness(
         userRole === 'vendor_role' ||
-        userRole.includes('vendor') ||
-        isAdminOrAbove(userRole)
+          userRole.includes('vendor') ||
+          isAdminOrAbove(userRole)
       );
       setCanCreatePost(isAdminOrAbove(userRole));
     }
@@ -77,13 +124,13 @@ export default function HomeScreen() {
   const checkAuthAndLoadData = async () => {
     try {
       console.log('Home: Starting auth check...');
-      
+
       // Wait for auth service to be fully initialized
       await AuthService.initialize();
-      
+
       const isAuthenticated = await AuthService.isAuthenticated();
       console.log('Home: Auth result:', isAuthenticated);
-      
+
       if (!isAuthenticated) {
         console.log('Home: Not authenticated, redirecting to login');
         router.replace('/(auth)/login');
@@ -93,10 +140,10 @@ export default function HomeScreen() {
         }
         return;
       }
-      
+
       const user = await AuthService.getCurrentUser();
       console.log('Home: Current user:', user?.username);
-      
+
       if (!user) {
         console.log('Home: No user found, redirecting to login');
         router.replace('/(auth)/login');
@@ -106,7 +153,7 @@ export default function HomeScreen() {
         }
         return;
       }
-      
+
       if (isMounted.current) {
         setAuthChecked(true);
         setLoading(false);
@@ -121,32 +168,26 @@ export default function HomeScreen() {
     }
   };
 
-
   const handleLogout = async () => {
-    Alert.alert(
-      'Sign Out',
-      'Are you sure you want to sign out?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
+    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Sign Out',
+        style: 'destructive',
+        onPress: async () => {
+          console.log('Home: Logging out...');
+          if (isMounted.current) {
+            setLoading(true);
+          }
+
+          await AuthService.logout();
+          router.replace('/(auth)/login');
         },
-        {
-          text: 'Sign Out',
-          style: 'destructive',
-          onPress: async () => {
-            console.log('Home: Logging out...');
-            if (isMounted.current) {
-              setLoading(true);
-            }
-            
-            
-            await AuthService.logout();
-            router.replace('/(auth)/login');
-          },
-        },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleSearch = (query: string) => {
@@ -155,7 +196,7 @@ export default function HomeScreen() {
 
   const toggleSettings = () => {
     if (!isMounted.current) return;
-    
+
     setShowSettings(!showSettings);
   };
 
@@ -186,7 +227,7 @@ export default function HomeScreen() {
   const navigateToBusiness = (business: Business) => {
     router.push({
       pathname: '/business/[id]',
-      params: { id: business.id }
+      params: { id: business.id },
     });
   };
 
@@ -202,7 +243,7 @@ export default function HomeScreen() {
 
   const handleEditPost = (post: Post) => {
     if (!isMounted.current || !currentUser) return;
-    
+
     setSelectedPost(post);
     setShowEditPostModal(true);
   };
@@ -216,7 +257,7 @@ export default function HomeScreen() {
     setSelectedPost(post);
     setShowPostDetail(true);
   };
-  
+
   const handleUserPress = (username: string) => {
     if (
       userRole !== 'vendor_role' &&
@@ -226,8 +267,8 @@ export default function HomeScreen() {
       return;
     }
     // Find the user in allUsers
-    const user = allUsers.find(u => u.username === username);
-    
+    const user = allUsers.find((u) => u.username === username);
+
     if (user) {
       eventEmitter.emit('openProfileModal', {
         username: user.username,
@@ -238,7 +279,7 @@ export default function HomeScreen() {
         lastSeen: user.lastSeen,
         joinedAt: user.joinedAt,
         interests: user.interests || ['Cannabis', 'Wellness'],
-        location: user.location
+        location: user.location,
       });
     }
   };
@@ -269,7 +310,11 @@ export default function HomeScreen() {
 
       {showSettings && (
         <View style={styles.settingsContainer}>
-          <TouchableOpacity style={styles.settingsItem} onPress={handleLogout} activeOpacity={0.7}>
+          <TouchableOpacity
+            style={styles.settingsItem}
+            onPress={handleLogout}
+            activeOpacity={0.7}
+          >
             <LogOut size={20} color={COLORS.error} />
             <Text style={styles.settingsItemText}>Sign Out</Text>
           </TouchableOpacity>
@@ -288,7 +333,9 @@ export default function HomeScreen() {
             onBookmark={handleBookmarkPost}
             onEdit={handleEditPost}
             onDelete={handleDeletePost}
-            isBookmarked={bookmarkedPostIds && bookmarkedPostIds.includes(item.id)}
+            isBookmarked={
+              bookmarkedPostIds && bookmarkedPostIds.includes(item.id)
+            }
             onUserPress={handleUserPress}
           />
         )}
@@ -309,7 +356,7 @@ export default function HomeScreen() {
                   <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>My Vendors</Text>
                     {canCreateBusiness && (
-                      <TouchableOpacity 
+                      <TouchableOpacity
                         style={styles.addButton}
                         onPress={() => {
                           if (isMounted.current) {
@@ -321,15 +368,15 @@ export default function HomeScreen() {
                       </TouchableOpacity>
                     )}
                   </View>
-                  
-                  <ScrollView 
-                    horizontal 
+
+                  <ScrollView
+                    horizontal
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.businessesScrollContent}
                   >
                     {userBusinesses.map((business) => (
-                      <TouchableOpacity 
-                        key={business.id} 
+                      <TouchableOpacity
+                        key={business.id}
                         style={styles.businessCard}
                         onPress={() => navigateToBusiness(business)}
                       >
@@ -439,7 +486,9 @@ export default function HomeScreen() {
           onBookmark={handleBookmarkPost}
           onEdit={handleEditPost}
           onDelete={handleDeletePost}
-          isBookmarked={bookmarkedPostIds && bookmarkedPostIds.includes(selectedPost.id)}
+          isBookmarked={
+            bookmarkedPostIds && bookmarkedPostIds.includes(selectedPost.id)
+          }
         />
       )}
     </SafeAreaView>
