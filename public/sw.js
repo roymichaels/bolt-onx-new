@@ -15,7 +15,7 @@ const peers = [
 const gun = typeof Gun !== 'undefined' ? Gun({ peers }) : null;
 let subscribedUser = null;
 
-const CACHE_NAME = 'core-cache-v1';
+const CORE_CACHE_NAME = 'core-cache-v1';
 const CORE_ASSETS = [
   '/',
   '/manifest.json',
@@ -27,7 +27,7 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CORE_CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
   );
   self.skipWaiting();
 });
@@ -43,7 +43,7 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : null))
+          keys.map((key) => (key !== CORE_CACHE_NAME ? caches.delete(key) : null))
         )
       )
       .then(() => self.clients.claim())
@@ -53,12 +53,12 @@ self.addEventListener('activate', (event) => {
 
 const params = new URL(self.location.href).searchParams;
 const tenant = params.get('slug');
-const CACHE_NAME = tenant ? `tenant-${tenant}` : 'app-cache';
+const TENANT_CACHE_NAME = tenant ? `tenant-${tenant}` : 'app-cache';
 const FALLBACK_LOGO = '/assets/images/logo.png';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.add(FALLBACK_LOGO)));
+  e.waitUntil(caches.open(TENANT_CACHE_NAME).then((c) => c.add(FALLBACK_LOGO)));
 });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
@@ -94,7 +94,7 @@ self.addEventListener('fetch', (event) => {
       return fetch(event.request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          caches.open(CORE_CACHE_NAME).then((cache) => cache.put(event.request, copy));
           return response;
         })
         .catch(() => caches.match('/'));
@@ -161,7 +161,7 @@ self.addEventListener('fetch', (event) => {
   if (!tenant) return;
   if (event.request.destination === 'image') {
     event.respondWith(
-      caches.open(CACHE_NAME).then((cache) =>
+      caches.open(TENANT_CACHE_NAME).then((cache) =>
         cache.match(event.request).then((resp) => {
           if (resp) return resp;
           return fetch(event.request)
