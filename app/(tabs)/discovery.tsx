@@ -12,6 +12,7 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, isAdminOrAbove } from '@/utils/helpers';
 import { eventEmitter } from '@/utils';
 import { gun } from '@/services/gun';
+import i18n from '@/i18n';
 
 interface DiscoveryUser {
   username: string;
@@ -180,7 +181,7 @@ export default function DiscoveryScreen() {
             <Text style={styles.location}>{item.location}</Text>
           )}
           <Text style={styles.joinedDate}>
-            Joined {formatTimeAgo(item.joinedAt)}
+            {i18n.t('profileScreen.joined')} {formatTimeAgo(item.joinedAt)}
           </Text>
         </View>
       </TouchableOpacity>
@@ -208,7 +209,7 @@ export default function DiscoveryScreen() {
 
       <View style={styles.userActions}>
         <Button
-          title="View Profile"
+          title={i18n.t('discoveryScreen.viewProfile')}
           onPress={() => handleUserPress(item)}
           variant="outline"
           size="sm"
@@ -239,19 +240,19 @@ export default function DiscoveryScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <GlobalHeader
-        title="Discover"
-        subtitle="Find and connect with people"
+        title={i18n.t('tabs.discover')}
+        subtitle={i18n.t('discoveryScreen.subtitle')}
         onSearch={handleSearch}
-        searchPlaceholder="Search people... (min 3 characters)"
+        searchPlaceholder={i18n.t('discoveryScreen.searchPlaceholder')}
       />
 
       {/* Search History */}
       {showSearchHistory && searchHistory.length > 0 && (
         <View style={styles.searchHistoryContainer}>
           <View style={styles.searchHistoryHeader}>
-            <Text style={styles.searchHistoryTitle}>Recent Searches</Text>
+            <Text style={styles.searchHistoryTitle}>{i18n.t('discoveryScreen.recentSearches')}</Text>
             <TouchableOpacity onPress={clearSearchHistory} activeOpacity={0.7}>
-              <Text style={styles.clearHistoryText}>Clear</Text>
+              <Text style={styles.clearHistoryText}>{i18n.t('general.clear')}</Text>
             </TouchableOpacity>
           </View>
           <FlatList
@@ -276,12 +277,12 @@ export default function DiscoveryScreen() {
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               {loading ? (
-                <Text style={styles.loadingText}>Searching...</Text>
+                <Text style={styles.loadingText}>{i18n.t('discoveryScreen.searching')}</Text>
               ) : (
                 <>
                   <User size={48} color={COLORS.neutral[400]} />
-                  <Text style={styles.emptyText}>No users found</Text>
-                  <Text style={styles.emptySubtext}>Try a different search term</Text>
+                  <Text style={styles.emptyText}>{i18n.t('discoveryScreen.noUsersFound')}</Text>
+                  <Text style={styles.emptySubtext}>{i18n.t('discoveryScreen.tryDifferentSearch')}</Text>
                 </>
               )}
             </View>
@@ -293,10 +294,9 @@ export default function DiscoveryScreen() {
       {searchQuery.length < 3 && !showSearchHistory && (
         <View style={styles.defaultContainer}>
           <User size={64} color={COLORS.neutral[300]} />
-          <Text style={styles.defaultTitle}>Discover People</Text>
+          <Text style={styles.defaultTitle}>{i18n.t('discoveryScreen.defaultTitle')}</Text>
           <Text style={styles.defaultSubtitle}>
-            Search for people by name, username, or bio.{'\n'}
-            Type at least 3 characters to start searching.
+            {i18n.t('discoveryScreen.defaultSubtitle')}
           </Text>
         </View>
       )}

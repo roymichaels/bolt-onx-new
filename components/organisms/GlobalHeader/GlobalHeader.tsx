@@ -6,11 +6,9 @@ import {
   TouchableOpacity,
   TextInput,
   Platform,
-  Image,
   Dimensions,
   ViewStyle,
   TextStyle,
-  ImageStyle,
 } from 'react-native';
 import { Search, X, Settings, LogOut, User } from 'lucide-react-native';
 import { router } from 'expo-router';
@@ -114,10 +112,7 @@ export function GlobalHeader({
   return (
     <View style={styles.container}>
       <View style={styles.headerLeft}>
-        <Image
-          source={require('@/assets/images/logo.png')}
-          style={[styles.logo, isSmallScreen && styles.logoSmall]}
-        />
+        <Text style={styles.logoText}>{i18n.t('appName')}</Text>
       </View>
 
       {showSearchInput ? (
@@ -209,8 +204,7 @@ export function GlobalHeader({
 interface GlobalHeaderStyles {
   container: ViewStyle;
   headerLeft: ViewStyle;
-  logo: ImageStyle;
-  logoSmall: ImageStyle;
+  logoText: TextStyle;
   welcomeContainer: ViewStyle;
   welcomeText: TextStyle;
   usernameText: TextStyle;
@@ -261,15 +255,12 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     alignItems: 'center',
     flex: 1,
   },
-  logo: {
-    width: 120,
-    height: 32,
+  logoText: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.primary[500],
     marginRight: SPACING.sm,
-    resizeMode: 'contain',
-  },
-  logoSmall: {
-    width: 90,
-    height: 28,
   },
   welcomeContainer: {
     flexDirection: 'column',

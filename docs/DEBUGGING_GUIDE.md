@@ -1,4 +1,4 @@
-# ONX Debugging Guide 🐛
+# Generic App Debugging Guide 🐛
 
 ## Quick Debug Checklist
 

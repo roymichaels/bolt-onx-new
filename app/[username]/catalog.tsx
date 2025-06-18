@@ -7,9 +7,10 @@ import ProductList from '@/components/organisms/ProductList/ProductList';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import i18n from '@/i18n';
 
 export default function CatalogScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { username: id } = useLocalSearchParams<{ username: string }>();
   const { products, loading } = useBusinessProducts(id);
   const [selectedCategory, setSelectedCategory] = useState('All');
 
@@ -25,12 +26,12 @@ export default function CatalogScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <GlobalHeader title="Catalog" showSearch={false} />
+      <GlobalHeader title={i18n.t('businessScreen.catalog')} showSearch={false} />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <ArrowLeft size={24} color={COLORS.neutral[600]} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Catalog</Text>
+        <Text style={styles.headerTitle}>{i18n.t('businessScreen.catalog')}</Text>
         <View style={styles.headerSpacer} />
       </View>
       <ScrollView
@@ -53,7 +54,7 @@ export default function CatalogScreen() {
                 selectedCategory === cat && styles.categoryTextActive,
               ]}
             >
-              {cat}
+              {cat === 'All' ? i18n.t('messagesScreen.filterAll') : cat}
             </Text>
           </TouchableOpacity>
         ))}
@@ -61,7 +62,7 @@ export default function CatalogScreen() {
       <ProductList
         products={filteredProducts}
         loading={loading}
-        onProductPress={(p) => router.push(`/business/${id}/product/${p.id}`)}
+        onProductPress={(p) => router.push(`/${id}/product/${p.id}`)}
       />
     </SafeAreaView>
   );

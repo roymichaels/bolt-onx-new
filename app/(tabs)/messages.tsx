@@ -14,6 +14,7 @@ import MessageBubble from '@/components/ui/MessageBubble';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, generateId, isAdminOrAbove } from '@/utils/helpers';
 import { eventEmitter } from '@/utils';
+import i18n from '@/i18n';
 
 interface Message {
   id: string;
@@ -708,10 +709,10 @@ export default function MessagesScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <GlobalHeader
-          title="Messages"
-          subtitle="Your conversations"
+          title={i18n.t('messagesScreen.title')}
+          subtitle={i18n.t('messagesScreen.subtitle')}
           onSearch={handleSearch}
-          searchPlaceholder="Search users..."
+          searchPlaceholder={i18n.t('messagesScreen.searchPlaceholder')}
           autoShowSearchInput={autoSearch}
         />
 
@@ -720,19 +721,25 @@ export default function MessagesScreen() {
             style={[styles.filterButton, chatFilter === 'all' && styles.activeFilter]}
             onPress={() => setChatFilter('all')}
           >
-            <Text style={[styles.filterText, chatFilter === 'all' && styles.activeFilterText]}>All</Text>
+            <Text style={[styles.filterText, chatFilter === 'all' && styles.activeFilterText]}>
+              {i18n.t('messagesScreen.filterAll')}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.filterButton, chatFilter === 'direct' && styles.activeFilter]}
             onPress={() => setChatFilter('direct')}
           >
-            <Text style={[styles.filterText, chatFilter === 'direct' && styles.activeFilterText]}>DMs</Text>
+            <Text style={[styles.filterText, chatFilter === 'direct' && styles.activeFilterText]}>
+              {i18n.t('messagesScreen.filterDMs')}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.filterButton, chatFilter === 'group' && styles.activeFilter]}
             onPress={() => setChatFilter('group')}
           >
-            <Text style={[styles.filterText, chatFilter === 'group' && styles.activeFilterText]}>Groups</Text>
+            <Text style={[styles.filterText, chatFilter === 'group' && styles.activeFilterText]}>
+              {i18n.t('messagesScreen.filterGroups')}
+            </Text>
           </TouchableOpacity>
         </View>
         
@@ -746,20 +753,20 @@ export default function MessagesScreen() {
             <View style={styles.emptyContainer}>
               <MessageIcon size={48} color={COLORS.neutral[400]} />
               <Text style={styles.emptyText}>
-                {searchQuery 
-                  ? searchQuery.length > 0 
-                    ? 'No users found' 
-                    : 'Start typing to search users'
+                {searchQuery
+                  ? searchQuery.length > 0
+                    ? i18n.t('messagesScreen.noUsersFound')
+                    : i18n.t('messagesScreen.startTyping')
                   : combinedChatList.length === 0
-                    ? 'No conversations yet'
-                    : 'Loading conversations...'}
+                    ? i18n.t('messagesScreen.noConversations')
+                    : i18n.t('messagesScreen.loadingConversations')}
               </Text>
               <Text style={styles.emptySubtext}>
-                {searchQuery 
-                  ? 'Try a different search term'
+                {searchQuery
+                  ? i18n.t('messagesScreen.tryDifferentSearch')
                   : combinedChatList.length === 0
-                    ? 'Start a conversation or create a group!'
-                    : 'Your chat history is loading...'}
+                    ? i18n.t('messagesScreen.startConversation')
+                    : i18n.t('messagesScreen.loadingConversations')}
               </Text>
             </View>
           }
@@ -788,18 +795,18 @@ export default function MessagesScreen() {
               <View style={styles.modalContent}>
                 {createStep === 'choose' ? (
                   <>
-                    <Text style={styles.modalTitle}>Start New</Text>
-                    <Button title="Private Message" onPress={() => { setShowCreateModal(false); setAutoSearch(true); }} />
-                    <Button title="Group" onPress={() => { setCreateType('group'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
-                    <Button title="Channel" onPress={() => { setCreateType('channel'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
-                    <Button title="Cancel" variant="outline" onPress={() => setShowCreateModal(false)} style={styles.modalOption} />
+                    <Text style={styles.modalTitle}>{i18n.t('messagesScreen.startNew')}</Text>
+                    <Button title={i18n.t('messagesScreen.privateMessage')} onPress={() => { setShowCreateModal(false); setAutoSearch(true); }} />
+                    <Button title={i18n.t('messagesScreen.group')} onPress={() => { setCreateType('group'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
+                    <Button title={i18n.t('messagesScreen.channel')} onPress={() => { setCreateType('channel'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
+                    <Button title={i18n.t('general.cancel')} variant="outline" onPress={() => setShowCreateModal(false)} style={styles.modalOption} />
                   </>
                 ) : (
                   <>
-                    <Text style={styles.modalTitle}>Add Members</Text>
+                    <Text style={styles.modalTitle}>{i18n.t('messagesScreen.addMembers')}</Text>
                     <TextInput
                       style={styles.groupNameInput}
-                      placeholder="Name"
+                      placeholder={i18n.t('messagesScreen.namePlaceholder')}
                       value={newGroupName}
                       onChangeText={setNewGroupName}
                       placeholderTextColor={COLORS.neutral[400]}
@@ -824,8 +831,8 @@ export default function MessagesScreen() {
                         </TouchableOpacity>
                       ))}
                     </ScrollView>
-                    <Button title="Create" onPress={createGroupChat} style={styles.modalOption} />
-                    <Button title="Back" variant="outline" onPress={() => { setCreateStep('choose'); setSelectedMembers([]); }} style={styles.modalOption} />
+                    <Button title={i18n.t('messagesScreen.create')} onPress={createGroupChat} style={styles.modalOption} />
+                    <Button title={i18n.t('messagesScreen.back')} variant="outline" onPress={() => { setCreateStep('choose'); setSelectedMembers([]); }} style={styles.modalOption} />
                   </>
                 )}
               </View>
@@ -846,18 +853,18 @@ export default function MessagesScreen() {
               <View style={styles.modalContent}>
                 {createStep === 'choose' ? (
                   <>
-                    <Text style={styles.modalTitle}>Start New</Text>
-                    <Button title="Private Message" onPress={() => { setShowCreateModal(false); setAutoSearch(true); }} />
-                    <Button title="Group" onPress={() => { setCreateType('group'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
-                    <Button title="Channel" onPress={() => { setCreateType('channel'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
-                    <Button title="Cancel" variant="outline" onPress={() => setShowCreateModal(false)} style={styles.modalOption} />
+                    <Text style={styles.modalTitle}>{i18n.t('messagesScreen.startNew')}</Text>
+                    <Button title={i18n.t('messagesScreen.privateMessage')} onPress={() => { setShowCreateModal(false); setAutoSearch(true); }} />
+                    <Button title={i18n.t('messagesScreen.group')} onPress={() => { setCreateType('group'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
+                    <Button title={i18n.t('messagesScreen.channel')} onPress={() => { setCreateType('channel'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
+                    <Button title={i18n.t('general.cancel')} variant="outline" onPress={() => setShowCreateModal(false)} style={styles.modalOption} />
                   </>
                 ) : (
                   <>
-                    <Text style={styles.modalTitle}>Add Members</Text>
+                    <Text style={styles.modalTitle}>{i18n.t('messagesScreen.addMembers')}</Text>
                     <TextInput
                       style={styles.groupNameInput}
-                      placeholder="Name"
+                      placeholder={i18n.t('messagesScreen.namePlaceholder')}
                       value={newGroupName}
                       onChangeText={setNewGroupName}
                       placeholderTextColor={COLORS.neutral[400]}
@@ -882,8 +889,8 @@ export default function MessagesScreen() {
                         </TouchableOpacity>
                       ))}
                     </ScrollView>
-                    <Button title="Create" onPress={createGroupChat} style={styles.modalOption} />
-                    <Button title="Back" variant="outline" onPress={() => { setCreateStep('choose'); setSelectedMembers([]); }} style={styles.modalOption} />
+                    <Button title={i18n.t('messagesScreen.create')} onPress={createGroupChat} style={styles.modalOption} />
+                    <Button title={i18n.t('messagesScreen.back')} variant="outline" onPress={() => { setCreateStep('choose'); setSelectedMembers([]); }} style={styles.modalOption} />
                   </>
                 )}
               </View>
@@ -894,15 +901,19 @@ export default function MessagesScreen() {
     );
   }
 
-  const currentChatName = selectedChatType === 'direct' 
+  const currentChatName = selectedChatType === 'direct'
     ? chatUser?.fullName || selectedChat
-    : groupChat?.name || 'Group Chat';
+    : groupChat?.name || i18n.t('messagesScreen.groupChat');
 
   const selectedGroup = groupChat || groupChats.find(g => g.id === selectedChat);
   const currentChatSubtitle = selectedChatType === 'direct'
-    ? (isTyping ? 'typing...' : chatUser?.isOnline ? 'Online' : 'Offline')
+    ? (isTyping
+        ? i18n.t('messagesScreen.typing')
+        : chatUser?.isOnline
+          ? i18n.t('messagesScreen.online')
+          : i18n.t('messagesScreen.offline'))
     : selectedGroup && Array.isArray(selectedGroup.members)
-      ? `${selectedGroup.members.length} members`
+      ? i18n.t('messagesScreen.membersCount', { count: selectedGroup.members.length })
       : '';
 
   return (
@@ -993,14 +1004,14 @@ export default function MessagesScreen() {
             <View style={styles.emptyMessagesContainer}>
               <MessageIcon size={48} color={COLORS.neutral[400]} />
               <Text style={styles.emptyMessagesText}>
-                {selectedChatType === 'direct' 
-                  ? 'Start the conversation!' 
-                  : 'Welcome to the group!'}
+                {selectedChatType === 'direct'
+                  ? i18n.t('messagesScreen.startDirect')
+                  : i18n.t('messagesScreen.welcomeGroup')}
               </Text>
               <Text style={styles.emptyMessagesSubtext}>
                 {selectedChatType === 'direct'
-                  ? `Send a message to ${currentChatName}`
-                  : 'Say hello to everyone in the group'}
+                  ? i18n.t('messagesScreen.sendPrompt', { name: currentChatName })
+                  : i18n.t('messagesScreen.groupPrompt')}
               </Text>
             </View>
           }
@@ -1011,7 +1022,11 @@ export default function MessagesScreen() {
             style={styles.messageInput}
             value={messageText}
             onChangeText={handleTyping}
-            placeholder={selectedChatType === 'direct' ? 'Type a message...' : 'Message the group...'}
+            placeholder={
+              selectedChatType === 'direct'
+                ? i18n.t('messagesScreen.placeholderDirect')
+                : i18n.t('messagesScreen.placeholderGroup')
+            }
             placeholderTextColor={COLORS.neutral[400]}
             multiline
             maxLength={500}
@@ -1039,7 +1054,7 @@ function formatChatTime(timestamp: number): string {
   if (diffInDays === 0) {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } else if (diffInDays === 1) {
-    return 'Yesterday';
+    return i18n.t('general.yesterday');
   } else if (diffInDays < 7) {
     return date.toLocaleDateString([], { weekday: 'short' });
   } else {

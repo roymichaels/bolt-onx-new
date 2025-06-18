@@ -28,7 +28,7 @@ self.addEventListener('message', (event) => {
         .map()
         .on((data) => {
           if (data && !data.isRead) {
-            self.registration.showNotification(data.title || 'ONX', {
+            self.registration.showNotification(data.title || 'Generic App', {
               body: data.content,
               icon: '/assets/images/icon-192.png',
             });

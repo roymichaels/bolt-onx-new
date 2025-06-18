@@ -1,4 +1,4 @@
-# ONX - Social Networking App
+# Generic App - Social Networking App
 
 This is a React Native Expo app built with Expo Router for social networking functionality.
 
