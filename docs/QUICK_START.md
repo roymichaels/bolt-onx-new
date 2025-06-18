@@ -1,4 +1,4 @@
-# ONX Quick Start Guide 🚀
+# Generic App Quick Start Guide 🚀
 
 ## Get Coding in 2 Minutes
 
@@ -194,6 +194,6 @@ test('renders correctly', () => {
 
 ## 🚀 Ready to Build Something Amazing?
 
-Your ONX app is ready for rapid development. Every pattern is established, every tool is configured, and every component is waiting to be composed into something incredible.
+Your Generic App app is ready for rapid development. Every pattern is established, every tool is configured, and every component is waiting to be composed into something incredible.
 
 **Happy coding!** ✨

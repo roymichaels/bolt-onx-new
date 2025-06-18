@@ -1,8 +1,8 @@
-# Complete Gun.js Schema Architecture for ONX Social App
+# Complete Gun.js Schema Architecture for Generic App Social App
 
 ## Overview
 
-This document outlines the complete Gun.js schema architecture for the ONX social application. Gun.js is a decentralized, real-time database that provides peer-to-peer data synchronization without requiring a central server.
+This document outlines the complete Gun.js schema architecture for the Generic App social application. Gun.js is a decentralized, real-time database that provides peer-to-peer data synchronization without requiring a central server.
 
 ## Core Principles
 

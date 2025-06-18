@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@/components/atoms/Text/Text';
 import { Container } from '@/components/atoms/Container/Container';
 import { COLORS, SPACING, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import i18n from '@/i18n';
 
 interface AuthTemplateProps {
   children: React.ReactNode;
@@ -21,7 +22,7 @@ export function AuthTemplate({ children, title, subtitle }: AuthTemplateProps) {
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
             <Text variant="h1" weight="bold" color={COLORS.primary[500]} align="center">
-              ONX
+              {i18n.t('appName')}
             </Text>
             <Text variant="body" color={COLORS.neutral[600]} align="center">
               Connect with like-minded people

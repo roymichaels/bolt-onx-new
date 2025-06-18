@@ -1,8 +1,8 @@
-# ONX Hooks Guide
+# Generic App Hooks Guide
 
 ## Custom Hooks Architecture
 
-ONX uses custom hooks to encapsulate business logic and provide clean, reusable APIs for components.
+Generic App uses custom hooks to encapsulate business logic and provide clean, reusable APIs for components.
 
 ## 🎣 Hook Categories
 
@@ -827,4 +827,4 @@ useEffect(() => {
 }, [userId]); // Missing 'filter'
 ```
 
-This hook system ensures ONX has clean, reusable business logic that's easy to test and maintain! 🎣
+This hook system ensures Generic App has clean, reusable business logic that's easy to test and maintain! 🎣

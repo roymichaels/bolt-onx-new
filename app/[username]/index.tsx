@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, ImageBackground } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
@@ -31,10 +31,11 @@ import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 import { BusinessPost } from '@/types/business';
+import i18n from '@/i18n';
 
 export default function BusinessScreen() {
   const isMounted = useRef(true);
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { username: id } = useLocalSearchParams<{ username: string }>();
   const canGoBack = router.canGoBack();
   const { currentUser } = useGlobalState();
   const {
@@ -50,6 +51,7 @@ export default function BusinessScreen() {
   const { products, loading: productsLoading } = useBusinessProducts(id);
 
   const [showEditImages, setShowEditImages] = useState(false);
+  const [showHoursModal, setShowHoursModal] = useState(false);
   
   const [activeTab, setActiveTab] = useState('feed');
   const [showCreatePost, setShowCreatePost] = useState(false);
@@ -131,18 +133,18 @@ export default function BusinessScreen() {
   if (loading || !business) {
     return (
       <SafeAreaView style={styles.container}>
-        <GlobalHeader title="Vendor" showSearch={false} />
+        <GlobalHeader title={i18n.t('businessScreen.vendor')} showSearch={false} />
         <View style={styles.header}>
           {canGoBack && (
             <TouchableOpacity style={styles.backButton} onPress={goBack}>
               <ArrowLeft size={24} color={COLORS.neutral[600]} />
             </TouchableOpacity>
           )}
-          <Text style={styles.headerTitle}>Vendor</Text>
+          <Text style={styles.headerTitle}>{i18n.t('businessScreen.vendor')}</Text>
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Loading vendor...</Text>
+          <Text style={styles.loadingText}>{i18n.t('businessScreen.loadingVendor')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -152,11 +154,7 @@ export default function BusinessScreen() {
     ? business.chatRepresentatives
     : [business.ownerId];
   return (
-    <ImageBackground
-      source={{ uri: 'https://images.pexels.com/photos/7667731/pexels-photo-7667731.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2' }}
-      style={styles.backgroundImage}
-    >
-      <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container}>
         <GlobalHeader title={business.name} showSearch={false} />
         <View style={styles.header}>
           {canGoBack && (
@@ -205,20 +203,7 @@ export default function BusinessScreen() {
                   <Cannabis size={32} color={COLORS.primary[500]} />
                 </View>
               )}
-              <View style={styles.profileStats}>
-                <View style={styles.profileStatItem}>
-                  <Text style={styles.profileStatValue}>{business.postsCount}</Text>
-                  <Text style={styles.profileStatLabel}>Posts</Text>
-                </View>
-                <View style={styles.profileStatItem}>
-                  <Text style={styles.profileStatValue}>{business.productsCount}</Text>
-                  <Text style={styles.profileStatLabel}>Products</Text>
-                </View>
-                <View style={styles.profileStatItem}>
-                  <Text style={styles.profileStatValue}>{formatNumber(business.followersCount)}</Text>
-                  <Text style={styles.profileStatLabel}>Followers</Text>
-                </View>
-              </View>
+              
             </View>
 
             <Text style={styles.businessName}>{business.name}</Text>
@@ -236,69 +221,31 @@ export default function BusinessScreen() {
 
             <Text style={styles.businessDescription}>{business.description}</Text>
 
-            {/* Rating */}
-            <View style={styles.statsContainer}>
-              <View style={styles.statItem}>
-                <Star size={20} color={COLORS.warning} />
-                <Text style={styles.statValue}>{business.averageRating.toFixed(1)}</Text>
-                <Text style={styles.statLabel}>Rating</Text>
-              </View>
-              <View style={styles.statItem}>
-                <MessageCircle size={20} color={COLORS.neutral[500]} />
-                <Text style={styles.statValue}>{business.reviewsCount}</Text>
-                <Text style={styles.statLabel}>Reviews</Text>
-              </View>
+            <View style={styles.infoButtons}>
+              {business.operatingHours && (
+                <TouchableOpacity
+                  style={styles.infoButton}
+                  onPress={() => setShowHoursModal(true)}
+                >
+                  <Clock size={20} color={COLORS.neutral[600]} />
+                </TouchableOpacity>
+              )}
+              {business.address?.street && (
+                <TouchableOpacity style={styles.infoButton}>
+                  <MapPin size={20} color={COLORS.neutral[600]} />
+                </TouchableOpacity>
+              )}
+              {business.phone && (
+                <TouchableOpacity style={styles.infoButton}>
+                  <Phone size={20} color={COLORS.neutral[600]} />
+                </TouchableOpacity>
+              )}
+              {business.website && (
+                <TouchableOpacity style={styles.infoButton}>
+                  <Globe size={20} color={COLORS.neutral[600]} />
+                </TouchableOpacity>
+              )}
             </View>
-
-            {/* Contact Info */}
-            {(business.address?.street || business.phone || business.website) && (
-              <View style={styles.contactInfo}>
-                {business.address?.street && (
-                  <View style={styles.contactItem}>
-                    <MapPin size={16} color={COLORS.neutral[500]} />
-                    <Text style={styles.contactText}>
-                      {business.address.street}, {business.address.city}, {business.address.state} {business.address.zipCode}
-                    </Text>
-                  </View>
-                )}
-                
-                {business.phone && (
-                  <TouchableOpacity style={styles.contactItem}>
-                    <Phone size={16} color={COLORS.neutral[500]} />
-                    <Text style={styles.contactText}>{business.phone}</Text>
-                  </TouchableOpacity>
-                )}
-                
-                
-                {business.website && (
-                  <TouchableOpacity style={styles.contactItem}>
-                    <Globe size={16} color={COLORS.neutral[500]} />
-                    <Text style={styles.contactText}>{business.website}</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            )}
-
-            {/* Business Hours */}
-            {business.operatingHours && (
-              <View style={styles.hoursContainer}>
-                <View style={styles.sectionHeader}>
-                  <Clock size={16} color={COLORS.neutral[600]} />
-                  <Text style={styles.sectionTitle}>Business Hours</Text>
-                </View>
-                
-                {Object.entries(business.operatingHours).map(([day, hours]) => (
-                  <View key={day} style={styles.hourRow}>
-                    <Text style={styles.dayText}>{day.charAt(0).toUpperCase() + day.slice(1)}</Text>
-                    {hours.isOpen ? (
-                      <Text style={styles.hoursText}>{hours.open} - {hours.close}</Text>
-                    ) : (
-                      <Text style={styles.closedText}>Closed</Text>
-                    )}
-                  </View>
-                ))}
-              </View>
-            )}
 
             {/* Action Buttons */}
             <View style={styles.actionButtons}>
@@ -309,14 +256,14 @@ export default function BusinessScreen() {
                 style={styles.followButton}
               />
               <Button
-                title="Message"
+                title={i18n.t('businessScreen.message')}
                 onPress={() => {}}
                 variant="outline"
                 style={styles.messageButton}
               />
               <Button
-                title="Catalog"
-                onPress={() => router.push(`/business/${id}/catalog`)}
+                title={i18n.t('businessScreen.catalog')}
+                onPress={() => router.push(`/${id}/catalog`)}
                 style={styles.catalogButton}
               />
             </View>
@@ -450,7 +397,7 @@ export default function BusinessScreen() {
                         
                         <TextInput
                           style={styles.postTitleInput}
-                          placeholder="Post title"
+                          placeholder={i18n.t('businessScreen.postTitlePlaceholder')}
                           value={newPostData.title}
                           onChangeText={(text) => {
                             if (isMounted.current) {
@@ -462,7 +409,7 @@ export default function BusinessScreen() {
                         
                         <TextInput
                           style={styles.postContentInput}
-                          placeholder="Write your post content..."
+                          placeholder={i18n.t('businessScreen.postContentPlaceholder')}
                           value={newPostData.content}
                           onChangeText={(text) => {
                             if (isMounted.current) {
@@ -477,7 +424,7 @@ export default function BusinessScreen() {
                         
                         <View style={styles.postFormActions}>
                           <Button
-                            title="Cancel"
+                            title={i18n.t('businessScreen.cancel')}
                             onPress={() => {
                               if (isMounted.current) {
                                 setShowCreatePost(false);
@@ -546,9 +493,9 @@ export default function BusinessScreen() {
                 ) : (
                   <View style={styles.emptyState}>
                     <Megaphone size={48} color={COLORS.neutral[600]} />
-                    <Text style={styles.emptyStateTitle}>No posts yet</Text>
+                    <Text style={styles.emptyStateTitle}>{i18n.t('homeScreen.noPosts')}</Text>
                     <Text style={styles.emptyStateDescription}>
-                      This vendor hasn't posted any updates yet.
+                      {i18n.t('businessScreen.noUpdates')}
                     </Text>
                   </View>
                 )}
@@ -559,19 +506,19 @@ export default function BusinessScreen() {
               <ProductList
                 products={products}
                 loading={productsLoading}
-                onProductPress={(p) => router.push(`/business/${id}/product/${p.id}`)}
+                onProductPress={(p) => router.push(`/${id}/product/${p.id}`)}
               />
             )}
 
             {activeTab === 'reviews' && (
               <View style={styles.emptyState}>
                 <Star size={48} color={COLORS.neutral[600]} />
-                <Text style={styles.emptyStateTitle}>No reviews yet</Text>
+                <Text style={styles.emptyStateTitle}>{i18n.t('businessScreen.noReviews')}</Text>
                 <Text style={styles.emptyStateDescription}>
-                  Be the first to review this vendor!
+                  {i18n.t('businessScreen.beFirstReview')}
                 </Text>
                 <Button
-                  title="Write a Review"
+                  title={i18n.t('businessScreen.writeReview')}
                   onPress={() => {}}
                   variant="outline"
                   style={styles.emptyStateButton}
@@ -643,19 +590,34 @@ export default function BusinessScreen() {
             }
           }}
         />
+        {business.operatingHours && (
+          <Modal
+            visible={showHoursModal}
+            transparent
+            animationType="slide"
+            onRequestClose={() => setShowHoursModal(false)}
+          >
+            <View style={styles.modalOverlay}>
+              <View style={styles.modalContent}>
+                <Text style={styles.modalTitle}>Operating Hours</Text>
+                {Object.entries(business.operatingHours).map(([day, hours]) => (
+                  <Text key={day} style={styles.modalText}>
+                    {day}: {hours.isOpen ? `${hours.open} - ${hours.close}` : 'Closed'}
+                  </Text>
+                ))}
+                <Button title="Close" onPress={() => setShowHoursModal(false)} />
+              </View>
+            </View>
+          </Modal>
+        )}
       </SafeAreaView>
-    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-  },
-  backgroundImage: {
-    flex: 1,
-    resizeMode: 'cover',
+    backgroundColor: COLORS.neutral[100],
   },
   header: {
     backgroundColor: COLORS.neutral[100],
@@ -772,25 +734,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: SPACING.lg,
     ...SHADOWS.md,
-  },
-  profileStats: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    flex: 1,
-  },
-  profileStatItem: {
-    alignItems: 'center',
-  },
-  profileStatValue: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
-  },
-  profileStatLabel: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
   },
   businessName: {
     fontSize: FONT_SIZES.xxl,
@@ -1233,5 +1176,43 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: COLORS.success,
     marginLeft: SPACING.xs,
+  },
+  infoButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginVertical: SPACING.md,
+  },
+  infoButton: {
+    padding: SPACING.sm,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[700],
+    borderRadius: BORDER_RADIUS.full,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: COLORS.neutral[100],
+    padding: SPACING.lg,
+    borderRadius: BORDER_RADIUS.lg,
+    width: '80%',
+  },
+  modalTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.md,
+    textAlign: 'center',
+  },
+  modalText: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.xs,
+    textAlign: 'center',
   },
 });

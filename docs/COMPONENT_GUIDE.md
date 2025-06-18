@@ -1,8 +1,8 @@
-# ONX Component Guide
+# Generic App Component Guide
 
 ## Component Architecture Overview
 
-ONX uses **Atomic Design** principles to create a scalable, maintainable component system.
+Generic App uses **Atomic Design** principles to create a scalable, maintainable component system.
 
 ## 🧩 Component Hierarchy
 
@@ -55,7 +55,7 @@ export function Text({
 
 // Usage
 <Text variant="h1" weight="bold" color={COLORS.primary[500]}>
-  Welcome to ONX
+  Welcome to Generic App
 </Text>
 ```
 
@@ -593,7 +593,7 @@ export function AuthTemplate({ children, title, subtitle }: AuthTemplateProps) {
         >
           <View style={styles.header}>
             <Text variant="h1" weight="bold" color={COLORS.primary[500]} align="center">
-              ONX
+              Generic App
             </Text>
             <Text variant="body" color={COLORS.neutral[600]} align="center">
               Connect with like-minded people
@@ -894,4 +894,4 @@ This component uses the following design tokens:
 3. **Visual Tests**: Test component appearance
 4. **Accessibility Tests**: Test screen reader support
 
-This component system ensures ONX remains scalable, maintainable, and enjoyable to develop! 🚀
+This component system ensures Generic App remains scalable, maintainable, and enjoyable to develop! 🚀

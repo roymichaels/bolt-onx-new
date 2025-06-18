@@ -1,5 +1,5 @@
 try {
-  importScripts('https://cdn.jsdelivr.net/npm/gun/gun.js');
+  importScripts('/gun.js');
 } catch (err) {
   console.error('Failed to load Gun library in Service Worker', err);
 }
@@ -28,12 +28,66 @@ self.addEventListener('message', (event) => {
         .map()
         .on((data) => {
           if (data && !data.isRead) {
-            self.registration.showNotification(data.title || 'ONX', {
+            self.registration.showNotification(data.title || 'Generic App', {
               body: data.content,
               icon: '/assets/images/icon-192.png',
             });
           }
         });
     }
+  }
+});
+
+const queuedMessages = [];
+
+self.addEventListener('push', (event) => {
+  if (event.data) {
+    const data = event.data.json();
+    const showPromise = self.registration
+      .showNotification(data.title || 'Generic App', {
+        body: data.body || data.content,
+        icon: '/assets/images/icon-192.png',
+        data,
+      })
+      .catch(() => {
+        queuedMessages.push(data);
+        return self.registration.sync.register('processQueuedNotifications');
+      });
+    event.waitUntil(showPromise);
+  }
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = event.notification.data && event.notification.data.url;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {
+      for (const client of clientsArr) {
+        if (client.url === url && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow && url) {
+        return self.clients.openWindow(url);
+      }
+    })
+  );
+});
+
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'processQueuedNotifications') {
+    event.waitUntil(
+      Promise.all(
+        queuedMessages.map((msg) =>
+          self.registration.showNotification(msg.title || 'Generic App', {
+            body: msg.body || msg.content,
+            icon: '/assets/images/icon-192.png',
+            data: msg,
+          })
+        )
+      ).then(() => {
+        queuedMessages.length = 0;
+      })
+    );
   }
 });

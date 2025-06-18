@@ -15,6 +15,7 @@ import { router } from 'expo-router';
 import Avatar from './Avatar';
 import Button from './Button';
 import EditProfileModal from './EditProfileModal';
+import PushNotificationSettings from '@/components/organisms/Settings/PushNotificationSettings';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -45,7 +46,6 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
   });
   const [loading, setLoading] = useState(true);
   const [showEditModal, setShowEditModal] = useState(false);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [privateProfile, setPrivateProfile] = useState(false);
 
   useEffect(() => {
@@ -97,7 +97,6 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
           joinedAt: userData.createdAt || new Date().toISOString(),
         });
 
-        setNotificationsEnabled(userData.notificationsEnabled !== false);
         setPrivateProfile(userData.isPrivate === true);
       }
       if (isMounted.current) {
@@ -191,15 +190,6 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
       Alert.alert('Success', 'Profile updated successfully!');
     } catch (error) {
       console.error('Error updating profile:', error);
-    }
-  };
-
-  const handleNotificationToggle = (value: boolean) => {
-    if (!isMounted.current) return;
-
-    setNotificationsEnabled(value);
-    if (currentUser) {
-      gun.get('onx_users').get(currentUser.username).get('notificationsEnabled').put(value);
     }
   };
 
@@ -372,15 +362,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Settings</Text>
 
-            <View style={styles.settingItem}>
-              <Text style={styles.settingLabel}>Push Notifications</Text>
-              <Switch
-                value={notificationsEnabled}
-                onValueChange={handleNotificationToggle}
-                trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
-                thumbColor={COLORS.white}
-              />
-            </View>
+            <PushNotificationSettings />
 
             <View style={styles.settingItem}>
               <Text style={styles.settingLabel}>Private Profile</Text>

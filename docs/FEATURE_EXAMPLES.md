@@ -1,6 +1,6 @@
-# ONX Feature Examples 🎯
+# Generic App Feature Examples 🎯
 
-Real examples of how to build features in the ONX architecture.
+Real examples of how to build features in the Generic App architecture.
 
 ## 🔔 Example 1: Notifications System
 

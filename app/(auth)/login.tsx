@@ -18,11 +18,11 @@ export default function LoginScreen() {
     const newErrors: { username?: string; password?: string } = {};
 
     if (!username.trim()) {
-      newErrors.username = 'Username is required';
+      newErrors.username = i18n.t('errors.usernameRequired');
     }
 
     if (!password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = i18n.t('errors.passwordRequired');
     }
 
     setErrors(newErrors);
@@ -44,7 +44,7 @@ export default function LoginScreen() {
         setErrors({ general: result.error });
       }
     } catch (error) {
-      setErrors({ general: 'An unexpected error occurred. Please try again.' });
+      setErrors({ general: i18n.t('errors.unexpected') });
     } finally {
       setLoading(false);
     }
