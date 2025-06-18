@@ -14,6 +14,7 @@ export type { KYCVerification, UserReputation, CrossBusinessActivity } from './k
 export interface Post {
   id: string;
   userId: string;
+  tenantId: string;
   username?: string;
   fullName?: string;
   avatar?: string;
@@ -37,6 +38,7 @@ export interface Post {
 export interface Comment {
   id: string;
   postId: string;
+  tenantId: string;
   userId: string;
   userName: string;
   userAvatar?: string;
