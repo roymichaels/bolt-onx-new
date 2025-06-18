@@ -1,4 +1,4 @@
-# Generic App Debugging Guide 🐛
+# UNDERGROUND Debugging Guide 🐛
 
 ## Quick Debug Checklist
 

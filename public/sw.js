@@ -72,7 +72,7 @@ self.addEventListener('message', (event) => {
         .map()
         .on((data) => {
           if (data && !data.isRead) {
-            self.registration.showNotification(data.title || 'Generic App', {
+            self.registration.showNotification(data.title || 'UNDERGROUND', {
               body: data.content,
               icon: '/assets/images/icon-192.png',
             });
@@ -108,7 +108,7 @@ self.addEventListener('push', (event) => {
   if (event.data) {
     const data = event.data.json();
     const showPromise = self.registration
-      .showNotification(data.title || 'Generic App', {
+      .showNotification(data.title || 'UNDERGROUND', {
         body: data.body || data.content,
         icon: '/assets/images/icon-192.png',
         data,
@@ -143,7 +143,7 @@ self.addEventListener('sync', (event) => {
     event.waitUntil(
       Promise.all(
         queuedMessages.map((msg) =>
-          self.registration.showNotification(msg.title || 'Generic App', {
+          self.registration.showNotification(msg.title || 'UNDERGROUND', {
             body: msg.body || msg.content,
             icon: '/assets/images/icon-192.png',
             data: msg,

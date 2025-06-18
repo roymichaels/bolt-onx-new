@@ -1,8 +1,8 @@
-# Generic App Services Guide
+# UNDERGROUND Services Guide
 
 ## Service Architecture Overview
 
-Generic App services provide a clean abstraction layer between your components/hooks and external systems like databases, APIs, and storage.
+UNDERGROUND services provide a clean abstraction layer between your components/hooks and external systems like databases, APIs, and storage.
 
 ## 🏗️ Service Structure
 
@@ -935,4 +935,4 @@ class DatabaseService {
 }
 ```
 
-This service architecture ensures Generic App has clean, maintainable, and testable business logic! 🔧
+This service architecture ensures UNDERGROUND has clean, maintainable, and testable business logic! 🔧

@@ -1,4 +1,4 @@
-# Generic App Architecture Deep Dive
+# UNDERGROUND Architecture Deep Dive
 
 ## Table of Contents
 1. [Overview](#overview)
@@ -12,7 +12,7 @@
 
 ## Overview
 
-Generic App follows a **modular, atomic design architecture** that prioritizes:
+UNDERGROUND follows a **modular, atomic design architecture** that prioritizes:
 - **Composability**: Build complex features from simple, reusable parts
 - **Maintainability**: Clear separation of concerns and dependencies
 - **Scalability**: Architecture that grows with your product
@@ -518,4 +518,4 @@ describe('useAuth Hook', () => {
 3. **Access control**: Role-based permissions
 4. **Secure storage**: Protect stored credentials
 
-This architecture ensures Generic App remains maintainable, scalable, and enjoyable to develop as it grows! 🚀
+This architecture ensures UNDERGROUND remains maintainable, scalable, and enjoyable to develop as it grows! 🚀

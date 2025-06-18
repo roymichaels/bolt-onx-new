@@ -1,4 +1,4 @@
-# Generic App Quick Start Guide 🚀
+# UNDERGROUND Quick Start Guide 🚀
 
 ## Get Coding in 2 Minutes
 
@@ -194,6 +194,6 @@ test('renders correctly', () => {
 
 ## 🚀 Ready to Build Something Amazing?
 
-Your Generic App app is ready for rapid development. Every pattern is established, every tool is configured, and every component is waiting to be composed into something incredible.
+Your UNDERGROUND app is ready for rapid development. Every pattern is established, every tool is configured, and every component is waiting to be composed into something incredible.
 
 **Happy coding!** ✨
