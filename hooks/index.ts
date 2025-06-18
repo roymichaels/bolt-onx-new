@@ -7,6 +7,7 @@ export { useMessages } from './useMessages';
 export { useBusiness } from './useBusiness';
 export { usePosts } from './usePosts';
 export { useBusinessProducts } from './useBusinessProducts';
+export { useOrders } from './useOrders';
 
 // Utility hooks
 export { useRealtime } from './useRealtime';

@@ -16,6 +16,7 @@ export { gun } from './gun';
 
 // Payments
 export { CryptoPaymentService } from './payments/CryptoPaymentService';
+export { OrdersService } from './orders/OrdersService';
 
 // Pinata
 export { uploadImageToPinata, validateFileForPinata } from './pinata';
