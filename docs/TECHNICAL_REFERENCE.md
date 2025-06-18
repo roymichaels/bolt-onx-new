@@ -424,7 +424,6 @@ const {
   onPress={handleAvatarPress}
 />
 ```
-If `source` is not provided, the avatar displays the user's initials on a
 randomly chosen background color.
 
 #### Button

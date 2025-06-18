@@ -149,3 +149,17 @@ export const getRandomAvatarColor = (): string => {
   ];
   return palette[Math.floor(Math.random() * palette.length)];
 };
+
+const avatarColorCache: Record<string, string> = {};
+
+export const getSessionAvatarColor = (key: string): string => {
+  if (!key) {
+    return getRandomAvatarColor();
+  }
+
+  if (!avatarColorCache[key]) {
+    avatarColorCache[key] = getRandomAvatarColor();
+  }
+
+  return avatarColorCache[key];
+};
