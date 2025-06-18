@@ -180,7 +180,6 @@ export interface DatabaseUser {
   id: string;
   username: string;
   fullName: string;
-  email?: string;
   avatar?: string;
   bio?: string;
   location?: string;
@@ -210,7 +209,6 @@ class DatabaseService {
       id: generateId(),
       username: userData.username!,
       fullName: userData.fullName!,
-      email: userData.email,
       avatar: userData.avatar,
       bio: userData.bio,
       location: userData.location,
@@ -622,17 +620,10 @@ export class ValidationService {
       errors.push('Full name must be at least 2 characters');
     }
     
-    if (userData.email && !this.validateEmail(userData.email)) {
-      errors.push('Invalid email format');
-    }
     
     return { isValid: errors.length === 0, errors };
   }
 
-  static validateEmail(email: string): boolean {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  }
 
   static sanitizeInput(input: string): string {
     return input

@@ -1,7 +1,6 @@
 export interface User {
   id: string;
   username: string;
-  email?: string;
   fullName: string;
   bio?: string;
   avatar?: string;
@@ -20,7 +19,6 @@ export interface User {
 export interface AuthUser {
   id: string;
   username: string;
-  email?: string;
   fullName: string;
   avatar?: string;
   token: string;

@@ -8,12 +8,10 @@ const SystemSettings = () => {
   const [settings, setSettings] = useState({
     // Notification Settings
     enablePushNotifications: true,
-    enableEmailNotifications: false,
     notifyNewUsers: true,
     notifyReports: true,
     
     // Privacy Settings
-    requireEmailVerification: false,
     allowPublicProfiles: true,
     allowUserSearching: true,
     
@@ -69,18 +67,6 @@ const SystemSettings = () => {
           />
         </View>
         
-        <View style={styles.settingItem}>
-          <View style={styles.settingInfo}>
-            <Text style={styles.settingLabel}>Email Notifications</Text>
-            <Text style={styles.settingDescription}>Enable email notifications for all users</Text>
-          </View>
-          <Switch
-            value={settings.enableEmailNotifications}
-            onValueChange={(value) => updateSetting('enableEmailNotifications', value)}
-            trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
-            thumbColor={COLORS.white}
-          />
-        </View>
         
         <View style={styles.settingItem}>
           <View style={styles.settingInfo}>
@@ -116,18 +102,6 @@ const SystemSettings = () => {
           <Text style={styles.sectionTitle}>Privacy Settings</Text>
         </View>
         
-        <View style={styles.settingItem}>
-          <View style={styles.settingInfo}>
-            <Text style={styles.settingLabel}>Require Email Verification</Text>
-            <Text style={styles.settingDescription}>Users must verify email before using the platform</Text>
-          </View>
-          <Switch
-            value={settings.requireEmailVerification}
-            onValueChange={(value) => updateSetting('requireEmailVerification', value)}
-            trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
-            thumbColor={COLORS.white}
-          />
-        </View>
         
         <View style={styles.settingItem}>
           <View style={styles.settingInfo}>

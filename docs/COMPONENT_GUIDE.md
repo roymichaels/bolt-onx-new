@@ -194,12 +194,12 @@ export function Input({
 
 // Usage
 <Input
-  label="Email"
-  placeholder="Enter your email"
-  value={email}
-  onChangeText={setEmail}
-  error={emailError}
-  leftIcon={<Mail size={20} color={COLORS.neutral[400]} />}
+  label="Username"
+  placeholder="Enter your username"
+  value={username}
+  onChangeText={setUsername}
+  error={usernameError}
+  leftIcon={<User size={20} color={COLORS.neutral[400]} />}
 />
 ```
 

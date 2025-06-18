@@ -761,20 +761,6 @@ const isValid = validateUsername('user123');
 // Output: true
 ```
 
-### validateEmail
-
-Validates an email address.
-
-```typescript
-function validateEmail(email: string): boolean
-```
-
-#### Usage Example
-
-```typescript
-const isValid = validateEmail('user@example.com');
-// Output: true
-```
 
 ### getInitials
 
@@ -934,7 +920,6 @@ Represents an authenticated user.
 export interface AuthUser {
   id: string;
   username: string;
-  email?: string;
   fullName: string;
   avatar?: string;
   token: string;
@@ -1003,7 +988,6 @@ export interface Business {
   logo?: string;
   banner?: string;
   website?: string;
-  email?: string;
   phone?: string;
   address?: {
     street: string;
