@@ -1,4 +1,5 @@
 import React from 'react';
+import '@/utils/cryptoPolyfill';
 import 'gun/sea';
 import { useEffect, useRef, useState } from 'react';
 import { Stack } from 'expo-router';
