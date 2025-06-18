@@ -31,7 +31,7 @@ import {
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
-import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
+import { GlobalHeader } from '@organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import {
@@ -55,7 +55,6 @@ import UserManagement from '@/components/organisms/Dashboard/UserManagement';
 import ContentModeration from '@/components/organisms/Dashboard/ContentModeration';
 import SystemSettings from '@/components/organisms/Dashboard/SystemSettings';
 import AnalyticsPanel from '@/components/organisms/Dashboard/AnalyticsPanel';
-
 
 export default function DashboardScreen() {
   const isMounted = useRef(true);
@@ -476,7 +475,6 @@ export default function DashboardScreen() {
       { id: 'settings', label: 'Settings', icon: Settings },
     ];
   };
-
 
   // Render top tabs for mobile screens
   const renderTopTabs = () => (

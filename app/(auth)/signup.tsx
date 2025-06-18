@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from 'react-native';
 import { Link, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Input from '@/components/ui/Input';
@@ -18,10 +25,10 @@ export default function SignupScreen() {
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
 
   const updateFormData = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
     // Clear field error when user starts typing
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+      setErrors((prev) => ({ ...prev, [field]: '' }));
     }
   };
 
@@ -35,7 +42,8 @@ export default function SignupScreen() {
     if (!formData.username.trim()) {
       newErrors.username = 'Username is required';
     } else if (!/^[a-zA-Z0-9_]{3,20}$/.test(formData.username.trim())) {
-      newErrors.username = 'Username must be 3-20 characters, letters, numbers, and underscores only';
+      newErrors.username =
+        'Username must be 3-20 characters, letters, numbers, and underscores only';
     }
 
     if (!formData.password) {
@@ -61,13 +69,14 @@ export default function SignupScreen() {
       const result = await AuthService.signup(
         formData.username.trim(),
         formData.password,
-        formData.fullName.trim()
+        formData.fullName.trim(),
       );
-      
+
       if (result.success) {
         router.replace('/(tabs)');
       } else {
-        setErrors({ general: result.error ?? 'Signup failed. Please try again.' });
+        const errorMsg = result.error ?? 'Signup failed. Please try again.';
+        setErrors({ general: errorMsg });
       }
     } catch (error) {
       setErrors({ general: 'An unexpected error occurred. Please try again.' });
@@ -82,7 +91,10 @@ export default function SignupScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.header}>
             <Text style={styles.logo}>UNDERGROUND</Text>
             <Text style={styles.subtitle}>Join the community</Text>
@@ -90,7 +102,9 @@ export default function SignupScreen() {
 
           <View style={styles.form}>
             <Text style={styles.title}>Create account</Text>
-            <Text style={styles.description}>Sign up to connect with the community</Text>
+            <Text style={styles.description}>
+              Sign up to connect with the community
+            </Text>
 
             {errors.general && (
               <View style={styles.errorContainer}>
