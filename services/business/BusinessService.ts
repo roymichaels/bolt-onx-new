@@ -1,5 +1,5 @@
 import { gun } from '@/services/gun';
-import { generateId } from '@/utils/helpers';
+import { generateId, removeUndefinedFields } from '@/utils/helpers';
 import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
 
 export class BusinessService {
@@ -56,13 +56,15 @@ export class BusinessService {
       },
     };
 
+    const sanitizedBusiness: Business = removeUndefinedFields(business);
+
     // Store business data directly in Gun.js
     console.log('BusinessService: Storing business in Gun.js:', business.id);
     await new Promise<void>((resolve, reject) => {
       gun
         .get('onx_businesses')
         .get(business.id)
-        .put(business, (ack: any) => {
+        .put(sanitizedBusiness, (ack: any) => {
           if (ack.err) {
             console.error('BusinessService: Error storing business:', ack.err);
             reject(new Error(ack.err));
@@ -97,17 +99,17 @@ export class BusinessService {
     });
 
     // Update business count for category
-    gun.get('onx_business_categories').get(business.category).once((categoryData) => {
+    gun.get('onx_business_categories').get(sanitizedBusiness.category).once((categoryData) => {
       const count = (categoryData?.count || 0) + 1;
-      gun.get('onx_business_categories').get(business.category).put({
-        name: business.category,
+      gun.get('onx_business_categories').get(sanitizedBusiness.category).put({
+        name: sanitizedBusiness.category,
         count,
         updatedAt: new Date().toISOString(),
       });
     });
 
     console.log('BusinessService: Business created successfully:', business.id);
-    return business;
+    return sanitizedBusiness;
   }
 
   static async getBusiness(businessId: string): Promise<Business | null> {
@@ -267,10 +269,64 @@ export class BusinessService {
       });
 
       setTimeout(() => {
-        resolve(posts.sort((a, b) => 
+        resolve(posts.sort((a, b) =>
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         ));
       }, 500);
+    });
+  }
+
+  // Business Products
+  static async createBusinessProduct(productData: Partial<BusinessProduct>): Promise<BusinessProduct> {
+    const product: BusinessProduct = {
+      id: generateId(),
+      businessId: productData.businessId!,
+      name: productData.name!,
+      description: productData.description!,
+      price: productData.price || 0,
+      images: productData.images || [],
+      category: productData.category || 'other',
+      tags: productData.tags || [],
+      isAvailable: productData.isAvailable ?? true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    gun.get('onx_business_products').get(product.businessId).get(product.id).put(product);
+
+    gun.get('onx_businesses').get(product.businessId).get('productsCount').once((count) => {
+      gun.get('onx_businesses').get(product.businessId).get('productsCount').put((count || 0) + 1);
+    });
+
+    return product;
+  }
+
+  static async getBusinessProducts(businessId: string): Promise<BusinessProduct[]> {
+    return new Promise((resolve) => {
+      const products: BusinessProduct[] = [];
+      gun.get('onx_business_products').get(businessId).map().once((prodData, prodId) => {
+        if (prodData) {
+          products.push({ ...prodData, id: prodId });
+        }
+      });
+
+      setTimeout(() => {
+        resolve(products.sort((a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        ));
+      }, 500);
+    });
+  }
+
+  static async getBusinessProduct(businessId: string, productId: string): Promise<BusinessProduct | null> {
+    return new Promise((resolve) => {
+      gun
+        .get('onx_business_products')
+        .get(businessId)
+        .get(productId)
+        .once((data) => {
+          resolve(data ? { ...data, id: productId } : null);
+        });
     });
   }
 

@@ -124,12 +124,10 @@ export function GlobalHeader({
       ) : (
         <>
           <View style={styles.headerLeft}>
-            {currentUser && (
-              <View style={styles.welcomeContainer}>
-                <Text style={styles.welcomeText}>Welcome back,</Text>
-                <Text style={styles.usernameText}>{currentUser.fullName}</Text>
-              </View>
-            )}
+            <Image
+              source={require('@/assets/images/logo.png')}
+              style={[styles.logo, isSmallScreen && styles.logoSmall]}
+            />
           </View>
           
           <View style={styles.headerMiddle}>

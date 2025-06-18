@@ -17,7 +17,8 @@ import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import StoriesList from '@/components/organisms/StoriesList/StoriesList';
 import PostCard from '@/components/ui/PostCard';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
-import { formatTimeAgo, formatNumber, generateId } from '@/utils/helpers';
+import { formatTimeAgo, formatNumber, generateId, isAdminOrAbove } from '@/utils/helpers';
+import { seaService } from '@/services/sea';
 import { Business } from '@/types/business';
 import { eventEmitter } from '@/utils';
 import { Post } from '@/types';
@@ -80,10 +81,7 @@ export default function HomeScreen() {
         userRole.includes('vendor') ||
         userRole.includes('admin')
       );
-      setCanCreatePost(
-        userRole === 'superadmin' ||
-        userRole.includes('admin')
-      );
+      setCanCreatePost(isAdminOrAbove(userRole));
     }
   }, [userRole]);
 
@@ -172,11 +170,15 @@ export default function HomeScreen() {
     }
 
     // Check once immediately
-    gun.get('onx_admin_roles').get(currentUser.username).once((roleData) => {
+    gun.get('onx_admin_roles').get(currentUser.username).once(async (roleData) => {
       console.log('Home: Initial role check result:', roleData);
-      
+
       if (roleData && roleData.role && isMounted.current) {
-        const role = roleData.role;
+        const decrypted = await seaService.decryptSensitiveUserData(
+          roleData.role,
+          currentUser.username
+        );
+        const role = decrypted || roleData.role;
         console.log('Home: Found existing role:', role);
         
         // Only update if role actually changed
@@ -203,14 +205,21 @@ export default function HomeScreen() {
       if (updateTimeout) {
         clearTimeout(updateTimeout);
       }
-      
+
       // Debounce updates to prevent rapid changes
-      updateTimeout = setTimeout(() => {
-        if (roleData && roleData.role && roleData.role !== lastRoleRef.current && isMounted.current) {
-          console.log('Home: Role updated via real-time listener:', roleData.role);
-          lastRoleRef.current = roleData.role;
-          setUserRole(roleData.role);
-          AuthService.updateUserRole(roleData.role);
+      updateTimeout = setTimeout(async () => {
+        if (roleData && roleData.role && isMounted.current) {
+          const decrypted = await seaService.decryptSensitiveUserData(
+            roleData.role,
+            currentUser.username
+          );
+          const role = decrypted || roleData.role;
+          if (role !== lastRoleRef.current) {
+            console.log('Home: Role updated via real-time listener:', role);
+            lastRoleRef.current = role;
+            setUserRole(role);
+            AuthService.updateUserRole(role);
+          }
         }
       }, 500); // 500ms debounce
     });

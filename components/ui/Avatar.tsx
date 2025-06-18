@@ -3,6 +3,7 @@ import { View, Image, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { COLORS, BORDER_RADIUS, FONT_SIZES } from '@/utils/constants';
 import { getInitials, getSessionAvatarColor } from '@/utils/helpers';
 
+
 interface AvatarProps {
   source?: string | null;
   name?: string;
