@@ -14,10 +14,12 @@ export interface User {
   followingCount: number;
   postsCount: number;
   role?: string;
-  kycStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
+  kycStatus?: 'unverified' | 'pending' | 'verified' | 'premium' | 'banned';
   kycLevel?: number;
   kycExpiresAt?: string;
   reputationScore?: number;
+  lastKYCUpdate?: string;
+  verificationHistory?: string[];
 }
 
 export interface AuthUser {
@@ -27,10 +29,12 @@ export interface AuthUser {
   avatar?: string;
   token: string;
   role?: string;
-  kycStatus?: 'unverified' | 'pending' | 'verified' | 'rejected';
+  kycStatus?: 'unverified' | 'pending' | 'verified' | 'premium' | 'banned';
   kycLevel?: number;
   kycExpiresAt?: string;
   reputationScore?: number;
+  lastKYCUpdate?: string;
+  verificationHistory?: string[];
 }
 
 export interface UserProfile extends User {

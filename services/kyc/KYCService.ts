@@ -1,140 +1,112 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { uploadImageToPinata } from '@/services/pinata';
+import { KYCVerification } from '@/types/kyc';
 
-export interface KYCRecord {
-  status: 'unverified' | 'pending' | 'verified' | 'rejected';
-  level: number;
-  documentUrl?: string;
-  expiresAt?: string;
-  submittedAt?: string;
-  updatedAt: string;
-}
+export type KYCStatus = KYCVerification['status'];
 
 export class KYCService {
-  static async initUser(username: string): Promise<void> {
-    await new Promise<void>((resolve) => {
-      gun
-        .get('onx_kyc_verifications')
-        .get(username)
-        .put(
-          {
-            status: 'unverified',
-            level: 0,
-            updatedAt: new Date().toISOString(),
-          },
-          () => resolve()
-        );
-    });
-  }
-  static async uploadDocument(file: File): Promise<string | null> {
-    return uploadImageToPinata(file);
-  }
-
-  static async submitVerification(
-    username: string,
-    file: File,
-    level: number = 1
-  ): Promise<KYCRecord> {
-    const url = await this.uploadDocument(file);
-    const record: KYCRecord = {
+  static async initiateVerification(userId: string, documents: File[]): Promise<KYCVerification> {
+    console.log('KYCService: initiating verification for', userId);
+    const uploaded = [] as KYCVerification['documents'];
+    for (const file of documents) {
+      try {
+        const url = await uploadImageToPinata(file);
+        if (url) {
+          uploaded.push({ type: 'photo', url, status: 'pending' });
+        }
+      } catch (err) {
+        console.error('KYCService: document upload failed', err);
+      }
+    }
+    const record: KYCVerification = {
+      id: generateId(),
+      userId,
       status: 'pending',
-      level,
-      documentUrl: url || undefined,
+      verificationLevel: 1,
       submittedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      documents: uploaded,
+      rejectionReason: undefined,
     };
     await new Promise<void>((resolve, reject) => {
       gun
         .get('onx_kyc_verifications')
-        .get(username)
+        .get(record.id)
         .put(record, (ack: any) => {
           if (ack.err) reject(new Error(ack.err));
           else resolve();
         });
     });
+    gun.get('onx_users').get(userId).get('verificationHistory').get(record.id).put(record.id);
+    gun.get('onx_users').get(userId).get('lastKYCUpdate').put(record.submittedAt);
+    gun.get('onx_users').get(userId).get('kycStatus').put('pending');
     return record;
   }
 
-  static async getStatus(username: string): Promise<KYCRecord | null> {
-    return new Promise((resolve) => {
-      gun
-        .get('onx_kyc_verifications')
-        .get(username)
-        .once((data) => {
-          resolve(data || null);
-        });
-    });
-  }
-
-  static async updateStatus(
-    username: string,
-    status: 'verified' | 'rejected',
-    level?: number,
-    expiresAt?: string
-  ): Promise<void> {
-    const updates: Partial<KYCRecord> = {
+  static async updateVerificationStatus(verificationId: string, status: KYCStatus, verifiedBy: string): Promise<void> {
+    console.log('KYCService: updating verification', verificationId, 'status', status);
+    const updates: Partial<KYCVerification> = {
       status,
-      level,
-      expiresAt,
-      updatedAt: new Date().toISOString(),
+      verifiedBy,
+      verifiedAt: ['verified', 'premium'].includes(status) ? new Date().toISOString() : undefined,
+      rejectionReason: status === 'banned' ? 'banned' : undefined,
     };
     await new Promise<void>((resolve, reject) => {
       gun
         .get('onx_kyc_verifications')
-        .get(username)
+        .get(verificationId)
         .put(updates, (ack: any) => {
           if (ack.err) reject(new Error(ack.err));
           else resolve();
         });
     });
-  }
-
-  static isExpired(record: KYCRecord | null): boolean {
-    return !!(
-      record?.expiresAt && new Date(record.expiresAt).getTime() < Date.now()
-    );
-  }
-
-  static async ensureVerified(username: string): Promise<void> {
-    const record = await this.getStatus(username);
-    if (!record || record.status !== 'verified' || this.isExpired(record)) {
-      throw new Error('KYC verification required');
+    const record = await this._getById(verificationId);
+    if (record) {
+      gun.get('onx_users').get(record.userId).get('kycStatus').put(status);
+      gun.get('onx_users').get(record.userId).get('lastKYCUpdate').put(new Date().toISOString());
     }
   }
 
-  static async getReputation(username: string): Promise<number> {
-    return new Promise((resolve) => {
-      gun
-        .get('onx_user_reputation')
-        .get(username)
-        .once((data) => {
-          resolve(data?.score || 0);
-        });
+  static async getVerificationStatus(userId: string): Promise<KYCVerification | null> {
+    const records: KYCVerification[] = [];
+    await new Promise<void>(resolve => {
+      gun.get('onx_kyc_verifications').map().once((data: any, key: string) => {
+        if (data && data.userId === userId) {
+          records.push({ ...data, id: key });
+        }
+      });
+      setTimeout(resolve, 500);
     });
+    if (records.length === 0) return null;
+    records.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+    return records[0];
   }
 
-  static async setReputation(username: string, score: number): Promise<void> {
-    await new Promise<void>((resolve, reject) => {
-      gun
-        .get('onx_user_reputation')
-        .get(username)
-        .put({ score }, (ack: any) => {
-          if (ack.err) reject(new Error(ack.err));
-          else resolve();
-        });
+  static async getAllPendingVerifications(): Promise<KYCVerification[]> {
+    const pending: KYCVerification[] = [];
+    await new Promise<void>(resolve => {
+      gun.get('onx_kyc_verifications').map().once((data: any, key: string) => {
+        if (data && data.status === 'pending') {
+          pending.push({ ...data, id: key });
+        }
+      });
+      setTimeout(resolve, 500);
     });
+    return pending;
   }
 
-  static logBusinessActivity(
-    username: string,
-    businessId: string,
-    action: string
-  ): void {
-    gun
-      .get('onx_cross_business_activity')
-      .get(username)
-      .get(`${businessId}_${Date.now()}`)
-      .put({ businessId, action, timestamp: new Date().toISOString() });
+  static async checkVerificationExpiry(userId: string): Promise<boolean> {
+    const record = await this.getVerificationStatus(userId);
+    if (!record || !record.expiresAt) return false;
+    return new Date(record.expiresAt).getTime() < Date.now();
+  }
+
+  private static async _getById(id: string): Promise<KYCVerification | null> {
+    return new Promise(resolve => {
+      gun.get('onx_kyc_verifications').get(id).once((data: any) => {
+        if (data) resolve({ ...data, id });
+        else resolve(null);
+      });
+    });
   }
 }
