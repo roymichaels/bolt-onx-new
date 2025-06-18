@@ -458,4 +458,28 @@ export class BusinessService {
     });
     return () => listener.off();
   }
+
+  static onUserBusinesses(userId: string, callback: (businessId: string, data: Business | null) => void): () => void {
+    const userNode = gun.get('onx_user_businesses').get(userId);
+    const handlers: (() => void)[] = [];
+
+    const userListener = userNode.map().on((ref, bizId) => {
+      if (ref) {
+        const bizListener = gun
+          .get('onx_businesses')
+          .get(bizId)
+          .on((bizData) => {
+            callback(bizId, bizData as Business);
+          });
+        handlers.push(() => bizListener.off());
+      } else {
+        callback(bizId, null);
+      }
+    });
+
+    return () => {
+      userListener.off();
+      handlers.forEach((off) => off());
+    };
+  }
 }

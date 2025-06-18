@@ -7,3 +7,4 @@ export { default as SystemSettings } from './SystemSettings';
 export { default as AnalyticsPanel } from './AnalyticsPanel';
 export { default as AdminPanel } from './AdminPanel';
 export { default as CryptoSettings } from './CryptoSettings';
+export { default as BusinessPrompt } from './BusinessPrompt';

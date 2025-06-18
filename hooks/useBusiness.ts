@@ -203,9 +203,33 @@ export function useUserBusinesses() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (currentUser) {
-      loadUserBusinesses();
-    }
+    if (!currentUser) return;
+
+    loadUserBusinesses();
+
+    const unsubscribe = BusinessService.onUserBusinesses(
+      currentUser.username,
+      (bizId, data) => {
+        if (data) {
+          setUserBusinesses((prev) => {
+            const index = prev.findIndex((b) => b.id === bizId);
+            const updated = { ...data, id: bizId } as Business;
+            if (index !== -1) {
+              const list = [...prev];
+              list[index] = updated;
+              return list;
+            }
+            return [updated, ...prev];
+          });
+        } else {
+          setUserBusinesses((prev) => prev.filter((b) => b.id !== bizId));
+        }
+      },
+    );
+
+    return () => {
+      unsubscribe();
+    };
   }, [currentUser]);
 
   const loadUserBusinesses = async () => {
