@@ -8,6 +8,7 @@ import { seaService } from './sea';
 import { globalState } from './globalState';
 import { NotificationService } from './notifications/NotificationService';
 import { KYCService, KYCStatus } from './kyc/KYCService';
+import { ReputationService } from './reputation/ReputationService';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
@@ -47,12 +48,14 @@ export class AuthService {
         await this.ensureSuperAdmin(user.username);
         const userRole = await this.loadUserRoleFromGun(user.username);
         const kyc = await this.loadKycStatus(user.username);
+        const rep = await ReputationService.calculateReputation(user.username);
         const userWithRole = {
           ...user,
           role: userRole,
           kycStatus: kyc.status || undefined,
           kycVerificationId: kyc.verificationId,
           kycExpiresAt: kyc.expiresAt,
+          reputationScore: rep.overallScore,
         };
         
         this.currentUser = userWithRole;
@@ -95,7 +98,7 @@ export class AuthService {
     verificationId?: string;
     expiresAt?: string;
   }> {
-    const record = await KYCService.getVerification(username);
+    const record = await KYCService.getVerificationStatus(username);
     return {
       status: record ? record.status : null,
       verificationId: record ? record.id : undefined,
@@ -150,8 +153,14 @@ export class AuthService {
 
             await this.ensureSuperAdmin(username);
             const userRole = await this.loadUserRoleFromGun(username);
-            const kycRecord = await KYCService.getStatus(username);
-            const reputation = await KYCService.getReputation(username);
+            const kycRecord = await KYCService.getVerificationStatus(username);
+            if (kycRecord && kycRecord.status === 'banned') {
+              hasResolved = true;
+              clearTimeout(timeoutId);
+              resolve({ success: false, error: 'Account banned' });
+              return;
+            }
+            const reputationData = await ReputationService.calculateReputation(username);
 
             const authUser: AuthUser = {
               id: userData.id || generateId(),
@@ -161,9 +170,9 @@ export class AuthService {
               token: `token_${generateId()}`,
               role: userRole,
               kycStatus: kycRecord?.status || 'unverified',
-              kycLevel: kycRecord?.level || 0,
+              kycLevel: (kycRecord as any)?.verificationLevel || 0,
               kycExpiresAt: kycRecord?.expiresAt,
-              reputationScore: reputation,
+              reputationScore: reputationData.overallScore,
             };
 
             try {
@@ -263,13 +272,18 @@ export class AuthService {
           await seaService.storePublicKey(username);
 
           const hashed = await hashPassword(password);
+          const now = new Date().toISOString();
           const newUserData = {
             id: generateId(),
             username,
             fullName,
-            createdAt: new Date().toISOString(),
+            createdAt: now,
             isOnline: true,
-            lastSeen: new Date().toISOString(),
+            lastSeen: now,
+            kycStatus: 'unverified',
+            lastKYCUpdate: now,
+            verificationHistory: [],
+            reputationScore: 0,
           };
 
           console.log('Auth: Creating new user:', username);
@@ -293,8 +307,7 @@ export class AuthService {
           await this.ensureSuperAdmin(username);
           const kyc = await this.loadKycStatus(username);
 
-          await KYCService.initUser(username);
-          await KYCService.setReputation(username, 0);
+          const reputationInit = await ReputationService.calculateReputation(username);
 
           const authUser: AuthUser = {
             id: newUserData.id,
@@ -305,6 +318,7 @@ export class AuthService {
             kycStatus: kyc.status || undefined,
             kycVerificationId: kyc.verificationId,
             kycExpiresAt: kyc.expiresAt,
+            reputationScore: reputationInit.overallScore,
           };
 
           try {
@@ -543,10 +557,13 @@ export class AuthService {
     gun.get('onx_users').get(this.currentUser.username).get('isOnline').put(true);
     gun.get('onx_users').get(this.currentUser.username).get('lastSeen').put(new Date().toISOString());
 
-    this.userPresenceInterval = setInterval(() => {
+    this.userPresenceInterval = setInterval(async () => {
       if (this.currentUser) {
+        const now = new Date().toISOString();
         gun.get('onx_users').get(this.currentUser.username).get('isOnline').put(true);
-        gun.get('onx_users').get(this.currentUser.username).get('lastSeen').put(new Date().toISOString());
+        gun.get('onx_users').get(this.currentUser.username).get('lastSeen').put(now);
+        gun.get('onx_users').get(this.currentUser.username).get('lastActivity').put(now);
+        await ReputationService.calculateReputation(this.currentUser.username);
       }
     }, 30000);
   }

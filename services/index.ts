@@ -20,13 +20,11 @@ export { OrdersService } from './orders/OrdersService';
 export { SystemSettingsService } from './SystemSettingsService';
 export { AnalyticsService } from './AnalyticsService';
 export { KYCService } from './kyc/KYCService';
+export { ReputationService } from './reputation/ReputationService';
 
 // Notifications
 export { NotificationService } from './notifications/NotificationService';
 export { PushNotificationService } from './notifications/PushNotificationService';
-
-// KYC
-export { KYCService } from './kyc/KYCService';
 
 // Pinata
 export { uploadImageToPinata, validateFileForPinata } from './pinata';
