@@ -311,6 +311,11 @@ export default function BusinessScreen() {
                 variant="outline"
                 style={styles.messageButton}
               />
+              <Button
+                title="Catalog"
+                onPress={() => router.push(`/business/${id}/catalog`)}
+                style={styles.catalogButton}
+              />
             </View>
           </View>
 
@@ -913,6 +918,10 @@ const styles = StyleSheet.create({
     marginRight: SPACING.sm,
   },
   messageButton: {
+    flex: 1,
+    marginRight: SPACING.sm,
+  },
+  catalogButton: {
     flex: 1,
   },
   tabsContainer: {
