@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle, ScrollView } from 'react-native';
 import { ShoppingBag, MessageCircle, Heart, Bookmark, Clock, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -67,7 +67,7 @@ const ClientDashboard = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
       <View style={styles.header}>
         <Text style={styles.title}>My Dashboard</Text>
         <Text style={styles.subtitle}>Track your activity and engagement</Text>
@@ -144,12 +144,13 @@ const ClientDashboard = () => {
           </View>
         )}
       </View>
-    </View>
+    </ScrollView>
   );
 };
 
 interface ClientDashboardStyles {
   container: ViewStyle;
+  scrollContent: ViewStyle;
   header: ViewStyle;
   title: TextStyle;
   subtitle: TextStyle;
@@ -181,6 +182,9 @@ const styles = StyleSheet.create<ClientDashboardStyles>({
   container: {
     flex: 1,
     backgroundColor: COLORS.neutral[50],
+  },
+  scrollContent: {
+    paddingBottom: SPACING.xl,
   },
   header: {
     marginBottom: SPACING.lg,

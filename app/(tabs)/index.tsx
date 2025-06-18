@@ -404,20 +404,6 @@ export default function HomeScreen() {
               {/* Stories Section */}
               <StoriesList userRole={userRole} />
 
-              {userRole === 'user' && (
-                <View style={styles.becomeVendorSection}>
-                  <Text style={styles.sectionTitle}>Become a Business Account</Text>
-                  <Text style={styles.becomeVendorText}>
-                    Upgrade your profile to manage vendors and sell products.
-                  </Text>
-                  <Button
-                    title="Become a Business"
-                    onPress={handleBecomeVendor}
-                    style={styles.becomeVendorButton}
-                  />
-                </View>
-              )}
-
               {/* My Businesses Section */}
               {userBusinesses.length > 0 && (
                 <View style={styles.myBusinessesSection}>
