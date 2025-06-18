@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, KeyboardAvoidingView, Platform, Modal, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Send, ArrowLeft, Phone, Video, MoveVertical as MoreVertical, Users, Plus, MessageCircle as MessageIcon } from 'lucide-react-native';
@@ -82,7 +82,13 @@ export default function MessagesScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [chatList, setChatList] = useState<ChatListItem[]>([]);
   const [groupChats, setGroupChats] = useState<GroupChat[]>([]);
-  const [showCreateGroup, setShowCreateGroup] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [createStep, setCreateStep] = useState<'choose' | 'selectUsers'>('choose');
+  const [createType, setCreateType] = useState<'dm' | 'group' | 'channel' | null>(null);
+  const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
+  const [newGroupName, setNewGroupName] = useState('');
+  const [autoSearch, setAutoSearch] = useState(false);
+  const [chatFilter, setChatFilter] = useState<'all' | 'direct' | 'group'>('all');
   const [isTyping, setIsTyping] = useState(false);
   const [filteredUsers, setFilteredUsers] = useState<any[]>([]);
   const flatListRef = useRef<FlatList>(null);
@@ -162,6 +168,12 @@ export default function MessagesScreen() {
       setFilteredUsers([]);
     }
   }, [searchQuery]);
+
+  useEffect(() => {
+    if (autoSearch) {
+      setAutoSearch(false);
+    }
+  }, [autoSearch]);
 
   const checkAuthAndLoadData = async () => {
     const isAuthenticated = await AuthService.isAuthenticated();
@@ -439,46 +451,42 @@ export default function MessagesScreen() {
   };
 
   const createGroupChat = () => {
-    if (Platform.OS === 'web') {
-      const groupName = prompt('Enter a name for your group:');
-      if (groupName && groupName.trim() && currentUser && isMounted.current) {
-        const groupId = generateId();
-        const groupData = {
-          id: groupId,
-          name: groupName.trim(),
-          description: '',
-          members: [currentUser.username],
-          admins: [currentUser.username],
-          createdBy: currentUser.username,
-          createdAt: new Date().toISOString(),
-          secret: generateId(),
-          isPrivate: false,
-          unreadCount: 0,
-        };
+    if (!currentUser) return;
 
-        gun.get('onx_group_chats').get(groupId).put(groupData);
-        
-        // Send system message
-        const systemMessage = {
-          text: `${currentUser.fullName} created the group`,
-          sender: 'system',
-          senderName: 'System',
-          timestamp: Date.now(),
-          groupId,
-          type: 'system',
-        };
+    const groupId = generateId();
+    const groupData = {
+      id: groupId,
+      name: newGroupName.trim() || 'New Group',
+      description: '',
+      members: Array.from(new Set([currentUser.username, ...selectedMembers])),
+      admins: [currentUser.username],
+      createdBy: currentUser.username,
+      createdAt: new Date().toISOString(),
+      secret: generateId(),
+      isPrivate: createType === 'group',
+      unreadCount: 0,
+    };
 
-        gun.get('onx_group_messages').get(groupId).get(generateId()).put(systemMessage);
-        
-        setShowCreateGroup(false);
-        selectGroupChat(groupId);
-      }
-    } else {
-      // For native platforms, you would use Alert.prompt
-      // Since we're focusing on web, we'll use the web implementation
-      console.log('Group chat creation on native platforms would use Alert.prompt');
-      setShowCreateGroup(false);
-    }
+    gun.get('onx_group_chats').get(groupId).put(groupData);
+
+    const systemMessage = {
+      text: `${currentUser.fullName} created the ${createType === 'channel' ? 'channel' : 'group'}`,
+      sender: 'system',
+      senderName: 'System',
+      timestamp: Date.now(),
+      groupId,
+      type: 'system',
+    };
+
+    gun.get('onx_group_messages').get(groupId).get(generateId()).put(systemMessage);
+
+    setGroupChats(prev => [...prev, groupData]);
+    setShowCreateModal(false);
+    setCreateType(null);
+    setSelectedMembers([]);
+    setNewGroupName('');
+    setCreateStep('choose');
+    selectGroupChat(groupId);
   };
 
   const selectDirectChat = (username: string) => {
@@ -682,6 +690,13 @@ export default function MessagesScreen() {
     }))
   ].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
 
+  const filteredChatList = combinedChatList.filter(item => {
+    if (chatFilter === 'all') return true;
+    if (chatFilter === 'direct') return item.type === 'direct';
+    if (chatFilter === 'group') return item.type === 'group';
+    return true;
+  });
+
   if (!selectedChat) {
     return (
       <SafeAreaView style={styles.container}>
@@ -690,10 +705,32 @@ export default function MessagesScreen() {
           subtitle="Your conversations"
           onSearch={handleSearch}
           searchPlaceholder="Search users..."
+          autoShowSearchInput={autoSearch}
         />
+
+        <View style={styles.chatFilters}>
+          <TouchableOpacity
+            style={[styles.filterButton, chatFilter === 'all' && styles.activeFilter]}
+            onPress={() => setChatFilter('all')}
+          >
+            <Text style={[styles.filterText, chatFilter === 'all' && styles.activeFilterText]}>All</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.filterButton, chatFilter === 'direct' && styles.activeFilter]}
+            onPress={() => setChatFilter('direct')}
+          >
+            <Text style={[styles.filterText, chatFilter === 'direct' && styles.activeFilterText]}>DMs</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.filterButton, chatFilter === 'group' && styles.activeFilter]}
+            onPress={() => setChatFilter('group')}
+          >
+            <Text style={[styles.filterText, chatFilter === 'group' && styles.activeFilterText]}>Groups</Text>
+          </TouchableOpacity>
+        </View>
         
         <FlatList
-          data={searchQuery ? filteredUsers : combinedChatList}
+          data={searchQuery ? filteredUsers : filteredChatList}
           renderItem={searchQuery ? renderUserItem : renderChatItem}
           keyExtractor={(item) => searchQuery ? item.username : item.id}
           contentContainerStyle={styles.usersList}
@@ -722,12 +759,130 @@ export default function MessagesScreen() {
         />
         
         {/* Create Group Button */}
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.createGroupButton}
-          onPress={createGroupChat}
+          onPress={() => setShowCreateModal(true)}
         >
           <Plus size={20} color={COLORS.white} />
         </TouchableOpacity>
+
+        {Platform.OS === 'web' ? (
+          <Modal
+            visible={showCreateModal}
+            transparent
+            animationType="fade"
+            onRequestClose={() => {
+              setShowCreateModal(false);
+              setCreateStep('choose');
+              setCreateType(null);
+            }}
+          >
+            <View style={styles.modalOverlay}>
+              <View style={styles.modalContent}>
+                {createStep === 'choose' ? (
+                  <>
+                    <Text style={styles.modalTitle}>Start New</Text>
+                    <Button title="Private Message" onPress={() => { setShowCreateModal(false); setAutoSearch(true); }} />
+                    <Button title="Group" onPress={() => { setCreateType('group'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
+                    <Button title="Channel" onPress={() => { setCreateType('channel'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
+                    <Button title="Cancel" variant="outline" onPress={() => setShowCreateModal(false)} style={styles.modalOption} />
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.modalTitle}>Add Members</Text>
+                    <TextInput
+                      style={styles.groupNameInput}
+                      placeholder="Name"
+                      value={newGroupName}
+                      onChangeText={setNewGroupName}
+                      placeholderTextColor={COLORS.neutral[400]}
+                    />
+                    <ScrollView style={{ maxHeight: 200 }}>
+                      {allUsers.map(u => (
+                        <TouchableOpacity
+                          key={u.username}
+                          style={[styles.userSelectItem, selectedMembers.includes(u.username) && styles.userSelectItemSelected]}
+                          onPress={() => {
+                            setSelectedMembers(prev => prev.includes(u.username) ? prev.filter(m => m !== u.username) : [...prev, u.username]);
+                          }}
+                        >
+                          <Avatar source={u.avatar} name={u.fullName} size="sm" />
+                          <Text style={[
+                            styles.userSelectText,
+                            selectedMembers.includes(u.username) && styles.userSelectTextSelected,
+                          ]}
+                          >
+                            {u.fullName}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                    <Button title="Create" onPress={createGroupChat} style={styles.modalOption} />
+                    <Button title="Back" variant="outline" onPress={() => { setCreateStep('choose'); setSelectedMembers([]); }} style={styles.modalOption} />
+                  </>
+                )}
+              </View>
+            </View>
+          </Modal>
+        ) : (
+          <Modal
+            visible={showCreateModal}
+            animationType="slide"
+            transparent
+            onRequestClose={() => {
+              setShowCreateModal(false);
+              setCreateStep('choose');
+              setCreateType(null);
+            }}
+          >
+            <View style={styles.modalOverlay}>
+              <View style={styles.modalContent}>
+                {createStep === 'choose' ? (
+                  <>
+                    <Text style={styles.modalTitle}>Start New</Text>
+                    <Button title="Private Message" onPress={() => { setShowCreateModal(false); setAutoSearch(true); }} />
+                    <Button title="Group" onPress={() => { setCreateType('group'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
+                    <Button title="Channel" onPress={() => { setCreateType('channel'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
+                    <Button title="Cancel" variant="outline" onPress={() => setShowCreateModal(false)} style={styles.modalOption} />
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.modalTitle}>Add Members</Text>
+                    <TextInput
+                      style={styles.groupNameInput}
+                      placeholder="Name"
+                      value={newGroupName}
+                      onChangeText={setNewGroupName}
+                      placeholderTextColor={COLORS.neutral[400]}
+                    />
+                    <ScrollView style={{ maxHeight: 200 }}>
+                      {allUsers.map(u => (
+                        <TouchableOpacity
+                          key={u.username}
+                          style={[styles.userSelectItem, selectedMembers.includes(u.username) && styles.userSelectItemSelected]}
+                          onPress={() => {
+                            setSelectedMembers(prev => prev.includes(u.username) ? prev.filter(m => m !== u.username) : [...prev, u.username]);
+                          }}
+                        >
+                          <Avatar source={u.avatar} name={u.fullName} size="sm" />
+                          <Text style={[
+                            styles.userSelectText,
+                            selectedMembers.includes(u.username) && styles.userSelectTextSelected,
+                          ]}
+                          >
+                            {u.fullName}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                    <Button title="Create" onPress={createGroupChat} style={styles.modalOption} />
+                    <Button title="Back" variant="outline" onPress={() => { setCreateStep('choose'); setSelectedMembers([]); }} style={styles.modalOption} />
+                  </>
+                )}
+              </View>
+            </View>
+          </Modal>
+        )}
       </SafeAreaView>
     );
   }
@@ -736,9 +891,12 @@ export default function MessagesScreen() {
     ? chatUser?.fullName || selectedChat
     : groupChat?.name || 'Group Chat';
 
+  const selectedGroup = groupChat || groupChats.find(g => g.id === selectedChat);
   const currentChatSubtitle = selectedChatType === 'direct'
     ? (isTyping ? 'typing...' : chatUser?.isOnline ? 'Online' : 'Offline')
-    : groupChat ? `${groupChat.members.length} members` : '';
+    : selectedGroup && Array.isArray(selectedGroup.members)
+      ? `${selectedGroup.members.length} members`
+      : '';
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1137,5 +1295,79 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 5,
+  },
+  chatFilters: {
+    flexDirection: 'row',
+    paddingHorizontal: SPACING.md,
+    marginBottom: SPACING.sm,
+  },
+  filterButton: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.neutral[200],
+    marginRight: SPACING.sm,
+  },
+  activeFilter: {
+    backgroundColor: COLORS.primary[500],
+  },
+  filterText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[700],
+  },
+  activeFilterText: {
+    color: COLORS.white,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.lg,
+    width: 300,
+  },
+  modalTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.md,
+    textAlign: 'center',
+  },
+  modalOption: {
+    marginTop: SPACING.sm,
+  },
+  groupNameInput: {
+    borderWidth: 1,
+    borderColor: COLORS.neutral[300],
+    borderRadius: BORDER_RADIUS.md,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+    marginBottom: SPACING.sm,
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[900],
+  },
+  userSelectItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: SPACING.xs,
+  },
+  userSelectItemSelected: {
+    backgroundColor: COLORS.primary[50],
+  },
+  userSelectText: {
+    marginLeft: SPACING.sm,
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[700],
+  },
+  userSelectTextSelected: {
+    color: COLORS.black,
   },
 });
