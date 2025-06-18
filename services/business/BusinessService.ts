@@ -1,19 +1,23 @@
 import { gun } from '@/services/gun';
-import { generateId } from '@/utils/helpers';
+import { generateId, removeUndefinedFields as importedRemoveUndefinedFields } from '@/utils/helpers';
 import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
 
-// Local fallback for removing undefined fields in case helper import fails
-const sanitize = <T extends Record<string, any>>(obj: T): T =>
-  Object.entries(obj).reduce((acc, [key, value]) => {
+// Remove keys with undefined values using helper if available
+const removeUndefined = <T extends Record<string, any>>(obj: T): T => {
+  if (typeof importedRemoveUndefinedFields === 'function') {
+    return importedRemoveUndefinedFields(obj as any) as T;
+  }
+  return Object.entries(obj).reduce((acc, [key, value]) => {
     if (value !== undefined) {
       if (value && typeof value === 'object' && !Array.isArray(value)) {
-        acc[key] = sanitize(value as Record<string, any>);
+        acc[key] = removeUndefined(value as Record<string, any>);
       } else {
         acc[key] = value;
       }
     }
     return acc as T;
   }, {} as T);
+};
 
 export class BusinessService {
   static readonly SETUP_COST = 1500;
@@ -70,7 +74,7 @@ export class BusinessService {
       },
     };
 
-    const sanitizedBusiness: Business = sanitize(business);
+    const sanitizedBusiness: Business = removeUndefined(business);
 
     // Store business data directly in Gun.js
     console.log('BusinessService: Storing business in Gun.js:', business.id);
