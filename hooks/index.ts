@@ -4,6 +4,9 @@ export { useAuth } from './useAuth';
 // Data hooks
 export { useUsers } from './useUsers';
 export { useMessages } from './useMessages';
+export { useBusiness } from './useBusiness';
+export { usePosts } from './usePosts';
+export { useBusinessProducts } from './useBusinessProducts';
 
 // Utility hooks
 export { useRealtime } from './useRealtime';
