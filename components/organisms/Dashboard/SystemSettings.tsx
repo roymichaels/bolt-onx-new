@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, TextInput, Alert, Platform } from 'react-native';
-import { Settings, Bell, Lock, Globe, Moon, Sun, Save, MessageCircle } from 'lucide-react-native';
+import { Settings, Bell, Lock, MessageCircle } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Button from '@/components/ui/Button';
+import { SystemSettingsService } from '@/services/SystemSettingsService';
+import { SystemSettings } from '@/types/settings';
 
 const SystemSettings = () => {
-  const [settings, setSettings] = useState({
+  const [settings, setSettings] = useState<SystemSettings>({
     // Notification Settings
     enablePushNotifications: true,
     notifyNewUsers: true,
@@ -28,6 +30,14 @@ const SystemSettings = () => {
     analyticsEnabled: true,
   });
 
+  useEffect(() => {
+    const load = async () => {
+      const data = await SystemSettingsService.getSettings();
+      if (data) setSettings(data);
+    };
+    load();
+  }, []);
+
   const updateSetting = (key: string, value: any) => {
     setSettings(prev => ({
       ...prev,
@@ -35,9 +45,13 @@ const SystemSettings = () => {
     }));
   };
 
-  const saveSettings = () => {
-    // In a real app, this would save to a database or configuration service
-    Alert.alert('Success', 'Settings saved successfully');
+  const saveSettings = async () => {
+    try {
+      await SystemSettingsService.saveSettings(settings);
+      Alert.alert('Success', 'Settings saved successfully');
+    } catch (err) {
+      Alert.alert('Error', 'Failed to save settings');
+    }
   };
 
   return (

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform, ViewStyle, TextStyle } from 'react-native';
 import { ChartBar as BarChart3, TrendingUp, Users, MessageCircle, Calendar, ChevronDown, Building } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import { AnalyticsService, ActivityPoint } from '@/services/AnalyticsService';
 
 interface AnalyticsPanelProps {
   stats: {
@@ -18,26 +19,14 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
   const [timeRange, setTimeRange] = useState('week');
   const [showTimeRangeDropdown, setShowTimeRangeDropdown] = useState(false);
 
-  // Mock data for charts
-  const userGrowthData = [
-    { date: 'Mon', value: 120 },
-    { date: 'Tue', value: 150 },
-    { date: 'Wed', value: 180 },
-    { date: 'Thu', value: 210 },
-    { date: 'Fri', value: 250 },
-    { date: 'Sat', value: 280 },
-    { date: 'Sun', value: 320 },
-  ];
+  const [userGrowthData, setUserGrowthData] = useState<ActivityPoint[]>([]);
+  const [postActivityData, setPostActivityData] = useState<ActivityPoint[]>([]);
 
-  const postActivityData = [
-    { date: 'Mon', value: 45 },
-    { date: 'Tue', value: 60 },
-    { date: 'Wed', value: 35 },
-    { date: 'Thu', value: 70 },
-    { date: 'Fri', value: 55 },
-    { date: 'Sat', value: 40 },
-    { date: 'Sun', value: 65 },
-  ];
+  useEffect(() => {
+    const days = timeRange === 'day' ? 1 : timeRange === 'week' ? 7 : timeRange === 'month' ? 30 : 90;
+    AnalyticsService.getUserGrowth(days).then(setUserGrowthData);
+    AnalyticsService.getPostActivity(days).then(setPostActivityData);
+  }, [timeRange]);
 
   const renderBarChart = (data: { date: string; value: number }[], maxHeight: number = 150) => {
     const maxValue = Math.max(...data.map(item => item.value));

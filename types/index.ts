@@ -7,6 +7,7 @@ export type { Business, BusinessPost, BusinessReview, BusinessFollower } from '.
 
 export type { CryptoSettings } from './payment';
 export type { Order } from './order';
+export type { SystemSettings } from './settings';
 
 // Post types
 export interface Post {
