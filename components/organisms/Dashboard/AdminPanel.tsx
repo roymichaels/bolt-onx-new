@@ -37,6 +37,7 @@ import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import { hasPermission } from '@/utils/helpers';
 import i18n from '@/i18n';
 
 import CryptoSettings from './CryptoSettings';
@@ -211,7 +212,7 @@ export default function AdminPanel() {
     if (action === 'view_profile') {
       setSelectedUser(user);
       setShowUserModal(true);
-    } else if (action === 'ban') {
+    } else if (action === 'ban' && hasPermission(currentUser, 'canManageUsers')) {
       gun.get('onx_user_status').get(user.username).put({
         status: 'banned',
         reason: 'Administrative action',
@@ -219,7 +220,7 @@ export default function AdminPanel() {
         actionAt: new Date().toISOString(),
       });
       setUsers((prev) => prev.map((u) => (u.username === user.username ? { ...u, status: 'banned' } : u)));
-    } else if (action === 'reactivate') {
+    } else if (action === 'reactivate' && hasPermission(currentUser, 'canManageUsers')) {
       gun.get('onx_user_status').get(user.username).put({
         status: 'active',
         actionBy: currentUser?.username,
@@ -230,7 +231,8 @@ export default function AdminPanel() {
   };
 
   const canManageUser = (user: AdminUser): boolean => {
-    return currentUserLevel > user.roleLevel && currentUserLevel >= 3;
+    if (!hasPermission(currentUser, 'canManageUsers')) return false;
+    return currentUserLevel > user.roleLevel;
   };
 
   const filteredUsers = users.filter((u) =>
@@ -251,12 +253,12 @@ export default function AdminPanel() {
   const availableTabs: { key: TabType; label: string; icon: any }[] = [
     { key: 'overview', label: i18n.t('dashboardScreen.tabOverview'), icon: Eye },
   ];
-  if (currentUserLevel >= 3) {
+  if (hasPermission(currentUser, 'canManageUsers')) {
     availableTabs.push({ key: 'users', label: i18n.t('dashboardScreen.tabUsers'), icon: Users });
     availableTabs.push({ key: 'businesses', label: i18n.t('dashboardScreen.tabBusinesses'), icon: Building2 });
     availableTabs.push({ key: 'roles', label: i18n.t('dashboardScreen.tabRoles'), icon: Shield });
   }
-  if (currentUserLevel < 3) {
+  if (!hasPermission(currentUser, 'canManageUsers')) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.accessDeniedContainer}>
