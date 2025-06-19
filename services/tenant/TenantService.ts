@@ -36,6 +36,10 @@ export class TenantService {
   static dbKey(base: string, tenantId: string = TenantService.currentTenantId): string {
     return `onx_${tenantId}_${base}`;
   }
+
+  static businessKey(businessSlug: string, base: string): string {
+    return `onx_${businessSlug}_${base}`;
+  }
 }
 
 export const tenantMiddleware = (req: any, res: any, next: any) => {
@@ -47,3 +51,4 @@ export const tenantMiddleware = (req: any, res: any, next: any) => {
   }
   next();
 };
+
