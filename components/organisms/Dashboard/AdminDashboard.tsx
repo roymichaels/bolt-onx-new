@@ -15,7 +15,7 @@ import {
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { MainTemplate } from '@/components/templates/MainTemplate/MainTemplate';
-import BlurCard from '@/components/ui/BlurCard';
+import FrostedCard from '@/components/ui/FrostedCard';
 import { HEADER_GRADIENT } from '@/utils/constants';
 import { router } from 'expo-router';
 import eventEmitter from '@/utils/eventEmitter';
@@ -161,48 +161,69 @@ const AdminDashboard = ({
         </LinearGradient>
 
         <View style={styles.statsContainer}>
-          {[
-            {
-              label: i18n.t('dashboardScreen.totalUsersLabel'),
-              value: stats.totalUsers,
-              icon: <Users size={24} color={COLORS.primary[500]} />,
-            },
-            {
-              label: i18n.t('dashboardScreen.activeUsersLabel'),
-              value: stats.activeUsers,
-              icon: <Users size={24} color={COLORS.success} />,
-            },
-            {
-              label: i18n.t('dashboardScreen.totalPostsLabel'),
-              value: stats.totalPosts,
-              icon: <MessageCircle size={24} color={COLORS.primary[500]} />,
-            },
-            {
-              label: i18n.t('dashboardScreen.totalMessagesLabel'),
-              value: stats.totalMessages,
-              icon: <MessageCircle size={24} color={COLORS.secondary[500]} />,
-            },
-            {
-              label: i18n.t('dashboardScreen.totalBusinessesLabel'),
-              value: stats.totalBusinesses,
-              icon: <Building size={24} color={COLORS.primary[500]} />,
-            },
-            {
-              label: i18n.t('dashboardScreen.flaggedContentLabel'),
-              value: stats.flaggedContent,
-              icon: <Flag size={24} color={COLORS.error} />,
-            },
-          ].map((stat, i) => (
-            <BlurCard key={i} style={styles.statCard}>
-              <Text style={styles.statTitle}>{stat.label}</Text>
-              <Text style={styles.statValue}>{stat.value}</Text>
-              <View style={styles.statIcon}>{stat.icon}</View>
-            </BlurCard>
-          ))}
+          <FrostedCard style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.totalUsersLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.totalUsers}</Text>
+            <View style={styles.statIcon}>
+              <Users size={24} color={COLORS.primary[500]} />
+            </View>
+          </FrostedCard>
+
+          <FrostedCard style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.activeUsersLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.activeUsers}</Text>
+            <View style={styles.statIcon}>
+              <Users size={24} color={COLORS.success} />
+            </View>
+          </FrostedCard>
+
+          <FrostedCard style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.totalPostsLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.totalPosts}</Text>
+            <View style={styles.statIcon}>
+              <MessageCircle size={24} color={COLORS.primary[500]} />
+            </View>
+          </FrostedCard>
+
+          <FrostedCard style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.totalMessagesLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.totalMessages}</Text>
+            <View style={styles.statIcon}>
+              <MessageCircle size={24} color={COLORS.secondary[500]} />
+            </View>
+          </FrostedCard>
+
+          <FrostedCard style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.totalBusinessesLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.totalBusinesses}</Text>
+            <View style={styles.statIcon}>
+              <Building size={24} color={COLORS.primary[500]} />
+            </View>
+          </FrostedCard>
+
+          <FrostedCard style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.flaggedContentLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.flaggedContent}</Text>
+            <View style={styles.statIcon}>
+              <Flag size={24} color={COLORS.error} />
+            </View>
+          </FrostedCard>
         </View>
 
         <View style={styles.contentContainer}>
-          <BlurCard style={styles.section}>
+          <FrostedCard style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>
                 {i18n.t('dashboardScreen.flaggedContentLabel')}
@@ -227,13 +248,10 @@ const AdminDashboard = ({
                 </Text>
               </View>
             )}
-          </BlurCard>
+          </FrostedCard>
 
-          {/* 🔧 Fixed: Conditional style cleaned */}
-          <BlurCard
-            style={[styles.section, isSmallScreen && { marginLeft: 0 }].filter(
-              Boolean
-            )}
+          <FrostedCard
+            style={[styles.section, isSmallScreen && { marginLeft: 0 }]}
           >
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>
@@ -259,7 +277,7 @@ const AdminDashboard = ({
                 </Text>
               </View>
             )}
-          </BlurCard>
+          </FrostedCard>
         </View>
       </ScrollView>
     </MainTemplate>

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform, ViewStyle, TextStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MainTemplate } from '@/components/templates/MainTemplate/MainTemplate';
-import BlurCard from '@/components/ui/BlurCard';
+import FrostedCard from '@/components/ui/FrostedCard';
 import { HEADER_GRADIENT } from '@/utils/constants';
 import { ChartBar as BarChart3, TrendingUp, Users, MessageCircle, Calendar, ChevronDown, Building } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -121,7 +121,7 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
       </View>
 
       <View style={styles.statsContainer}>
-        <BlurCard style={styles.statCard}>
+        <FrostedCard style={styles.statCard}>
           <View style={styles.statHeader}>
             <Text style={styles.statTitle}>Total Users</Text>
             <Users size={20} color={COLORS.primary[500]} />
@@ -131,9 +131,9 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
             <TrendingUp size={16} color={COLORS.success} />
             <Text style={styles.statTrend}>+12% from last week</Text>
           </View>
-        </BlurCard>
+        </FrostedCard>
 
-        <BlurCard style={styles.statCard}>
+        <FrostedCard style={styles.statCard}>
           <View style={styles.statHeader}>
             <Text style={styles.statTitle}>Active Users</Text>
             <Users size={20} color={COLORS.success} />
@@ -143,9 +143,9 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
             <TrendingUp size={16} color={COLORS.success} />
             <Text style={styles.statTrend}>+8% from last week</Text>
           </View>
-        </BlurCard>
+        </FrostedCard>
 
-        <BlurCard style={styles.statCard}>
+        <FrostedCard style={styles.statCard}>
           <View style={styles.statHeader}>
             <Text style={styles.statTitle}>Total Posts</Text>
             <MessageCircle size={20} color={COLORS.primary[500]} />
@@ -155,9 +155,9 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
             <TrendingUp size={16} color={COLORS.success} />
             <Text style={styles.statTrend}>+15% from last week</Text>
           </View>
-        </BlurCard>
+        </FrostedCard>
 
-        <BlurCard style={styles.statCard}>
+        <FrostedCard style={styles.statCard}>
           <View style={styles.statHeader}>
             <Text style={styles.statTitle}>Total Businesses</Text>
             <Building size={20} color={COLORS.primary[500]} />
@@ -167,7 +167,7 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
             <TrendingUp size={16} color={COLORS.success} />
             <Text style={styles.statTrend}>+5% from last week</Text>
           </View>
-        </BlurCard>
+        </FrostedCard>
       </View>
 
       <View style={styles.chartSection}>

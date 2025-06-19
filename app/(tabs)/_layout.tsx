@@ -41,6 +41,13 @@ export default function TabLayout() {
           tabBarStyle: {
             backgroundColor: 'black',
             borderTopWidth: 1,
+            borderTopColor: 'rgba(255,255,255,0.1)',
+            paddingTop: 8,
+            paddingBottom: 8,
+            height: 80,
+          },
+          tabBarBackground: () => (
+            <BlurView intensity={25} tint="dark" style={StyleSheet.absoluteFill}>
             borderTopColor: COLORS.neutral[200],
             height: 60,
           },
@@ -51,7 +58,7 @@ export default function TabLayout() {
               style={StyleSheet.absoluteFill}
             >
               <LinearGradient
-                colors={[COLORS.neutral[100] + 'AA', COLORS.neutral[50] + 'AA']}
+                colors={[COLORS.neutral[100], COLORS.neutral[50]]}
                 style={StyleSheet.absoluteFill}
               />
             </BlurView>
