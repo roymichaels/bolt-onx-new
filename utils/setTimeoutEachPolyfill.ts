@@ -30,7 +30,6 @@
       } else {
         finish && finish();
       }
-    })();
+    })(Array.from(list || []));
   };
-})();
-
+}
