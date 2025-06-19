@@ -14,7 +14,7 @@ import {
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { MainTemplate } from '@/components/templates/MainTemplate/MainTemplate';
-import BlurCard from '@/components/ui/BlurCard';
+import FrostedCard from '@/components/ui/FrostedCard';
 import { HEADER_GRADIENT } from '@/utils/constants';
 import { router } from 'expo-router';
 import eventEmitter from '@/utils/eventEmitter';
@@ -159,7 +159,7 @@ const AdminDashboard = ({
         </LinearGradient>
 
         <View style={styles.statsContainer}>
-          <BlurCard style={styles.statCard}>
+          <FrostedCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.totalUsersLabel')}
             </Text>
@@ -167,9 +167,9 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <Users size={24} color={COLORS.primary[500]} />
             </View>
-          </BlurCard>
+          </FrostedCard>
 
-          <BlurCard style={styles.statCard}>
+          <FrostedCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.activeUsersLabel')}
             </Text>
@@ -177,9 +177,9 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <Users size={24} color={COLORS.success} />
             </View>
-          </BlurCard>
+          </FrostedCard>
 
-          <BlurCard style={styles.statCard}>
+          <FrostedCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.totalPostsLabel')}
             </Text>
@@ -187,9 +187,9 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <MessageCircle size={24} color={COLORS.primary[500]} />
             </View>
-          </BlurCard>
+          </FrostedCard>
 
-          <BlurCard style={styles.statCard}>
+          <FrostedCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.totalMessagesLabel')}
             </Text>
@@ -197,9 +197,9 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <MessageCircle size={24} color={COLORS.secondary[500]} />
             </View>
-          </BlurCard>
+          </FrostedCard>
 
-          <BlurCard style={styles.statCard}>
+          <FrostedCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.totalBusinessesLabel')}
             </Text>
@@ -207,9 +207,9 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <Building size={24} color={COLORS.primary[500]} />
             </View>
-          </BlurCard>
+          </FrostedCard>
 
-          <BlurCard style={styles.statCard}>
+          <FrostedCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.flaggedContentLabel')}
             </Text>
@@ -217,11 +217,11 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <Flag size={24} color={COLORS.error} />
             </View>
-          </BlurCard>
+          </FrostedCard>
         </View>
 
         <View style={styles.contentContainer}>
-          <BlurCard style={styles.section}>
+          <FrostedCard style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>
                 {i18n.t('dashboardScreen.flaggedContentLabel')}
@@ -247,9 +247,9 @@ const AdminDashboard = ({
                 </Text>
               </View>
             )}
-          </BlurCard>
+          </FrostedCard>
 
-          <BlurCard
+          <FrostedCard
             style={[styles.section, isSmallScreen && { marginLeft: 0 }]}
           >
             <View style={styles.sectionHeader}>
@@ -277,7 +277,7 @@ const AdminDashboard = ({
                 </Text>
               </View>
             )}
-          </BlurCard>
+          </FrostedCard>
         </View>
       </ScrollView>
     </MainTemplate>

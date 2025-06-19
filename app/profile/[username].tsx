@@ -8,6 +8,7 @@ import { gun } from '@/services/gun';
 import { AuthUser } from '@/types';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
+import FrostedCard from '@/components/ui/FrostedCard';
 import PostCard from '@/components/ui/PostCard';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
 import { useUserPosts } from '@/hooks/useUserPosts';
@@ -190,7 +191,7 @@ export default function UserProfileScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Profile Info */}
-        <View style={styles.profileSection}>
+        <FrostedCard style={styles.profileSection}>
           <Avatar
             source={userProfile.avatar}
             name={userProfile.fullName}
@@ -257,11 +258,11 @@ export default function UserProfileScreen() {
               <MessageCircle size={20} color={COLORS.white} />
             </TouchableOpacity>
           </View>
-        </View>
+        </FrostedCard>
 
         {/* Interests */}
         {userProfile.interests.length > 0 && (
-          <View style={styles.section}>
+          <FrostedCard style={styles.section}>
             <Text style={styles.sectionTitle}>{i18n.t('profileScreen.interests')}</Text>
             <View style={styles.interests}>
               {userProfile.interests.map((interest, index) => (
@@ -270,11 +271,11 @@ export default function UserProfileScreen() {
                 </View>
               ))}
             </View>
-          </View>
+          </FrostedCard>
         )}
 
         {/* Recent Activity */}
-        <View style={styles.section}>
+        <FrostedCard style={styles.section}>
           <Text style={styles.sectionTitle}>Recent Activity</Text>
           <View style={styles.activityCard}>
             <Text style={styles.activityText}>
@@ -287,10 +288,10 @@ export default function UserProfileScreen() {
               {userProfile.isOnline ? 'Now' : formatTimeAgo(userProfile.lastSeen)}
             </Text>
           </View>
-        </View>
+        </FrostedCard>
 
         {/* User Posts */}
-        <View style={styles.section}>
+        <FrostedCard style={styles.section}>
           <Text style={styles.sectionTitle}>Posts</Text>
           {postsLoading ? (
             <ActivityIndicator color={COLORS.primary[500]} />
@@ -310,7 +311,7 @@ export default function UserProfileScreen() {
           ) : (
             <Text style={styles.emptyText}>{i18n.t('profileScreen.noPosts')}</Text>
           )}
-        </View>
+        </FrostedCard>
 
         {/* User Products */}
         <View style={styles.section}>
@@ -391,7 +392,6 @@ const styles = StyleSheet.create({
   },
   profileSection: {
     alignItems: 'center',
-    backgroundColor: COLORS.white,
     marginHorizontal: SPACING.md,
     marginTop: SPACING.md,
     marginBottom: SPACING.md,
@@ -498,7 +498,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   section: {
-    backgroundColor: COLORS.white,
     marginHorizontal: SPACING.md,
     marginBottom: SPACING.md,
     padding: SPACING.lg,
