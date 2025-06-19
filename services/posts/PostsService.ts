@@ -30,13 +30,12 @@ export class PostsService {
       const timestamp = new Date().toISOString();
       
       // Create basic post object with required fields
-      const postData = {
+      const postData: any = {
         id: postId,
         userId: data.userId,
         tenantId: TenantService.getCurrentTenantId(),
         username: data.username,
         fullName: data.fullName,
-        avatar: data.avatar,
         content: data.content,
         timestamp: timestamp, // Use timestamp for consistency
         createdAt: timestamp,
@@ -47,6 +46,10 @@ export class PostsService {
         commentsCount: 0,
         sharesCount: 0,
       };
+
+      if (data.avatar) {
+        postData.avatar = data.avatar;
+      }
       
       // Store the basic post data
       gun.get(TenantService.dbKey('posts')).get(postId).put(postData);
