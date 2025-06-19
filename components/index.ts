@@ -21,6 +21,7 @@ export { default as NotificationPreferences } from './organisms/Settings/Notific
 // Templates
 export * from './templates/AuthTemplate/AuthTemplate';
 export * from './templates/MainTemplate/MainTemplate';
+export * from './templates/BusinessTemplate/BusinessTemplate';
 
 // UI Components (existing)
 export { default as Avatar } from './ui/Avatar';
