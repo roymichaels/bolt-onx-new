@@ -6,11 +6,13 @@
   if (typeof st.each === 'function') return;
 
   st.each = function <T>(
-    list: T[],
+    list: T[] | undefined,
     cb: (item: T) => any,
     done?: (r?: any) => void,
     batch = 9
   ) {
+    list = list || [];
+    const finish = typeof done === 'function' ? (done as (r?: any) => void) : undefined;
     let i = 0;
     const len = list.length;
 
@@ -19,14 +21,14 @@
       for (; i < end; i++) {
         const r = cb(list[i]);
         if (r !== undefined) {
-          done && done(r);
+          finish && finish(r);
           return;
         }
       }
       if (i < len) {
         st(next, 0);
       } else {
-        done && done();
+        finish && finish();
       }
     })();
   };
