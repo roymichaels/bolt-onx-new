@@ -10,7 +10,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, router } from 'expo-router';
-import { ArrowLeft, Share2, Plus, MapPin, Clock } from 'lucide-react-native';
+import { MapPin, Clock } from 'lucide-react-native';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 import FrostedCard from '@/components/ui/FrostedCard';
 import Avatar from '@/components/ui/Avatar';
@@ -50,32 +51,15 @@ export default function BusinessScreen() {
       style={styles.bg}
     >
       <SafeAreaView style={{ flex: 1 }}>
+        <GlobalHeader
+          title={business.name}
+          showSearch={false}
+          showDashboardButton={false}
+        />
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          {/* Top Bar */}
-          <FrostedCard style={styles.topBar}>
-            <View style={styles.barRow}>
-              <TouchableOpacity
-                onPress={() =>
-                  router.canGoBack()
-                    ? router.back()
-                    : router.push('/(tabs)/discovery')
-                }
-              >
-                <ArrowLeft size={20} color={COLORS.neutral[50]} />
-              </TouchableOpacity>
-              <View style={styles.barActions}>
-                <TouchableOpacity style={styles.iconButton}>
-                  <Share2 size={18} color={COLORS.neutral[50]} />
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.iconButton}>
-                  <Plus size={18} color={COLORS.neutral[50]} />
-                </TouchableOpacity>
-              </View>
-            </View>
-          </FrostedCard>
 
           {/* Profile Card */}
           <FrostedCard style={styles.profileCard}>
@@ -174,14 +158,6 @@ export default function BusinessScreen() {
 const styles = StyleSheet.create({
   bg: { flex: 1 },
   content: { padding: SPACING.md, paddingBottom: SPACING.xxl },
-  topBar: { marginBottom: SPACING.md },
-  barRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  barActions: { flexDirection: 'row' },
-  iconButton: { marginLeft: SPACING.sm },
 
   profileCard: { marginBottom: SPACING.md },
   profileTop: { flexDirection: 'row', alignItems: 'center' },
