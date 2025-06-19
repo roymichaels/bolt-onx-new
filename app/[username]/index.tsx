@@ -1,14 +1,23 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useWindowDimensions } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, router } from 'expo-router';
 import { ArrowLeft, Share2, Plus, MapPin, Clock } from 'lucide-react-native';
+
 import FrostedCard from '@/components/ui/FrostedCard';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
+
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import { COLORS, SPACING, FONT_SIZES, BREAKPOINTS } from '@/utils/constants';
@@ -21,12 +30,11 @@ export default function BusinessScreen() {
   const [cart, setCart] = useState<Record<string, number>>({});
 
   const numColumns = screenWidth >= BREAKPOINTS.lg ? 3 : 2;
-  const itemWidth = `${100 / numColumns - 2}%`;
+  const itemWidth = screenWidth / numColumns - SPACING.sm * 2;
 
   const addToCart = (pid: string) => {
-    setCart(prev => ({ ...prev, [pid]: (prev[pid] || 0) + 1 }));
+    setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + 1 }));
   };
-
 
   const chatUsernames = business?.chatRepresentatives?.length
     ? business.chatRepresentatives
@@ -34,18 +42,28 @@ export default function BusinessScreen() {
     ? [business.ownerId]
     : [];
 
-  if (!business) {
-    return null;
-  }
+  if (!business) return null;
 
   return (
-    <LinearGradient colors={[COLORS.neutral[900], COLORS.neutral[800]]} style={styles.bg}>
+    <LinearGradient
+      colors={[COLORS.neutral[900], COLORS.neutral[800]]}
+      style={styles.bg}
+    >
       <SafeAreaView style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
           {/* Top Bar */}
           <FrostedCard style={styles.topBar}>
             <View style={styles.barRow}>
-              <TouchableOpacity onPress={() => (router.canGoBack() ? router.back() : router.push('/(tabs)/discovery'))}>
+              <TouchableOpacity
+                onPress={() =>
+                  router.canGoBack()
+                    ? router.back()
+                    : router.push('/(tabs)/discovery')
+                }
+              >
                 <ArrowLeft size={20} color={COLORS.neutral[50]} />
               </TouchableOpacity>
               <View style={styles.barActions}>
@@ -59,7 +77,7 @@ export default function BusinessScreen() {
             </View>
           </FrostedCard>
 
-          {/* Profile */}
+          {/* Profile Card */}
           <FrostedCard style={styles.profileCard}>
             <View style={styles.profileTop}>
               <Avatar source={business.logo} name={business.name} size="xl" />
@@ -68,7 +86,9 @@ export default function BusinessScreen() {
                 <Text style={styles.category}>{business.category}</Text>
               </View>
             </View>
-            {business.description ? <Text style={styles.bio}>{business.description}</Text> : null}
+            {business.description ? (
+              <Text style={styles.bio}>{business.description}</Text>
+            ) : null}
             <View style={styles.infoRow}>
               {business.address?.city && (
                 <View style={styles.infoItem}>
@@ -111,8 +131,11 @@ export default function BusinessScreen() {
               <Text style={styles.sectionTitle}>Products</Text>
             </View>
             <View style={styles.grid}>
-              {products.map(p => (
-                <View key={p.id} style={[styles.gridItem, { width: itemWidth }]}>
+              {products.map((p) => (
+                <View
+                  key={p.id}
+                  style={[styles.gridItem, { width: itemWidth }]}
+                >
                   <ProductCard product={p} onPress={() => {}} />
                   <Button
                     title="Add to Cart"
@@ -129,7 +152,9 @@ export default function BusinessScreen() {
           {/* Reviews Section */}
           {business.reviewsCount > 0 && (
             <FrostedCard style={styles.reviewsCard}>
-              <Text style={styles.sectionTitle}>Reviews ({business.reviewsCount})</Text>
+              <Text style={styles.sectionTitle}>
+                Reviews ({business.reviewsCount})
+              </Text>
             </FrostedCard>
           )}
 
@@ -150,9 +175,14 @@ const styles = StyleSheet.create({
   bg: { flex: 1 },
   content: { padding: SPACING.md, paddingBottom: SPACING.xxl },
   topBar: { marginBottom: SPACING.md },
-  barRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  barRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   barActions: { flexDirection: 'row' },
   iconButton: { marginLeft: SPACING.sm },
+
   profileCard: { marginBottom: SPACING.md },
   profileTop: { flexDirection: 'row', alignItems: 'center' },
   nameSection: { marginLeft: SPACING.md },
@@ -171,22 +201,24 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[300],
   },
-=======
-  },
-  category: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-  },
-  bio: {
-    marginTop: SPACING.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-  },
+
   infoRow: { flexDirection: 'row', marginTop: SPACING.sm },
-  infoItem: { flexDirection: 'row', alignItems: 'center', marginRight: SPACING.md },
-  infoText: { marginLeft: SPACING.xs, color: COLORS.neutral[300], fontFamily: 'Inter-Regular' },
-  actionsRow: { flexDirection: 'row', justifyContent: 'space-around', marginTop: SPACING.md },
+  infoItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: SPACING.md,
+  },
+  infoText: {
+    marginLeft: SPACING.xs,
+    color: COLORS.neutral[300],
+    fontFamily: 'Inter-Regular',
+  },
+
+  actionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: SPACING.md,
+  },
   cta: {
     flex: 1,
     marginHorizontal: SPACING.xs,
@@ -199,6 +231,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
   },
+
   productsCard: { marginBottom: SPACING.md },
   productsHeader: { marginBottom: SPACING.sm },
   sectionTitle: {
@@ -206,8 +239,14 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     color: COLORS.neutral[50],
   },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  gridItem: { marginBottom: SPACING.lg },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  gridItem: {
+    marginBottom: SPACING.lg,
+  },
   addButton: {
     marginTop: SPACING.xs,
     borderRadius: 100,
@@ -219,6 +258,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
   },
+
   reviewsCard: { marginBottom: SPACING.md },
   updatesCard: { marginBottom: SPACING.md },
 });

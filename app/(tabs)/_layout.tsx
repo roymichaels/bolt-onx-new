@@ -46,8 +46,8 @@ export default function TabLayout() {
           tabBarStyle: {
             position: 'absolute',
             borderTopWidth: 0,
-            height: 80,
-            backgroundColor: 'transparent',
+            height: 60,
+            backgroundColor: 'blur',
             elevation: 0,
           },
           tabBarBackground: () => (
