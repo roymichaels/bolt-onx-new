@@ -29,6 +29,7 @@ class GlobalStateManager {
   private onlineUsers: OnlineUser[] = [];
   private allUsers: OnlineUser[] = [];
   private chats: Map<string, ChatInfo> = new Map();
+  private isOnline = true;
   private listeners: Set<() => void> = new Set();
 
   static getInstance(): GlobalStateManager {
@@ -81,6 +82,15 @@ class GlobalStateManager {
 
   getAllUsers(): OnlineUser[] {
     return this.allUsers;
+  }
+
+  setNetworkStatus(status: boolean) {
+    this.isOnline = status;
+    this.notifyListeners();
+  }
+
+  getNetworkStatus(): boolean {
+    return this.isOnline;
   }
 
   addUser(user: OnlineUser) {
@@ -178,6 +188,7 @@ class GlobalStateManager {
     this.onlineUsers = [];
     this.allUsers = [];
     this.chats.clear();
+    this.isOnline = true;
     this.notifyListeners();
   }
 }

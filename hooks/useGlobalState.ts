@@ -33,6 +33,7 @@ export function useGlobalState() {
   const [allUsers, setAllUsers] = useState<OnlineUser[]>(globalState.getAllUsers());
   const [totalUnreadCount, setTotalUnreadCount] = useState<number>(globalState.getTotalUnreadCount());
   const [chats, setChats] = useState<ChatInfo[]>(globalState.getAllChats());
+  const [isOnline, setIsOnline] = useState<boolean>(globalState.getNetworkStatus());
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -44,6 +45,7 @@ export function useGlobalState() {
         setAllUsers(globalState.getAllUsers());
         setTotalUnreadCount(globalState.getTotalUnreadCount());
         setChats(globalState.getAllChats());
+        setIsOnline(globalState.getNetworkStatus());
       }
     });
 
@@ -66,6 +68,7 @@ export function useGlobalState() {
     allUsers,
     totalUnreadCount,
     chats,
+    isOnline,
     searchUsers: (query: string) => globalState.searchUsers(query),
     setCurrentUser,
     addUser: (user: OnlineUser) => globalState.addUser(user),

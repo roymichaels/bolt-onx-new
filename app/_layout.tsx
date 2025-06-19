@@ -32,6 +32,7 @@ import { useGlobalState } from '@/hooks/useGlobalState';
 import { useGlobalUserData } from '@/hooks/useGlobalUserData';
 import { eventEmitter } from '@/utils';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
+import { NetworkProvider } from '@/contexts/NetworkContext';
 import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
 import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -47,7 +48,9 @@ export default function RootLayout() {
   return (
     <ErrorBoundary>
       <LanguageProvider>
-        <AppContainer />
+        <NetworkProvider>
+          <AppContainer />
+        </NetworkProvider>
       </LanguageProvider>
     </ErrorBoundary>
   );

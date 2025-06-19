@@ -16,4 +16,5 @@ export { useBusinessCategories } from './useBusinessCategories';
 export { useRealtime } from './useRealtime';
 export { useGlobalState } from './useGlobalState';
 export { useFrameworkReady } from './useFrameworkReady';
+export { useNetwork } from '../contexts/NetworkContext';
 
