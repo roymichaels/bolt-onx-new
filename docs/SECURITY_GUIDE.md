@@ -31,7 +31,7 @@ const gun = Gun({
 
 ### End-to-End Encryption
 
-UNDERGROUND uses Gun.js SEA (Security, Encryption, Authorization) for end-to-end encryption:
+UNDERGROUND uses Gun.js SEA (Security, Encryption, Authorization) for end-to-end encryption. If SEA is not available, the app falls back to AES encryption with the `crypto-js` library:
 
 ```javascript
 // Encrypt sensitive data
