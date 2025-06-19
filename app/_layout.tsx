@@ -39,7 +39,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 // Import debug tools in development
 if (__DEV__) {
-  import('@/utils/devTools');
+  import('../utils/devTools');
 }
 
 SplashScreen.preventAutoHideAsync();
