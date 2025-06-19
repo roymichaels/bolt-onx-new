@@ -240,6 +240,7 @@ const VendorDashboard = () => {
     />
       <CreateProductModal
       visible={showCreateProductModal}
+      businessId={selectedBusiness?.id}
       onClose={() => setShowCreateProductModal(false)}
       onCreateProduct={handleCreateProduct}
     />

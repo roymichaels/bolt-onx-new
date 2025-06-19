@@ -5,6 +5,7 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import ProductList from '@/components/organisms/ProductList/ProductList';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
+import { useBusinessCategories } from '@/hooks/useBusinessCategories';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import i18n from '@/i18n';
@@ -12,16 +13,17 @@ import i18n from '@/i18n';
 export default function CatalogScreen() {
   const { username: id } = useLocalSearchParams<{ username: string }>();
   const { products, loading } = useBusinessProducts(id);
+  const { categories } = useBusinessCategories(id);
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const categories = useMemo(() => {
-    const set = new Set(products.map((p) => p.category));
-    return ['All', ...Array.from(set)];
-  }, [products]);
+  const categoryIds = useMemo(
+    () => ['All', ...categories.map((c) => c.id)],
+    [categories]
+  );
 
   const filteredProducts = useMemo(() => {
     if (selectedCategory === 'All') return products;
-    return products.filter((p) => p.category === selectedCategory);
+    return products.filter((p) => p.categoryId === selectedCategory);
   }, [products, selectedCategory]);
 
   return (
@@ -39,7 +41,7 @@ export default function CatalogScreen() {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.categories}
       >
-        {categories.map((cat) => (
+        {categoryIds.map((cat) => (
           <TouchableOpacity
             key={cat}
             style={[
@@ -54,7 +56,9 @@ export default function CatalogScreen() {
                 selectedCategory === cat && styles.categoryTextActive,
               ]}
             >
-              {cat === 'All' ? i18n.t('messagesScreen.filterAll') : cat}
+              {cat === 'All'
+                ? i18n.t('messagesScreen.filterAll')
+                : categories.find((c) => c.id === cat)?.name}
             </Text>
           </TouchableOpacity>
         ))}
