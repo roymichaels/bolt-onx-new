@@ -4,20 +4,25 @@ import { Story } from '@/types';
 import { useGlobalState } from './useGlobalState';
 import { isAdminOrAbove } from '@/utils/helpers';
 
-export function useStories() {
+export function useStories(userId?: string) {
   const { currentUser } = useGlobalState();
   const [stories, setStories] = useState<Story[]>([]);
   const isMounted = useRef(true);
 
   useEffect(() => {
     isMounted.current = true;
-    if (currentUser) loadStories();
+    if (currentUser || userId) loadStories();
     return () => {
       isMounted.current = false;
     };
-  }, [currentUser]);
+  }, [currentUser, userId]);
 
   const loadStories = async () => {
+    if (userId) {
+      const data = await StoriesService.getStoriesByUser(userId);
+      if (isMounted.current) setStories(data);
+      return;
+    }
     if (!currentUser) return;
     const data = await StoriesService.getStories();
     if (isMounted.current) setStories(data);
@@ -25,6 +30,9 @@ export function useStories() {
 
   const createStory = async (content: string, mediaUrl?: string) => {
     if (!currentUser) return null;
+    if (userId && currentUser.username !== userId && !isAdminOrAbove(currentUser.role)) {
+      return null;
+    }
     const story = await StoriesService.createStory({
       userId: currentUser.username,
       content,

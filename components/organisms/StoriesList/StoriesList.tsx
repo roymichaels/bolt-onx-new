@@ -11,15 +11,17 @@ import { isAdminOrAbove } from '@/utils/helpers';
 import { Story } from '@/types';
 
 interface StoriesListProps {
-  userRole?: string;
+  userId?: string;
 }
 
-export default function StoriesList({ userRole }: StoriesListProps) {
-  const { stories, deleteStory, refresh } = useStories();
+export default function StoriesList({ userId }: StoriesListProps) {
+  const { stories, deleteStory, refresh } = useStories(userId);
   const { allUsers, currentUser } = useGlobalState();
   const [activeStory, setActiveStory] = useState<Story | null>(null);
 
-  const canPost = !!currentUser;
+  const canPost =
+    !!currentUser &&
+    (!userId || currentUser.username === userId || isAdminOrAbove(currentUser.role));
 
   const getUser = (userId: string) => allUsers.find(u => u.username === userId);
 
