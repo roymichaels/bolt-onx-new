@@ -6,11 +6,14 @@ import { Business } from '@/types/business';
 import { BusinessService } from '@/services/business/BusinessService';
 import { TenantService } from '@/services/tenant/TenantService';
 import { COLORS } from '@/utils/constants';
+import { createCustomTheme, Theme } from '@/styles/theme';
 
 export default function BusinessRoute() {
   const { businessSlug } = useLocalSearchParams<{ businessSlug: string }>();
   const [business, setBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState(true);
+  const [theme, setTheme] = useState<Theme>(() => createCustomTheme({}));
+  const styles = React.useMemo(() => createStyles(theme), [theme]);
 
   useEffect(() => {
     if (!businessSlug) return;
@@ -27,6 +30,23 @@ export default function BusinessRoute() {
           return;
         }
         setBusiness(biz);
+        if (biz) {
+          setTheme(
+            createCustomTheme({
+              colors: {
+                ...COLORS,
+                primary: {
+                  ...COLORS.primary,
+                  500: biz.primaryColor || COLORS.primary[500],
+                },
+                secondary: {
+                  ...COLORS.secondary,
+                  500: biz.secondaryColor || COLORS.secondary[500],
+                },
+              },
+            })
+          );
+        }
       })
       .finally(() => setLoading(false));
   }, [businessSlug]);
@@ -34,7 +54,7 @@ export default function BusinessRoute() {
   if (loading) {
     return (
       <SafeAreaView style={styles.centered}>
-        <ActivityIndicator size="large" color={COLORS.primary[500]} />
+        <ActivityIndicator size="large" color={theme.colors.primary[500]} />
       </SafeAreaView>
     );
   }
@@ -56,31 +76,32 @@ export default function BusinessRoute() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.neutral[50],
-    padding: 16,
-  },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: COLORS.neutral[50],
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  title: {
-    fontSize: 20,
-    color: COLORS.neutral[600],
-    fontFamily: 'Inter-Bold',
-  },
-  logo: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    marginBottom: 12,
-  },
-});
+const createStyles = (t: Theme) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: t.colors.neutral[50],
+      padding: 16,
+    },
+    centered: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: t.colors.neutral[50],
+    },
+    header: {
+      alignItems: 'center',
+      marginBottom: 24,
+    },
+    title: {
+      fontSize: 20,
+      color: t.colors.neutral[600],
+      fontFamily: 'Inter-Bold',
+    },
+    logo: {
+      width: 96,
+      height: 96,
+      borderRadius: 48,
+      marginBottom: 12,
+    },
+  });
