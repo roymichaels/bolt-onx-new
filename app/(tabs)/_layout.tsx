@@ -35,6 +35,7 @@ export default function TabLayout() {
     <SafeAreaView style={{ flex: 1 }}>
       <Tabs
         screenOptions={{
+          sceneStyle: { paddingBottom: 60 },
           headerShown: false,
           tabBarActiveTintColor: COLORS.neutral[500],
           tabBarInactiveTintColor: COLORS.neutral[400],
