@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { Text } from '@/components/atoms/Text/Text';
 import { Touchable } from '@/components/atoms/Touchable/Touchable';
 import { UserInfo } from '@/components/molecules/UserInfo/UserInfo';
@@ -37,7 +38,8 @@ export function UserCard({
     : `Last seen ${formatTimeAgo(user.lastSeen)}`;
 
   return (
-    <Touchable onPress={onPress} style={styles.container}>
+    <Touchable onPress={onPress} style={styles.cardWrapper}>
+      <BlurView intensity={25} tint="dark" style={styles.container}>
       <UserInfo
         username={user.username}
         fullName={user.fullName}
@@ -83,16 +85,21 @@ export function UserCard({
           />
         </View>
       )}
+      </BlurView>
     </Touchable>
   );
 }
 
 const styles = StyleSheet.create({
+  cardWrapper: {
+    borderRadius: BORDER_RADIUS.lg,
+    overflow: 'hidden',
+    marginBottom: SPACING.sm,
+  },
   container: {
     backgroundColor: COLORS.white,
     padding: SPACING.md,
     borderRadius: BORDER_RADIUS.lg,
-    marginBottom: SPACING.sm,
     ...SHADOWS.sm,
   },
   metadata: {

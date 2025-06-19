@@ -14,6 +14,8 @@ import { Search, X, Settings, LogOut, User } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Avatar from '@/components/ui/Avatar';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { eventEmitter } from '@/utils';
@@ -114,6 +116,11 @@ export function GlobalHeader({
 
   return (
     <View style={styles.container}>
+      <LinearGradient
+        colors={[COLORS.neutral[100], COLORS.neutral[50]]}
+        style={StyleSheet.absoluteFill}
+      />
+      <BlurView intensity={25} tint="dark" style={StyleSheet.absoluteFill} />
       <View style={styles.headerLeft}>
         {logoUri && (
           <Avatar source={logoUri} size="sm" style={{ rounded: 'xl' }} />
