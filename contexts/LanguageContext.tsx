@@ -32,7 +32,7 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
       if (I18nManager.isRTL !== rtl) {
         I18nManager.allowRTL(rtl);
         I18nManager.forceRTL(rtl);
-        if (Platform.OS !== 'web') {
+        if (Platform.OS !== 'web' && !__DEV__) {
           await Updates.reloadAsync();
         }
       }
@@ -50,7 +50,7 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
     if (I18nManager.isRTL !== rtl) {
       I18nManager.allowRTL(rtl);
       I18nManager.forceRTL(rtl);
-      if (Platform.OS !== 'web') {
+      if (Platform.OS !== 'web' && !__DEV__) {
         await Updates.reloadAsync();
       }
     }
