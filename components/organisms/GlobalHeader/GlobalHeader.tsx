@@ -10,6 +10,7 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Search, X, Settings, LogOut, User } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Avatar from '@/components/ui/Avatar';
@@ -113,7 +114,11 @@ export function GlobalHeader({
   };
 
   return (
-    <View style={styles.container}>
+    <LinearGradient
+      colors={['transparent', COLORS.neutral[100]]}
+      style={styles.gradient}
+    >
+      <View style={styles.container}>
       <View style={styles.headerLeft}>
         {logoUri && (
           <Avatar source={logoUri} size="sm" style={{ rounded: 'xl' }} />
@@ -212,11 +217,13 @@ export function GlobalHeader({
           </TouchableOpacity>
         </View>
       )}
-    </View>
+      </View>
+    </LinearGradient>
   );
 }
 
 interface GlobalHeaderStyles {
+  gradient: ViewStyle;
   container: ViewStyle;
   headerLeft: ViewStyle;
   logoText: TextStyle;
@@ -242,8 +249,10 @@ interface GlobalHeaderStyles {
 }
 
 const styles = StyleSheet.create<GlobalHeaderStyles>({
+  gradient: {
+    width: '100%',
+  },
   container: {
-    backgroundColor: COLORS.neutral[100],
     paddingLeft: 12,
     paddingRight: SPACING.lg,
     paddingVertical: SPACING.md,

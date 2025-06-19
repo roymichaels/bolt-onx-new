@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS } from '@/utils/constants';
 
@@ -8,20 +9,26 @@ interface MainTemplateProps {
   backgroundColor?: string;
 }
 
-export function MainTemplate({ 
-  children, 
-  backgroundColor = COLORS.neutral[50] 
+export function MainTemplate({
+  children,
+  backgroundColor = COLORS.neutral[50]
 }: MainTemplateProps) {
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }]}>
-      <View style={styles.content}>
-        {children}
-      </View>
-    </SafeAreaView>
+    <LinearGradient
+      colors={['transparent', COLORS.neutral[100]]}
+      style={styles.gradient}
+    >
+      <SafeAreaView style={[styles.container, { backgroundColor }]}>
+        <View style={styles.content}>{children}</View>
+      </SafeAreaView>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
+  gradient: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },
