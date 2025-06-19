@@ -39,18 +39,9 @@
       }
     },
     "plugins": [
-      "@sentry/react-native",
       "expo-router",
       "expo-font",
-      "expo-web-browser",
-      [
-        "@sentry/react-native/expo",
-        {
-          "url": "https://sentry.io/",
-          "project": "react-native",
-          "organization": "onx-rg"
-        }
-      ]
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

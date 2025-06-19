@@ -276,7 +276,7 @@ UNDERGROUND uses Expo's OTA updates to deliver new features without requiring ap
 ### Monitoring
 
 1. **Set up Expo Application Services Dashboard** for monitoring
-2. **Configure error reporting** with Sentry or similar service
+2. **Configure error reporting** with a service of your choice
 3. **Set up performance monitoring** for critical paths
 
 ## Gun.js Relay Server
