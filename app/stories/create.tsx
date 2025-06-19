@@ -8,6 +8,7 @@ import * as MediaLibrary from 'expo-media-library';
 import { router } from 'expo-router';
 import { X, Image as ImageIcon, Zap } from 'lucide-react-native';
 import { BORDER_RADIUS, COLORS, SPACING } from '@/utils/constants';
+import { hexToRgba } from '@/styles/utils';
 import { uploadImageToPinata } from '@/services/pinata';
 import { useStories } from '@/hooks/useStories';
 
@@ -121,14 +122,16 @@ export default function StoryCreationScreen() {
               onPress={() => router.back()}
               style={styles.iconButton}
             >
-              <X color="#fff" size={24} />
+              <X color={COLORS.neutral[900]} size={24} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => setFlash(flash === 'off' ? 'on' : 'off')}
               style={styles.iconButton}
             >
               <Zap
-                color={flash === 'on' ? COLORS.primary[500] : '#fff'}
+                color={
+                  flash === 'on' ? COLORS.primary[500] : COLORS.neutral[900]
+                }
                 size={24}
               />
             </TouchableOpacity>
@@ -153,7 +156,7 @@ export default function StoryCreationScreen() {
               onPress={pickFromGallery}
               style={styles.iconButton}
             >
-              <ImageIcon color="#fff" size={28} />
+              <ImageIcon color={COLORS.neutral[900]} size={28} />
             </TouchableOpacity>
           </View>
         </>
@@ -166,7 +169,7 @@ export default function StoryCreationScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: COLORS.neutral[50],
   },
   permissionContainer: {
     flex: 1,
@@ -174,7 +177,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   permissionText: {
-    color: '#fff',
+    color: COLORS.neutral[900],
   },
   topBar: {
     position: 'absolute',
@@ -203,7 +206,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.sm,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#fff',
+    borderColor: COLORS.neutral[900],
   },
   recentImage: {
     width: '100%',
@@ -214,7 +217,7 @@ const styles = StyleSheet.create({
     height: 70,
     borderRadius: 35,
     borderWidth: 4,
-    borderColor: '#fff',
+    borderColor: COLORS.neutral[900],
   },
   preview: {
     flex: 1,
@@ -228,13 +231,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   actionButton: {
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: hexToRgba(COLORS.black, 0.6),
     paddingVertical: SPACING.sm,
     paddingHorizontal: SPACING.lg,
     borderRadius: BORDER_RADIUS.md,
   },
   actionText: {
-    color: '#fff',
+    color: COLORS.neutral[900],
     fontSize: 16,
   },
   overlay: {
