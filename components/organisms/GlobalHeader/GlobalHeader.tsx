@@ -186,7 +186,13 @@ export function GlobalHeader({
             <Text style={styles.dropdownItemText}>{i18n.t('header.dashboard')}</Text>
           </TouchableOpacity>
 
-          <LanguageSwitcher />
+          <View style={styles.languageWrapper}>
+            <LanguageSwitcher />
+          </View>
+
+          {currentUser && (
+            <Text style={styles.dropdownUsername}>@{currentUser.username}</Text>
+          )}
 
           <TouchableOpacity
             style={[styles.dropdownItem, styles.logoutItem]}
@@ -222,6 +228,8 @@ interface GlobalHeaderStyles {
   dropdownItemText: TextStyle;
   logoutItem: ViewStyle;
   logoutText: TextStyle;
+  languageWrapper: ViewStyle;
+  dropdownUsername: TextStyle;
 }
 
 const styles = StyleSheet.create<GlobalHeaderStyles>({
@@ -360,6 +368,17 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     fontWeight: '500',
     color: COLORS.neutral[600],
     marginLeft: SPACING.md,
+  },
+  languageWrapper: {
+    alignItems: 'center',
+    marginVertical: SPACING.sm,
+  },
+  dropdownUsername: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[500],
+    textAlign: 'center',
+    marginBottom: SPACING.sm,
   },
   logoutItem: {
     marginTop: SPACING.xs,

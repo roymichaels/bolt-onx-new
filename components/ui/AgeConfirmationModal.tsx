@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, SPACING, BORDER_RADIUS } from '@/utils/constants';
+import LanguageSwitcher from './LanguageSwitcher';
 
 interface AgeConfirmationModalProps {
   visible: boolean;
@@ -16,6 +17,9 @@ export default function AgeConfirmationModal({ visible, onConfirm }: AgeConfirma
         <Text style={styles.message}>
           You must be 18 years or older to use this app. By tapping confirm you verify that you are at least 18 and understand the potential risks of viewing sensitive content.
         </Text>
+        <View style={styles.switcherContainer}>
+          <LanguageSwitcher />
+        </View>
         <TouchableOpacity style={styles.button} onPress={onConfirm}>
           <Text style={styles.buttonText}>I am 18 or older</Text>
         </TouchableOpacity>
@@ -56,5 +60,8 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontFamily: 'Inter-Bold',
     fontSize: 16,
+  },
+  switcherContainer: {
+    marginBottom: SPACING.md,
   },
 });
