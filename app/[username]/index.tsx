@@ -265,9 +265,63 @@ export default function BusinessScreen() {
 
           {/* Catalog */}
           <View style={styles.tabsContainer}>
-            <View style={[styles.tab, styles.activeTab]}>
-              <Text style={[styles.tabText, styles.activeTabText]}>Catalog</Text>
-            </View>
+            {/* Products tab comes first to emphasize the store front */}
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'products' && styles.activeTab]}
+              onPress={() => {
+                if (isMounted.current) {
+                  setActiveTab('products');
+                }
+              }}
+            >
+              <Text
+                style={[styles.tabText, activeTab === 'products' && styles.activeTabText]}
+              >
+                Products
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'feed' && styles.activeTab]}
+              onPress={() => {
+                if (isMounted.current) {
+                  setActiveTab('feed');
+                }
+              }}
+            >
+              <Text
+                style={[styles.tabText, activeTab === 'feed' && styles.activeTabText]}
+              >
+                Updates
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'reviews' && styles.activeTab]}
+              onPress={() => {
+                if (isMounted.current) {
+                  setActiveTab('reviews');
+                }
+              }}
+            >
+              <Text
+                style={[styles.tabText, activeTab === 'reviews' && styles.activeTabText]}
+              >
+                Reviews
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'about' && styles.activeTab]}
+              onPress={() => {
+                if (isMounted.current) {
+                  setActiveTab('about');
+                }
+              }}
+            >
+              <Text
+                style={[styles.tabText, activeTab === 'about' && styles.activeTabText]}
+              >
+                About
+              </Text>
+            </TouchableOpacity>
           </View>
 
           <View style={styles.tabContent}>

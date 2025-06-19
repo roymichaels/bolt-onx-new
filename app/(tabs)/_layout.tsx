@@ -1,6 +1,9 @@
 import { Tabs } from 'expo-router';
 import { Home, Search, MessageCircle, LayoutDashboard, Bell } from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useNotifications } from '@/hooks/useNotifications';
 import { COLORS, BORDER_RADIUS } from '@/utils/constants';
@@ -23,25 +26,34 @@ export default function TabLayout() {
   const { unreadCount } = useNotifications();
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: COLORS.primary[500],
-        tabBarInactiveTintColor: COLORS.neutral[300],
-        tabBarStyle: {
-          backgroundColor: COLORS.neutral[50],
-          borderTopWidth: 1,
-          borderTopColor: COLORS.neutral[200],
-          paddingTop: 8,
-          paddingBottom: 8,
-          height: 80,
-        },
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontFamily: 'Inter-Medium',
-          fontWeight: '500',
-        },
-      }}>
+    <SafeAreaView style={{ flex: 1 }}>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: COLORS.primary[500],
+          tabBarInactiveTintColor: COLORS.neutral[300],
+          tabBarStyle: {
+            backgroundColor: 'transparent',
+            borderTopWidth: 1,
+            borderTopColor: COLORS.neutral[200],
+            paddingTop: 8,
+            paddingBottom: 8,
+            height: 80,
+          },
+          tabBarBackground: () => (
+            <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill}>
+              <LinearGradient
+                colors={[COLORS.neutral[100] + 'AA', COLORS.neutral[50] + 'AA']}
+                style={StyleSheet.absoluteFill}
+              />
+            </BlurView>
+          ),
+          tabBarLabelStyle: {
+            fontSize: 12,
+            fontFamily: 'Inter-Medium',
+            fontWeight: '500',
+          },
+        }}>
       <Tabs.Screen
         name="index"
         options={{
@@ -94,6 +106,7 @@ export default function TabLayout() {
         }}
       />
     </Tabs>
+    </SafeAreaView>
   );
 }
 

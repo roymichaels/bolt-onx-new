@@ -419,7 +419,11 @@ export default function MessagesScreen() {
     try {
       const resp = await fetch(uri);
       const blob = await resp.blob();
-      const file = new File([blob], `voice-${Date.now()}.m4a`, { type: blob.type || 'audio/m4a' });
+      const extMatch = blob.type.match(/\/(.+)$/);
+      const extension = extMatch ? extMatch[1] : 'm4a';
+      const file = new File([blob], `voice-${Date.now()}.${extension}`, {
+        type: blob.type || 'audio/m4a',
+      });
       uploadedUrl = await uploadAudioToPinata(file);
     } catch (err) {
       console.error('Failed to upload voice message', err);
