@@ -526,6 +526,7 @@ Generic App uses a lightweight `eventEmitter` (`utils/eventEmitter.ts`) for cros
 
 - `postCreated` – fired by `PostsService.createPost` when a new post is saved.
 - `userLoggedIn` – fired by `AuthService.login` after a session is initialized.
+- `userLoggedOut` – fired by `AuthService.logout` after session data is cleared.
 - `businessFollowed` – fired by `BusinessService.followBusiness` when a user follows a business.
 - `notificationCreated` – fired by `NotificationService.create` whenever a notification is stored.
 
@@ -538,6 +539,15 @@ import { eventEmitter } from '@/utils';
 useEffect(() => {
   const unsubscribe = eventEmitter.on('postCreated', post => {
     console.log('New post', post.id);
+  });
+  return unsubscribe;
+}, []);
+```
+
+```typescript
+useEffect(() => {
+  const unsubscribe = eventEmitter.on('userLoggedOut', user => {
+    console.log('Session ended for', user.username);
   });
   return unsubscribe;
 }, []);
