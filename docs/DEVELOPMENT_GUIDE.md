@@ -231,8 +231,43 @@ export const COLORS = {
   },
   white: '#1B1A17', // Card background in dark mode
   black: '#000000',
-};
+}; 
 ```
+
+### Color Guidelines
+
+UNDERGROUND defines a dark-oriented palette in `utils/constants.ts`. Use these
+`COLORS` tokens instead of hard-coded values to keep the UI consistent:
+
+```typescript
+import { COLORS } from '@/utils/constants';
+
+const styles = StyleSheet.create({
+  highlight: {
+    backgroundColor: COLORS.primary[500],
+    color: COLORS.white,
+  },
+});
+```
+
+You can override the palette for a business brand by creating a custom theme.
+`createCustomTheme` merges your overrides with the default light theme:
+
+```typescript
+import { createCustomTheme } from '@/styles/theme';
+import { COLORS } from '@/utils/constants';
+
+const businessTheme = createCustomTheme({
+  colors: {
+    ...COLORS,
+    primary: {
+      ...COLORS.primary,
+      500: '#FF5722', // Brand primary color
+    },
+  },
+});
+```
+
 
 ## 🔧 Working with Services
 
