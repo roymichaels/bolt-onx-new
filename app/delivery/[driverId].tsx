@@ -17,6 +17,8 @@ let fallbackComponents: MapComponents = {
   Marker: () => null,
 };
 
+// Dynamically import react-native-maps only on native platforms to avoid
+// bundling native-only modules when building for the web.
 if (Platform.OS !== 'web') {
   // This import is executed at runtime and only on native platforms.
   // eslint-disable-next-line @typescript-eslint/no-floating-promises
