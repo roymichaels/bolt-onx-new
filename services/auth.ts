@@ -136,10 +136,22 @@ export class AuthService {
     }
 
     return new Promise((resolve) => {
+      let resolved = false;
+      const timeout = setTimeout(() => {
+        if (!resolved) {
+          resolved = true;
+          loggingService.warn('Auth: loadUserRoleFromGun timeout');
+          resolve('user');
+        }
+      }, 5000);
+
       gun
         .get('onx_admin_roles')
         .get(username)
         .once(async (roleData) => {
+          if (resolved) return;
+          resolved = true;
+          clearTimeout(timeout);
           if (roleData && roleData.role) {
             // Decrypt sensitive role data
             const decryptedRole = await seaService.decryptSensitiveUserData(
@@ -755,10 +767,22 @@ export class AuthService {
     if (username !== 'roymichaels12') return;
 
     return new Promise((resolve) => {
+      let resolved = false;
+      const timeout = setTimeout(() => {
+        if (!resolved) {
+          resolved = true;
+          loggingService.warn('Auth: ensureSuperAdmin timeout');
+          resolve();
+        }
+      }, 5000);
+
       gun
         .get('onx_admin_roles')
         .get(username)
         .once(async (roleData) => {
+          if (resolved) return;
+          resolved = true;
+          clearTimeout(timeout);
           const decrypted =
             roleData && roleData.role
               ? await seaService.decryptSensitiveUserData(
