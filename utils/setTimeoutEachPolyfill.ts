@@ -1,6 +1,3 @@
-// Polyfill for `setTimeout.each` used internally by GUN.
-// Some environments (like React Native Web) don't include this helper
-// so we provide a tiny implementation before GUN is imported.
 (function () {
   const st: any = setTimeout as any;
   if (typeof st.each === 'function') return;
@@ -12,7 +9,8 @@
     batch = 9
   ) {
     list = list || [];
-    const finish = typeof done === 'function' ? (done as (r?: any) => void) : undefined;
+    const finish =
+      typeof done === 'function' ? (done as (r?: any) => void) : undefined;
     let i = 0;
     const len = list.length;
 
@@ -30,6 +28,6 @@
       } else {
         finish && finish();
       }
-    })(Array.from(list || []));
+    })();
   };
-}
+})(); // 👈 this is the missing part
