@@ -40,7 +40,7 @@ SplashScreen.preventAutoHideAsync();
 
 Sentry.init({
   dsn: ENV.SENTRY_DSN,
-  enableInExpoDevelopment: true,
+  enabled: __DEV__,
   debug: ENV.DEBUG_MODE,
 });
 
@@ -135,16 +135,19 @@ export default Sentry.wrap(function RootLayout() {
 
   return (
     <ErrorBoundary>
-    <LanguageProvider>
-    <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
-      <OfflineIndicator />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="stories/create" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      <StatusBar style="light" />
+      <LanguageProvider>
+        <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
+          <OfflineIndicator />
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen
+              name="stories/create"
+              options={{ presentation: 'modal' }}
+            />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+          <StatusBar style="light" />
 
           {/* Profile Modal for current user */}
           <ProfileModal
