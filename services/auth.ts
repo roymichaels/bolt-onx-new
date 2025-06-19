@@ -155,17 +155,24 @@ export class AuthService {
       // Clean up any legacy password field
       await databaseService.sanitizeLegacyPassword(username);
       const authRef = gun.get('onx_auth').get(username);
-      
+
       return new Promise((resolve) => {
         let hasResolved = false;
-        let timeoutId: NodeJS.Timeout;
+        const timeoutId = setTimeout(() => {
+          if (!hasResolved) {
+            hasResolved = true;
+            loggingService.info('Auth: Login timeout - user not found');
+            resolve({ success: false, error: 'Invalid username or password' });
+          }
+        }, 5000);
 
-        const handleAuthData = async (authData: any) => {
+        Promise.all([
+          new Promise(resolveUser => userRef.once(resolveUser)),
+          new Promise(resolveAuth => authRef.once(resolveAuth)),
+        ]).then(async ([userData, authData]) => {
           if (hasResolved) return;
-
-          const userData = await new Promise(resolve => {
-            userRef.once(resolve);
-          });
+          hasResolved = true;
+          clearTimeout(timeoutId);
 
           loggingService.info('Auth: Received user data for login:', userData ? 'exists' : 'not found');
           loggingService.info('Auth: Received auth data for login:', authData ? 'exists' : 'not found');
@@ -177,7 +184,6 @@ export class AuthService {
             (await verifyPassword(password, authData.passwordHash));
           if (userData && isValid) {
             hasResolved = true;
-            clearTimeout(timeoutId);
 
             // Initialize SEA for the user
             await seaService.authenticateUser(username, password);
@@ -237,21 +243,9 @@ export class AuthService {
               resolve({ success: false, error: 'Login failed. Please try again.' });
             }
           } else if (userData) {
-            hasResolved = true;
-            clearTimeout(timeoutId);
             resolve({ success: false, error: 'Invalid username or password' });
           }
-        };
-
-        authRef.once(handleAuthData);
-
-        timeoutId = setTimeout(() => {
-          if (!hasResolved) {
-            hasResolved = true;
-            loggingService.info('Auth: Login timeout - user not found');
-            resolve({ success: false, error: 'Invalid username or password' });
-          }
-        }, 5000);
+        });
       });
     } catch (error) {
       loggingService.error('Auth: Login error:', error);
