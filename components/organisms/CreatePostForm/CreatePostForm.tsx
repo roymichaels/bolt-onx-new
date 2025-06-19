@@ -25,9 +25,8 @@ import {
   Users
 } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
-import { generateId } from '@/utils/helpers';
+import { PostsService } from '@/services/posts/PostsService';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { uploadImageToPinata, compressImage } from '@/services/pinata';
 import MediaPickerModal from '@/components/ui/MediaPickerModal';
@@ -59,91 +58,22 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
     if (!postText.trim() || !currentUser || isSubmitting) return;
 
     setIsSubmitting(true);
-    
+
     try {
-      const postId = generateId();
-      const timestamp = new Date().toISOString();
-      
-      // Extract hashtags and mentions
-      const hashtagRegex = /#(\w+)/g;
-      const mentionRegex = /@(\w+)/g;
-      
-      const hashtags = Array.from(postText.matchAll(hashtagRegex), m => m[1]);
-      const mentions = Array.from(postText.matchAll(mentionRegex), m => m[1]);
-      
-      // Create post object
-      const post = {
-        id: postId,
+      await PostsService.createPost({
         userId: currentUser.username,
-        userFullName: currentUser.fullName,
-        userAvatar: currentUser.avatar,
+        username: currentUser.username,
+        fullName: currentUser.fullName,
+        avatar: currentUser.avatar || undefined,
         content: postText.trim(),
-        images: images,
-        createdAt: timestamp,
-        updatedAt: timestamp,
-        likesCount: 0,
-        commentsCount: 0,
-        sharesCount: 0,
-        hashtags,
-        mentions,
-        visibility: privacy,
-      };
-      
-      // Store in Gun.js
-      gun.get('onx_posts').get(postId).put(post);
-      
-      // Update user's post count
-      gun.get('onx_users').get(currentUser.username).once((userData) => {
-        if (userData) {
-          const currentCount = userData.postsCount || 0;
-          gun.get('onx_users').get(currentUser.username).get('postsCount').put(currentCount + 1);
-        }
+        images: images.length > 0 ? images : undefined,
+        role: currentUser.role,
       });
-      
-      // Process mentions (notify mentioned users)
-      if (mentions.length > 0) {
-        mentions.forEach(username => {
-          const notificationId = generateId();
-          const notification = {
-            id: notificationId,
-            type: 'mention',
-            title: `${currentUser.fullName} mentioned you in a post`,
-            content: postText.length > 100 ? postText.substring(0, 97) + '...' : postText,
-            fromUser: {
-              username: currentUser.username,
-              fullName: currentUser.fullName,
-              avatar: currentUser.avatar,
-            },
-            isRead: false,
-            createdAt: timestamp,
-            postId: postId,
-          };
-          
-          gun.get('onx_notifications').get(username).get(notificationId).put(notification);
-        });
-      }
-      
-      // Process hashtags (add to trending)
-      if (hashtags.length > 0) {
-        hashtags.forEach(tag => {
-          gun.get('onx_hashtags').get(tag).once((tagData) => {
-            const updatedTag = {
-              tag,
-              count: (tagData?.count || 0) + 1,
-              lastUsed: timestamp,
-            };
-            gun.get('onx_hashtags').get(tag).put(updatedTag);
-          });
-        });
-      }
-      
-      // Clear form
+
       if (isMounted.current) {
         setPostText('');
         setImages([]);
         setIsSubmitting(false);
-        
-        // Notify parent component
         onPostCreated?.();
       }
     } catch (error) {
