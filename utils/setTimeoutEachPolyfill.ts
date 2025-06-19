@@ -30,4 +30,4 @@
       }
     })();
   };
-})(); // 👈 this is the missing part
+})();
