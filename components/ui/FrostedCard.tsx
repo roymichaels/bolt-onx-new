@@ -1,16 +1,10 @@
 import React from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
+import { View, ViewStyle, StyleSheet } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BORDER_RADIUS, SPACING, COLORS } from '@/utils/constants';
 
-export default function FrostedCard({
-  children,
-  style,
-}: {
-  children: React.ReactNode;
-  style?: ViewStyle;
-}) {
+export default function FrostedCard({ children, style }: FrostedCardProps) {
   return (
     <BlurView intensity={30} tint="dark" style={[styles.container, style]}>
       <LinearGradient
