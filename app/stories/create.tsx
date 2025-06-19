@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, Image, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Camera, CameraView } from 'expo-camera';
 import type { FlashMode } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
@@ -81,7 +82,7 @@ export default function StoryCreationScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       {preview ? (
         <>
           <Image source={{ uri: preview }} style={styles.preview} />
@@ -158,7 +159,7 @@ export default function StoryCreationScreen() {
         </>
       )}
       <View style={styles.overlay} pointerEvents="none" />
-    </View>
+    </SafeAreaView>
   );
 }
 
