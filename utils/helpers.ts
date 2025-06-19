@@ -185,3 +185,12 @@ export const removeUndefinedFields = <T extends Record<string, any>>(obj: T): T 
     return acc as T;
   }, {} as T);
 };
+
+// Convert a string to a URL-friendly slug
+export const generateSlug = (text: string): string => {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '');
+};
