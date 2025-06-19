@@ -3,6 +3,8 @@ module.exports = function(api) {
   return {
     presets: ['babel-preset-expo'],
     plugins: [
+      // Enable Expo Router support
+      'expo-router/babel',
       [
         require.resolve('babel-plugin-module-resolver'),
         {
