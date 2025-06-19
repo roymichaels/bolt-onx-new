@@ -46,6 +46,8 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMounted = useRef(true);
   const [showMediaPicker, setShowMediaPicker] = useState(false);
+  const firstName =
+    currentUser?.fullName?.split(' ')[0] || currentUser?.username || '';
 
   React.useEffect(() => {
     return () => {
@@ -325,7 +327,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
       
       <TextInput
         style={styles.input}
-        placeholder={`What's on your mind, ${currentUser.fullName.split(' ')[0]}?`}
+        placeholder={`What's on your mind, ${firstName}?`}
         placeholderTextColor={COLORS.neutral[300]}
         multiline
         value={postText}

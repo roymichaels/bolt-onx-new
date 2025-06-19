@@ -78,6 +78,8 @@ export default function CreatePostModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMounted = useRef(true);
   const textInputRef = useRef<TextInput>(null);
+  const firstName =
+    currentUser?.fullName?.split(' ')[0] || currentUser?.username || '';
   const [cursorPosition, setCursorPosition] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -520,7 +522,7 @@ export default function CreatePostModal({
             <TextInput
               ref={textInputRef}
               style={styles.input}
-              placeholder={`What's on your mind, ${currentUser.fullName.split(' ')[0]}?`}
+              placeholder={`What's on your mind, ${firstName}?`}
               placeholderTextColor={COLORS.neutral[300]}
               multiline
               value={postText}
