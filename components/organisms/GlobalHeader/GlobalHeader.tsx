@@ -21,6 +21,7 @@ import { useGlobalState } from '@/hooks/useGlobalState';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
+import { LinearGradient } from 'expo-linear-gradient';
 
 interface GlobalHeaderProps {
   title?: string;

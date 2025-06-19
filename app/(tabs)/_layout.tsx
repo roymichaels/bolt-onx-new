@@ -37,19 +37,18 @@ export default function TabLayout() {
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: COLORS.primary[100],
-          tabBarInactiveTintColor: COLORS.neutral[900],
-          tabBarStyle: {
-            backgroundColor: 'black',
-            borderTopWidth: 1,
-            borderTopColor: 'rgba(255,255,255,0.1)',
-            paddingTop: 8,
-            paddingBottom: 8,
-            height: 80,
+          tabBarInactiveTintColor: COLORS.neutral[300],
+          tabBarLabelStyle: {
+            fontSize: 12,
+            fontFamily: 'Inter-Medium',
+            fontWeight: '500',
           },
-          tabBarBackground: () => (
-            <BlurView intensity={25} tint="dark" style={StyleSheet.absoluteFill}>
-            borderTopColor: COLORS.neutral[200],
-            height: 60,
+          tabBarStyle: {
+            position: 'absolute',
+            borderTopWidth: 0,
+            height: 80,
+            backgroundColor: 'transparent',
+            elevation: 0,
           },
           tabBarBackground: () => (
             <BlurView
@@ -58,16 +57,11 @@ export default function TabLayout() {
               style={StyleSheet.absoluteFill}
             >
               <LinearGradient
-                colors={[COLORS.neutral[100], COLORS.neutral[50]]}
+                colors={[COLORS.neutral[900], COLORS.neutral[800]]}
                 style={StyleSheet.absoluteFill}
               />
             </BlurView>
           ),
-          tabBarLabelStyle: {
-            fontSize: 12,
-            fontFamily: 'Inter-Medium',
-            fontWeight: '500',
-          },
         }}
       >
         <Tabs.Screen
@@ -128,21 +122,10 @@ const styles = StyleSheet.create({
   messageIconContainer: {
     position: 'relative',
   },
-  profileIconContainer: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  profileDot: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: COLORS.neutral[50],
-  },
   badge: {
     position: 'absolute',
     top: -6,
-    right: -6,
+    right: -10,
     backgroundColor: COLORS.error,
     borderRadius: 10,
     minWidth: 20,

@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
+import {
+  View,
+  ScrollView,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+  Image,
+} from 'react-native';
 import { Plus } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useStories } from '@/hooks/useStories';
@@ -12,6 +19,7 @@ import { Story } from '@/types';
 
 interface StoriesListProps {
   userId?: string;
+  userRole: string;
 }
 
 export default function StoriesList({ userId }: StoriesListProps) {
@@ -21,30 +29,47 @@ export default function StoriesList({ userId }: StoriesListProps) {
 
   const canPost =
     !!currentUser &&
-    (!userId || currentUser.username === userId || isAdminOrAbove(currentUser.role));
+    (!userId ||
+      currentUser.username === userId ||
+      isAdminOrAbove(currentUser.role));
 
-  const getUser = (userId: string) => allUsers.find(u => u.username === userId);
+  const getUser = (userId: string) =>
+    allUsers.find((u) => u.username === userId);
 
   return (
     <View style={styles.container}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         {canPost && (
-          <TouchableOpacity style={styles.storyItem} onPress={() => router.push('/stories/create')}>
+          <TouchableOpacity
+            style={styles.storyItem}
+            onPress={() => router.push('/stories/create')}
+          >
             <View style={styles.addStoryButton}>
               <Plus size={24} color={COLORS.primary[500]} />
             </View>
             <Text style={styles.storyUsername}>Add Story</Text>
           </TouchableOpacity>
         )}
-        {stories.map(story => {
+        {stories.map((story) => {
           const user = getUser(story.userId);
           return (
-            <TouchableOpacity key={story.id} style={styles.storyItem} onPress={() => setActiveStory(story)}>
+            <TouchableOpacity
+              key={story.id}
+              style={styles.storyItem}
+              onPress={() => setActiveStory(story)}
+            >
               <View style={[styles.storyAvatar, styles.storyAvatarActive]}>
                 {story.mediaUrl ? (
-                  <Image source={{ uri: story.mediaUrl }} style={styles.storyImage} />
+                  <Image
+                    source={{ uri: story.mediaUrl }}
+                    style={styles.storyImage}
+                  />
                 ) : (
-                  <Avatar source={user?.avatar} name={user?.fullName || story.userId} size="md" />
+                  <Avatar
+                    source={user?.avatar}
+                    name={user?.fullName || story.userId}
+                    size="md"
+                  />
                 )}
               </View>
               <Text style={styles.storyUsername} numberOfLines={1}>
@@ -58,8 +83,12 @@ export default function StoriesList({ userId }: StoriesListProps) {
         visible={!!activeStory}
         story={activeStory}
         onClose={() => setActiveStory(null)}
-        userAvatar={activeStory ? getUser(activeStory.userId)?.avatar : undefined}
-        userName={activeStory ? getUser(activeStory.userId)?.fullName : undefined}
+        userAvatar={
+          activeStory ? getUser(activeStory.userId)?.avatar : undefined
+        }
+        userName={
+          activeStory ? getUser(activeStory.userId)?.fullName : undefined
+        }
         canDelete={
           !!activeStory &&
           !!currentUser &&
