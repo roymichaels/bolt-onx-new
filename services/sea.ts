@@ -1,5 +1,5 @@
 import { gun } from './gun';
-import { loggingService } from '@/services/logging/LoggingService';
+import { loggingService } from '@/services/logging';
 import CryptoJS from 'crypto-js';
 
 // SEA (Security, Encryption, Authorization) service for Gun.js

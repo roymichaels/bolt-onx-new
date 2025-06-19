@@ -1,7 +1,6 @@
 import * as FileSystem from 'expo-file-system';
 import { ENV } from '@/config/environment';
-
-export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
+import { LogLevel } from './LogLevels';
 
 class LoggingService {
   private static instance: LoggingService;

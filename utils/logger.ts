@@ -1,11 +1,5 @@
 import { ENV } from '@/config/environment';
-
-export enum LogLevel {
-  DEBUG = 0,
-  INFO = 1,
-  WARN = 2,
-  ERROR = 3,
-}
+import { LogLevel, LOG_LEVEL_ORDER } from '@/services/logging/LogLevels';
 
 class Logger {
   private static instance: Logger;
@@ -23,7 +17,10 @@ class Logger {
   }
 
   private shouldLog(level: LogLevel): boolean {
-    return ENV.ENABLE_LOGGING && level >= this.logLevel;
+    return (
+      ENV.ENABLE_LOGGING &&
+      LOG_LEVEL_ORDER[level] >= LOG_LEVEL_ORDER[this.logLevel]
+    );
   }
 
   private formatMessage(level: string, tag: string, message: string, ...args: any[]): string {
