@@ -38,6 +38,11 @@ export class StoriesService {
     });
   }
 
+  static async getStoriesByUser(userId: string): Promise<Story[]> {
+    const stories = await this.getStories();
+    return stories.filter(s => s.userId === userId);
+  }
+
   static async deleteStory(storyId: string): Promise<void> {
     return new Promise((resolve, reject) => {
       try {
