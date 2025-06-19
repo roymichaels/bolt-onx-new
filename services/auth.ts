@@ -18,10 +18,13 @@ import { isFeatureEnabled } from '@/config/features';
 export class AuthService {
   private static currentUser: AuthUser | null = null;
   private static userPresenceInterval: NodeJS.Timeout | null = null;
+  private static tokenRefreshInterval: NodeJS.Timeout | null = null;
   private static isInitialized = false;
   private static initPromise: Promise<void> | null = null;
   private static loginLimiter = new RateLimitService(3, 60_000);
   private static signupLimiter = new RateLimitService(3, 60_000);
+
+  private static readonly TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 
   private static key(base: string): string {
     const tenant = TenantService.getCurrentTenantId();
@@ -57,6 +60,7 @@ export class AuthService {
 
       const user = await StorageService.get<AuthUser>(this.key(STORAGE_KEYS.CURRENT_USER));
       const token = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
+      const expiresAt = await StorageService.get<string>(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT));
       
       loggingService.info('Auth: Retrieved from storage - user:', user?.username, 'token:', token ? 'exists' : 'none');
       
@@ -79,11 +83,16 @@ export class AuthService {
           kycVerificationId: kyc.verificationId,
           kycExpiresAt: kyc.expiresAt,
           reputationScore: rep.overallScore,
-        };
+          tokenExpiresAt: expiresAt,
+        } as AuthUser;
         
         this.currentUser = userWithRole;
         globalState.setCurrentUser(userWithRole);
         this.startPresenceTracking();
+        this.startTokenRefresh();
+        if (!expiresAt || new Date(expiresAt).getTime() <= Date.now()) {
+          await this.refreshToken();
+        }
         loggingService.info('Auth: Session restored for:', user.username, 'with role:', userRole);
       } else {
         loggingService.info('Auth: No existing session found');
@@ -202,12 +211,14 @@ export class AuthService {
             const reputationData = await ReputationService.calculateReputation(username);
 
             const tenantId = TenantService.getCurrentTenantId();
+            const expiresAt = new Date(Date.now() + this.TOKEN_TTL_MS).toISOString();
             const authUser: AuthUser = {
               id: userData.id || generateId(),
               username: userData.username,
               fullName: userData.fullName,
               avatar: userData.avatar,
               token: `token_${generateId()}`,
+              tokenExpiresAt: expiresAt,
               tenantId,
               role: userRole,
               kycStatus: kycRecord?.status || 'unverified',
@@ -219,6 +230,7 @@ export class AuthService {
             try {
               loggingService.info('Auth: Storing auth data...');
               await StorageService.set(this.key(STORAGE_KEYS.AUTH_TOKEN), authUser.token);
+              await StorageService.set(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT), expiresAt);
               await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), authUser);
               await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
               await StorageService.set('user_password_' + username, password); // Store for SEA
@@ -235,6 +247,7 @@ export class AuthService {
               this.currentUser = authUser;
               globalState.setCurrentUser(authUser);
               this.startPresenceTracking();
+              this.startTokenRefresh();
               eventEmitter.emit('userLoggedIn', authUser);
               
               loggingService.info('Auth: Login successful, user stored and verified:', username);
@@ -347,11 +360,13 @@ export class AuthService {
           const reputationInit = await ReputationService.calculateReputation(username);
 
           const tenantId = TenantService.getCurrentTenantId();
+          const expiresAt = new Date(Date.now() + this.TOKEN_TTL_MS).toISOString();
           const authUser: AuthUser = {
             id: newUserData.id,
             username,
             fullName,
             token: `token_${generateId()}`,
+            tokenExpiresAt: expiresAt,
             tenantId,
             role: initialRole,
             kycStatus: kyc.status || undefined,
@@ -363,6 +378,7 @@ export class AuthService {
           try {
             loggingService.info('Auth: Storing signup auth data...');
             await StorageService.set(this.key(STORAGE_KEYS.AUTH_TOKEN), authUser.token);
+            await StorageService.set(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT), expiresAt);
             await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), authUser);
             await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
             await StorageService.set('user_password_' + username, password); // Store for SEA
@@ -379,6 +395,7 @@ export class AuthService {
             this.currentUser = authUser;
             globalState.setCurrentUser(authUser);
             this.startPresenceTracking();
+            this.startTokenRefresh();
 
             gun.get('onx_admin_roles').map().once(async (roleData, adminUser) => {
               if (roleData && roleData.role) {
@@ -448,10 +465,12 @@ export class AuthService {
       
       loggingService.info('Auth: Stopping presence tracking');
       this.stopPresenceTracking();
+      this.stopTokenRefresh();
       
       const tenantId = TenantService.getCurrentTenantId();
       loggingService.info('Auth: Clearing storage');
       await StorageService.remove(this.key(STORAGE_KEYS.AUTH_TOKEN));
+      await StorageService.remove(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT));
       await StorageService.remove(this.key(STORAGE_KEYS.CURRENT_USER));
       await StorageService.remove(STORAGE_KEYS.LAST_TENANT);
       
@@ -481,6 +500,7 @@ export class AuthService {
       this.isInitialized = false;
       this.initPromise = null;
       this.stopPresenceTracking();
+      this.stopTokenRefresh();
       seaService.clearSession();
       
       try {
@@ -504,8 +524,13 @@ export class AuthService {
     
     const user = this.currentUser;
     const token = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
-    
-    const isAuth = user !== null && token !== null;
+    const expiresAt = await StorageService.get<string>(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT));
+
+    const isAuth =
+      user !== null &&
+      token !== null &&
+      !!expiresAt &&
+      new Date(expiresAt).getTime() > Date.now();
     loggingService.info('Auth: isAuthenticated check - user:', user?.username || 'null', 'token:', token ? 'exists' : 'null', 'result:', isAuth);
     
     return isAuth;
@@ -639,5 +664,38 @@ export class AuthService {
       this.userPresenceInterval = null;
       loggingService.info('Auth: Stopped presence tracking');
     }
+  }
+
+  private static startTokenRefresh() {
+    if (!this.currentUser || this.tokenRefreshInterval) return;
+    this.tokenRefreshInterval = setInterval(() => {
+      this.refreshToken().catch((err) =>
+        loggingService.error('Auth: Token refresh error:', err)
+      );
+    }, this.TOKEN_TTL_MS - 5 * 60 * 1000);
+  }
+
+  private static stopTokenRefresh() {
+    if (this.tokenRefreshInterval) {
+      clearInterval(this.tokenRefreshInterval);
+      this.tokenRefreshInterval = null;
+      loggingService.info('Auth: Stopped token refresh');
+    }
+  }
+
+  private static async refreshToken(): Promise<void> {
+    if (!this.currentUser) return;
+    const newToken = `token_${generateId()}`;
+    const expiresAt = new Date(Date.now() + this.TOKEN_TTL_MS).toISOString();
+    this.currentUser = {
+      ...this.currentUser,
+      token: newToken,
+      tokenExpiresAt: expiresAt,
+    };
+    globalState.setCurrentUser(this.currentUser);
+    await StorageService.set(this.key(STORAGE_KEYS.AUTH_TOKEN), newToken);
+    await StorageService.set(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT), expiresAt);
+    await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), this.currentUser);
+    loggingService.info('Auth: Token refreshed');
   }
 }

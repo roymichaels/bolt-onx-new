@@ -55,12 +55,14 @@ describe('AuthService', () => {
     const res = await AuthService.login('john', 'secret1');
     expect(res.success).toBe(true);
     expect(StorageService.set).toHaveBeenCalledWith(expect.stringContaining(STORAGE_KEYS.AUTH_TOKEN), expect.any(String));
+    expect(StorageService.set).toHaveBeenCalledWith(expect.stringContaining(STORAGE_KEYS.TOKEN_EXPIRES_AT), expect.any(String));
   });
 
 it('signs up new user', async () => {
     const res = await AuthService.signup('newuser', 'secret1', 'New User');
     expect(res.success).toBe(true);
     expect(StorageService.set).toHaveBeenCalledWith(expect.stringContaining(STORAGE_KEYS.CURRENT_USER), expect.objectContaining({ username: 'newuser' }));
+    expect(StorageService.set).toHaveBeenCalledWith(expect.stringContaining(STORAGE_KEYS.TOKEN_EXPIRES_AT), expect.any(String));
   });
 });
 
@@ -82,6 +84,7 @@ jest.mock('../storage', () => ({
   },
   STORAGE_KEYS: {
     AUTH_TOKEN: 'auth_token',
+    TOKEN_EXPIRES_AT: 'auth_token_expires',
     CURRENT_USER: 'current_user',
   },
 }));
