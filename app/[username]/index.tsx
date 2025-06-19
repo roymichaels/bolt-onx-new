@@ -68,7 +68,9 @@ export default function BusinessScreen() {
   const [showEditImages, setShowEditImages] = useState(false);
   const [showHoursModal, setShowHoursModal] = useState(false);
   
-  const [activeTab, setActiveTab] = useState('feed');
+  // Default to the products tab so the profile feels more like an e-commerce
+  // storefront when first opened
+  const [activeTab, setActiveTab] = useState('products');
   const [showCreatePost, setShowCreatePost] = useState(false);
   const [newPostData, setNewPostData] = useState({
     type: 'announcement' as BusinessPost['type'],
@@ -257,20 +259,7 @@ export default function BusinessScreen() {
 
           {/* Tabs */}
           <View style={styles.tabsContainer}>
-            <TouchableOpacity
-              style={[styles.tab, activeTab === 'feed' && styles.activeTab]}
-              onPress={() => {
-                if (isMounted.current) {
-                  setActiveTab('feed');
-                }
-              }}
-            >
-              <Text
-                style={[styles.tabText, activeTab === 'feed' && styles.activeTabText]}
-              >
-                Feed
-              </Text>
-            </TouchableOpacity>
+            {/* Products tab comes first to emphasize the store front */}
             <TouchableOpacity
               style={[styles.tab, activeTab === 'products' && styles.activeTab]}
               onPress={() => {
@@ -283,6 +272,20 @@ export default function BusinessScreen() {
                 style={[styles.tabText, activeTab === 'products' && styles.activeTabText]}
               >
                 Products
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.tab, activeTab === 'feed' && styles.activeTab]}
+              onPress={() => {
+                if (isMounted.current) {
+                  setActiveTab('feed');
+                }
+              }}
+            >
+              <Text
+                style={[styles.tabText, activeTab === 'feed' && styles.activeTabText]}
+              >
+                Updates
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
