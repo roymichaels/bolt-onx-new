@@ -1,48 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
 import { WifiOff } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
+import { useNetwork } from '@/contexts/NetworkContext';
 
 export function OfflineIndicator() {
-  const [isOnline, setIsOnline] = useState(true);
-  const isMounted = useRef(true);
-
-  useEffect(() => {
-    // For web environment only
-    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof navigator !== 'undefined') {
-      const handleOnline = () => {
-        if (isMounted.current) {
-          setIsOnline(true);
-        }
-      };
-      
-      const handleOffline = () => {
-        if (isMounted.current) {
-          setIsOnline(false);
-        }
-      };
-      
-      // Set initial state
-      setIsOnline(navigator.onLine);
-      
-      // Add event listeners
-      window.addEventListener('online', handleOnline);
-      window.addEventListener('offline', handleOffline);
-      
-      // Cleanup
-      return () => {
-        isMounted.current = false;
-        window.removeEventListener('online', handleOnline);
-        window.removeEventListener('offline', handleOffline);
-      };
-    }
-    
-    // For native environment, we would use NetInfo from react-native-community
-    // But for now, just assume we're online
-    return () => {
-      isMounted.current = false;
-    };
-  }, []);
+  const { isOnline } = useNetwork();
 
   if (isOnline) {
     return null; // Don't show anything when online
