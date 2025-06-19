@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions, Platform } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { Heart, MessageSquare, Bookmark, MapPin, MoveVertical as MoreVertical, CreditCard as Edit2, Trash2 } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
@@ -63,7 +64,7 @@ export default function PostCard({
   
   return (
     <View style={styles.postCardWrapper}>
-      <View style={styles.postCard}>
+      <BlurView intensity={25} tint="dark" style={styles.postCard}>
         {/* Post Header */}
         <View style={styles.postHeader}>
           <TouchableOpacity style={styles.postUser} onPress={handleUserPress}>
@@ -161,7 +162,7 @@ export default function PostCard({
             />
           </TouchableOpacity>
         </View>
-      </View>
+      </BlurView>
 
       {/* Options Menu - Moved outside the post card to ensure it appears on top */}
       {showOptions && (
