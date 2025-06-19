@@ -4,10 +4,7 @@ export const ENV = {
   APP_VERSION: '1.0.0',
 
   // API configuration
-  API_URL: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000',
   API_TIMEOUT: 10000,
-
-
   // Gun.js configuration
   GUN_PEERS: [
     'https://gun-manhattan.herokuapp.com/gun',
@@ -15,9 +12,6 @@ export const ENV = {
     'https://relay.peer.ooo/gun',
     'https://peer.wallie.io/gun',
   ],
-
-  // Web push notifications
-  WEB_PUSH_PUBLIC_KEY: process.env.WEB_PUSH_PUBLIC_KEY || '',
 
   // Storage configuration
   STORAGE_PREFIX: 'app_',

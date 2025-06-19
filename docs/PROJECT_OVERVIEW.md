@@ -209,8 +209,7 @@ UNDERGROUND supports cannabis and psychedelic businesses:
 ### KYC and Verification
 
 Businesses and high‑risk users must submit identification documents. Uploaded
-files are stored in the directory defined by `EXPO_PUBLIC_VERIFICATION_DOCS_DIR`
-and reviewed through the admin dashboard before an account is marked as
+files are reviewed through the admin dashboard before an account is marked as
 verified.
 
 ### Reputation System
