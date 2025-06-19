@@ -4,7 +4,7 @@ import { Notification } from '@/types';
 import { PushNotificationService } from '@/services/notifications/PushNotificationService';
 import { ENV } from '@/config/environment';
 import { isFeatureEnabled } from '@/config/features';
-import { loggingService } from '@/services/logging/LoggingService';
+import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 import { BusinessService } from '@/services/business/BusinessService';
 

@@ -5,7 +5,7 @@ import { NotificationService } from '@/services/notifications/NotificationServic
 import { BusinessService } from '@/services/business/BusinessService';
 import { Business } from '@/types/business';
 import { TenantService } from '@/services/tenant/TenantService';
-import { loggingService } from '@/services/logging/LoggingService';
+import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 import { isFeatureEnabled } from '@/config/features';
 

@@ -55,12 +55,14 @@ describe('AuthService', () => {
     const res = await AuthService.login('john', 'secret1');
     expect(res.success).toBe(true);
     expect(StorageService.set).toHaveBeenCalledWith(expect.stringContaining(STORAGE_KEYS.AUTH_TOKEN), expect.any(String));
+    expect(StorageService.set).toHaveBeenCalledWith(expect.stringContaining(STORAGE_KEYS.TOKEN_EXPIRES_AT), expect.any(String));
   });
 
 it('signs up new user', async () => {
     const res = await AuthService.signup('newuser', 'secret1', 'New User');
     expect(res.success).toBe(true);
     expect(StorageService.set).toHaveBeenCalledWith(expect.stringContaining(STORAGE_KEYS.CURRENT_USER), expect.objectContaining({ username: 'newuser' }));
+    expect(StorageService.set).toHaveBeenCalledWith(expect.stringContaining(STORAGE_KEYS.TOKEN_EXPIRES_AT), expect.any(String));
   });
 });
 
@@ -82,6 +84,7 @@ jest.mock('../storage', () => ({
   },
   STORAGE_KEYS: {
     AUTH_TOKEN: 'auth_token',
+    TOKEN_EXPIRES_AT: 'auth_token_expires',
     CURRENT_USER: 'current_user',
   },
 }));
@@ -227,6 +230,30 @@ describe('AuthService', () => {
     await AuthService.login('dave', 'secret');
     const res = await AuthService.login('dave', 'secret');
     expect(res.success).toBe(false);
+  });
+
+  it('restores session from storage on initialize', async () => {
+    const user = { id: '10', username: 'erin', fullName: 'Erin', token: 't' };
+    await StorageService.set(`${STORAGE_KEYS.CURRENT_USER}_default`, user as any);
+    await StorageService.set(`${STORAGE_KEYS.AUTH_TOKEN}_default`, 't');
+    await StorageService.set(STORAGE_KEYS.LAST_TENANT, 'default');
+
+    await AuthService.initialize();
+
+    const current = await AuthService.getCurrentUser();
+    expect(current?.username).toBe('erin');
+    expect(globalState.getCurrentUser()?.username).toBe('erin');
+  });
+
+  it('clears session when token missing', async () => {
+    const user = { id: '11', username: 'frank', fullName: 'Frank', token: 'z' };
+    await StorageService.set(`${STORAGE_KEYS.CURRENT_USER}_default`, user as any);
+    await StorageService.set(STORAGE_KEYS.LAST_TENANT, 'default');
+
+    await AuthService.initialize();
+
+    expect(await AuthService.getCurrentUser()).toBeNull();
+    expect(globalState.getCurrentUser()).toBeNull();
   });
 });
 

@@ -35,6 +35,8 @@ import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { NetworkProvider } from '@/contexts/NetworkContext';
 import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
 import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
+import InstallPrompt from '@/components/ui/InstallPrompt';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 // Import debug tools in development
@@ -66,6 +68,7 @@ function AppContainer() {
   const { confirmed, confirm } = useAgeConfirmation();
   useFrameworkReady();
   const { language } = useLanguage();
+  const { shouldShowInstall, promptInstall } = useInstallPrompt();
 
   const [fontsLoaded, fontError] = useFonts({
     'Inter-Regular': language === 'he' ? Rubik_400Regular : Inter_400Regular,
@@ -101,7 +104,7 @@ function AppContainer() {
 
     const unsubscribe = eventEmitter.on(
       'openProfileModal',
-      handleOpenProfileModal
+      handleOpenProfileModal,
     );
 
     return () => {
@@ -139,36 +142,36 @@ function AppContainer() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
-          <OfflineIndicator />
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(auth)" />
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen
-              name="stories/create"
-              options={{ presentation: 'modal' }}
-            />
-            <Stack.Screen name="+not-found" />
-          </Stack>
-          <StatusBar style="light" />
+      <OfflineIndicator />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="stories/create"
+          options={{ presentation: 'modal' }}
+        />
+        <Stack.Screen name="+not-found" />
+      </Stack>
+      <StatusBar style="light" />
 
-          {/* Profile Modal for current user */}
-          <ProfileModal
-            visible={showProfileModal}
-            onClose={() => setShowProfileModal(false)}
-          />
+      {/* Profile Modal for current user */}
+      <ProfileModal
+        visible={showProfileModal}
+        onClose={() => setShowProfileModal(false)}
+      />
 
-          {/* User Profile Modal for other users */}
-          <UserProfileModal
-            visible={showUserModal}
-            onClose={() => setShowUserModal(false)}
-            user={profileUser}
-          />
+      {/* User Profile Modal for other users */}
+      <UserProfileModal
+        visible={showUserModal}
+        onClose={() => setShowUserModal(false)}
+        user={profileUser}
+      />
 
-          {/* Age confirmation modal shown on first launch */}
-          <AgeConfirmationModal
-            visible={confirmed === false}
-            onConfirm={confirm}
-          />
-        </SafeAreaView>
+      {/* Age confirmation modal shown on first launch */}
+      <AgeConfirmationModal visible={confirmed === false} onConfirm={confirm} />
+      {currentUser && (
+        <InstallPrompt visible={shouldShowInstall} onInstall={promptInstall} />
+      )}
+    </SafeAreaView>
   );
 }

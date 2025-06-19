@@ -2,7 +2,7 @@ import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { uploadImageToPinata } from '@/services/pinata';
 import { KYCVerification } from '@/types/kyc';
-import { loggingService } from '@/services/logging/LoggingService';
+import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 
 export type KYCStatus = KYCVerification['status'];

@@ -4,7 +4,7 @@ import { Business, BusinessPost, BusinessReview, BusinessFollower, BusinessCateg
 import { KYCService } from '@/services/kyc/KYCService';
 import { TenantService } from '@/services/tenant/TenantService';
 
-import { loggingService } from '@/services/logging/LoggingService';
+import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 import { isFeatureEnabled } from '@/config/features';
 

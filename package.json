@@ -9,10 +9,14 @@
     "build:web": "cross-env EXPO_NO_HMR=1 expo export --platform web",
     "prebuild:pwa": "cross-env node scripts/prepare-pwa.js",
     "build:pwa": "cross-env npm run build:web",
+    "serve": "node gun-server.js",
     "lint": "npx expo lint",
     "test": "jest",
     "clear-db": "node scripts/clearGunDB.js",
-    "sanitize-db": "node scripts/sanitizeUsers.js"
+    "sanitize-db": "node scripts/sanitizeUsers.js",
+    "prepare": "husky install",
+    "lint:ts": "eslint --ext .ts,.tsx .",
+    "format": "prettier --write \"**/*.{ts,tsx}\""
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.2.3",
@@ -21,6 +25,7 @@
     "@expo/vector-icons": "^14.1.0",
     "@lucide/lab": "^0.1.2",
     "@react-native-async-storage/async-storage": "^2.1.2",
+    "expo-secure-store": "^14.2.3",
     "axios": "^1.7.9",
     "babel-plugin-module-resolver": "^5.0.2",
     "bcryptjs": "^2.4.3",
@@ -47,9 +52,11 @@
     "expo-system-ui": "~5.0.9",
     "expo-updates": "^0.28.15",
     "expo-web-browser": "~14.2.0",
+    "express": "^5.1.0",
     "gun": "^0.2020.1240",
     "i18n-js": "^3.9.2",
     "lucide-react-native": "^0.517.0",
+    "pretty-format": "29.7.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "react-native": "0.79.4",
@@ -63,7 +70,7 @@
     "react-native-web": "^0.20.0",
     "react-native-webview": "13.13.5",
     "web-push": "^3.6.7",
-    "pretty-format": "29.7.0"
+    "cors": "2.8.5"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
@@ -81,7 +88,10 @@
     "react-test-renderer": "19.0.0",
     "service-worker-mock": "^2.0.5",
     "ts-jest": "^29.4.0",
-    "typescript": "~5.8.3"
+    "typescript": "~5.8.3",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.2",
+    "@testing-library/react-native": "^13.2.0"
   },
   "resolutions": {
     "@react-native-async-storage/async-storage": "2.1.2",
@@ -100,6 +110,12 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "unrs-resolver"
+    ]
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
     ]
   }
 }

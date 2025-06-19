@@ -2,7 +2,7 @@ import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { NotificationService } from '@/services/notifications/NotificationService';
 import { TenantService } from '@/services/tenant/TenantService';
-import { loggingService } from '@/services/logging/LoggingService';
+import { loggingService } from '@/services/logging';
 import { isFeatureEnabled } from '@/config/features';
 import { eventEmitter } from '@/utils';
 

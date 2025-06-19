@@ -1,7 +1,7 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { CrossBusinessActivity, UserReputation } from '@/types/kyc';
-import { loggingService } from '@/services/logging/LoggingService';
+import { loggingService } from '@/services/logging';
 
 export class ReputationService {
   private static _serializeFlags(flags: string[]): Record<string, string> {
