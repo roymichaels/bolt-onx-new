@@ -318,7 +318,7 @@ export default function DashboardScreen() {
         .get(postId)
         .once((postData) => {
           if (!postData) {
-            Alert.alert('Error', 'Post not found');
+            Alert.alert(i18n.t('general.error'), i18n.t('dashboardScreen.postNotFound'));
             return;
           }
 
@@ -339,22 +339,22 @@ export default function DashboardScreen() {
               }
             });
 
-          Alert.alert('Success', 'Post deleted successfully');
+          Alert.alert(i18n.t('general.success'), i18n.t('dashboardScreen.postDeleted'));
 
           // Refresh data
           loadDashboardData();
         });
     } catch (error) {
       console.error('Error deleting post:', error);
-      Alert.alert('Error', 'Failed to delete post');
+      Alert.alert(i18n.t('general.error'), i18n.t('dashboardScreen.postDeleteFailed'));
     }
   };
 
   const handleBanUser = (username: string) => {
-    Alert.alert('Ban User', `Are you sure you want to ban ${username}?`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(i18n.t('dashboardScreen.banUser'), `${i18n.t('dashboardScreen.banConfirm')} ${username}?`, [
+      { text: i18n.t('general.cancel'), style: 'cancel' },
       {
-        text: 'Ban',
+        text: i18n.t('dashboardScreen.ban'),
         style: 'destructive',
         onPress: () => {
           gun.get('onx_user_status').get(username).put({
@@ -363,7 +363,7 @@ export default function DashboardScreen() {
             actionBy: currentUser?.username,
             actionAt: new Date().toISOString(),
           });
-          Alert.alert('Success', `User ${username} has been banned`);
+          Alert.alert(i18n.t('general.success'), i18n.t('dashboardScreen.userBanned'));
         },
       },
     ]);
@@ -377,9 +377,9 @@ export default function DashboardScreen() {
         await AuthService.becomeVendor();
         setUserRole('vendor_role');
       }
-      Alert.alert('Success', 'Your account is now a business account');
+      Alert.alert(i18n.t('general.success'), i18n.t('homeScreen.upgradeSuccess'));
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Could not upgrade account');
+      Alert.alert(i18n.t('general.error'), error.message || i18n.t('homeScreen.upgradeError'));
     }
   };
 

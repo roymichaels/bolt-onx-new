@@ -11,6 +11,12 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
+import {
+  Rubik_400Regular,
+  Rubik_500Medium,
+  Rubik_600SemiBold,
+  Rubik_700Bold,
+} from '@expo-google-fonts/rubik';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
@@ -24,7 +30,7 @@ import ProfileModal from '@/components/ui/ProfileModal';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useGlobalUserData } from '@/hooks/useGlobalUserData';
 import { eventEmitter } from '@/utils';
-import { LanguageProvider } from '@/contexts/LanguageContext';
+import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
 import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -37,6 +43,16 @@ if (__DEV__) {
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  return (
+    <ErrorBoundary>
+      <LanguageProvider>
+        <AppContainer />
+      </LanguageProvider>
+    </ErrorBoundary>
+  );
+}
+
+function AppContainer() {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
   useGlobalUserData();
@@ -45,12 +61,13 @@ export default function RootLayout() {
   const [profileUser, setProfileUser] = useState(null);
   const { confirmed, confirm } = useAgeConfirmation();
   useFrameworkReady();
+  const { language } = useLanguage();
 
   const [fontsLoaded, fontError] = useFonts({
-    'Inter-Regular': Inter_400Regular,
-    'Inter-Medium': Inter_500Medium,
-    'Inter-SemiBold': Inter_600SemiBold,
-    'Inter-Bold': Inter_700Bold,
+    'Inter-Regular': language === 'he' ? Rubik_400Regular : Inter_400Regular,
+    'Inter-Medium': language === 'he' ? Rubik_500Medium : Inter_500Medium,
+    'Inter-SemiBold': language === 'he' ? Rubik_600SemiBold : Inter_600SemiBold,
+    'Inter-Bold': language === 'he' ? Rubik_700Bold : Inter_700Bold,
   });
 
   useEffect(() => {
@@ -117,9 +134,7 @@ export default function RootLayout() {
   }
 
   return (
-    <ErrorBoundary>
-      <LanguageProvider>
-        <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
+    <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
           <OfflineIndicator />
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(auth)" />
@@ -151,7 +166,5 @@ export default function RootLayout() {
             onConfirm={confirm}
           />
         </View>
-      </LanguageProvider>
-    </ErrorBoundary>
   );
 }
