@@ -10,6 +10,7 @@ import {
   ViewStyle,
   TextStyle,
   ScrollView,
+  ColorValue,
 } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
@@ -146,6 +147,7 @@ const AdminDashboard = ({
   return (
     <MainTemplate>
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        {/* 🔧 Fixed: HEADER_GRADIENT as typed tuple */}
         <LinearGradient colors={HEADER_GRADIENT} style={styles.header}>
           <Text style={styles.title}>
             {i18n.t('dashboardScreen.adminTitle')}
@@ -159,65 +161,44 @@ const AdminDashboard = ({
         </LinearGradient>
 
         <View style={styles.statsContainer}>
-          <BlurCard style={styles.statCard}>
-            <Text style={styles.statTitle}>
-              {i18n.t('dashboardScreen.totalUsersLabel')}
-            </Text>
-            <Text style={styles.statValue}>{stats.totalUsers}</Text>
-            <View style={styles.statIcon}>
-              <Users size={24} color={COLORS.primary[500]} />
-            </View>
-          </BlurCard>
-
-          <BlurCard style={styles.statCard}>
-            <Text style={styles.statTitle}>
-              {i18n.t('dashboardScreen.activeUsersLabel')}
-            </Text>
-            <Text style={styles.statValue}>{stats.activeUsers}</Text>
-            <View style={styles.statIcon}>
-              <Users size={24} color={COLORS.success} />
-            </View>
-          </BlurCard>
-
-          <BlurCard style={styles.statCard}>
-            <Text style={styles.statTitle}>
-              {i18n.t('dashboardScreen.totalPostsLabel')}
-            </Text>
-            <Text style={styles.statValue}>{stats.totalPosts}</Text>
-            <View style={styles.statIcon}>
-              <MessageCircle size={24} color={COLORS.primary[500]} />
-            </View>
-          </BlurCard>
-
-          <BlurCard style={styles.statCard}>
-            <Text style={styles.statTitle}>
-              {i18n.t('dashboardScreen.totalMessagesLabel')}
-            </Text>
-            <Text style={styles.statValue}>{stats.totalMessages}</Text>
-            <View style={styles.statIcon}>
-              <MessageCircle size={24} color={COLORS.secondary[500]} />
-            </View>
-          </BlurCard>
-
-          <BlurCard style={styles.statCard}>
-            <Text style={styles.statTitle}>
-              {i18n.t('dashboardScreen.totalBusinessesLabel')}
-            </Text>
-            <Text style={styles.statValue}>{stats.totalBusinesses}</Text>
-            <View style={styles.statIcon}>
-              <Building size={24} color={COLORS.primary[500]} />
-            </View>
-          </BlurCard>
-
-          <BlurCard style={styles.statCard}>
-            <Text style={styles.statTitle}>
-              {i18n.t('dashboardScreen.flaggedContentLabel')}
-            </Text>
-            <Text style={styles.statValue}>{stats.flaggedContent}</Text>
-            <View style={styles.statIcon}>
-              <Flag size={24} color={COLORS.error} />
-            </View>
-          </BlurCard>
+          {[
+            {
+              label: i18n.t('dashboardScreen.totalUsersLabel'),
+              value: stats.totalUsers,
+              icon: <Users size={24} color={COLORS.primary[500]} />,
+            },
+            {
+              label: i18n.t('dashboardScreen.activeUsersLabel'),
+              value: stats.activeUsers,
+              icon: <Users size={24} color={COLORS.success} />,
+            },
+            {
+              label: i18n.t('dashboardScreen.totalPostsLabel'),
+              value: stats.totalPosts,
+              icon: <MessageCircle size={24} color={COLORS.primary[500]} />,
+            },
+            {
+              label: i18n.t('dashboardScreen.totalMessagesLabel'),
+              value: stats.totalMessages,
+              icon: <MessageCircle size={24} color={COLORS.secondary[500]} />,
+            },
+            {
+              label: i18n.t('dashboardScreen.totalBusinessesLabel'),
+              value: stats.totalBusinesses,
+              icon: <Building size={24} color={COLORS.primary[500]} />,
+            },
+            {
+              label: i18n.t('dashboardScreen.flaggedContentLabel'),
+              value: stats.flaggedContent,
+              icon: <Flag size={24} color={COLORS.error} />,
+            },
+          ].map((stat, i) => (
+            <BlurCard key={i} style={styles.statCard}>
+              <Text style={styles.statTitle}>{stat.label}</Text>
+              <Text style={styles.statValue}>{stat.value}</Text>
+              <View style={styles.statIcon}>{stat.icon}</View>
+            </BlurCard>
+          ))}
         </View>
 
         <View style={styles.contentContainer}>
@@ -232,7 +213,6 @@ const AdminDashboard = ({
                 </Text>
               </TouchableOpacity>
             </View>
-
             {flaggedItems.length > 0 ? (
               <FlatList
                 data={flaggedItems}
@@ -249,8 +229,11 @@ const AdminDashboard = ({
             )}
           </BlurCard>
 
+          {/* 🔧 Fixed: Conditional style cleaned */}
           <BlurCard
-            style={[styles.section, isSmallScreen && { marginLeft: 0 }]}
+            style={[styles.section, isSmallScreen && { marginLeft: 0 }].filter(
+              Boolean
+            )}
           >
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>
@@ -262,7 +245,6 @@ const AdminDashboard = ({
                 </Text>
               </TouchableOpacity>
             </View>
-
             {recentUsers.length > 0 ? (
               <FlatList
                 data={recentUsers}
@@ -283,6 +265,8 @@ const AdminDashboard = ({
     </MainTemplate>
   );
 };
+
+export default AdminDashboard;
 
 interface AdminDashboardStyles {
   container: ViewStyle;
@@ -527,5 +511,3 @@ const styles = StyleSheet.create<AdminDashboardStyles>({
     color: COLORS.neutral[300],
   },
 });
-
-export default AdminDashboard;
