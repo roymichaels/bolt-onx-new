@@ -158,17 +158,19 @@ export default function BusinessScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <GlobalHeader title={i18n.t('businessScreen.vendor')} showSearch={false} />
-        <View style={styles.header}>
-          {canGoBack && (
-            <TouchableOpacity style={styles.backButton} onPress={goBack}>
-              <ArrowLeft size={24} color={COLORS.neutral[600]} />
+        <FrostedCard style={styles.headerCard}>
+          <View style={styles.header}>
+            {canGoBack && (
+              <TouchableOpacity style={styles.backButton} onPress={goBack}>
+                <ArrowLeft size={24} color={COLORS.neutral[600]} />
+              </TouchableOpacity>
+            )}
+            <View style={styles.headerSpacer} />
+            <TouchableOpacity style={styles.shareButton}>
+              <Share2 size={20} color={COLORS.neutral[600]} />
             </TouchableOpacity>
-          )}
-          <View style={styles.headerSpacer} />
-          <TouchableOpacity style={styles.shareButton}>
-            <Share2 size={20} color={COLORS.neutral[600]} />
-          </TouchableOpacity>
-        </View>
+          </View>
+        </FrostedCard>
         <View style={styles.loadingContainer}>
           <Text style={styles.loadingText}>{i18n.t('businessScreen.loadingVendor')}</Text>
         </View>
@@ -187,18 +189,22 @@ export default function BusinessScreen() {
     >
       <SafeAreaView style={styles.container}>
         <GlobalHeader title={id} showSearch={false} />
-        <View style={styles.header}>
-          {canGoBack && (
-            <TouchableOpacity style={styles.backButton} onPress={goBack}>
-              <ArrowLeft size={24} color={COLORS.neutral[600]} />
+        <FrostedCard style={styles.headerCard}>
+          <View style={styles.header}>
+            {canGoBack && (
+              <TouchableOpacity style={styles.backButton} onPress={goBack}>
+                <ArrowLeft size={24} color={COLORS.neutral[600]} />
+              </TouchableOpacity>
+            )}
+            <View style={styles.headerSpacer} />
+            <TouchableOpacity style={styles.shareButton}>
+              <Share2 size={20} color={COLORS.neutral[600]} />
             </TouchableOpacity>
-          )}
-          <View style={styles.headerSpacer} />
-          <TouchableOpacity style={styles.shareButton}>
-            <Share2 size={20} color={COLORS.neutral[600]} />
-          </TouchableOpacity>
-        </View>
-        <StoriesList userId={business.ownerId} />
+          </View>
+        </FrostedCard>
+        <FrostedCard style={styles.storiesCard}>
+          <StoriesList userId={business.ownerId} />
+        </FrostedCard>
         {business.banner ? (
           <Image source={{ uri: business.banner }} style={styles.banner} />
         ) : null}
@@ -677,11 +683,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   header: {
-    backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[800],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -702,6 +705,17 @@ const styles = StyleSheet.create({
   },
   headerSpacer: {
     width: 40,
+  },
+  headerCard: {
+    marginHorizontal: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  scrollContent: {
+    paddingBottom: SPACING.xxl,
+  },
+  storiesCard: {
+    marginHorizontal: SPACING.md,
+    marginBottom: SPACING.md,
   },
   loadingContainer: {
     flex: 1,
