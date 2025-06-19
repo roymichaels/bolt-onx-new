@@ -87,7 +87,9 @@ export default function StoryCameraModal({ visible, onClose, onStoryCreated }: S
                 <Text style={styles.controlText}>Retake</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={postStory} style={styles.controlButton} disabled={loading}>
-                {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.controlText}>Post</Text>}
+                {loading ? <ActivityIndicator color={COLORS.neutral[900]} /> : (
+                  <Text style={styles.controlText}>Post</Text>
+                )}
               </TouchableOpacity>
             </View>
           </>
@@ -116,7 +118,7 @@ export default function StoryCameraModal({ visible, onClose, onStoryCreated }: S
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000',
+    backgroundColor: COLORS.black,
   },
   camera: {
     flex: 1,
@@ -127,7 +129,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   permissionText: {
-    color: '#fff',
+    color: COLORS.neutral[900],
   },
   cameraControls: {
     position: 'absolute',
@@ -147,7 +149,7 @@ const styles = StyleSheet.create({
     marginRight: SPACING.lg,
   },
   galleryText: {
-    color: '#fff',
+    color: COLORS.neutral[900],
     fontSize: 12,
   },
   captureButton: {
@@ -155,7 +157,7 @@ const styles = StyleSheet.create({
     height: 70,
     borderRadius: 35,
     borderWidth: 4,
-    borderColor: '#fff',
+    borderColor: COLORS.neutral[900],
   },
   preview: {
     flex: 1,
@@ -175,7 +177,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.md,
   },
   controlText: {
-    color: '#fff',
+    color: COLORS.neutral[900],
     fontSize: 16,
   },
 });

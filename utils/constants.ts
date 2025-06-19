@@ -23,6 +23,11 @@ export const COLORS = {
     600: '#B37F00',
     700: '#996A00',
   },
+  profile: {
+    500: '#1f005c',
+    600: '#5b0060',
+    700: '#870160',
+  },
   neutral: {
     50: '#0E0D0A', // Darkest background
     100: '#1B1A17', // Card background

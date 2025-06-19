@@ -26,11 +26,11 @@ export default function StoryViewer({ visible, story, onClose, onDelete, canDele
           <Text style={styles.username}>{userName}</Text>
           {canDelete && (
             <TouchableOpacity onPress={() => story && onDelete && onDelete(story.id)} style={styles.deleteButton}>
-              <Trash2 size={20} color="#fff" />
+              <Trash2 size={20} color={COLORS.neutral[900]} />
             </TouchableOpacity>
           )}
           <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <X size={20} color="#fff" />
+            <X size={20} color={COLORS.neutral[900]} />
           </TouchableOpacity>
         </View>
         <View style={styles.content}>
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   username: {
-    color: '#fff',
+    color: COLORS.neutral[900],
     marginLeft: SPACING.sm,
     fontSize: 16,
   },
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   text: {
-    color: '#fff',
+    color: COLORS.neutral[900],
     fontSize: 24,
     textAlign: 'center',
   },
