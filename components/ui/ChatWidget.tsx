@@ -17,6 +17,8 @@ import {
   Pencil,
   Paperclip,
 } from 'lucide-react-native';
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, SPACING, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { Text } from '@/components/atoms/Text/Text';
 import MessageBubble from '@/components/ui/MessageBubble';
@@ -93,7 +95,12 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
         onPress={() => setOpen(true)}
         activeOpacity={0.7}
       >
-        <MessageCircle size={24} color={COLORS.white} />
+        <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
+        <LinearGradient
+          colors={[COLORS.neutral[800] + 'AA', COLORS.neutral[700] + '55']}
+          style={StyleSheet.absoluteFill}
+        />
+        <MessageCircle size={24} color={COLORS.neutral[900]} />
       </TouchableOpacity>
     );
   }
@@ -251,7 +258,9 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: BORDER_RADIUS.full,
-    backgroundColor: COLORS.primary[500],
+    backgroundColor: COLORS.neutral[800] + '55',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center',
     alignItems: 'center',
     ...SHADOWS.md,
