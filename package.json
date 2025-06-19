@@ -6,7 +6,7 @@
   "scripts": {
     "start": "cross-env EXPO_NO_TELEMETRY=1 expo start",
     "dev": "cross-env EXPO_NO_TELEMETRY=1 expo start",
-    "build:web": "expo export --platform web && sentry-expo upload-sourcemaps",
+    "build:web": "expo export --platform web && @sentry/react-native upload-sourcemaps",
     "lint": "npx expo lint",
     "test": "jest",
     "clear-db": "node scripts/clearGunDB.js",
@@ -17,6 +17,7 @@
     "@expo/vector-icons": "^14.1.0",
     "@lucide/lab": "^0.1.2",
     "@react-native-async-storage/async-storage": "^2.1.2",
+    "@sentry/react-native": "~6.14.0",
     "axios": "^1.7.9",
     "bcryptjs": "^2.4.3",
     "expo": "^53.0.12",
@@ -53,7 +54,6 @@
     "react-native-url-polyfill": "^2.0.0",
     "react-native-web": "^0.20.0",
     "react-native-webview": "13.13.5",
-    "sentry-expo": "^7.0.1",
     "web-push": "^3.6.7"
   },
   "devDependencies": {
