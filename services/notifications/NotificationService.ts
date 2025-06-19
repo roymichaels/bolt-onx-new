@@ -3,6 +3,7 @@ import { generateId } from '@/utils/helpers';
 import { Notification } from '@/types';
 import { PushNotificationService } from '@/services/notifications/PushNotificationService';
 import { ENV } from '@/config/environment';
+import { isFeatureEnabled } from '@/config/features';
 import { loggingService } from '@/services/logging/LoggingService';
 import { eventEmitter } from '@/utils';
 
@@ -76,4 +77,32 @@ export class NotificationService {
   static onNotificationCreated(handler: (n: Notification) => void): () => void {
     return eventEmitter.on('notificationCreated', handler);
   }
+
+  static registerEventListeners(): void {
+    if (!isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) return;
+    const key = ENV.WEB_PUSH_PUBLIC_KEY;
+
+    eventEmitter.on('postCreated', post => {
+      NotificationService.sendPushNotification(post.userId, {
+        title: 'New Post',
+        body: post.content,
+      }, key);
+    });
+
+    eventEmitter.on('commentCreated', comment => {
+      NotificationService.sendPushNotification(comment.userId, {
+        title: 'New Comment',
+        body: comment.content,
+      }, key);
+    });
+
+    eventEmitter.on('kycStatusUpdated', data => {
+      NotificationService.sendPushNotification(data.userId, {
+        title: 'KYC Status Updated',
+        body: `Your KYC status is now ${data.status}`,
+      }, key);
+    });
+  }
 }
+
+NotificationService.registerEventListeners();

@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { AuthService } from '@/services/auth';
 import { AuthUser, ApiResponse } from '@/types';
+import { useGlobalState } from './useGlobalState';
 
 export function useAuth() {
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const { currentUser, setCurrentUser } = useGlobalState();
   const [isLoading, setIsLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const isAuthenticated = !!currentUser;
 
   useEffect(() => {
     initializeAuth();
@@ -15,16 +16,12 @@ export function useAuth() {
     try {
       setIsLoading(true);
       await AuthService.initialize();
-      
+
       const user = await AuthService.getCurrentUser();
-      const authenticated = await AuthService.isAuthenticated();
-      
       setCurrentUser(user);
-      setIsAuthenticated(authenticated);
     } catch (error) {
       console.error('useAuth: Error initializing auth:', error);
       setCurrentUser(null);
-      setIsAuthenticated(false);
     } finally {
       setIsLoading(false);
     }
@@ -37,7 +34,6 @@ export function useAuth() {
       
       if (result.success && result.data) {
         setCurrentUser(result.data);
-        setIsAuthenticated(true);
       }
       
       return result;
@@ -57,7 +53,6 @@ export function useAuth() {
       
       if (result.success && result.data) {
         setCurrentUser(result.data);
-        setIsAuthenticated(true);
       }
       
       return result;
@@ -71,7 +66,6 @@ export function useAuth() {
     try {
       await AuthService.logout();
       setCurrentUser(null);
-      setIsAuthenticated(false);
     } finally {
       setIsLoading(false);
     }
