@@ -74,3 +74,4 @@ export interface Connection {
 
 export type { Notification } from './notification';
 export type { Story } from "./story";
+export type { LocationCoordinates, DriverInfo, DeliveryAssignment } from './delivery';
