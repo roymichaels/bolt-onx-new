@@ -1,34 +1,21 @@
-// Polyfill for `setTimeout.each` used internally by GUN.
-// Some environments (like React Native Web) don't include this helper
-// so we provide a tiny implementation before GUN is imported.
-(function () {
-  const st: any = setTimeout as any;
-  if (typeof st.each === 'function') return;
-
-  st.each = function <T>(
-    list: T[],
-    cb: (item: T) => any,
-    done?: (r?: any) => void,
-    batch = 9
-  ) {
-    let i = 0;
-    const len = list.length;
-
-    (function next() {
-      const end = Math.min(i + batch, len);
-      for (; i < end; i++) {
-        const r = cb(list[i]);
-        if (r !== undefined) {
-          done && done(r);
-          return;
-        }
-      }
-      if (i < len) {
-        st(next, 0);
-      } else {
-        done && done();
-      }
-    })();
+if (typeof (setTimeout as any).each !== 'function') {
+  const turn = (setTimeout as any).turn || function(fn: () => void) {
+    return setTimeout(fn, 0);
   };
-})();
 
+  (setTimeout as any).each = function<T>(list: T[], fn: (item: T) => any, done?: (res: any) => void, batch = 9) {
+    (function process(arr: T[]) {
+      const chunk = arr.splice(0, batch);
+      let res: any;
+      for (let i = 0; i < chunk.length; i++) {
+        res = fn(chunk[i]);
+        if (res !== undefined) break;
+      }
+      if (arr.length && res === undefined) {
+        turn(() => process(arr));
+      } else if (done) {
+        done(res);
+      }
+    })(Array.from(list || []));
+  };
+}
