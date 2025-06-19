@@ -110,10 +110,14 @@ export default function RootLayout() {
 
   // Update Sentry user context when authentication state changes
   useEffect(() => {
-    if (currentUser) {
-      Sentry.setUser({ id: currentUser.id, username: currentUser.username });
-    } else {
-      Sentry.setUser(null);
+    const user = currentUser
+      ? { id: currentUser.id, username: currentUser.username }
+      : null;
+
+    if (Platform.OS === 'web' && Sentry.Browser?.setUser) {
+      Sentry.Browser.setUser(user);
+    } else if (Sentry.Native?.setUser) {
+      Sentry.Native.setUser(user);
     }
   }, [currentUser]);
 
