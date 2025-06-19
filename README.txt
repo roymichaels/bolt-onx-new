@@ -40,16 +40,15 @@ When running on the web, a service worker in `public/sw.js` listens for new Gun.
 
 To enable Web Push API delivery, define `WEB_PUSH_PUBLIC_KEY` in your environment. The key should match the VAPID public key used by your push server.
 
-### Verification and Admin Setup
+### Verification Setup
 
-Two additional variables configure document storage and the admin dashboard:
+Configure document storage with the following variable:
 
 ```bash
 EXPO_PUBLIC_VERIFICATION_DOCS_DIR=/var/underground/verification
-EXPO_PUBLIC_ADMIN_DASHBOARD_URL=https://admin.underground.example.com
 ```
 
-`EXPO_PUBLIC_VERIFICATION_DOCS_DIR` specifies where uploaded KYC images are stored on the server, while `EXPO_PUBLIC_ADMIN_DASHBOARD_URL` points the mobile app to your admin portal.
+`EXPO_PUBLIC_VERIFICATION_DOCS_DIR` specifies where uploaded KYC images are stored on the server.
 
 
 ## Project Structure
