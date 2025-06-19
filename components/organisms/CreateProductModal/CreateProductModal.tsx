@@ -50,7 +50,7 @@ export default function CreateProductModal({
   }, [businessId, visible]);
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSubmit = async () => {
@@ -102,13 +102,14 @@ export default function CreateProductModal({
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Name *</Text>
             <TextInput
               style={styles.input}
               value={formData.name}
-              onChangeText={v => handleInputChange('name', v)}
+              onChangeText={(v) => handleInputChange('name', v)}
               placeholder="Product name"
               placeholderTextColor={COLORS.neutral[400]}
             />
@@ -118,7 +119,7 @@ export default function CreateProductModal({
             <TextInput
               style={[styles.input, { height: 100 }]}
               value={formData.description}
-              onChangeText={v => handleInputChange('description', v)}
+              onChangeText={(v) => handleInputChange('description', v)}
               multiline
               placeholder="Product description"
               placeholderTextColor={COLORS.neutral[400]}
@@ -129,7 +130,7 @@ export default function CreateProductModal({
             <TextInput
               style={styles.input}
               value={formData.price}
-              onChangeText={v => handleInputChange('price', v)}
+              onChangeText={(v) => handleInputChange('price', v)}
               keyboardType="decimal-pad"
               placeholder="0"
               placeholderTextColor={COLORS.neutral[400]}
@@ -144,14 +145,16 @@ export default function CreateProductModal({
                     key={cat.id}
                     style={[
                       styles.categoryChip,
-                      formData.categoryId === cat.id && styles.categoryChipSelected,
+                      formData.categoryId === cat.id &&
+                        styles.categoryChipSelected,
                     ]}
                     onPress={() => handleInputChange('categoryId', cat.id)}
                   >
                     <Text
                       style={[
                         styles.categoryChipText,
-                        formData.categoryId === cat.id && styles.categoryChipTextSelected,
+                        formData.categoryId === cat.id &&
+                          styles.categoryChipTextSelected,
                       ]}
                     >
                       {cat.name}
