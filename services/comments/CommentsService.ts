@@ -3,6 +3,7 @@ import { generateId } from '@/utils/helpers';
 import { NotificationService } from '@/services/notifications/NotificationService';
 import { TenantService } from '@/services/tenant/TenantService';
 import { loggingService } from '@/services/logging/LoggingService';
+import { isFeatureEnabled } from '@/config/features';
 import { eventEmitter } from '@/utils';
 
 export interface Comment {
@@ -53,21 +54,29 @@ export class CommentsService {
           gun.get(TenantService.dbKey('posts')).get(comment.postId).get('comments').put((count || 0) + 1);
         });
 
-        gun.get(TenantService.dbKey('posts')).get(comment.postId).once((postData) => {
-          if (postData && postData.userId && postData.userId !== comment.userId) {
-            NotificationService.create(postData.userId, {
-              type: 'comment',
-              title: `${comment.userName} commented on your post`,
-              content: comment.content,
-              fromUser: {
-                username: comment.userId,
-                fullName: comment.userName,
-                avatar: comment.userAvatar || null,
-              },
-              relatedId: comment.postId,
-            });
-          }
-        });
+        gun
+          .get(TenantService.dbKey('posts'))
+          .get(comment.postId)
+          .once((postData) => {
+            if (
+              postData &&
+              postData.userId &&
+              postData.userId !== comment.userId &&
+              isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')
+            ) {
+              NotificationService.create(postData.userId, {
+                type: 'comment',
+                title: `${comment.userName} commented on your post`,
+                content: comment.content,
+                fromUser: {
+                  username: comment.userId,
+                  fullName: comment.userName,
+                  avatar: comment.userAvatar || null,
+                },
+                relatedId: comment.postId,
+              });
+            }
+          });
 
         eventEmitter.emit('commentCreated', comment);
 

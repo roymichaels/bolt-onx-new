@@ -7,6 +7,7 @@ import { Business } from '@/types/business';
 import { TenantService } from '@/services/tenant/TenantService';
 import { loggingService } from '@/services/logging/LoggingService';
 import { eventEmitter } from '@/utils';
+import { isFeatureEnabled } from '@/config/features';
 
 export class PostsService {
   static async createPost(data: {
@@ -411,17 +412,19 @@ export class PostsService {
 
           if (postData.userId && postData.userId !== userId) {
             gun.get('onx_users').get(userId).once((u) => {
-              NotificationService.create(postData.userId, {
-                type: 'like',
-                title: `${u?.fullName || userId} liked your post`,
-                content: '',
-                fromUser: {
-                  username: userId,
-                  fullName: u?.fullName,
-                  avatar: u?.avatar || null,
-                },
-                relatedId: postId,
-              });
+              if (isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
+                NotificationService.create(postData.userId, {
+                  type: 'like',
+                  title: `${u?.fullName || userId} liked your post`,
+                  content: '',
+                  fromUser: {
+                    username: userId,
+                    fullName: u?.fullName,
+                    avatar: u?.avatar || null,
+                  },
+                  relatedId: postId,
+                });
+              }
             });
           }
         }

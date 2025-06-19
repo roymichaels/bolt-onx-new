@@ -13,6 +13,7 @@ import { RateLimitService } from './security/RateLimitService';
 import { loggingService } from '@/services/logging/LoggingService';
 import { eventEmitter } from '@/utils';
 import { TenantService } from './tenant/TenantService';
+import { isFeatureEnabled } from '@/config/features';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
@@ -382,7 +383,10 @@ export class AuthService {
             gun.get('onx_admin_roles').map().once(async (roleData, adminUser) => {
               if (roleData && roleData.role) {
                 const decrypted = await seaService.decryptSensitiveUserData(roleData.role, adminUser);
-                if (isAdminOrAbove(decrypted)) {
+                if (
+                  isAdminOrAbove(decrypted) &&
+                  isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')
+                ) {
                   await NotificationService.create(adminUser, {
                     type: 'signup',
                     title: 'New user signup',

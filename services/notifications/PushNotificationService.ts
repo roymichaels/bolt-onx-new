@@ -1,7 +1,11 @@
 import { gun } from '@/services/gun';
+import { isFeatureEnabled } from '@/config/features';
 
 export class PushNotificationService {
   static async requestPermission(): Promise<NotificationPermission> {
+    if (!isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
+      return 'denied';
+    }
     if (typeof Notification === 'undefined') {
       return 'denied';
     }
@@ -15,6 +19,9 @@ export class PushNotificationService {
     username: string,
     applicationServerKey: string
   ): Promise<PushSubscription | null> {
+    if (!isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
+      return null;
+    }
     if (
       typeof window === 'undefined' ||
       !('serviceWorker' in navigator) ||
@@ -47,10 +54,16 @@ export class PushNotificationService {
   }
 
   static async saveSubscription(username: string, sub: any): Promise<void> {
+    if (!isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
+      return;
+    }
     gun.get('onx_push_subscriptions').get(username).put(sub);
   }
 
   static async removeSubscription(username: string): Promise<void> {
+    if (!isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
+      return;
+    }
     gun.get('onx_push_subscriptions').get(username).put(null);
   }
 
