@@ -35,7 +35,7 @@ import {
 } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 import { useGlobalState } from '@/hooks/useGlobalState';
-import { formatTimeAgo } from '@/utils/helpers';
+import { formatTimeAgo, hasPermission } from '@/utils/helpers';
 import i18n from '@/i18n';
 
 const { width } = Dimensions.get('window');
@@ -102,20 +102,29 @@ const AdminDashboard = ({
           </Text>
         </View>
       </View>
-      <View style={styles.flaggedActions}>
-        <TouchableOpacity style={styles.flaggedAction}>
-          <Text style={styles.flaggedActionText}>
-            {item.type === 'user'
-              ? i18n.t('dashboardScreen.banUser')
-              : i18n.t('general.delete')}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.flaggedAction}>
-          <Text style={styles.flaggedActionText}>
-            {i18n.t('dashboardScreen.ignore')}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {(() => {
+        const canAct =
+          item.type === 'user'
+            ? hasPermission(currentUser, 'canManageUsers')
+            : hasPermission(currentUser, 'canModerateContent');
+        if (!canAct) return null;
+        return (
+          <View style={styles.flaggedActions}>
+            <TouchableOpacity style={styles.flaggedAction}>
+              <Text style={styles.flaggedActionText}>
+                {item.type === 'user'
+                  ? i18n.t('dashboardScreen.banUser')
+                  : i18n.t('general.delete')}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.flaggedAction}>
+              <Text style={styles.flaggedActionText}>
+                {i18n.t('dashboardScreen.ignore')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        );
+      })()}
     </View>
   );
 

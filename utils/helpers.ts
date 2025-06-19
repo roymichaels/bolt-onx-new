@@ -138,6 +138,52 @@ export const isAdminOrAbove = (role?: string): boolean => {
   return role === 'superadmin' || role.includes('admin');
 };
 
+export interface RolePermissions {
+  canCreatePosts: boolean;
+  canSendMessages: boolean;
+  canModerateContent: boolean;
+  canManageUsers: boolean;
+  canManageSystem?: boolean;
+}
+
+export const ROLE_PERMISSIONS: Record<string, RolePermissions> = {
+  user: {
+    canCreatePosts: true,
+    canSendMessages: true,
+    canModerateContent: false,
+    canManageUsers: false,
+  },
+  moderator: {
+    canCreatePosts: true,
+    canSendMessages: true,
+    canModerateContent: true,
+    canManageUsers: false,
+  },
+  admin: {
+    canCreatePosts: true,
+    canSendMessages: true,
+    canModerateContent: true,
+    canManageUsers: true,
+  },
+  superadmin: {
+    canCreatePosts: true,
+    canSendMessages: true,
+    canModerateContent: true,
+    canManageUsers: true,
+    canManageSystem: true,
+  },
+};
+
+export const hasPermission = (
+  user: { role?: string } | string | null | undefined,
+  permission: keyof RolePermissions
+): boolean => {
+  const role = typeof user === 'string' ? user : user?.role;
+  if (!role) return false;
+  const perms = ROLE_PERMISSIONS[role];
+  return perms ? !!perms[permission] : false;
+};
+
 export const getRandomAvatarColor = (): string => {
   const palette = [
     '#FFB703',
