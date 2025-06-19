@@ -594,12 +594,12 @@ export class BusinessService {
 
   // Business Categories
   static async createCategory(businessId: string, name: string, parentId?: string): Promise<BusinessCategory> {
-    const category: BusinessCategory = {
+    const category: BusinessCategory = removeUndefined({
       id: generateId(),
       businessId,
       name,
       parentId,
-    };
+    });
 
     await new Promise<void>((resolve, reject) => {
       gun
@@ -656,7 +656,7 @@ export class BusinessService {
       updatedAt: new Date().toISOString(),
     };
 
-    const { images, tags, ...productRecord } = product;
+    const { images, tags, ...productRecord } = removeUndefined(product);
 
     const slug = productData.businessSlug || (await this.getBusinessSlug(product.businessId));
     if (!slug) throw new Error('Business slug not found');

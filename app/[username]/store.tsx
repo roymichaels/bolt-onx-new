@@ -11,6 +11,7 @@ import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import { useBusinessCategories } from '@/hooks/useBusinessCategories';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, BREAKPOINTS } from '@/utils/constants';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 export default function BusinessStoreScreen() {
   const { username: id } = useLocalSearchParams<{ username: string }>();
@@ -18,14 +19,36 @@ export default function BusinessStoreScreen() {
   const { products } = useBusinessProducts(id);
   const { categories } = useBusinessCategories(id);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [search, setSearch] = useState('');
   const [cart, setCart] = useState<Record<string, number>>({});
 
-  const categoryIds = useMemo(() => ['All', ...categories.map(c => c.id)], [categories]);
+  const categoryIds = useMemo(
+    () => [
+      'All',
+      ...categories
+        .filter((c) => c.name.toLowerCase().includes(search.toLowerCase()))
+        .map((c) => c.id),
+    ],
+    [categories, search],
+  );
 
   const filteredProducts = useMemo(() => {
-    if (selectedCategory === 'All') return products;
-    return products.filter(p => p.categoryId === selectedCategory);
-  }, [products, selectedCategory]);
+    const list =
+      selectedCategory === 'All'
+        ? products
+        : products.filter((p) => p.categoryId === selectedCategory);
+    const q = search.toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        (
+          categories.find((c) => c.id === p.categoryId)?.name.toLowerCase() ||
+          ''
+        ).includes(q),
+    );
+  }, [products, selectedCategory, search, categories]);
 
   const addToCart = (id: string) => {
     setCart(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
@@ -38,7 +61,13 @@ export default function BusinessStoreScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView stickyHeaderIndices={[1]} showsVerticalScrollIndicator={false}>
+      <GlobalHeader
+        title={business?.name || ''}
+        showSearch
+        onSearch={setSearch}
+        showDashboardButton={false}
+      />
+      <ScrollView stickyHeaderIndices={[2]} showsVerticalScrollIndicator={false}>
         {business?.banner ? (
           <Image source={{ uri: business.banner }} style={styles.banner} />
         ) : (
