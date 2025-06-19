@@ -14,9 +14,10 @@ interface BusinessProfileModalProps {
   visible: boolean;
   onClose: () => void;
   business: Business | null;
+  onDelete?: (businessId: string) => void;
 }
 
-export default function BusinessProfileModal({ visible, onClose, business }: BusinessProfileModalProps) {
+export default function BusinessProfileModal({ visible, onClose, business, onDelete }: BusinessProfileModalProps) {
   const { currentUser } = useGlobalState();
   const [status, setStatus] = useState<'active' | 'banned'>('active');
 
@@ -42,6 +43,7 @@ export default function BusinessProfileModal({ visible, onClose, business }: Bus
         style: 'destructive',
         onPress: async () => {
           await BusinessService.deleteBusiness(business.id);
+          onDelete?.(business.id);
           onClose();
         },
       },
