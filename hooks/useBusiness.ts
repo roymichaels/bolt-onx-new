@@ -234,30 +234,37 @@ export function useUserBusinesses() {
 
     loadUserBusinesses();
 
-    const off = BusinessService.onUserBusinesses(
-      currentUser.username,
-      (bizId, data) => {
-        setUserBusinesses(prev => {
-          const existingIndex = prev.findIndex(b => b.id === bizId);
-          if (!data) {
+      const off = BusinessService.onUserBusinesses(
+        currentUser.username,
+        (bizId, data) => {
+          setUserBusinesses(prev => {
+            const existingIndex = prev.findIndex(b => b.id === bizId);
+
+            if (!data) {
+              if (existingIndex !== -1) {
+                const list = [...prev];
+                list.splice(existingIndex, 1);
+                return list;
+              }
+              return prev;
+            }
+
+            const updated = { ...data, id: bizId } as Business;
+
             if (existingIndex !== -1) {
+              const existingBiz = prev[existingIndex];
+              if (JSON.stringify(existingBiz) === JSON.stringify(updated)) {
+                return prev;
+              }
               const list = [...prev];
-              list.splice(existingIndex, 1);
+              list[existingIndex] = updated;
               return list;
             }
-            return prev;
-          }
 
-          if (existingIndex !== -1) {
-            const list = [...prev];
-            list[existingIndex] = { ...data, id: bizId } as Business;
-            return list;
-          }
-
-          return [...prev, { ...data, id: bizId } as Business];
-        });
-      },
-    );
+            return [...prev, updated];
+          });
+        },
+      );
 
     return off;
   }, [currentUser]);

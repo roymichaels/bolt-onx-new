@@ -135,9 +135,12 @@ const VendorDashboard = () => {
   };
 
   useEffect(() => {
-    if (userBusinesses.length > 0) {
-      setSelectedBusiness(userBusinesses[0]);
-      loadBusinessStats(userBusinesses[0].id);
+    if (userBusinesses.length === 0) return;
+
+    const firstBiz = userBusinesses[0];
+    if (!selectedBusiness || selectedBusiness.id !== firstBiz.id) {
+      setSelectedBusiness(firstBiz);
+      loadBusinessStats(firstBiz.id);
     }
   }, [userBusinesses]);
 
