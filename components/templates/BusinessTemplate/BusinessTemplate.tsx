@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet, Image, DimensionValue } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Button from '@/components/ui/Button';
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.black + '66',
   },
   whiteLabelCheckout: {
-    width: '90%',
+    width: '90%' as DimensionValue,
     padding: 24,
     borderRadius: 12,
     backgroundColor: COLORS.white,

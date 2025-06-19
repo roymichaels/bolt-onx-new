@@ -696,17 +696,23 @@ export default function MessagesScreen() {
     // Find the other user in direct chats
     let chatUser;
     if (item.type === 'direct' && currentUser) {
-      const otherUsername = item.id.split('_').find(u => u !== currentUser.username);
+      const idParts = typeof item.id === 'string' ? item.id.split('_') : [];
+      const otherUsername = idParts.find(u => u !== currentUser.username);
       chatUser = allUsers.find(u => u.username === otherUsername);
     }
     
     return (
       <TouchableOpacity
         style={[styles.chatItem, selectedChat === item.id && styles.selectedChatItem]}
-        onPress={() => item.type === 'direct' 
-          ? selectDirectChat(item.id.split('_').find(u => u !== currentUser?.username) || '')
-          : selectGroupChat(item.id)
-        }
+        onPress={() => {
+          if (item.type === 'direct') {
+            const parts = typeof item.id === 'string' ? item.id.split('_') : [];
+            const username = parts.find(u => u !== currentUser?.username) || '';
+            selectDirectChat(username);
+          } else {
+            selectGroupChat(item.id);
+          }
+        }}
         activeOpacity={0.7}
       >
         <View style={styles.chatItemLeft}>
@@ -772,7 +778,8 @@ export default function MessagesScreen() {
   // Prepare the combined chat list
   const combinedChatList = [
     ...chats.map(chat => {
-      const otherUsername = chat.chatId.split('_').find(u => u !== currentUser?.username);
+      const parts = typeof chat.chatId === 'string' ? chat.chatId.split('_') : [];
+      const otherUsername = parts.find(u => u !== currentUser?.username);
       const user = allUsers.find(u => u.username === otherUsername);
       
       if (!otherUsername || !user) return null;

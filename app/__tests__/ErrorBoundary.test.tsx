@@ -17,3 +17,10 @@ describe('ErrorBoundary', () => {
   });
 });
 
+// Expo Router treats all files under the `app/` directory as potential routes.
+// To avoid "missing default export" errors when the tests run, we provide a
+// dummy component export. This component is never used at runtime.
+export default function ErrorBoundaryTest() {
+  return null;
+}
+
