@@ -4,7 +4,13 @@ import '@/utils/cryptoPolyfill';
 // like React Native Web where they may not be defined.
 import '@/utils/setTimeoutEachPolyfill';
 import Gun from 'gun/gun';
-import SEA from 'gun/sea';
+let SEA: any;
+try {
+  SEA = require('gun/sea');
+  (Gun as any).SEA = SEA;
+} catch (err) {
+  console.warn('SEA module failed to load, falling back to CryptoJS only', err);
+}
 
 // Use community relay peers for all environments to avoid localhost connection issues
 const peers = [
@@ -14,9 +20,6 @@ const peers = [
   'https://peer.wallie.io/gun',
   'https://www-dweb-gun.dev.archive.org/gun',
 ];
-
-// Ensure the SEA module is attached to the Gun constructor before instantiation
-(Gun as any).SEA = SEA;
 
 const gun = Gun({
   peers,
