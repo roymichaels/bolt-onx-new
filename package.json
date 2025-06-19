@@ -6,7 +6,7 @@
   "scripts": {
     "start": "cross-env EXPO_NO_TELEMETRY=1 expo start",
     "dev": "cross-env EXPO_NO_TELEMETRY=1 expo start",
-    "build:web": "expo export --platform web",
+    "build:web": "cross-env EXPO_NO_HMR=1 expo export --platform web",
     "lint": "npx expo lint",
     "test": "jest",
     "clear-db": "node scripts/clearGunDB.js",

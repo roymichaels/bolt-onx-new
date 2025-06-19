@@ -25,7 +25,13 @@ export async function registerSW(username?: string, businessSlug?: string) {
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
       try {
-        sub = await reg.pushManager.subscribe({ userVisibleOnly: true });
+        const applicationServerKey = urlBase64ToUint8Array(
+          ENV.WEB_PUSH_PUBLIC_KEY
+        );
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey,
+        });
       } catch (err) {
         console.warn('SW: Push subscription failed', err);
       }
