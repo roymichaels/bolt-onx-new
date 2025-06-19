@@ -8,6 +8,7 @@ overrides:
   '@react-native-async-storage/async-storage': 2.1.2
   react-native-maps: 1.20.1
   babel-preset-expo: ~13.0.0
+  pretty-format: 29.7.0
 
 importers:
 
@@ -119,8 +120,8 @@ importers:
         specifier: ^0.517.0
         version: 0.517.0(react-native-svg@15.11.2(react-native@0.79.4(@babel/core@7.27.4)(@types/react@19.0.14)(react@19.0.0))(react@19.0.0))(react-native@0.79.4(@babel/core@7.27.4)(@types/react@19.0.14)(react@19.0.0))(react@19.0.0)
       pretty-format:
-        specifier: ^30.0.1
-        version: 30.0.1
+        specifier: 29.7.0
+        version: 29.7.0
       react:
         specifier: 19.0.0
         version: 19.0.0
@@ -4470,10 +4471,6 @@ packages:
     resolution: {integrity: sha512-Pdlw/oPxN+aXdmM9R00JVC9WVFoCLTKJvDVLgmJ+qAffBMxsV85l/Lu7sNx4zSzPyoL2euImuEwHhOXdEgNFZQ==}
     engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
 
-  pretty-format@30.0.1:
-    resolution: {integrity: sha512-2pkYD4WKYrAVyx/Jo7DmV+XAVJ9PuC0gVi9/gCPOxd+dN6WD+Pa7+ScUdh3f9m2klEPEZmfu8HoyYnuaGXzGAA==}
-    engines: {node: ^18.14.0 || ^20.0.0 || ^22.0.0 || >=24.0.0}
-
   proc-log@4.2.0:
     resolution: {integrity: sha512-g8+OnU/L2v+wyiVK+D5fA34J7EH8jZ8DDlvwhRCMxmMj7UCBvxiO1mGeN+36JXIKF4zevU4kRBd8lVgG9vLelA==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
@@ -7452,7 +7449,7 @@ snapshots:
   '@types/jest@30.0.0':
     dependencies:
       expect: 30.0.1
-      pretty-format: 30.0.1
+      pretty-format: 29.7.0
 
   '@types/jsdom@20.0.1':
     dependencies:
@@ -10028,7 +10025,7 @@ snapshots:
       '@jest/diff-sequences': 30.0.1
       '@jest/get-type': 30.0.1
       chalk: 4.1.2
-      pretty-format: 30.0.1
+      pretty-format: 29.7.0
 
   jest-docblock@29.7.0:
     dependencies:
@@ -10132,7 +10129,7 @@ snapshots:
       '@jest/get-type': 30.0.1
       chalk: 4.1.2
       jest-diff: 30.0.1
-      pretty-format: 30.0.1
+      pretty-format: 29.7.0
 
   jest-message-util@29.7.0:
     dependencies:
@@ -10154,7 +10151,7 @@ snapshots:
       chalk: 4.1.2
       graceful-fs: 4.2.11
       micromatch: 4.0.8
-      pretty-format: 30.0.1
+      pretty-format: 29.7.0
       slash: 3.0.0
       stack-utils: 2.0.6
 
@@ -11116,12 +11113,6 @@ snapshots:
   pretty-format@29.7.0:
     dependencies:
       '@jest/schemas': 29.6.3
-      ansi-styles: 5.2.0
-      react-is: 18.3.1
-
-  pretty-format@30.0.1:
-    dependencies:
-      '@jest/schemas': 30.0.1
       ansi-styles: 5.2.0
       react-is: 18.3.1
 
