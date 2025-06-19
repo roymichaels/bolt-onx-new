@@ -528,6 +528,7 @@ Generic App uses a lightweight `eventEmitter` (`utils/eventEmitter.ts`) for cros
 - `userLoggedIn` – fired by `AuthService.login` after a session is initialized.
 - `userLoggedOut` – fired by `AuthService.logout` after session data is cleared.
 - `businessFollowed` – fired by `BusinessService.followBusiness` when a user follows a business.
+- `businessProductCreated` – fired by `BusinessService.createBusinessProduct` when a product is stored.
 - `notificationCreated` – fired by `NotificationService.create` whenever a notification is stored.
 - `commentCreated` – fired by `CommentsService.createComment` when a comment is stored.
 - `kycStatusUpdated` – fired by `KYCService.updateVerificationStatus` whenever a user's verification status changes.

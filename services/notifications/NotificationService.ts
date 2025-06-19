@@ -135,9 +135,10 @@ export class NotificationService {
       }
     });
 
-    eventEmitter.on('businessProductCreated', ({ product, ownerId }) => {
-      if (ownerId) {
-        NotificationService.sendPushNotification(ownerId, {
+    eventEmitter.on('businessProductCreated', async product => {
+      const biz = await BusinessService.getBusiness(product.businessId);
+      if (biz?.ownerId) {
+        NotificationService.sendPushNotification(biz.ownerId, {
           title: 'New Product',
           body: product.name,
         }, key);
