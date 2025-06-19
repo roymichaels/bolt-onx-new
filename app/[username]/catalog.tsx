@@ -28,7 +28,11 @@ export default function CatalogScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <GlobalHeader title={i18n.t('businessScreen.catalog')} showSearch={false} />
+      <GlobalHeader
+        title={i18n.t('businessScreen.catalog')}
+        showSearch={false}
+        showDashboardButton={false}
+      />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
           <ArrowLeft size={24} color={COLORS.neutral[600]} />

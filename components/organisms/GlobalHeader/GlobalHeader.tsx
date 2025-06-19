@@ -31,6 +31,11 @@ interface GlobalHeaderProps {
   searchPlaceholder?: string;
   autoShowSearchInput?: boolean;
   logoUri?: string;
+  /**
+   * Controls visibility of the dashboard button inside the profile dropdown.
+   * Defaults to `true` to preserve existing behaviour.
+   */
+  showDashboardButton?: boolean;
 }
 
 const { width } = Dimensions.get('window');
@@ -44,6 +49,7 @@ export function GlobalHeader({
   searchPlaceholder = i18n.t('header.searchPlaceholder'),
   autoShowSearchInput = false,
   logoUri,
+  showDashboardButton = true,
 }: GlobalHeaderProps) {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
@@ -184,18 +190,20 @@ export function GlobalHeader({
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.dropdownItem}
-            onPress={() => {
-              setShowDropdown(false);
-              router.push('/(tabs)/dashboard');
-            }}
-          >
-            <Settings size={20} color={COLORS.neutral[600]} />
-            <Text style={styles.dropdownItemText}>
-              {i18n.t('header.dashboard')}
-            </Text>
-          </TouchableOpacity>
+          {showDashboardButton && (
+            <TouchableOpacity
+              style={styles.dropdownItem}
+              onPress={() => {
+                setShowDropdown(false);
+                router.push('/(tabs)/dashboard');
+              }}
+            >
+              <Settings size={20} color={COLORS.neutral[600]} />
+              <Text style={styles.dropdownItemText}>
+                {i18n.t('header.dashboard')}
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <View style={styles.languageWrapper}>
             <LanguageSwitcher />
