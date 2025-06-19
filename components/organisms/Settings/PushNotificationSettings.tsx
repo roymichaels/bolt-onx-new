@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Switch, TouchableOpacity } from 'react-native';
-import * as Notifications from 'expo-notifications';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Switch,
+  TouchableOpacity,
+  Platform,
+} from 'react-native';
+import { PushNotificationService } from '@/services/notifications/PushNotificationService';
 import { Bell, BellOff } from 'lucide-react-native';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -27,13 +34,27 @@ export default function PushNotificationSettings() {
   }, [currentUser]);
 
   const checkPermission = async () => {
-    const { status } = await Notifications.getPermissionsAsync();
-    setPermissionStatus(status);
+    if (Platform.OS === 'web') {
+      const status = await PushNotificationService.requestPermission();
+      setPermissionStatus(status);
+    } else {
+      const Notifications = await import('expo-notifications');
+      const { status } = await Notifications.getPermissionsAsync();
+      setPermissionStatus(status);
+    }
   };
 
   const requestPermission = async () => {
-    const { status } = await Notifications.requestPermissionsAsync();
-    setPermissionStatus(status);
+    if (Platform.OS === 'web') {
+      const status = await PushNotificationService.requestPermission();
+      setPermissionStatus(status);
+      return status;
+    } else {
+      const Notifications = await import('expo-notifications');
+      const { status } = await Notifications.requestPermissionsAsync();
+      setPermissionStatus(status);
+      return status;
+    }
   };
 
   const toggle = async (value: boolean) => {
@@ -45,8 +66,21 @@ export default function PushNotificationSettings() {
         .get('notificationsEnabled')
         .put(value);
     }
-    if (value && permissionStatus !== 'granted') {
-      await requestPermission();
+    if (value) {
+      const status = await requestPermission();
+      if (
+        Platform.OS === 'web' &&
+        status === 'granted' &&
+        currentUser &&
+        process.env.WEB_PUSH_PUBLIC_KEY
+      ) {
+        await PushNotificationService.subscribe(
+          currentUser.username,
+          process.env.WEB_PUSH_PUBLIC_KEY
+        );
+      }
+    } else if (Platform.OS === 'web' && currentUser) {
+      await PushNotificationService.removeSubscription(currentUser.username);
     }
   };
 
