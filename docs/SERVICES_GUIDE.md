@@ -944,5 +944,16 @@ and calls `sendPushNotification`:
 - `postCreated` – notifies the author when a post is saved.
 - `commentCreated` – confirms a user's comment was posted.
 - `kycStatusUpdated` – alerts a user when their KYC status changes.
+- `businessFollowed` – notifies a business owner when someone follows them.
+- `businessProductCreated` – confirms a new product was added to a business.
+
+To subscribe from the client:
+
+```typescript
+import { PushNotificationService } from '@/services/notifications/PushNotificationService';
+import { ENV } from '@/config/environment';
+
+await PushNotificationService.subscribe(currentUser.username, ENV.WEB_PUSH_PUBLIC_KEY);
+```
 
 This service architecture ensures UNDERGROUND has clean, maintainable, and testable business logic! 🔧
