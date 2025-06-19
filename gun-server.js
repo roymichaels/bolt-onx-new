@@ -20,13 +20,13 @@ Gun({
   radisk: true,
 });
 
-// Serve static frontend from "dist"
-const distPath = path.join(__dirname, 'dist');
-app.use(express.static(distPath));
+// Serve static frontend from "web-build" (Expo web export)
+const webBuildPath = path.join(__dirname, 'web-build');
+app.use(express.static(webBuildPath));
 
 // Fallback to index.html for SPA
 app.get('*', (req, res) => {
-  res.sendFile(path.join(distPath, 'index.html'));
+  res.sendFile(path.join(webBuildPath, 'index.html'));
 });
 
 // Start the server
