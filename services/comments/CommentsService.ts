@@ -3,6 +3,7 @@ import { generateId } from '@/utils/helpers';
 import { NotificationService } from '@/services/notifications/NotificationService';
 import { TenantService } from '@/services/tenant/TenantService';
 import { loggingService } from '@/services/logging/LoggingService';
+import { eventEmitter } from '@/utils';
 
 export interface Comment {
   id: string;
@@ -67,6 +68,8 @@ export class CommentsService {
             });
           }
         });
+
+        eventEmitter.emit('commentCreated', comment);
 
         resolve(comment);
       });
