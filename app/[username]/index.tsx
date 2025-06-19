@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -11,13 +11,17 @@ import ChatWidget from '@/components/ui/ChatWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
-import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
+import { COLORS, SPACING, FONT_SIZES, BREAKPOINTS } from '@/utils/constants';
 
 export default function BusinessScreen() {
   const { username: id } = useLocalSearchParams<{ username: string }>();
   const { business, isFollowing, followBusiness } = useBusiness(id);
   const { products } = useBusinessProducts(id);
+  const { width: screenWidth } = useWindowDimensions();
   const [cart, setCart] = useState<Record<string, number>>({});
+
+  const numColumns = screenWidth >= BREAKPOINTS.lg ? 3 : 2;
+  const itemWidth = `${100 / numColumns - 2}%`;
 
   const addToCart = (pid: string) => {
     setCart(prev => ({ ...prev, [pid]: (prev[pid] || 0) + 1 }));
@@ -108,7 +112,7 @@ export default function BusinessScreen() {
             </View>
             <View style={styles.grid}>
               {products.map(p => (
-                <View key={p.id} style={styles.gridItem}>
+                <View key={p.id} style={[styles.gridItem, { width: itemWidth }]}>
                   <ProductCard product={p} onPress={() => {}} />
                   <Button
                     title="Add to Cart"
@@ -167,6 +171,18 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[300],
   },
+=======
+  },
+  category: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+  },
+  bio: {
+    marginTop: SPACING.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+  },
   infoRow: { flexDirection: 'row', marginTop: SPACING.sm },
   infoItem: { flexDirection: 'row', alignItems: 'center', marginRight: SPACING.md },
   infoText: { marginLeft: SPACING.xs, color: COLORS.neutral[300], fontFamily: 'Inter-Regular' },
@@ -191,7 +207,7 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[50],
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  gridItem: { width: '48%', marginBottom: SPACING.lg },
+  gridItem: { marginBottom: SPACING.lg },
   addButton: {
     marginTop: SPACING.xs,
     borderRadius: 100,
