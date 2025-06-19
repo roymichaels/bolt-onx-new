@@ -10,8 +10,10 @@ export { useBusinessProducts } from './useBusinessProducts';
 export { useUserPosts } from './useUserPosts';
 export { useUserBusinessProducts } from './useUserBusinessProducts';
 export { useOrders } from './useOrders';
+export { useBusinessCategories } from './useBusinessCategories';
 
 // Utility hooks
 export { useRealtime } from './useRealtime';
 export { useGlobalState } from './useGlobalState';
 export { useFrameworkReady } from './useFrameworkReady';
+

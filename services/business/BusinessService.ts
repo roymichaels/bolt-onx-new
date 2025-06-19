@@ -1,6 +1,6 @@
 import { gun } from '@/services/gun';
 import { generateId, removeUndefinedFields as importedRemoveUndefinedFields } from '@/utils/helpers';
-import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
+import { Business, BusinessPost, BusinessReview, BusinessFollower, BusinessCategory, BusinessProduct } from '@/types/business';
 import { KYCService } from '@/services/kyc/KYCService';
 import { TenantService } from '@/services/tenant/TenantService';
 
@@ -571,6 +571,53 @@ export class BusinessService {
     });
   }
 
+  // Business Categories
+  static async createCategory(businessId: string, name: string, parentId?: string): Promise<BusinessCategory> {
+    const category: BusinessCategory = {
+      id: generateId(),
+      businessId,
+      name,
+      parentId,
+    };
+
+    await new Promise<void>((resolve, reject) => {
+      gun
+        .get('onx_business_categories')
+        .get(businessId)
+        .get(category.id)
+        .put(category, (ack: any) => {
+          if (ack.err) {
+            reject(new Error(ack.err));
+          } else {
+            resolve();
+          }
+        });
+    });
+
+    return category;
+  }
+
+  static async getCategories(businessId: string): Promise<BusinessCategory[]> {
+    return new Promise((resolve) => {
+      const cats: BusinessCategory[] = [];
+      gun
+        .get('onx_business_categories')
+        .get(businessId)
+        .map()
+        .once((data, id) => {
+          if (data) {
+            cats.push({ ...(data as BusinessCategory), id });
+          }
+        });
+
+      setTimeout(() => resolve(cats), 300);
+    });
+  }
+
+  static async deleteCategory(businessId: string, categoryId: string): Promise<void> {
+    gun.get('onx_business_categories').get(businessId).get(categoryId).put(null);
+  }
+
   // Business Products
   static async createBusinessProduct(productData: Partial<BusinessProduct>): Promise<BusinessProduct> {
     const product: BusinessProduct = {
@@ -580,7 +627,7 @@ export class BusinessService {
       description: productData.description!,
       price: productData.price || 0,
       images: productData.images || [],
-      category: productData.category || 'other',
+      categoryId: productData.categoryId || '',
       tags: productData.tags || [],
       isAvailable: productData.isAvailable ?? true,
       createdAt: new Date().toISOString(),
@@ -1010,6 +1057,19 @@ export class BusinessService {
     return () => listener.off();
   }
 
+  static onBusinessCategories(businessId: string, callback: (category: BusinessCategory) => void): () => void {
+    const listener = gun
+      .get('onx_business_categories')
+      .get(businessId)
+      .map()
+      .on((catData, catId) => {
+        if (catData) {
+          callback({ ...(catData as BusinessCategory), id: catId });
+        }
+      });
+    return () => listener.off();
+  }
+
   static onUserBusinesses(userId: string, callback: (businessId: string, data: Business | null) => void): () => void {
     const userNode = gun.get(TenantService.dbKey('user_businesses')).get(userId);
     const handlers: (() => void)[] = [];
@@ -1032,5 +1092,36 @@ export class BusinessService {
       userListener.off();
       handlers.forEach((off) => off());
     };
+  }
+
+  // Business status management
+  static async getBusinessStatus(businessId: string): Promise<{ status: 'active' | 'banned'; reason?: string } | null> {
+    return new Promise((resolve) => {
+      gun.get('onx_business_status').get(businessId).once((data) => {
+        resolve(data || null);
+      });
+    });
+  }
+
+  static async setBusinessStatus(
+    businessId: string,
+    status: 'active' | 'banned',
+    actionBy?: string,
+    reason?: string,
+  ): Promise<void> {
+    const statusData = { status, reason, actionBy, actionAt: new Date().toISOString() };
+    gun.get('onx_business_status').get(businessId).put(statusData);
+    gun.get(TenantService.dbKey('businesses')).get(businessId).put({ isActive: status === 'active' });
+  }
+
+  static async deleteBusiness(businessId: string): Promise<void> {
+    const biz = await this.getBusiness(businessId);
+    await new Promise<void>((resolve) => {
+      gun.get(TenantService.dbKey('businesses')).get(businessId).put(null, () => resolve());
+    });
+    if (biz?.ownerId) {
+      gun.get(TenantService.dbKey('user_businesses')).get(biz.ownerId).get(businessId).put(null);
+    }
+    gun.get('onx_business_status').get(businessId).put(null);
   }
 }

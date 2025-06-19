@@ -57,7 +57,8 @@ export default function MessageBubble({
       setSound(newSound);
       setPlaying(true);
       newSound.setOnPlaybackStatusUpdate(status => {
-        if (!status.isPlaying) {
+        // Only stop when the sound has finished playing
+        if (status.isLoaded && (status as Audio.AVPlaybackStatusSuccess).didJustFinish) {
           setPlaying(false);
           newSound.unloadAsync();
           setSound(null);
