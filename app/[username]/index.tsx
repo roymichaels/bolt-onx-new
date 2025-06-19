@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[50],
     flex: 1,
     textAlign: 'center',
   },
@@ -711,7 +711,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[50],
   },
   businessInfo: {
     paddingHorizontal: SPACING.lg,
@@ -722,7 +722,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xxl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[50],
   },
   categoryRow: {
     flexDirection: 'row',
@@ -758,7 +758,7 @@ const styles = StyleSheet.create({
   businessDescription: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[50],
     lineHeight: 22,
     marginBottom: SPACING.lg,
   },
@@ -778,14 +778,14 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[600],
+    color: COLORS.neutral[50],
     marginTop: SPACING.xs,
     marginBottom: SPACING.xs,
   },
   statLabel: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[50],
     textTransform: 'uppercase',
   },
   contactInfo: {
@@ -799,7 +799,7 @@ const styles = StyleSheet.create({
   contactText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[50],
     marginLeft: SPACING.sm,
   },
   hoursContainer: {
@@ -1179,8 +1179,10 @@ const styles = StyleSheet.create({
   infoButton: {
     padding: SPACING.sm,
     borderWidth: 1,
-    borderColor: COLORS.neutral[700],
+    borderColor: 'rgba(255,255,255,0.2)',
     borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.neutral[800] + '55',
+    ...SHADOWS.sm,
   },
   modalOverlay: {
     flex: 1,

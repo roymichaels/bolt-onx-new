@@ -2,14 +2,7 @@ import React from 'react';
 import { View, ViewStyle, StyleSheet } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SPACING, BORDER_RADIUS, COLORS } from '@/utils/constants';
-
-interface FrostedCardProps {
-  children: React.ReactNode;
-  style?: ViewStyle;
-  padding?: number;
-  borderRadius?: number;
-}
+import { BORDER_RADIUS, SPACING, COLORS } from '@/utils/constants';
 
 export default function FrostedCard({ children, style }: FrostedCardProps) {
   return (
