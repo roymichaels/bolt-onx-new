@@ -16,6 +16,7 @@ This is a React Native Expo app built with Expo Router for social networking fun
 - KYC verification with document uploads
 - Reputation scoring for users and businesses
 - Cross-business analytics for vendors
+- Connect Delivery System with driver roles, order assignment, and real-time tracking using open source maps
 
 ## Tech Stack
 

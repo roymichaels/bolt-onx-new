@@ -1,5 +1,5 @@
 export interface AdminRole {
-  role: 'superadmin' | 'admin' | 'business' | 'community' | 'client' | 'vip' | 'customer' | 'user';
+  role: 'superadmin' | 'admin' | 'business' | 'community' | 'client' | 'vip' | 'customer' | 'driver' | 'user';
   status: 'active' | 'suspended' | 'banned';
   permissions: string[];
   grantedAt: string;
