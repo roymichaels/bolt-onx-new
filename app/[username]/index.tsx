@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useLocalSearchParams, router } from 'expo-router';
-import { MapPin, Clock, ShoppingCart } from 'lucide-react-native';
+import { MapPin, Clock, ShoppingCart, Filter as FilterIcon } from 'lucide-react-native';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 import FrostedCard from '@/components/ui/FrostedCard';
@@ -19,18 +19,26 @@ import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
+import SearchBar from '@/components/ui/SearchBar';
+import FilterModal, { SortOrder } from '@/components/organisms/FilterModal/FilterModal';
 
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
+import { useBusinessCategories } from '@/hooks/useBusinessCategories';
 import { COLORS, SPACING, FONT_SIZES, BREAKPOINTS } from '@/utils/constants';
 
 export default function BusinessScreen() {
   const { username: id } = useLocalSearchParams<{ username: string }>();
   const { business, isFollowing, followBusiness } = useBusiness(id);
   const { products } = useBusinessProducts(id);
+  const { categories } = useBusinessCategories(id);
   const { width: screenWidth } = useWindowDimensions();
   const [cart, setCart] = useState<Record<string, number>>({});
   const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
+  const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [sortOrder, setSortOrder] = useState<SortOrder>('none');
+  const [showFilters, setShowFilters] = useState(false);
 
   const numColumns = screenWidth >= BREAKPOINTS.lg ? 3 : 2;
   const itemWidth = screenWidth / numColumns - SPACING.sm * 2;
@@ -38,6 +46,29 @@ export default function BusinessScreen() {
   const addToCart = (pid: string) => {
     setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + 1 }));
   };
+
+  const filteredProducts = useMemo(() => {
+    const list =
+      selectedCategory === 'All'
+        ? products
+        : products.filter((p) => p.categoryId === selectedCategory);
+    const q = search.toLowerCase();
+    const searched = q
+      ? list.filter(
+          (p) =>
+            p.name.toLowerCase().includes(q) ||
+            p.description.toLowerCase().includes(q) ||
+            (categories.find((c) => c.id === p.categoryId)?.name.toLowerCase() || '').includes(q),
+        )
+      : list;
+    const sorted = [...searched];
+    if (sortOrder === 'priceAsc') {
+      sorted.sort((a, b) => a.price - b.price);
+    } else if (sortOrder === 'priceDesc') {
+      sorted.sort((a, b) => b.price - a.price);
+    }
+    return sorted;
+  }, [products, search, selectedCategory, sortOrder, categories]);
 
   const chatUsernames = business?.chatRepresentatives?.length
     ? business.chatRepresentatives
@@ -114,9 +145,42 @@ export default function BusinessScreen() {
           <FrostedCard style={styles.productsCard}>
             <View style={styles.productsHeader}>
               <Text style={styles.sectionTitle}>Products</Text>
+              <TouchableOpacity onPress={() => setShowFilters(true)}>
+                <FilterIcon size={20} color={COLORS.neutral[300]} />
+              </TouchableOpacity>
             </View>
+            <SearchBar
+              placeholder="Search products"
+              value={search}
+              onChangeText={setSearch}
+            />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoryList}
+            >
+              {['All', ...categories.map((c) => c.id)].map((cat) => (
+                <TouchableOpacity
+                  key={cat}
+                  style={[
+                    styles.categoryItem,
+                    selectedCategory === cat && styles.categoryActive,
+                  ]}
+                  onPress={() => setSelectedCategory(cat)}
+                >
+                  <Text
+                    style={[
+                      styles.categoryText,
+                      selectedCategory === cat && styles.categoryTextActive,
+                    ]}
+                  >
+                    {cat === 'All' ? 'All' : categories.find((c) => c.id === cat)?.name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
             <View style={styles.grid}>
-              {products.map((p) => (
+              {filteredProducts.map((p) => (
                 <View
                   key={p.id}
                   style={[styles.gridItem, { width: itemWidth }]}
@@ -160,6 +224,15 @@ export default function BusinessScreen() {
             <Button title="Checkout" onPress={() => {}} />
           </BlurView>
         )}
+        <FilterModal
+          visible={showFilters}
+          categories={categories}
+          selectedCategory={selectedCategory}
+          sortOrder={sortOrder}
+          onSelectCategory={setSelectedCategory}
+          onSelectSort={setSortOrder}
+          onClose={() => setShowFilters(false)}
+        />
       </SafeAreaView>
     </LinearGradient>
   );
@@ -219,11 +292,40 @@ const styles = StyleSheet.create({
   },
 
   productsCard: { marginBottom: SPACING.md },
-  productsHeader: { marginBottom: SPACING.sm },
+  productsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: SPACING.sm,
+  },
   sectionTitle: {
     fontFamily: 'Inter-Bold',
     fontSize: FONT_SIZES.lg,
     color: COLORS.neutral[50],
+  },
+  categoryList: {
+    flexDirection: 'row',
+    paddingVertical: SPACING.sm,
+  },
+  categoryItem: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.full,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[700],
+    marginRight: SPACING.sm,
+  },
+  categoryActive: {
+    backgroundColor: COLORS.primary[500],
+    borderColor: COLORS.primary[500],
+  },
+  categoryText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[500],
+  },
+  categoryTextActive: {
+    color: COLORS.white,
   },
   grid: {
     flexDirection: 'row',
