@@ -36,6 +36,7 @@ export default function TabLayout() {
       <Tabs
         sceneContainerStyle={{ paddingBottom: 60 }}
         screenOptions={{
+          sceneStyle: { paddingBottom: 60 },
           headerShown: false,
           tabBarActiveTintColor: COLORS.neutral[500],
           tabBarInactiveTintColor: COLORS.neutral[400],
