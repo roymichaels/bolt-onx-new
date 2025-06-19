@@ -27,7 +27,7 @@ import { eventEmitter } from '@/utils';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
 import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
-import * as Sentry from 'sentry-expo';
+import * as Sentry from '@sentry/react-native';
 import { ENV } from '@/config/environment';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
@@ -40,7 +40,6 @@ SplashScreen.preventAutoHideAsync();
 
 Sentry.init({
   dsn: ENV.SENTRY_DSN,
-  enableInExpoDevelopment: true,
   debug: ENV.DEBUG_MODE,
 });
 
@@ -117,11 +116,7 @@ export default function RootLayout() {
       ? { id: currentUser.id, username: currentUser.username }
       : null;
 
-    if (Platform.OS === 'web' && Sentry.Browser?.setUser) {
-      Sentry.Browser.setUser(user);
-    } else if (Sentry.Native?.setUser) {
-      Sentry.Native.setUser(user);
-    }
+    Sentry.setUser(user);
   }, [currentUser]);
 
   useEffect(() => {
