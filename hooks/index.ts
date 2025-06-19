@@ -5,12 +5,14 @@ export { useAuth } from './useAuth';
 export { useUsers } from './useUsers';
 export { useMessages } from './useMessages';
 export { useBusiness } from './useBusiness';
+export { useBusinesses } from './useBusiness';
 export { usePosts } from './usePosts';
 export { useBusinessProducts } from './useBusinessProducts';
 export { useUserPosts } from './useUserPosts';
 export { useUserBusinessProducts } from './useUserBusinessProducts';
 export { useOrders } from './useOrders';
 export { useBusinessCategories } from './useBusinessCategories';
+export { useCrossPromotions } from './useCrossPromotions';
 
 // Utility hooks
 export { useRealtime } from './useRealtime';

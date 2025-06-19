@@ -11,6 +11,7 @@ UNDERGROUND is a social networking application built with React Native and Expo,
 - **Social Feed**: Post creation, likes, comments, and bookmarks with content focused on cannabis and psychedelics
 - **User Profiles**: Customizable profiles with avatars, bios, and interests in the community
 - **Discovery**: User search and connection features for finding like-minded individuals
+- **Business Discovery**: Directory of vendors with search, category filters, and cross-promotion
 - **Admin Dashboard**: Comprehensive user management, content moderation, and analytics
 - **Business Profiles**: Vendor profiles for cannabis and psychedelic businesses with posts, reviews, and followers
 - **KYC Verification**: Optional identity checks for vendors and high-trust users
@@ -223,6 +224,11 @@ trusted vendors.
 Vendors can see how users engage with multiple businesses. Analytics are
 aggregated across business profiles so owners can understand reach and customer
 overlap.
+
+### Cross-Promotion
+
+Businesses can promote partner vendors in their profiles. Promoted vendors
+appear in the discovery directory so users can easily find related services.
 
 ## Security Considerations
 
