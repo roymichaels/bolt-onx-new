@@ -137,6 +137,7 @@ export default function CatalogScreen() {
           await BusinessService.createBusinessProduct({
             ...data,
             businessId: business.id,
+            businessSlug: business.slug,
           });
           await refresh();
         }}
