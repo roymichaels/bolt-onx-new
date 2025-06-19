@@ -233,6 +233,33 @@ export function useUserBusinesses() {
     if (!currentUser) return;
 
     loadUserBusinesses();
+
+    const off = BusinessService.onUserBusinesses(
+      currentUser.username,
+      (bizId, data) => {
+        setUserBusinesses(prev => {
+          const existingIndex = prev.findIndex(b => b.id === bizId);
+          if (!data) {
+            if (existingIndex !== -1) {
+              const list = [...prev];
+              list.splice(existingIndex, 1);
+              return list;
+            }
+            return prev;
+          }
+
+          if (existingIndex !== -1) {
+            const list = [...prev];
+            list[existingIndex] = { ...data, id: bizId } as Business;
+            return list;
+          }
+
+          return [...prev, { ...data, id: bizId } as Business];
+        });
+      },
+    );
+
+    return off;
   }, [currentUser]);
 
   const loadUserBusinesses = async () => {
