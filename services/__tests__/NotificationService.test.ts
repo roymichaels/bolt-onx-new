@@ -1,5 +1,4 @@
 jest.mock('../gun', () => require('../test-utils/mockGun'));
-jest.mock('../../config/environment', () => ({ ENV: { WEB_PUSH_PUBLIC_KEY: '' } }));
 // React Native global
 (global as any).__DEV__ = false;
 

@@ -17,8 +17,6 @@ jest.mock('../sea', () => ({
     clearSession: jest.fn(),
   },
 }));
-// Disable push notifications
-jest.mock('../../config/environment', () => ({ ENV: { WEB_PUSH_PUBLIC_KEY: '' } }));
 // Security helpers
 jest.mock('../../utils/security', () => ({
   hashPassword: jest.fn(async (p: string) => `hash_${p}`),
