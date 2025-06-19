@@ -4,13 +4,28 @@ import { useLocalSearchParams } from 'expo-router';
 import { DeliveryService } from '@/services/delivery/DeliveryService';
 import { LocationCoordinates } from '@/types/delivery';
 
-let MapView: any = View;
-let Marker: any = () => null;
+type MapComponents = {
+  MapView: React.ComponentType<any>;
+  Marker: React.ComponentType<any>;
+};
+
+// The map library should only be loaded on native platforms. Using a dynamic
+// import prevents metro from trying to bundle native-only modules when running
+// the web build.
+let fallbackComponents: MapComponents = {
+  MapView: View,
+  Marker: () => null,
+};
 
 if (Platform.OS !== 'web') {
-  const Maps = require('react-native-maps');
-  MapView = Maps.default;
-  Marker = Maps.Marker;
+  // This import is executed at runtime and only on native platforms.
+  // eslint-disable-next-line @typescript-eslint/no-floating-promises
+  import('react-native-maps').then((Maps) => {
+    fallbackComponents = {
+      MapView: Maps.default,
+      Marker: Maps.Marker,
+    };
+  });
 }
 
 export default function TrackDriverScreen() {
@@ -19,6 +34,16 @@ export default function TrackDriverScreen() {
     latitude: 37.78825,
     longitude: -122.4324,
   });
+
+  const [components, setComponents] = useState<MapComponents>(fallbackComponents);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') {
+      import('react-native-maps').then((Maps) => {
+        setComponents({ MapView: Maps.default, Marker: Maps.Marker });
+      });
+    }
+  }, []);
 
   useEffect(() => {
     if (!driverId) return;
@@ -40,6 +65,8 @@ export default function TrackDriverScreen() {
       </View>
     );
   }
+
+  const { MapView, Marker } = components;
 
   return (
     <MapView
