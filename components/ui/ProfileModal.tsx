@@ -7,10 +7,18 @@ import {
   TouchableOpacity,
   Switch,
   Modal,
-  Alert
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MapPin, Calendar, LogOut, CreditCard as Edit, X, Settings } from 'lucide-react-native';
+import {
+  MapPin,
+  Calendar,
+  LogOut,
+  CreditCard as Edit,
+  X,
+  Settings,
+} from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import Avatar from './Avatar';
 import Button from './Button';
@@ -19,8 +27,16 @@ import PushNotificationSettings from '@/components/organisms/Settings/PushNotifi
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import {
+  COLORS,
+  SPACING,
+  FONT_SIZES,
+  BORDER_RADIUS,
+  SHADOWS,
+} from '@/utils/constants';
 import { formatNumber, formatTimeAgo } from '@/utils/helpers';
+
+const HEADER_GRADIENT = ['#1f005c', '#5b0060', '#870160'];
 
 interface ProfileModalProps {
   visible: boolean;
@@ -62,47 +78,50 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
   const loadUserProfile = () => {
     if (!currentUser) return;
 
-    gun.get('onx_users').get(currentUser.username).on(async (userData) => {
-      if (userData && isMounted.current) {
-        let bio = userData.bio;
-        let location = userData.location;
-        let interests: any = userData.interests;
+    gun
+      .get('onx_users')
+      .get(currentUser.username)
+      .on(async (userData) => {
+        if (userData && isMounted.current) {
+          let bio = userData.bio;
+          let location = userData.location;
+          let interests: any = userData.interests;
 
-        if (bio) {
-          const decrypted = await seaService.decryptData(bio);
-          bio = typeof decrypted === 'string' ? decrypted : bio;
-        }
+          if (bio) {
+            const decrypted = await seaService.decryptData(bio);
+            bio = typeof decrypted === 'string' ? decrypted : bio;
+          }
 
-        if (location) {
-          const decrypted = await seaService.decryptData(location);
-          location = typeof decrypted === 'string' ? decrypted : location;
-        }
+          if (location) {
+            const decrypted = await seaService.decryptData(location);
+            location = typeof decrypted === 'string' ? decrypted : location;
+          }
 
-        if (interests) {
-          const decrypted = await seaService.decryptData(interests);
-          if (typeof decrypted === 'string') {
-            try {
-              interests = JSON.parse(decrypted);
-            } catch {
-              interests = [];
+          if (interests) {
+            const decrypted = await seaService.decryptData(interests);
+            if (typeof decrypted === 'string') {
+              try {
+                interests = JSON.parse(decrypted);
+              } catch {
+                interests = [];
+              }
             }
           }
+
+          setUserProfile({
+            ...userData,
+            bio,
+            location,
+            interests,
+            joinedAt: userData.createdAt || new Date().toISOString(),
+          });
+
+          setPrivateProfile(userData.isPrivate === true);
         }
-
-        setUserProfile({
-          ...userData,
-          bio,
-          location,
-          interests,
-          joinedAt: userData.createdAt || new Date().toISOString(),
-        });
-
-        setPrivateProfile(userData.isPrivate === true);
-      }
-      if (isMounted.current) {
-        setLoading(false);
-      }
-    });
+        if (isMounted.current) {
+          setLoading(false);
+        }
+      });
   };
 
   const loadUserStats = () => {
@@ -115,37 +134,67 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
       communitiesCount: 0,
     };
 
-    gun.get('onx_followers').get(currentUser.username).map().once((followerData, followerId) => {
-      if (followerData && followerData.status === 'follower' && isMounted.current) {
-        stats.followersCount++;
-        setUserStats({ ...stats });
-      }
-    });
+    gun
+      .get('onx_followers')
+      .get(currentUser.username)
+      .map()
+      .once((followerData, followerId) => {
+        if (
+          followerData &&
+          followerData.status === 'follower' &&
+          isMounted.current
+        ) {
+          stats.followersCount++;
+          setUserStats({ ...stats });
+        }
+      });
 
-    gun.get('onx_connections').get(currentUser.username).map().once((connectionData, targetUserId) => {
-      if (connectionData && connectionData.status === 'following' && isMounted.current) {
-        stats.followingCount++;
-        setUserStats({ ...stats });
-      }
-    });
+    gun
+      .get('onx_connections')
+      .get(currentUser.username)
+      .map()
+      .once((connectionData, targetUserId) => {
+        if (
+          connectionData &&
+          connectionData.status === 'following' &&
+          isMounted.current
+        ) {
+          stats.followingCount++;
+          setUserStats({ ...stats });
+        }
+      });
 
-    gun.get('onx_posts').map().once((postData, postId) => {
-      if (postData && postData.userId === currentUser.username && isMounted.current) {
-        stats.postsCount++;
-        setUserStats({ ...stats });
-      }
-    });
+    gun
+      .get('onx_posts')
+      .map()
+      .once((postData, postId) => {
+        if (
+          postData &&
+          postData.userId === currentUser.username &&
+          isMounted.current
+        ) {
+          stats.postsCount++;
+          setUserStats({ ...stats });
+        }
+      });
 
-    gun.get('onx_community_members').map().once((communityData, communityId) => {
-      if (communityData && isMounted.current) {
-        gun.get('onx_community_members').get(communityId).get(currentUser.username).once((memberData) => {
-          if (memberData && memberData.role && isMounted.current) {
-            stats.communitiesCount++;
-            setUserStats({ ...stats });
-          }
-        });
-      }
-    });
+    gun
+      .get('onx_community_members')
+      .map()
+      .once((communityData, communityId) => {
+        if (communityData && isMounted.current) {
+          gun
+            .get('onx_community_members')
+            .get(communityId)
+            .get(currentUser.username)
+            .once((memberData) => {
+              if (memberData && memberData.role && isMounted.current) {
+                stats.communitiesCount++;
+                setUserStats({ ...stats });
+              }
+            });
+        }
+      });
   };
 
   const handleSaveProfile = async (profileData: any) => {
@@ -181,7 +230,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
         const updatedUser = {
           ...currentUser,
           avatar: profileData.avatar,
-          fullName: profileData.fullName
+          fullName: profileData.fullName,
         };
         setCurrentUser(updatedUser);
         await AuthService.updateUserProfile(updatedUser);
@@ -198,39 +247,39 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
 
     setPrivateProfile(value);
     if (currentUser) {
-      gun.get('onx_users').get(currentUser.username).get('isPrivate').put(value);
+      gun
+        .get('onx_users')
+        .get(currentUser.username)
+        .get('isPrivate')
+        .put(value);
     }
   };
 
   const handleLogout = async () => {
-    Alert.alert(
-      'Sign Out',
-      'Are you sure you want to sign out?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
+    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
+      {
+        text: 'Cancel',
+        style: 'cancel',
+      },
+      {
+        text: 'Sign Out',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await AuthService.logout();
+            router.replace('/(auth)/login');
+          } catch (error) {
+            console.error('Error logging out:', error);
+          }
         },
-        {
-          text: 'Sign Out',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await AuthService.logout();
-              router.replace('/(auth)/login');
-            } catch (error) {
-              console.error('Error logging out:', error);
-            }
-          },
-        },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleSettingsPress = () => {
     Alert.alert('Account', 'Select an option', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign Out', style: 'destructive', onPress: handleLogout }
+      { text: 'Sign Out', style: 'destructive', onPress: handleLogout },
     ]);
   };
 
@@ -244,17 +293,25 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
 
   if (loading || !userProfile) {
     return (
-      <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={handleClose}>
+      <Modal
+        visible={visible}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={handleClose}
+      >
         <SafeAreaView style={styles.container}>
-          <View style={styles.header}>
+          <LinearGradient colors={HEADER_GRADIENT} style={styles.header}>
             <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-              <X size={24} color={COLORS.neutral[600]} />
+              <X size={24} color={COLORS.neutral[900]} />
             </TouchableOpacity>
             <Text style={styles.headerTitle}>Profile</Text>
-            <TouchableOpacity onPress={handleSettingsPress} style={styles.settingsButton}>
-              <Settings size={20} color={COLORS.neutral[600]} />
+            <TouchableOpacity
+              onPress={handleSettingsPress}
+              style={styles.settingsButton}
+            >
+              <Settings size={20} color={COLORS.neutral[900]} />
             </TouchableOpacity>
-          </View>
+          </LinearGradient>
           <View style={styles.loadingContainer}>
             <Text style={styles.loadingText}>Loading profile...</Text>
           </View>
@@ -264,97 +321,129 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
   }
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={handleClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={handleClose}
+    >
       <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
+        <LinearGradient colors={HEADER_GRADIENT} style={styles.header}>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-            <X size={24} color={COLORS.neutral[600]} />
+            <X size={24} color={COLORS.neutral[900]} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Profile</Text>
-          <TouchableOpacity onPress={handleSettingsPress} style={styles.settingsButton}>
-            <Settings size={20} color={COLORS.neutral[600]} />
+          <TouchableOpacity
+            onPress={handleSettingsPress}
+            style={styles.settingsButton}
+          >
+            <Settings size={20} color={COLORS.neutral[900]} />
           </TouchableOpacity>
-        </View>
+        </LinearGradient>
 
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <View style={styles.profileSection}>
-            <View style={styles.avatarContainer}>
-              <Avatar source={userProfile.avatar} name={userProfile.fullName} size="xl" />
-              <TouchableOpacity
-                style={styles.editAvatarButton}
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <LinearGradient
+            colors={HEADER_GRADIENT}
+            style={styles.profileWrapper}
+          >
+            <View style={styles.profileSection}>
+              <View style={styles.avatarContainer}>
+                <Avatar
+                  source={userProfile.avatar}
+                  name={userProfile.fullName}
+                  size="xl"
+                />
+                <TouchableOpacity
+                  style={styles.editAvatarButton}
+                  onPress={() => {
+                    if (isMounted.current) {
+                      setShowEditModal(true);
+                    }
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <Edit size={16} color={COLORS.white} />
+                </TouchableOpacity>
+              </View>
+
+              <Text style={styles.fullName}>{userProfile.fullName}</Text>
+              <Text style={styles.username}>
+                @{userProfile.username || currentUser?.username}
+              </Text>
+
+              {userProfile.location && (
+                <View style={styles.locationContainer}>
+                  <MapPin size={16} color={COLORS.neutral[300]} />
+                  <Text style={styles.location}>{userProfile.location}</Text>
+                </View>
+              )}
+
+              <View style={styles.joinedContainer}>
+                <Calendar size={16} color={COLORS.neutral[300]} />
+                <Text style={styles.joinedText}>
+                  Joined {formatTimeAgo(userProfile.joinedAt)}
+                </Text>
+              </View>
+
+              {userProfile.bio && (
+                <Text style={styles.bio}>{userProfile.bio}</Text>
+              )}
+
+              <View style={styles.stats}>
+                <View style={styles.stat}>
+                  <Text style={styles.statNumber}>
+                    {formatNumber(userStats.followersCount)}
+                  </Text>
+                  <Text style={styles.statLabel}>Followers</Text>
+                </View>
+                <View style={styles.stat}>
+                  <Text style={styles.statNumber}>
+                    {formatNumber(userStats.followingCount)}
+                  </Text>
+                  <Text style={styles.statLabel}>Following</Text>
+                </View>
+                <View style={styles.stat}>
+                  <Text style={styles.statNumber}>
+                    {formatNumber(userStats.postsCount)}
+                  </Text>
+                  <Text style={styles.statLabel}>Posts</Text>
+                </View>
+                <View style={styles.stat}>
+                  <Text style={styles.statNumber}>
+                    {formatNumber(userStats.communitiesCount)}
+                  </Text>
+                  <Text style={styles.statLabel}>Groups</Text>
+                </View>
+              </View>
+
+              <Button
+                title="Edit Profile"
                 onPress={() => {
                   if (isMounted.current) {
                     setShowEditModal(true);
                   }
                 }}
-                activeOpacity={0.7}
-              >
-                <Edit size={16} color={COLORS.white} />
-              </TouchableOpacity>
+                variant="outline"
+                size="md"
+                style={styles.editButton}
+              />
             </View>
-
-            <Text style={styles.fullName}>{userProfile.fullName}</Text>
-            <Text style={styles.username}>@{userProfile.username || currentUser?.username}</Text>
-
-            {userProfile.location && (
-              <View style={styles.locationContainer}>
-                <MapPin size={16} color={COLORS.neutral[300]} />
-                <Text style={styles.location}>{userProfile.location}</Text>
-              </View>
-            )}
-
-            <View style={styles.joinedContainer}>
-              <Calendar size={16} color={COLORS.neutral[300]} />
-              <Text style={styles.joinedText}>
-                Joined {formatTimeAgo(userProfile.joinedAt)}
-              </Text>
-            </View>
-
-            {userProfile.bio && (
-              <Text style={styles.bio}>{userProfile.bio}</Text>
-            )}
-
-            <View style={styles.stats}>
-              <View style={styles.stat}>
-                <Text style={styles.statNumber}>{formatNumber(userStats.followersCount)}</Text>
-                <Text style={styles.statLabel}>Followers</Text>
-              </View>
-              <View style={styles.stat}>
-                <Text style={styles.statNumber}>{formatNumber(userStats.followingCount)}</Text>
-                <Text style={styles.statLabel}>Following</Text>
-              </View>
-              <View style={styles.stat}>
-                <Text style={styles.statNumber}>{formatNumber(userStats.postsCount)}</Text>
-                <Text style={styles.statLabel}>Posts</Text>
-              </View>
-              <View style={styles.stat}>
-                <Text style={styles.statNumber}>{formatNumber(userStats.communitiesCount)}</Text>
-                <Text style={styles.statLabel}>Groups</Text>
-              </View>
-            </View>
-
-            <Button
-              title="Edit Profile"
-              onPress={() => {
-                if (isMounted.current) {
-                  setShowEditModal(true);
-                }
-              }}
-              variant="outline"
-              size="md"
-              style={styles.editButton}
-            />
-          </View>
+          </LinearGradient>
 
           {userProfile.interests && userProfile.interests.length > 0 && (
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Interests</Text>
               <View style={styles.interests}>
-                {userProfile.interests.map((interest: string, index: number) => (
-                  <View key={index} style={styles.interestTag}>
-                    <Text style={styles.interestText}>{interest}</Text>
-                  </View>
-                ))}
+                {userProfile.interests.map(
+                  (interest: string, index: number) => (
+                    <View key={index} style={styles.interestTag}>
+                      <Text style={styles.interestText}>{interest}</Text>
+                    </View>
+                  ),
+                )}
               </View>
             </View>
           )}
@@ -369,12 +458,19 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
               <Switch
                 value={privateProfile}
                 onValueChange={handlePrivacyToggle}
-                trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
+                trackColor={{
+                  false: COLORS.neutral[200],
+                  true: COLORS.primary[500],
+                }}
                 thumbColor={COLORS.white}
               />
             </View>
 
-            <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.7}>
+            <TouchableOpacity
+              style={styles.logoutButton}
+              onPress={handleLogout}
+              activeOpacity={0.7}
+            >
               <LogOut size={20} color={COLORS.error} />
               <Text style={styles.logoutText}>Sign Out</Text>
             </TouchableOpacity>
@@ -412,10 +508,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.md,
-    backgroundColor: COLORS.white,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
+    paddingTop: SPACING.xl,
+    paddingBottom: SPACING.md,
   },
   closeButton: {
     padding: SPACING.sm,
@@ -442,15 +536,19 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[300],
   },
-  profileSection: {
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
+  profileWrapper: {
     marginHorizontal: SPACING.md,
     marginTop: SPACING.md,
     marginBottom: SPACING.md,
+    borderRadius: BORDER_RADIUS.xl,
+    padding: 2,
+  },
+  profileSection: {
+    alignItems: 'center',
+    backgroundColor: COLORS.neutral[100],
     padding: SPACING.lg,
-    borderRadius: BORDER_RADIUS.lg,
-    ...SHADOWS.sm,
+    borderRadius: BORDER_RADIUS.xl,
+    ...SHADOWS.md,
   },
   avatarContainer: {
     position: 'relative',
@@ -516,9 +614,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     width: '100%',
     paddingVertical: SPACING.md,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: COLORS.neutral[100],
     marginBottom: SPACING.lg,
   },
   stat: {
@@ -528,12 +623,12 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xl,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[600],
+    color: COLORS.primary[500],
   },
   statLabel: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
+    color: COLORS.neutral[400],
     textTransform: 'uppercase',
     marginTop: SPACING.xs,
   },
@@ -542,7 +637,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primary[500],
   },
   section: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     marginHorizontal: SPACING.md,
     marginBottom: SPACING.md,
     padding: SPACING.lg,
