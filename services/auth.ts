@@ -285,6 +285,7 @@ export class AuthService {
       }
 
       const userRef = gun.get('onx_users').get(username);
+      const authRef = gun.get('onx_auth').get(username);
 
       // Clean up any legacy password field
       await databaseService.sanitizeLegacyPassword(username);
@@ -293,12 +294,13 @@ export class AuthService {
         let hasResolved = false;
         let timeoutId: NodeJS.Timeout;
 
-        const handleExistingUser = async (existingUser: any) => {
+        const createNewUser = async (existingUser: any, authData: any) => {
           if (hasResolved) return;
-          
+
           loggingService.info('Auth: Checking existing user:', existingUser ? 'exists' : 'not found');
-          
-          if (existingUser && existingUser.username) {
+          loggingService.info('Auth: Checking existing auth data:', authData ? 'exists' : 'not found');
+
+          if (existingUser && existingUser.username && authData && authData.passwordHash) {
             hasResolved = true;
             clearTimeout(timeoutId);
             resolve({ success: false, error: 'Username already exists' });
@@ -410,7 +412,10 @@ export class AuthService {
           }
         };
 
-        userRef.once(handleExistingUser);
+        Promise.all([
+          new Promise(resolveUser => userRef.once(resolveUser)),
+          new Promise(resolveAuth => authRef.once(resolveAuth)),
+        ]).then(([existingUser, authData]) => createNewUser(existingUser, authData));
 
         timeoutId = setTimeout(() => {
           if (!hasResolved) {
