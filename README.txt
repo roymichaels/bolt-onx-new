@@ -63,4 +63,4 @@ This is a React Native Expo app built with Expo Router for social networking fun
    ```
    This uses EAS Build to create a production APK or AAB.
 
-Web push notifications are enabled through `public/sw.js` and require `WEB_PUSH_PUBLIC_KEY` to be set in your environment files.
+Web push notifications are enabled through `public/sw.js` and require `WEB_PUSH_PUBLIC_KEY` to be defined in your `.env.*` files.
