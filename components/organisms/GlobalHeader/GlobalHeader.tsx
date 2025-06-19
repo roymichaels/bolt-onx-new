@@ -240,7 +240,7 @@ interface GlobalHeaderStyles {
 const styles = StyleSheet.create<GlobalHeaderStyles>({
   container: {
     backgroundColor: COLORS.neutral[100],
-    paddingLeft: 0,
+    paddingLeft: 12,
     paddingRight: SPACING.lg,
     paddingVertical: SPACING.md,
     borderBottomWidth: 1,
