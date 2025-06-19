@@ -64,6 +64,62 @@ export const uploadImageToPinata = async (file: File): Promise<string | null> =>
   }
 };
 
+export const uploadAudioToPinata = async (file: File): Promise<string | null> => {
+  try {
+    await validateAudioFileForPinata(file);
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const metadata = JSON.stringify({
+      name: `voice-${Date.now()}`,
+      keyvalues: {
+        uploadedAt: new Date().toISOString(),
+        type: 'voice-message',
+      },
+    });
+    formData.append('pinataMetadata', metadata);
+
+    const options = JSON.stringify({
+      cidVersion: 0,
+    });
+    formData.append('pinataOptions', options);
+
+    const response = await axios.post(
+      'https://api.pinata.cloud/pinning/pinFileToIPFS',
+      formData,
+      {
+        maxBodyLength: Infinity,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${PINATA_JWT}`,
+        },
+        timeout: 30000,
+      },
+    );
+
+    if (response.data && response.data.IpfsHash) {
+      const audioUrl = `https://gateway.pinata.cloud/ipfs/${response.data.IpfsHash}`;
+      loggingService.info('Pinata audio upload successful:', audioUrl);
+      return audioUrl;
+    } else {
+      loggingService.error('Pinata audio upload failed: No IPFS hash returned');
+      return null;
+    }
+  } catch (error: any) {
+    loggingService.error('Pinata audio upload failed:', error.response?.data || error.message);
+    if (error.response?.status === 401) {
+      throw new Error('Authentication failed. Please check API credentials.');
+    } else if (error.response?.status === 413) {
+      throw new Error('File too large. Maximum size is 10MB.');
+    } else if (error.code === 'ECONNABORTED') {
+      throw new Error('Upload timeout. Please try again.');
+    } else {
+      throw new Error(error.message || 'Upload failed. Please try again.');
+    }
+  }
+};
+
 export const validateFileForPinata = async (file: File): Promise<boolean> => {
   // Check if file exists
   if (!file) {
@@ -113,6 +169,32 @@ export const validateFileForPinata = async (file: File): Promise<boolean> => {
 
     img.src = URL.createObjectURL(file);
   });
+};
+
+export const validateAudioFileForPinata = async (file: File): Promise<boolean> => {
+  if (!file) {
+    throw new Error('No file provided');
+  }
+
+  const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+  if (file.size > MAX_SIZE) {
+    throw new Error('File size too large (max 10MB)');
+  }
+
+  const allowedTypes = [
+    'audio/mpeg',
+    'audio/mp3',
+    'audio/x-m4a',
+    'audio/mp4',
+    'audio/wav',
+    'audio/aac',
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error('Invalid audio type');
+  }
+
+  return true;
 };
 
 // Helper function to create a File object from a data URL (for web compatibility)

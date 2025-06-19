@@ -16,6 +16,7 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, generateId, isAdminOrAbove } from '@/utils/helpers';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
+import { uploadAudioToPinata } from '@/services/pinata';
 
 interface Message {
   id: string;
@@ -414,10 +415,21 @@ export default function MessagesScreen() {
     const messageId = generateId();
     const timestamp = Date.now();
 
+    let uploadedUrl: string | null = null;
+    try {
+      const resp = await fetch(uri);
+      const blob = await resp.blob();
+      const file = new File([blob], `voice-${Date.now()}.m4a`, { type: blob.type || 'audio/m4a' });
+      uploadedUrl = await uploadAudioToPinata(file);
+    } catch (err) {
+      console.error('Failed to upload voice message', err);
+    }
+    const voiceUrl = uploadedUrl || uri;
+
     if (selectedChatType === 'direct') {
       const chatId = getChatId(currentUser.username, selectedChat);
       const message = {
-        text: uri,
+        text: voiceUrl,
         sender: currentUser.username,
         senderName: currentUser.fullName,
         timestamp,
@@ -430,7 +442,7 @@ export default function MessagesScreen() {
         updatedAt: new Date(timestamp).toISOString(),
       });
     } else {
-      let text = uri;
+      let text = voiceUrl;
       let secret = groupChat?.secret;
       if (!secret) {
         const data = await new Promise(resolve => {
