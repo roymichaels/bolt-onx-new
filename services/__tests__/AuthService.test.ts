@@ -228,5 +228,29 @@ describe('AuthService', () => {
     const res = await AuthService.login('dave', 'secret');
     expect(res.success).toBe(false);
   });
+
+  it('restores session from storage on initialize', async () => {
+    const user = { id: '10', username: 'erin', fullName: 'Erin', token: 't' };
+    await StorageService.set(`${STORAGE_KEYS.CURRENT_USER}_default`, user as any);
+    await StorageService.set(`${STORAGE_KEYS.AUTH_TOKEN}_default`, 't');
+    await StorageService.set(STORAGE_KEYS.LAST_TENANT, 'default');
+
+    await AuthService.initialize();
+
+    const current = await AuthService.getCurrentUser();
+    expect(current?.username).toBe('erin');
+    expect(globalState.getCurrentUser()?.username).toBe('erin');
+  });
+
+  it('clears session when token missing', async () => {
+    const user = { id: '11', username: 'frank', fullName: 'Frank', token: 'z' };
+    await StorageService.set(`${STORAGE_KEYS.CURRENT_USER}_default`, user as any);
+    await StorageService.set(STORAGE_KEYS.LAST_TENANT, 'default');
+
+    await AuthService.initialize();
+
+    expect(await AuthService.getCurrentUser()).toBeNull();
+    expect(globalState.getCurrentUser()).toBeNull();
+  });
 });
 
