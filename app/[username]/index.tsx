@@ -179,7 +179,7 @@ export default function BusinessScreen() {
     : [business.ownerId];
   return (
     <SafeAreaView style={styles.container}>
-        <GlobalHeader title={id} showSearch={false} />
+        <GlobalHeader title={business.name} showSearch={false} />
         <View style={styles.header}>
           {canGoBack && (
             <TouchableOpacity style={styles.backButton} onPress={goBack}>

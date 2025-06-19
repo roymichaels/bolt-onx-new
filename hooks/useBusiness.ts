@@ -6,6 +6,7 @@ import { useGlobalState } from './useGlobalState';
 export function useBusiness(businessId?: string) {
   const { currentUser } = useGlobalState();
   const [business, setBusiness] = useState<Business | null>(null);
+  const [realId, setRealId] = useState<string | null>(null);
   const [posts, setPosts] = useState<BusinessPost[]>([]);
   const [reviews, setReviews] = useState<BusinessReview[]>([]);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -14,14 +15,18 @@ export function useBusiness(businessId?: string) {
   useEffect(() => {
     if (!businessId) return;
     loadBusiness();
+  }, [businessId]);
+
+  useEffect(() => {
+    if (!realId) return;
     loadBusinessPosts();
     loadBusinessReviews();
     checkFollowStatus();
 
-    const offBiz = BusinessService.onBusinessUpdate(businessId, (b) => {
-      setBusiness({ ...b, id: businessId });
+    const offBiz = BusinessService.onBusinessUpdate(realId, (b) => {
+      setBusiness({ ...b, id: realId });
     });
-    const offPosts = BusinessService.onBusinessPosts(businessId, (p) => {
+    const offPosts = BusinessService.onBusinessPosts(realId, (p) => {
       setPosts((prev) => {
         const index = prev.findIndex((po) => po.id === p.id);
         if (index !== -1) {
@@ -37,16 +42,19 @@ export function useBusiness(businessId?: string) {
       offBiz();
       offPosts();
     };
-  }, [businessId]);
+  }, [realId]);
 
   const loadBusiness = async () => {
     if (!businessId) return;
-    
+
     setLoading(true);
     try {
       console.log("useBusiness: Loading business data for ID:", businessId);
       const businessData = await BusinessService.getBusiness(businessId);
       console.log("useBusiness: Business data loaded:", businessData ? "success" : "not found");
+      if (businessData) {
+        setRealId(businessData.id);
+      }
       setBusiness(businessData);
     } catch (error) {
       console.error('Error loading business:', error);
@@ -56,10 +64,10 @@ export function useBusiness(businessId?: string) {
   };
 
   const loadBusinessPosts = async () => {
-    if (!businessId) return;
+    if (!realId) return;
     
     try {
-      const businessPosts = await BusinessService.getBusinessPosts(businessId);
+      const businessPosts = await BusinessService.getBusinessPosts(realId);
       setPosts(businessPosts);
     } catch (error) {
       console.error('Error loading business posts:', error);
@@ -67,10 +75,10 @@ export function useBusiness(businessId?: string) {
   };
 
   const loadBusinessReviews = async () => {
-    if (!businessId) return;
+    if (!realId) return;
     
     try {
-      const businessReviews = await BusinessService.getBusinessReviews(businessId);
+      const businessReviews = await BusinessService.getBusinessReviews(realId);
       setReviews(businessReviews);
     } catch (error) {
       console.error('Error loading business reviews:', error);
@@ -78,10 +86,10 @@ export function useBusiness(businessId?: string) {
   };
 
   const checkFollowStatus = async () => {
-    if (!businessId || !currentUser) return;
+    if (!realId || !currentUser) return;
     
     try {
-      const following = await BusinessService.isFollowingBusiness(businessId, currentUser.username);
+      const following = await BusinessService.isFollowingBusiness(realId, currentUser.username);
       setIsFollowing(following);
     } catch (error) {
       console.error('Error checking follow status:', error);
@@ -89,11 +97,11 @@ export function useBusiness(businessId?: string) {
   };
 
   const followBusiness = async () => {
-    if (!businessId || !currentUser) return;
+    if (!realId || !currentUser) return;
     
     try {
       if (isFollowing) {
-        await BusinessService.unfollowBusiness(businessId, currentUser.username);
+        await BusinessService.unfollowBusiness(realId, currentUser.username);
         setIsFollowing(false);
         if (business) {
           setBusiness({
@@ -102,7 +110,7 @@ export function useBusiness(businessId?: string) {
           });
         }
       } else {
-        await BusinessService.followBusiness(businessId, currentUser.username);
+        await BusinessService.followBusiness(realId, currentUser.username);
         setIsFollowing(true);
         if (business) {
           setBusiness({
@@ -117,12 +125,12 @@ export function useBusiness(businessId?: string) {
   };
 
   const createPost = async (postData: Partial<BusinessPost>) => {
-    if (!businessId) return;
+    if (!realId) return;
     
     try {
       const newPost = await BusinessService.createBusinessPost({
         ...postData,
-        businessId,
+        businessId: realId,
       });
       setPosts(prev => [newPost, ...prev]);
       
@@ -141,12 +149,12 @@ export function useBusiness(businessId?: string) {
   };
 
   const createReview = async (reviewData: Partial<BusinessReview>) => {
-    if (!businessId || !currentUser) return;
+    if (!realId || !currentUser) return;
     
     try {
       const newReview = await BusinessService.createBusinessReview({
         ...reviewData,
-        businessId,
+        businessId: realId,
         userId: currentUser.username,
         userName: currentUser.fullName,
         userAvatar: currentUser.avatar,

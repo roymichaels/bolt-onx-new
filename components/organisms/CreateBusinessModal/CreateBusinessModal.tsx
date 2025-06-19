@@ -49,6 +49,7 @@ export default function CreateBusinessModal({
 }: CreateBusinessModalProps) {
   const [formData, setFormData] = useState({
     name: '',
+    slug: '',
     description: '',
     category: '',
     businessType: 'other' as Business['businessType'],
@@ -61,9 +62,9 @@ export default function CreateBusinessModal({
       zipCode: '',
       country: '',
     },
-    tags: '',
-    acceptsOrders: false,
-    hasDelivery: false,
+      tags: '',
+      acceptsOrders: false,
+      hasDelivery: false,
   });
   const [loading, setLoading] = useState(false);
 
@@ -87,6 +88,10 @@ export default function CreateBusinessModal({
       Alert.alert('Error', 'Business name is required');
       return false;
     }
+    if (!formData.slug.trim()) {
+      Alert.alert('Error', 'Business username is required');
+      return false;
+    }
     if (!formData.description.trim()) {
       Alert.alert('Error', 'Business description is required');
       return false;
@@ -105,6 +110,7 @@ export default function CreateBusinessModal({
     try {
       const businessData: Partial<Business> = {
         name: formData.name.trim(),
+        slug: formData.slug.trim().toLowerCase(),
         description: formData.description.trim(),
         category: formData.category,
         businessType: formData.businessType,
@@ -131,6 +137,7 @@ export default function CreateBusinessModal({
   const handleClose = () => {
     setFormData({
       name: '',
+      slug: '',
       description: '',
       category: '',
       businessType: 'other',
@@ -192,6 +199,19 @@ export default function CreateBusinessModal({
                 placeholder="Enter your business name"
                 placeholderTextColor={COLORS.neutral[400]}
                 maxLength={100}
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Business Username *</Text>
+              <TextInput
+                style={styles.input}
+                value={formData.slug}
+                onChangeText={(value) => handleInputChange('slug', value)}
+                placeholder="my-business"
+                placeholderTextColor={COLORS.neutral[400]}
+                autoCapitalize="none"
+                maxLength={30}
               />
             </View>
 

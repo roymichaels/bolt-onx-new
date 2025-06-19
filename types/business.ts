@@ -1,6 +1,8 @@
 export interface Business {
   id: string;
   tenantId: string;
+  /** Unique handle for URL paths */
+  slug: string;
   name: string;
   description: string;
   category: string;
