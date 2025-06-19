@@ -1,5 +1,6 @@
 import { gun } from './gun';
 import { loggingService } from '@/services/logging/LoggingService';
+import CryptoJS from 'crypto-js';
 
 // SEA (Security, Encryption, Authorization) service for Gun.js
 // This provides end-to-end encryption for sensitive data
@@ -7,6 +8,7 @@ import { loggingService } from '@/services/logging/LoggingService';
 class SEAService {
   private static instance: SEAService;
   private userPair: any = null;
+  private readonly fallbackKey = 'onx_fallback_key_2024';
 
   static getInstance(): SEAService {
     if (!SEAService.instance) {
@@ -83,8 +85,9 @@ class SEAService {
   async encryptData(data: any, recipientPublicKey?: string): Promise<string | null> {
     try {
       if (!this.isSEAAvailable()) {
-        loggingService.warn('SEA: Gun.SEA not available, returning plain data');
-        return JSON.stringify(data);
+        loggingService.warn('SEA: Gun.SEA not available, using CryptoJS fallback');
+        const text = typeof data === 'string' ? data : JSON.stringify(data);
+        return CryptoJS.AES.encrypt(text, this.fallbackKey).toString();
       }
 
       if (!this.userPair) {
@@ -108,11 +111,14 @@ class SEAService {
   async decryptData(encryptedData: string, senderPublicKey?: string): Promise<any> {
     try {
       if (!this.isSEAAvailable()) {
-        loggingService.warn('SEA: Gun.SEA not available, attempting to parse as JSON');
+        loggingService.warn('SEA: Gun.SEA not available, using CryptoJS fallback');
         try {
-          return JSON.parse(encryptedData);
+          const bytes = CryptoJS.AES.decrypt(encryptedData, this.fallbackKey);
+          const text = bytes.toString(CryptoJS.enc.Utf8);
+          return JSON.parse(text);
         } catch {
-          return encryptedData;
+          const bytes = CryptoJS.AES.decrypt(encryptedData, this.fallbackKey);
+          return bytes.toString(CryptoJS.enc.Utf8);
         }
       }
 
@@ -137,8 +143,10 @@ class SEAService {
   async encryptSensitiveUserData(data: any, username: string): Promise<string | null> {
     try {
       if (!this.isSEAAvailable()) {
-        loggingService.warn('SEA: Gun.SEA not available, returning plain data');
-        return typeof data === 'string' ? data : JSON.stringify(data);
+        loggingService.warn('SEA: Gun.SEA not available, using CryptoJS fallback');
+        const text = typeof data === 'string' ? data : JSON.stringify(data);
+        const key = username + '::salt';
+        return CryptoJS.AES.encrypt(text, key).toString();
       }
 
       // Use a combination of user's key and a system salt for extra security
@@ -156,8 +164,16 @@ class SEAService {
   async decryptSensitiveUserData(encryptedData: string, username: string): Promise<any> {
     try {
       if (!this.isSEAAvailable()) {
-        loggingService.warn('SEA: Gun.SEA not available, returning data as-is');
-        return encryptedData;
+        loggingService.warn('SEA: Gun.SEA not available, using CryptoJS fallback');
+        const key = username + '::salt';
+        try {
+          const bytes = CryptoJS.AES.decrypt(encryptedData, key);
+          const text = bytes.toString(CryptoJS.enc.Utf8);
+          return JSON.parse(text);
+        } catch {
+          const bytes = CryptoJS.AES.decrypt(encryptedData, key);
+          return bytes.toString(CryptoJS.enc.Utf8);
+        }
       }
 
       // Handle case where Gun.SEA is not fully initialized yet
