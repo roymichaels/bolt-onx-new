@@ -660,13 +660,14 @@ export class BusinessService {
 
     const { images, tags, ...productRecord } = removeUndefined(product);
 
-    const slug = productData.businessSlug || (await this.getBusinessSlug(product.businessId));
-    if (!slug) throw new Error('Business slug not found');
+    // Store products under a consistent businessId key similar to posts
+    const businessId = product.businessId;
 
     await new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(resolve, 1000);
       gun
-        .get(TenantService.businessKey(slug, 'products'))
+        .get('onx_business_products')
+        .get(businessId)
         .get(product.id)
         .put(productRecord, (ack: any) => {
           clearTimeout(timeout);
@@ -680,7 +681,8 @@ export class BusinessService {
 
     images.forEach((img, index) => {
       gun
-        .get(TenantService.businessKey(slug, 'products'))
+        .get('onx_business_products')
+        .get(businessId)
         .get(product.id)
         .get('images')
         .get(index.toString())
@@ -689,7 +691,8 @@ export class BusinessService {
 
     tags.forEach((tag, index) => {
       gun
-        .get(TenantService.businessKey(slug, 'products'))
+        .get('onx_business_products')
+        .get(businessId)
         .get(product.id)
         .get('tags')
         .get(index.toString())
@@ -708,17 +711,17 @@ export class BusinessService {
   static async getBusinessProducts(businessId: string): Promise<BusinessProduct[]> {
     return new Promise(async (resolve) => {
       const products: BusinessProduct[] = [];
-      const slug = await this.getBusinessSlug(businessId);
-      if (!slug) return resolve([]);
       gun
-        .get(TenantService.businessKey(slug, 'products'))
+        .get('onx_business_products')
+        .get(businessId)
         .map()
         .once((prodData, prodId) => {
           if (prodData) {
             const prod: BusinessProduct = { ...prodData, id: prodId, images: [], tags: [] };
 
             gun
-              .get(TenantService.businessKey(slug, 'products'))
+              .get('onx_business_products')
+              .get(businessId)
               .get(prodId)
               .get('images')
               .map()
@@ -729,7 +732,8 @@ export class BusinessService {
               });
 
             gun
-              .get(TenantService.businessKey(slug, 'products'))
+              .get('onx_business_products')
+              .get(businessId)
               .get(prodId)
               .get('tags')
               .map()
@@ -756,10 +760,9 @@ export class BusinessService {
 
   static async getBusinessProduct(businessId: string, productId: string): Promise<BusinessProduct | null> {
     return new Promise(async (resolve) => {
-      const slug = await this.getBusinessSlug(businessId);
-      if (!slug) return resolve(null);
       gun
-        .get(TenantService.businessKey(slug, 'products'))
+        .get('onx_business_products')
+        .get(businessId)
         .get(productId)
         .once((data) => {
           if (!data) {
@@ -770,7 +773,8 @@ export class BusinessService {
           const product: BusinessProduct = { ...data, id: productId, images: [], tags: [] };
 
           gun
-            .get(TenantService.businessKey(slug, 'products'))
+            .get('onx_business_products')
+            .get(businessId)
             .get(productId)
             .get('images')
             .map()
@@ -781,7 +785,8 @@ export class BusinessService {
             });
 
           gun
-            .get(TenantService.businessKey(slug, 'products'))
+            .get('onx_business_products')
+            .get(businessId)
             .get(productId)
             .get('tags')
             .map()
@@ -1063,17 +1068,17 @@ export class BusinessService {
 
   static onBusinessProducts(businessId: string, callback: (product: BusinessProduct) => void): () => void {
     let off: () => void = () => {};
-    this.getBusinessSlug(businessId).then((slug) => {
-      if (!slug) return;
-      const listener = gun
-        .get(TenantService.businessKey(slug, 'products'))
+    const listener = gun
+        .get('onx_business_products')
+        .get(businessId)
         .map()
         .on((prodData, prodId) => {
           if (prodData) {
             const prod: BusinessProduct = { ...prodData, id: prodId, images: [], tags: [] };
 
             gun
-              .get(TenantService.businessKey(slug, 'products'))
+              .get('onx_business_products')
+              .get(businessId)
               .get(prodId)
               .get('images')
               .map()
@@ -1084,7 +1089,8 @@ export class BusinessService {
               });
 
             gun
-              .get(TenantService.businessKey(slug, 'products'))
+              .get('onx_business_products')
+              .get(businessId)
               .get(prodId)
               .get('tags')
               .map()
@@ -1097,8 +1103,7 @@ export class BusinessService {
             callback(prod);
           }
         });
-      off = () => listener.off();
-    });
+    off = () => listener.off();
     return () => off();
   }
 
