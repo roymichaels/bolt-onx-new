@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Business } from '@/types/business';
 import { BusinessService } from '@/services/business/BusinessService';
 import BusinessProfileModal from '@/components/ui/BusinessProfileModal';
@@ -35,6 +36,11 @@ export default function BusinessManagement({ onRefresh }: BusinessManagementProp
     setModalVisible(true);
   };
 
+  const handleBusinessDelete = (bizId: string) => {
+    setBusinesses(prev => prev.filter(b => b.id !== bizId));
+    onRefresh();
+  };
+
   const renderItem = ({ item }: { item: Business }) => (
     <TouchableOpacity style={styles.item} onPress={() => openModal(item)}>
       <Text style={styles.name}>{item.name}</Text>
@@ -43,7 +49,7 @@ export default function BusinessManagement({ onRefresh }: BusinessManagementProp
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>{i18n.t('dashboardScreen.businessManagementTitle')}</Text>
         <Text style={styles.subtitle}>{i18n.t('dashboardScreen.businessManagementSubtitle')}</Text>
@@ -57,12 +63,12 @@ export default function BusinessManagement({ onRefresh }: BusinessManagementProp
         visible={modalVisible}
         onClose={() => {
           setModalVisible(false);
-          onRefresh();
           loadBusinesses();
         }}
+        onDelete={handleBusinessDelete}
         business={selected}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, Dimensions, ViewStyle, TextStyle, Alert, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ShoppingBag, Users, Star, ChevronRight, Package, Megaphone, MessageCircle } from 'lucide-react-native';
+import { ShoppingBag, Users, Star, ChevronDown, Package, Megaphone, MessageCircle } from 'lucide-react-native';
 import BusinessList from '@/components/organisms/BusinessList/BusinessList';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -25,6 +25,7 @@ const VendorDashboard = () => {
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [showCreateProductModal, setShowCreateProductModal] = useState(false);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
+  const [showBusinessDropdown, setShowBusinessDropdown] = useState(false);
   const [stats, setStats] = useState({
     totalProducts: 0,
     totalPosts: 0,
@@ -92,6 +93,7 @@ const VendorDashboard = () => {
         onPress: async () => {
           await BusinessService.deleteBusiness(selectedBusiness.id);
           setSelectedBusiness(null);
+          setShowBusinessDropdown(false);
           await refresh();
         },
       },
@@ -155,12 +157,31 @@ const VendorDashboard = () => {
   const renderBusinessSelector = () => (
     <View style={styles.businessSelector}>
       <Text style={styles.businessSelectorLabel}>Select Business:</Text>
-      <View style={styles.businessDropdown}>
+      <TouchableOpacity
+        style={styles.businessDropdown}
+        onPress={() => setShowBusinessDropdown((p) => !p)}
+      >
         <Text style={styles.businessName}>
           {selectedBusiness?.name || 'No business selected'}
         </Text>
-        <ChevronRight size={16} color={COLORS.neutral[300]} />
-      </View>
+        <ChevronDown size={16} color={COLORS.neutral[300]} />
+      </TouchableOpacity>
+      {showBusinessDropdown && (
+        <View style={styles.businessDropdownMenu}>
+          {userBusinesses.map((biz) => (
+            <TouchableOpacity
+              key={biz.id}
+              style={styles.businessOption}
+              onPress={() => {
+                setShowBusinessDropdown(false);
+                handleSelectBusiness(biz);
+              }}
+            >
+              <Text style={styles.businessOptionText}>{biz.name}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
     </View>
   );
 
@@ -313,6 +334,7 @@ interface VendorDashboardStyles {
   businessSelectorLabel: TextStyle;
   businessDropdown: ViewStyle;
   businessName: TextStyle;
+  businessDropdownMenu: ViewStyle;
   statsContainer: ViewStyle;
   statCard: ViewStyle;
   statTitle: TextStyle;
@@ -414,12 +436,28 @@ const styles = StyleSheet.create<VendorDashboardStyles>({
     paddingVertical: SPACING.sm,
     ...SHADOWS.sm,
   },
+  businessDropdownMenu: {
+    backgroundColor: COLORS.neutral[100],
+    borderRadius: BORDER_RADIUS.md,
+    marginTop: SPACING.xs,
+    ...SHADOWS.sm,
+  },
   businessName: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
     color: COLORS.primary[500],
     marginRight: SPACING.sm,
+  },
+  businessOption: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+  },
+  businessOptionText: {
+    fontSize: FONT_SIZES.md,
+    color: COLORS.neutral[600],
   },
   statsContainer: {
     flexDirection: 'row',
