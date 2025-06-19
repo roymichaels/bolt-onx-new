@@ -14,7 +14,7 @@ describe('Service Worker caching', () => {
   it('caches core assets on install', async () => {
     await self.trigger('install');
     await self.ExtendableEvent.eventsDoneWaiting();
-    const cache = await caches.open('core-cache-v1');
+    const cache = await caches.open('core-cache-v2');
     const res = await cache.match(self.location.origin + '/manifest.json');
     expect(res).toBeDefined();
   });
