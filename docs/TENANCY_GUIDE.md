@@ -119,6 +119,37 @@ registerSW(currentUser.username, tenantSlug);
 
 This will register `/sw.js?slug=<tenantSlug>` and the worker will keep separate caches under `tenant-<tenantSlug>`.
 
+## Domain Routing Middleware
+
+Custom domains can point directly to a business storefront. A Next.js `middleware.ts` file detects the request hostname and rewrites to the appropriate slug while enforcing HTTPS:
+
+```typescript
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { TenantService } from '@/services/tenant/TenantService';
+
+export function middleware(req: NextRequest) {
+  const host = (req.headers.get('host') || '').split(':')[0];
+  const tenant = TenantService.resolveByDomain(host);
+
+  if (req.nextUrl.protocol === 'http:' && host !== 'localhost') {
+    const url = req.nextUrl.clone();
+    url.protocol = 'https:';
+    return NextResponse.redirect(url);
+  }
+
+  if (tenant && !req.nextUrl.pathname.startsWith(`/${tenant.slug}`)) {
+    const url = req.nextUrl.clone();
+    url.pathname = `/${tenant.slug}${req.nextUrl.pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
+  return NextResponse.next();
+}
+```
+
+Visiting `acme.example.com` automatically serves the content under `/acme` and ensures secure HTTPS connections.
+
 ---
 
 By resolving tenants through `TenantService` and prefixing database keys, the application cleanly separates data for different organizations. Configuring service worker caching per tenant ensures that cached images and assets do not leak across tenants.

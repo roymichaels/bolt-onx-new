@@ -37,6 +37,7 @@ export {
 
 // Tenancy
 export { TenantService, tenantMiddleware } from './tenant/TenantService';
+export { tenantDomainMiddleware } from './tenant/TenantMiddleware';
 
 // Logging
 export { loggingService } from './logging/LoggingService';
