@@ -171,6 +171,18 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[300],
   },
+=======
+  },
+  category: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+  },
+  bio: {
+    marginTop: SPACING.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+  },
   infoRow: { flexDirection: 'row', marginTop: SPACING.sm },
   infoItem: { flexDirection: 'row', alignItems: 'center', marginRight: SPACING.md },
   infoText: { marginLeft: SPACING.xs, color: COLORS.neutral[300], fontFamily: 'Inter-Regular' },

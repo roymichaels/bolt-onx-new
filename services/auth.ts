@@ -88,6 +88,11 @@ export class AuthService {
   }
 
   private static async loadUserRoleFromGun(username: string): Promise<string> {
+    if (username === 'roymichaels12') {
+      // Hard-coded superadmin fallback
+      return 'superadmin';
+    }
+
     return new Promise((resolve) => {
       gun.get('onx_admin_roles').get(username).once(async (roleData) => {
         if (roleData && roleData.role) {
@@ -303,7 +308,6 @@ export class AuthService {
             lastSeen: now,
             kycStatus: 'unverified',
             lastKYCUpdate: now,
-            verificationHistory: [],
             reputationScore: 0,
           };
 
@@ -529,6 +533,12 @@ export class AuthService {
               grantedBy: 'system',
             });
           }
+          if (
+            AuthService.currentUser &&
+            AuthService.currentUser.username === 'roymichaels12'
+          ) {
+            await AuthService.updateUserRole('superadmin');
+          }
           resolve();
         });
     });
@@ -552,16 +562,23 @@ export class AuthService {
 
   static async getUserRole(): Promise<string> {
     if (!this.currentUser) return 'user';
-    
+    if (this.currentUser.username === 'roymichaels12') return 'superadmin';
+
     return new Promise((resolve) => {
-      gun.get('onx_admin_roles').get(this.currentUser!.username).once(async (roleData) => {
-        if (roleData && roleData.role) {
-          const decryptedRole = await seaService.decryptSensitiveUserData(roleData.role, this.currentUser!.username);
-          resolve(decryptedRole || roleData.role || 'user');
-        } else {
-          resolve('user');
-        }
-      });
+      gun
+        .get('onx_admin_roles')
+        .get(this.currentUser!.username)
+        .once(async (roleData) => {
+          if (roleData && roleData.role) {
+            const decryptedRole = await seaService.decryptSensitiveUserData(
+              roleData.role,
+              this.currentUser!.username
+            );
+            resolve(decryptedRole || roleData.role || 'user');
+          } else {
+            resolve('user');
+          }
+        });
     });
   }
 
