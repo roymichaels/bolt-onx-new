@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, Modal, Platform } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
@@ -28,6 +29,7 @@ import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductList from '@/components/organisms/ProductList/ProductList';
+import FrostedCard from '@/components/ui/FrostedCard';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import StoriesList from '@/components/organisms/StoriesList/StoriesList';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -178,8 +180,13 @@ export default function BusinessScreen() {
     ? business.chatRepresentatives
     : [business.ownerId];
   return (
-    <SafeAreaView style={styles.container}>
-        <GlobalHeader title={business.name} showSearch={false} />
+
+    <LinearGradient
+      colors={[COLORS.neutral[900], COLORS.neutral[800]]}
+      style={styles.background}
+    >
+      <SafeAreaView style={styles.container}>
+        <GlobalHeader title={id} showSearch={false} />
         <View style={styles.header}>
           {canGoBack && (
             <TouchableOpacity style={styles.backButton} onPress={goBack}>
@@ -196,9 +203,9 @@ export default function BusinessScreen() {
           <Image source={{ uri: business.banner }} style={styles.banner} />
         ) : null}
 
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
           {/* Business Info */}
-          <View style={styles.businessInfo}>
+          <FrostedCard style={styles.businessInfo}>
 
             <Text style={styles.businessName}>{business.name}</Text>
 
@@ -247,23 +254,24 @@ export default function BusinessScreen() {
                 title={isFollowing ? 'Following' : 'Follow'}
                 onPress={handleFollowPress}
                 variant={isFollowing ? 'outline' : 'primary'}
-                style={styles.followButton}
+                style={[styles.glassyButton, styles.followButton]}
               />
               <Button
                 title={i18n.t('businessScreen.message')}
                 onPress={() => {}}
                 variant="outline"
-                style={styles.messageButton}
+                style={[styles.glassyButton, styles.messageButton]}
               />
               <Button
                 title={i18n.t('businessScreen.catalog')}
                 onPress={() => router.push(`/${id}/catalog`)}
-                style={styles.catalogButton}
+                style={[styles.glassyButton, styles.catalogButton]}
               />
             </View>
-          </View>
+          </FrostedCard>
 
           {/* Catalog */}
+          <FrostedCard style={styles.tabsCard}>
           <View style={styles.tabsContainer}>
             {/* Products tab comes first to emphasize the store front */}
             <TouchableOpacity
@@ -598,6 +606,7 @@ export default function BusinessScreen() {
               </View>
             )}
           </View>
+          </FrostedCard>
         </ScrollView>
         <Modal
           visible={!!selectedProduct}
@@ -655,13 +664,17 @@ export default function BusinessScreen() {
           </Modal>
         )}
       </SafeAreaView>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: COLORS.neutral[100],
+    backgroundColor: 'transparent',
   },
   header: {
     backgroundColor: COLORS.neutral[100],
@@ -701,7 +714,6 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[600],
   },
   businessInfo: {
-    backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.lg,
     paddingBottom: SPACING.lg,
@@ -841,29 +853,40 @@ const styles = StyleSheet.create({
   catalogButton: {
     flex: 1,
   },
+  glassyButton: {
+    backgroundColor: COLORS.neutral[800] + '55',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+    borderRadius: BORDER_RADIUS.full,
+    ...SHADOWS.sm,
+  },
+  tabsCard: {
+    margin: SPACING.md,
+  },
   tabsContainer: {
     flexDirection: 'row',
-    backgroundColor: COLORS.neutral[100],
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[800],
+    alignSelf: 'center',
+    backgroundColor: COLORS.neutral[800] + '55',
+    borderRadius: BORDER_RADIUS.full,
+    padding: SPACING.xs,
   },
   tab: {
     flex: 1,
-    paddingVertical: SPACING.md,
+    paddingVertical: SPACING.sm,
     alignItems: 'center',
+    borderRadius: BORDER_RADIUS.full,
   },
   activeTab: {
-    borderBottomWidth: 2,
-    borderBottomColor: COLORS.primary[500],
+    backgroundColor: COLORS.neutral[800],
   },
   tabText: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[500],
+    color: COLORS.neutral[50],
   },
   activeTabText: {
-    color: COLORS.primary[500],
+    color: COLORS.neutral[900],
   },
   tabContent: {
     paddingBottom: SPACING.xxl,

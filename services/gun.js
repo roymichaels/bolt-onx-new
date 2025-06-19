@@ -1,5 +1,5 @@
-const Gun = require('gun');
-require('gun/sea');
+const Gun = require('gun/gun');
+const SEA = require('gun/sea');
 
 // Use community relay peers for all environments to avoid localhost connection issues
 const peers = [
@@ -14,6 +14,9 @@ const peers = [
 const gun = Gun({
   peers,
 });
+
+// Ensure the SEA module is attached to the Gun constructor
+Gun.SEA = SEA;
 
 // Attach gun to window for testing purposes in development
 if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
