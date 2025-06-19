@@ -1,7 +1,7 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { hashPassword } from '@/utils/security';
-import { loggingService } from '@/services/logging/LoggingService';
+import { loggingService } from '@/services/logging';
 
 export interface DatabaseUser {
   id: string;

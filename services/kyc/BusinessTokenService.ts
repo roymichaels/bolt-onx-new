@@ -1,6 +1,6 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
-import { loggingService } from '@/services/logging/LoggingService';
+import { loggingService } from '@/services/logging';
 import { BusinessToken } from '@/types/kyc';
 
 export class BusinessTokenService {

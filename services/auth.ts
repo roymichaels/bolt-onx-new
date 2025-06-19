@@ -10,7 +10,7 @@ import { NotificationService } from './notifications/NotificationService';
 import { KYCService, KYCStatus } from './kyc/KYCService';
 import { ReputationService } from './reputation/ReputationService';
 import { RateLimitService } from './security/RateLimitService';
-import { loggingService } from '@/services/logging/LoggingService';
+import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 import { TenantService } from './tenant/TenantService';
 import { isFeatureEnabled } from '@/config/features';
@@ -249,7 +249,11 @@ export class AuthService {
         });
       });
     } catch (error) {
-      loggingService.error('Auth: Login error:', error);
+      const message = error instanceof Error ? error.message : String(error);
+      loggingService.error('AuthService.login failed:', message);
+      if (ENV.DEBUG_MODE) {
+        loggingService.debug('AuthService.login stack:', error);
+      }
       return { success: false, error: 'Login failed. Please try again.' };
     }
   }
@@ -475,7 +479,11 @@ export class AuthService {
       eventEmitter.emit('userLoggedOut', previousUser);
       loggingService.info('Auth: Logout completed successfully');
     } catch (error) {
-      loggingService.error('Auth: Logout error:', error);
+      const message = error instanceof Error ? error.message : String(error);
+      loggingService.error('AuthService.logout failed:', message);
+      if (ENV.DEBUG_MODE) {
+        loggingService.debug('AuthService.logout stack:', error);
+      }
       this.currentUser = null;
       globalState.clear();
       this.isInitialized = false;
