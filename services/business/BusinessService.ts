@@ -602,11 +602,13 @@ export class BusinessService {
     });
 
     await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(resolve, 1000);
       gun
         .get('onx_business_categories')
         .get(businessId)
         .get(category.id)
         .put(category, (ack: any) => {
+          clearTimeout(timeout);
           if (ack.err) {
             reject(new Error(ack.err));
           } else {
@@ -662,10 +664,12 @@ export class BusinessService {
     if (!slug) throw new Error('Business slug not found');
 
     await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(resolve, 1000);
       gun
         .get(TenantService.businessKey(slug, 'products'))
         .get(product.id)
         .put(productRecord, (ack: any) => {
+          clearTimeout(timeout);
           if (ack.err) {
             reject(new Error(ack.err));
           } else {
