@@ -10,6 +10,7 @@ import {
   ViewStyle,
   TextStyle,
   ScrollView,
+  ColorValue,
 } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
@@ -146,6 +147,7 @@ const AdminDashboard = ({
   return (
     <MainTemplate>
       <ScrollView contentContainerStyle={styles.scrollContent}>
+        {/* 🔧 Fixed: HEADER_GRADIENT as typed tuple */}
         <LinearGradient colors={HEADER_GRADIENT} style={styles.header}>
           <Text style={styles.title}>
             {i18n.t('dashboardScreen.adminTitle')}
@@ -232,7 +234,6 @@ const AdminDashboard = ({
                 </Text>
               </TouchableOpacity>
             </View>
-
             {flaggedItems.length > 0 ? (
               <FlatList
                 data={flaggedItems}
@@ -262,7 +263,6 @@ const AdminDashboard = ({
                 </Text>
               </TouchableOpacity>
             </View>
-
             {recentUsers.length > 0 ? (
               <FlatList
                 data={recentUsers}
@@ -283,6 +283,8 @@ const AdminDashboard = ({
     </MainTemplate>
   );
 };
+
+export default AdminDashboard;
 
 interface AdminDashboardStyles {
   container: ViewStyle;
@@ -527,5 +529,3 @@ const styles = StyleSheet.create<AdminDashboardStyles>({
     color: COLORS.neutral[300],
   },
 });
-
-export default AdminDashboard;

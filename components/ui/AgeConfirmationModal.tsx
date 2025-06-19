@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, SPACING, BORDER_RADIUS } from '@/utils/constants';
 import LanguageSwitcher from './LanguageSwitcher';
 import i18n from '@/i18n';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface AgeConfirmationModalProps {
   visible: boolean;
@@ -11,6 +12,9 @@ interface AgeConfirmationModalProps {
 }
 
 export default function AgeConfirmationModal({ visible, onConfirm }: AgeConfirmationModalProps) {
+  // Subscribe to language changes so the modal re-renders when toggled
+  useLanguage();
+
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onConfirm}>
         <SafeAreaView style={styles.container}>

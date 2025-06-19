@@ -1,3 +1,5 @@
+import { ColorValue } from 'react-native';
+
 export const COLORS = {
   primary: {
     50: '#FFF8E1',
@@ -105,18 +107,51 @@ export const SHADOWS = {
   },
 };
 
-export const HEADER_GRADIENT = ['#1f005c', '#5b0060', '#870160'];
+export const HEADER_GRADIENT: [ColorValue, ColorValue] = [
+  '#000000aa',
+  '#00000000',
+];
 
 export const MOCK_INTERESTS = [
-  'Cannabis', 'Psychedelics', 'Cultivation', 'Extracts', 'Edibles', 'Microdosing',
-  'Strains', 'Medicinal', 'Recreational', 'Legalization', 'Advocacy', 'Wellness',
-  'Natural Medicine', 'Holistic Health', 'Spiritual Growth', 'Consciousness',
-  'Alternative Healing', 'Plant Medicine', 'Underground Culture', 'Community',
+  'Cannabis',
+  'Psychedelics',
+  'Cultivation',
+  'Extracts',
+  'Edibles',
+  'Microdosing',
+  'Strains',
+  'Medicinal',
+  'Recreational',
+  'Legalization',
+  'Advocacy',
+  'Wellness',
+  'Natural Medicine',
+  'Holistic Health',
+  'Spiritual Growth',
+  'Consciousness',
+  'Alternative Healing',
+  'Plant Medicine',
+  'Underground Culture',
+  'Community',
 ];
 
 export const MOCK_SKILLS = [
-  'Cultivation', 'Extraction', 'Strain Knowledge', 'Cooking', 'Advocacy',
-  'Community Building', 'Harm Reduction', 'Education', 'Research', 'Botany',
-  'Chemistry', 'Holistic Health', 'Spiritual Guidance', 'Event Planning',
-  'Content Creation', 'Privacy Tech', 'Security', 'Networking',
+  'Cultivation',
+  'Extraction',
+  'Strain Knowledge',
+  'Cooking',
+  'Advocacy',
+  'Community Building',
+  'Harm Reduction',
+  'Education',
+  'Research',
+  'Botany',
+  'Chemistry',
+  'Holistic Health',
+  'Spiritual Guidance',
+  'Event Planning',
+  'Content Creation',
+  'Privacy Tech',
+  'Security',
+  'Networking',
 ];

@@ -10,19 +10,17 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Search, X, Settings, LogOut, User } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Avatar from '@/components/ui/Avatar';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
-import Button from '@/components/ui/Button';
 
 interface GlobalHeaderProps {
   title?: string;
@@ -35,7 +33,6 @@ interface GlobalHeaderProps {
 }
 
 const { width } = Dimensions.get('window');
-const MAX_WIDTH = Platform.OS === 'web' ? Math.min(600, width * 0.9) : width;
 const isSmallScreen = width < 768;
 
 export function GlobalHeader({
@@ -52,6 +49,8 @@ export function GlobalHeader({
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  // Re-render when language changes to update translated strings
+  useLanguage();
 
   useEffect(() => {
     if (autoShowSearchInput) {
@@ -61,22 +60,16 @@ export function GlobalHeader({
 
   const handleSearchChange = (text: string) => {
     if (!isMounted.current) return;
-
     setSearchQuery(text);
-    if (onSearch) {
-      onSearch(text);
-    }
+    if (onSearch) onSearch(text);
   };
 
   const toggleSearch = () => {
     if (!isMounted.current) return;
-
     setShowSearchInput(!showSearchInput);
     if (showSearchInput) {
       setSearchQuery('');
-      if (onSearch) {
-        onSearch('');
-      }
+      if (onSearch) onSearch('');
     }
   };
 
@@ -96,7 +89,6 @@ export function GlobalHeader({
 
   const openProfileModal = () => {
     setShowDropdown(false);
-
     if (currentUser) {
       eventEmitter.emit('openProfileModal', {
         username: currentUser.username,
@@ -122,6 +114,7 @@ export function GlobalHeader({
         style={StyleSheet.absoluteFill}
       />
       <BlurView intensity={25} tint="dark" style={StyleSheet.absoluteFill} />
+
       <View style={styles.headerLeft}>
         {logoUri && (
           <Avatar source={logoUri} size="sm" style={{ rounded: 'xl' }} />
@@ -150,6 +143,7 @@ export function GlobalHeader({
         <>
           <View style={styles.headerMiddle}>
             <Text style={styles.headerTitle}>{title}</Text>
+            {subtitle && <Text style={styles.headerSubtitle}>{subtitle}</Text>}
           </View>
 
           <View style={styles.headerActions}>
@@ -177,7 +171,6 @@ export function GlobalHeader({
         </>
       )}
 
-      {/* Dropdown Menu */}
       {showDropdown && (
         <View style={styles.dropdownMenu}>
           <TouchableOpacity
@@ -220,8 +213,7 @@ export function GlobalHeader({
           </TouchableOpacity>
         </View>
       )}
-      </View>
-    </LinearGradient>
+    </View>
   );
 }
 

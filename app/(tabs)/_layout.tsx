@@ -1,5 +1,11 @@
 import { Tabs } from 'expo-router';
-import { Home, Search, MessageCircle, LayoutDashboard, Bell } from 'lucide-react-native';
+import {
+  Home,
+  Search,
+  MessageCircle,
+  LayoutDashboard,
+  Bell,
+} from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
@@ -11,7 +17,7 @@ import i18n from '@/i18n';
 
 function TabBarBadge({ count }: { count: number }) {
   if (count === 0) return null;
-  
+
   return (
     <View style={styles.badge}>
       <Text style={styles.badgeText}>
@@ -30,10 +36,10 @@ export default function TabLayout() {
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: COLORS.primary[500],
-          tabBarInactiveTintColor: COLORS.neutral[300],
+          tabBarActiveTintColor: COLORS.primary[100],
+          tabBarInactiveTintColor: COLORS.neutral[900],
           tabBarStyle: {
-            backgroundColor: 'transparent',
+            backgroundColor: 'black',
             borderTopWidth: 1,
             borderTopColor: 'rgba(255,255,255,0.1)',
             paddingTop: 8,
@@ -42,6 +48,15 @@ export default function TabLayout() {
           },
           tabBarBackground: () => (
             <BlurView intensity={25} tint="dark" style={StyleSheet.absoluteFill}>
+            borderTopColor: COLORS.neutral[200],
+            height: 60,
+          },
+          tabBarBackground: () => (
+            <BlurView
+              intensity={50}
+              tint="dark"
+              style={StyleSheet.absoluteFill}
+            >
               <LinearGradient
                 colors={[COLORS.neutral[100], COLORS.neutral[50]]}
                 style={StyleSheet.absoluteFill}
@@ -53,59 +68,58 @@ export default function TabLayout() {
             fontFamily: 'Inter-Medium',
             fontWeight: '500',
           },
-        }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: i18n.t('tabs.home'),
-          tabBarIcon: ({ size, color }) => (
-            <Home size={size} color={color} />
-          ),
         }}
-      />
-      <Tabs.Screen
-        name="discovery"
-        options={{
-          title: i18n.t('tabs.discover'),
-          tabBarIcon: ({ size, color }) => (
-            <Search size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="messages"
-        options={{
-          title: i18n.t('tabs.messages'),
-          tabBarIcon: ({ size, color }) => (
-            <View style={styles.messageIconContainer}>
-              <MessageCircle size={size} color={color} />
-              <TabBarBadge count={totalUnreadCount} />
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="notifications"
-        options={{
-          title: i18n.t('tabs.alerts'),
-          tabBarIcon: ({ size, color }) => (
-            <View style={styles.messageIconContainer}>
-              <Bell size={size} color={color} />
-              <TabBarBadge count={unreadCount} />
-            </View>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="dashboard"
-        options={{
-          title: i18n.t('tabs.dashboard'),
-          tabBarIcon: ({ size, color }) => (
-            <LayoutDashboard size={size} color={color} />
-          ),
-        }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: i18n.t('tabs.home'),
+            tabBarIcon: ({ size, color }) => <Home size={size} color={color} />,
+          }}
+        />
+        <Tabs.Screen
+          name="discovery"
+          options={{
+            title: i18n.t('tabs.discover'),
+            tabBarIcon: ({ size, color }) => (
+              <Search size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="messages"
+          options={{
+            title: i18n.t('tabs.messages'),
+            tabBarIcon: ({ size, color }) => (
+              <View style={styles.messageIconContainer}>
+                <MessageCircle size={size} color={color} />
+                <TabBarBadge count={totalUnreadCount} />
+              </View>
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="notifications"
+          options={{
+            title: i18n.t('tabs.alerts'),
+            tabBarIcon: ({ size, color }) => (
+              <View style={styles.messageIconContainer}>
+                <Bell size={size} color={color} />
+                <TabBarBadge count={unreadCount} />
+              </View>
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="dashboard"
+          options={{
+            title: i18n.t('tabs.dashboard'),
+            tabBarIcon: ({ size, color }) => (
+              <LayoutDashboard size={size} color={color} />
+            ),
+          }}
+        />
+      </Tabs>
     </SafeAreaView>
   );
 }
