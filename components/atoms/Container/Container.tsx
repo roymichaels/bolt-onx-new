@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, ViewStyle, StyleSheet } from 'react-native';
-import { SPACING, COLORS } from '@/utils/constants';
+import { View, ViewStyle, StyleSheet, useWindowDimensions } from 'react-native';
+import { SPACING, BREAKPOINTS } from '@/utils/constants';
 
 interface ContainerProps {
   children: React.ReactNode;
@@ -17,10 +17,20 @@ export function Container({
   backgroundColor = 'transparent',
   style,
 }: ContainerProps) {
+  const { width } = useWindowDimensions();
+
+  let defaultHorizontalPadding = SPACING.md;
+  if (width >= BREAKPOINTS.lg) {
+    defaultHorizontalPadding = SPACING.xl;
+  } else if (width >= BREAKPOINTS.md) {
+    defaultHorizontalPadding = SPACING.lg;
+  }
+
   const containerStyle = [
     styles.base,
-    padding && { padding: typeof padding === 'number' ? padding : SPACING[padding] },
-    margin && { margin: typeof margin === 'number' ? margin : SPACING[margin] },
+    { paddingHorizontal: defaultHorizontalPadding },
+    padding !== undefined && { padding: typeof padding === 'number' ? padding : SPACING[padding] },
+    margin !== undefined && { margin: typeof margin === 'number' ? margin : SPACING[margin] },
     { backgroundColor },
     style,
   ];
@@ -30,6 +40,6 @@ export function Container({
 
 const styles = StyleSheet.create({
   base: {
-    // Base container styles
+    width: '100%',
   },
 });
