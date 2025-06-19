@@ -8,12 +8,11 @@ import SEA from 'gun/sea';
 
 // Use community relay peers for all environments to avoid localhost connection issues
 const peers = [
-  // Community relay peers
-  'https://gun-manhattan.herokuapp.com/gun',
-  'https://relay.129.153.59.37.nip.io/gun',
-  'https://relay.peer.ooo/gun',
-  'https://peer.wallie.io/gun',
-  'https://www-dweb-gun.dev.archive.org/gun',
+  'http://gun-manhattan.herokuapp.com/gun',
+  'http://relay.129.153.59.37.nip.io/gun',
+  'http://relay.peer.ooo/gun',
+  'http://peer.wallie.io/gun',
+  'http://www-dweb-gun.dev.archive.org/gun',
 ];
 
 const gun = Gun({
