@@ -15,7 +15,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
 import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/OfflineIndicator';
-import { View, Platform } from 'react-native';
+import { View, Platform, I18nManager } from 'react-native';
 import { registerSW } from '@/utils/registerSW';
 import { COLORS } from '@/utils/constants';
 import UserProfileModal from '@/components/ui/UserProfileModal';
@@ -134,7 +134,7 @@ export default function RootLayout() {
   return (
     <ErrorBoundary>
     <LanguageProvider>
-    <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
+    <View style={{ flex: 1, backgroundColor: COLORS.neutral[50], direction: I18nManager.isRTL ? 'rtl' : 'ltr' }}>
       <OfflineIndicator />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(auth)" />
