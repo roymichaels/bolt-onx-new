@@ -106,7 +106,6 @@ export default function RootLayout() {
     }
   }, [currentUser]);
 
-
   useEffect(() => {
     if (fontsLoaded || fontError) {
       SplashScreen.hideAsync();
@@ -155,4 +154,4 @@ export default function RootLayout() {
       </LanguageProvider>
     </ErrorBoundary>
   );
-});
+}
