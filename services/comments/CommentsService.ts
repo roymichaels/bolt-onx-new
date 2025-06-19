@@ -4,6 +4,7 @@ import { NotificationService } from '@/services/notifications/NotificationServic
 import { TenantService } from '@/services/tenant/TenantService';
 import { loggingService } from '@/services/logging/LoggingService';
 import { isFeatureEnabled } from '@/config/features';
+import { eventEmitter } from '@/utils';
 
 export interface Comment {
   id: string;
@@ -76,6 +77,8 @@ export class CommentsService {
               });
             }
           });
+
+        eventEmitter.emit('commentCreated', comment);
 
         resolve(comment);
       });

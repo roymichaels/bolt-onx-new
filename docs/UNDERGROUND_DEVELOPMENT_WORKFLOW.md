@@ -140,6 +140,41 @@ Let's walk through adding a "Stories" feature as an example:
    - Verify on all platforms
    - Check for regressions
 
+### Global State Best Practices
+
+UNDERGROUND uses a centralized `globalState` service to share data such as the
+current user, online users and chat info across the app. Whenever possible avoid
+creating ad-hoc context providers or local state containers and subscribe to the
+existing global state instead.
+
+```typescript
+// Old approach – custom React context
+const [user, setUser] = useState<AuthUser | null>(null);
+```
+
+```typescript
+// Recommended – leverage the provided hook
+const { currentUser, setCurrentUser } = useGlobalState();
+```
+
+Updates to the global state should go through the service so that all listeners
+are notified. To react to changes from anywhere in the app you can subscribe
+directly:
+
+```typescript
+useEffect(() => {
+  const unsubscribe = globalState.subscribe(() => {
+    // handle updates here
+  });
+  return unsubscribe;
+}, []);
+```
+
+The app's event system also surfaces key actions. Besides events like
+`postCreated` and `userLoggedIn`, you can now listen for `userLoggedOut`,
+`commentCreated`, and `kycStatusUpdated` for more granular reactions to state
+changes.
+
 ## Testing
 
 ### Manual Testing

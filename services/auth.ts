@@ -430,6 +430,7 @@ export class AuthService {
   }
 
   static async logout(): Promise<void> {
+    const previousUser = this.currentUser;
     try {
       loggingService.info('Auth: Starting logout process for user:', this.currentUser?.username);
       
@@ -470,7 +471,8 @@ export class AuthService {
       
       this.isInitialized = false;
       this.initPromise = null;
-      
+
+      eventEmitter.emit('userLoggedOut', previousUser);
       loggingService.info('Auth: Logout completed successfully');
     } catch (error) {
       loggingService.error('Auth: Logout error:', error);
@@ -486,6 +488,8 @@ export class AuthService {
       } catch (storageError) {
         loggingService.error('Auth: Error clearing storage during forced logout:', storageError);
       }
+
+      eventEmitter.emit('userLoggedOut', previousUser);
     }
   }
 
