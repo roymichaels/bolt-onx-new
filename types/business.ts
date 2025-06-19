@@ -164,3 +164,10 @@ export interface BusinessCategory {
   name: string;
   parentId?: string;
 }
+
+export interface BusinessCrossPromotion {
+  id: string;
+  sourceBusinessId: string;
+  targetBusinessId: string;
+  createdAt: string;
+}
