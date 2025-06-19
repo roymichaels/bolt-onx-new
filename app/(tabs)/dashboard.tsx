@@ -23,7 +23,6 @@ import {
   Layers,
   Megaphone,
   Briefcase,
-  UserCog,
   ShieldCheck,
   TriangleAlert as AlertTriangle,
   Ban,
@@ -52,7 +51,6 @@ import ClientDashboard from '@/components/organisms/Dashboard/ClientDashboard';
 import VendorOrders from '@/components/organisms/Dashboard/VendorOrders';
 import ClientOrders from '@/components/organisms/Dashboard/ClientOrders';
 import BusinessPrompt from '@/components/organisms/Dashboard/BusinessPrompt';
-import UserManagement from '@/components/organisms/Dashboard/UserManagement';
 import ContentModeration from '@/components/organisms/Dashboard/ContentModeration';
 import SystemSettings from '@/components/organisms/Dashboard/SystemSettings';
 import AnalyticsPanel from '@/components/organisms/Dashboard/AnalyticsPanel';
@@ -387,8 +385,6 @@ export default function DashboardScreen() {
   const renderDashboardContent = () => {
     if (activeView === 'admin_panel') {
       return <AdminPanel />;
-    } else if (activeView === 'users') {
-      return <UserManagement onRefresh={loadDashboardData} />;
     } else if (activeView === 'content') {
       return <ContentModeration onRefresh={loadDashboardData} />;
     } else if (activeView === 'system_settings') {
@@ -447,7 +443,6 @@ export default function DashboardScreen() {
       return [
         ...baseItems,
         { id: 'admin_panel', label: i18n.t('dashboardScreen.menuAdminPanel'), icon: Shield },
-        { id: 'users', label: i18n.t('dashboardScreen.menuUsers'), icon: UserCog },
         { id: 'content', label: i18n.t('dashboardScreen.menuContent'), icon: ShieldCheck },
         { id: 'analytics', label: i18n.t('dashboardScreen.menuAnalytics'), icon: BarChart3 },
         { id: 'system_settings', label: i18n.t('dashboardScreen.menuSystemSettings'), icon: Settings },

@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Audio } from 'expo-av';
+import { Play, Pause } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 
@@ -10,7 +12,7 @@ interface MessageBubbleProps {
     sender: string;
     senderName: string;
     timestamp: number;
-    type?: 'text' | 'system';
+    type?: 'text' | 'system' | 'voice';
     isDelivered?: boolean;
     isRead?: boolean;
   };
@@ -30,6 +32,42 @@ export default function MessageBubble({
   onPress
 }: MessageBubbleProps) {
   const isSystemMessage = message.type === 'system';
+  const isVoiceMessage = message.type === 'voice';
+  const [sound, setSound] = useState<Audio.Sound | null>(null);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (sound) {
+        sound.unloadAsync();
+      }
+    };
+  }, [sound]);
+
+  const handlePlay = async () => {
+    try {
+      if (playing && sound) {
+        await sound.stopAsync();
+        await sound.unloadAsync();
+        setPlaying(false);
+        setSound(null);
+        return;
+      }
+      const { sound: newSound } = await Audio.Sound.createAsync({ uri: message.text });
+      setSound(newSound);
+      setPlaying(true);
+      newSound.setOnPlaybackStatusUpdate(status => {
+        if (!status.isPlaying) {
+          setPlaying(false);
+          newSound.unloadAsync();
+          setSound(null);
+        }
+      });
+      await newSound.playAsync();
+    } catch (err) {
+      console.error('Failed to play sound', err);
+    }
+  };
   
   if (isSystemMessage) {
     return (
@@ -70,9 +108,19 @@ export default function MessageBubble({
         {showName && (
           <Text style={styles.senderName}>{message.senderName}</Text>
         )}
-        <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
-          {message.text}
-        </Text>
+        {isVoiceMessage ? (
+          <TouchableOpacity onPress={handlePlay} style={styles.voiceButton}>
+            {playing ? (
+              <Pause size={20} color={isOwnMessage ? COLORS.white : COLORS.neutral[900]} />
+            ) : (
+              <Play size={20} color={isOwnMessage ? COLORS.white : COLORS.neutral[900]} />
+            )}
+          </TouchableOpacity>
+        ) : (
+          <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
+            {message.text}
+          </Text>
+        )}
         {showTime && (
           <View style={styles.messageFooter}>
             <Text style={[styles.messageTime, isOwnMessage && styles.ownMessageTime]}>
@@ -175,6 +223,11 @@ const styles = StyleSheet.create({
   },
   ownMessageText: {
     color: COLORS.white,
+  },
+  voiceButton: {
+    padding: SPACING.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   messageFooter: {
     flexDirection: 'row',

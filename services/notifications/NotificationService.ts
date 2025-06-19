@@ -21,18 +21,6 @@ export class NotificationService {
     };
     gun.get('onx_notifications').get(userId).get(id).put(notification);
 
-    const vapidKey = ENV.WEB_PUSH_PUBLIC_KEY;
-    if (vapidKey) {
-      try {
-        await this.sendPushNotification(userId, {
-          title: notification.title,
-          body: notification.content,
-        }, vapidKey);
-      } catch (err) {
-        loggingService.warn('NotificationService: Push failed', err);
-      }
-    }
-
     eventEmitter.emit('notificationCreated', notification);
     return notification;
   }

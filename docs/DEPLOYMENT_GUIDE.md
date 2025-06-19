@@ -23,25 +23,20 @@ Create environment files for different environments:
 
 #### .env.development
 ```
-EXPO_PUBLIC_API_URL=https://dev-api.underground.example.com
 EXPO_PUBLIC_GUN_PEERS=https://dev-gun.underground.example.com/gun
 EXPO_PUBLIC_PINATA_JWT=your_development_pinata_jwt
 ```
 
 #### .env.staging
 ```
-EXPO_PUBLIC_API_URL=https://staging-api.underground.example.com
 EXPO_PUBLIC_GUN_PEERS=https://staging-gun.underground.example.com/gun
 EXPO_PUBLIC_PINATA_JWT=your_staging_pinata_jwt
 ```
 
 #### .env.production
 ```
-EXPO_PUBLIC_API_URL=https://api.underground.example.com
 EXPO_PUBLIC_GUN_PEERS=https://gun.underground.example.com/gun
 EXPO_PUBLIC_PINATA_JWT=your_production_pinata_jwt
-EXPO_PUBLIC_VERIFICATION_DOCS_DIR=/var/underground/verification
-EXPO_PUBLIC_ADMIN_DASHBOARD_URL=https://admin.underground.example.com
 ```
 
 ### Configure app.json
@@ -175,18 +170,15 @@ Create an `eas.json` file:
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://dev-api.underground.example.com"
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://staging-api.underground.example.com"
       }
     },
     "production": {
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://api.underground.example.com"
       }
     }
   },
