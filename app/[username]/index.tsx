@@ -28,6 +28,7 @@ import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductList from '@/components/organisms/ProductList/ProductList';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
+import StoriesList from '@/components/organisms/StoriesList/StoriesList';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 import { BusinessPost } from '@/types/business';
@@ -161,6 +162,7 @@ export default function BusinessScreen() {
   return (
     <SafeAreaView style={styles.container}>
         <GlobalHeader title={business.name} showSearch={false} />
+        <StoriesList />
         <View style={styles.header}>
           {canGoBack && (
             <TouchableOpacity style={styles.backButton} onPress={goBack}>
