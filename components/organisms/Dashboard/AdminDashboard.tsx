@@ -8,6 +8,7 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/con
 import Avatar from '@/components/ui/Avatar';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { formatTimeAgo } from '@/utils/helpers';
+import UserManagement from './UserManagement';
 
 const { width } = Dimensions.get('window');
 const isSmallScreen = width < 768;
@@ -194,15 +195,18 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
               keyExtractor={(item) => item.username}
               scrollEnabled={false}
             />
-          ) : (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyStateText}>No recent users</Text>
-            </View>
-          )}
-        </View>
+        ) : (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyStateText}>No recent users</Text>
+          </View>
+        )}
       </View>
-      </ScrollView>
-    </SafeAreaView>
+      <View style={styles.userManagementSection}>
+        <UserManagement onRefresh={() => {}} />
+      </View>
+    </View>
+    </ScrollView>
+  </SafeAreaView>
   );
 };
 
@@ -241,6 +245,7 @@ interface AdminDashboardStyles {
   emptyState: ViewStyle;
   emptyStateText: TextStyle;
   contentContainer: ViewStyle;
+  userManagementSection: ViewStyle;
 }
 
 const styles = StyleSheet.create<AdminDashboardStyles>({
@@ -320,6 +325,14 @@ const styles = StyleSheet.create<AdminDashboardStyles>({
     ...SHADOWS.sm,
     width: width < 768 ? '100%' : '48%',
     marginRight: width < 768 ? 0 : SPACING.md,
+  },
+  userManagementSection: {
+    backgroundColor: COLORS.neutral[100],
+    borderRadius: BORDER_RADIUS.lg,
+    padding: SPACING.md,
+    marginBottom: SPACING.lg,
+    ...SHADOWS.sm,
+    width: '100%',
   },
   sectionHeader: {
     flexDirection: 'row',
