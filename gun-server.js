@@ -28,6 +28,8 @@ app.use(express.static(webBuildPath));
 // Fallback to index.html for SPA. Express 5 does not support the old
 // `app.get('*')` syntax, so we use a catch-all middleware instead.
 app.use((req, res) => {
+// Fallback to index.html for SPA
+app.get('*', (req, res) => {
   res.sendFile(path.join(webBuildPath, 'index.html'));
 });
 
