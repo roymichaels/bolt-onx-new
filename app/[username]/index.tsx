@@ -180,6 +180,7 @@ export default function BusinessScreen() {
     ? business.chatRepresentatives
     : [business.ownerId];
   return (
+
     <LinearGradient
       colors={[COLORS.neutral[900], COLORS.neutral[800]]}
       style={styles.background}

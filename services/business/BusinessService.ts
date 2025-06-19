@@ -1,5 +1,5 @@
 import { gun } from '@/services/gun';
-import { generateId, removeUndefinedFields as importedRemoveUndefinedFields } from '@/utils/helpers';
+import { generateId, generateSlug, removeUndefinedFields as importedRemoveUndefinedFields } from '@/utils/helpers';
 import { Business, BusinessPost, BusinessReview, BusinessFollower, BusinessCategory, BusinessProduct } from '@/types/business';
 import { KYCService } from '@/services/kyc/KYCService';
 import { TenantService } from '@/services/tenant/TenantService';
@@ -39,6 +39,7 @@ export class BusinessService {
     const business: Business = {
       id: generateId(),
       tenantId: TenantService.getCurrentTenantId(),
+      slug: businessData.slug ? generateSlug(businessData.slug) : generateSlug(businessData.name!),
       name: businessData.name!,
       description: businessData.description!,
       category: businessData.category!,
@@ -130,6 +131,12 @@ export class BusinessService {
       });
     }
 
+    // Map slug to business ID for quick lookups
+    gun
+      .get(TenantService.dbKey('business_slugs'))
+      .get(business.slug)
+      .put(business.id);
+
     // Add to owner's business list
     loggingService.info('BusinessService: Adding business to owner list:', business.ownerId);
     await new Promise<void>((resolve, reject) => {
@@ -170,11 +177,21 @@ export class BusinessService {
     return sanitizedBusiness;
   }
 
-  static async getBusiness(businessId: string): Promise<Business | null> {
-    loggingService.info('BusinessService: Getting business:', businessId);
+  static async getBusiness(identifier: string): Promise<Business | null> {
+    loggingService.info('BusinessService: Getting business:', identifier);
     
-    return new Promise((resolve) => {
-      gun.get(TenantService.dbKey('businesses')).get(businessId).once((businessData) => {
+    return new Promise(async (resolve) => {
+      // If identifier is not an ID, try lookup via slug mapping
+      let id = identifier;
+      const idNode = await new Promise<string | null>((res) => {
+        gun
+          .get(TenantService.dbKey('business_slugs'))
+          .get(identifier)
+          .once((val) => res(val || null));
+      });
+      if (idNode) id = idNode;
+
+      gun.get(TenantService.dbKey('businesses')).get(id).once((businessData) => {
         console.log('BusinessService: Business data received:', businessData ? 'found' : 'not found');
 
         if (!businessData) {
@@ -184,14 +201,14 @@ export class BusinessService {
 
         const business: Business = {
           ...businessData,
-          id: businessId,
+          id,
           tags: [],
           chatRepresentatives: [],
         } as Business;
 
         gun
           .get(TenantService.dbKey('businesses'))
-          .get(businessId)
+          .get(id)
           .get('tags')
           .map()
           .once((tag) => {
@@ -202,7 +219,7 @@ export class BusinessService {
 
         gun
           .get(TenantService.dbKey('businesses'))
-          .get(businessId)
+          .get(id)
           .get('chatRepresentatives')
           .map()
           .once((rep) => {

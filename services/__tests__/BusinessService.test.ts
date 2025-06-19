@@ -11,13 +11,14 @@ describe('BusinessService', () => {
   it('creates, retrieves, and updates a business', async () => {
     const biz = await BusinessService.createBusiness({
       name: 'TestBiz',
+      slug: 'testbiz',
       description: 'Desc',
       category: 'tech',
       ownerId: 'u1',
       ownerName: 'Owner',
     });
 
-    const fetched = await BusinessService.getBusiness(biz.id);
+    const fetched = await BusinessService.getBusiness('testbiz');
     expect(fetched?.name).toBe('TestBiz');
 
     await BusinessService.updateBusiness(biz.id, { description: 'NewDesc' });
