@@ -18,12 +18,16 @@ Gun({
   web: server,
   file: 'data.json',
   radisk: true,
+  multicast: false, // disable UDP multicast errors in some environments
 });
 
 // Serve static frontend from "web-build" (Expo web export)
 const webBuildPath = path.join(__dirname, 'web-build');
 app.use(express.static(webBuildPath));
 
+// Fallback to index.html for SPA. Express 5 does not support the old
+// `app.get('*')` syntax, so we use a catch-all middleware instead.
+app.use((req, res) => {
 // Fallback to index.html for SPA
 app.get('*', (req, res) => {
   res.sendFile(path.join(webBuildPath, 'index.html'));
