@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, Modal, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -22,6 +22,7 @@ import {
 import { AuthService } from '@/services/auth';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
+import { useBusinessCategories } from '@/hooks/useBusinessCategories';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import Button from '@/components/ui/Button';
@@ -50,6 +51,18 @@ export default function BusinessScreen() {
     refresh
   } = useBusiness(id);
   const { products, loading: productsLoading } = useBusinessProducts(id);
+  const { categories } = useBusinessCategories(id);
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const categoryIds = useMemo(
+    () => ['All', ...categories.map((c) => c.id)],
+    [categories]
+  );
+
+  const filteredProducts = useMemo(() => {
+    if (selectedCategory === 'All') return products;
+    return products.filter((p) => p.categoryId === selectedCategory);
+  }, [products, selectedCategory]);
 
   const [showEditImages, setShowEditImages] = useState(false);
   const [showHoursModal, setShowHoursModal] = useState(false);
@@ -508,11 +521,40 @@ export default function BusinessScreen() {
             )}
 
             {activeTab === 'products' && (
-              <ProductList
-                products={products}
-                loading={productsLoading}
-                onProductPress={(p) => router.push(`/${id}/product/${p.id}`)}
-              />
+              <>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.categories}
+                >
+                  {categoryIds.map((cat) => (
+                    <TouchableOpacity
+                      key={cat}
+                      style={[
+                        styles.categoryItem,
+                        selectedCategory === cat && styles.categoryItemActive,
+                      ]}
+                      onPress={() => setSelectedCategory(cat)}
+                    >
+                      <Text
+                        style={[
+                          styles.categoryText,
+                          selectedCategory === cat && styles.categoryTextActive,
+                        ]}
+                      >
+                        {cat === 'All'
+                          ? i18n.t('messagesScreen.filterAll')
+                          : categories.find((c) => c.id === cat)?.name}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+                <ProductList
+                  products={filteredProducts}
+                  loading={productsLoading}
+                  onProductPress={(p) => router.push(`/${id}/product/${p.id}`)}
+                />
+              </>
             )}
 
             {activeTab === 'reviews' && (
@@ -1219,5 +1261,29 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[600],
     marginBottom: SPACING.xs,
     textAlign: 'center',
+  },
+  categories: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+  },
+  categoryItem: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[700],
+    borderRadius: BORDER_RADIUS.full,
+    marginRight: SPACING.sm,
+  },
+  categoryItemActive: {
+    backgroundColor: COLORS.primary[500],
+    borderColor: COLORS.primary[500],
+  },
+  categoryText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[500],
+  },
+  categoryTextActive: {
+    color: COLORS.white,
   },
 });

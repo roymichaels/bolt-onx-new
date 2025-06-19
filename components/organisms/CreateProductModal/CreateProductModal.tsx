@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -12,16 +12,19 @@ import {
 import { X } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
-import { BusinessProduct } from '@/types/business';
+import { BusinessProduct, BusinessCategory } from '@/types/business';
+import { BusinessService } from '@/services/business/BusinessService';
 
 interface CreateProductModalProps {
   visible: boolean;
+  businessId?: string;
   onClose: () => void;
   onCreateProduct: (data: Partial<BusinessProduct>) => Promise<void>;
 }
 
 export default function CreateProductModal({
   visible,
+  businessId,
   onClose,
   onCreateProduct,
 }: CreateProductModalProps) {
@@ -29,9 +32,22 @@ export default function CreateProductModal({
     name: '',
     description: '',
     price: '',
-    category: '',
+    categoryId: '',
   });
   const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState<BusinessCategory[]>([]);
+
+  useEffect(() => {
+    const load = async () => {
+      if (businessId) {
+        const data = await BusinessService.getCategories(businessId);
+        setCategories(data);
+      }
+    };
+    if (visible) {
+      load();
+    }
+  }, [businessId, visible]);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -53,7 +69,7 @@ export default function CreateProductModal({
         name: formData.name.trim(),
         description: formData.description.trim(),
         price: parseFloat(formData.price) || 0,
-        category: formData.category.trim() || 'other',
+        categoryId: formData.categoryId || undefined,
       });
       handleClose();
     } catch (err: any) {
@@ -64,7 +80,7 @@ export default function CreateProductModal({
   };
 
   const handleClose = () => {
-    setFormData({ name: '', description: '', price: '', category: '' });
+    setFormData({ name: '', description: '', price: '', categoryId: '' });
     onClose();
   };
 
@@ -121,13 +137,29 @@ export default function CreateProductModal({
           </View>
           <View style={styles.inputGroup}>
             <Text style={styles.label}>Category</Text>
-            <TextInput
-              style={styles.input}
-              value={formData.category}
-              onChangeText={v => handleInputChange('category', v)}
-              placeholder="Category"
-              placeholderTextColor={COLORS.neutral[400]}
-            />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={styles.categoryContainer}>
+                {categories.map((cat) => (
+                  <TouchableOpacity
+                    key={cat.id}
+                    style={[
+                      styles.categoryChip,
+                      formData.categoryId === cat.id && styles.categoryChipSelected,
+                    ]}
+                    onPress={() => handleInputChange('categoryId', cat.id)}
+                  >
+                    <Text
+                      style={[
+                        styles.categoryChipText,
+                        formData.categoryId === cat.id && styles.categoryChipTextSelected,
+                      ]}
+                    >
+                      {cat.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
           </View>
           <Button
             title="Create Product"
@@ -171,6 +203,34 @@ const styles = StyleSheet.create({
     padding: SPACING.sm,
     color: COLORS.neutral[600],
     backgroundColor: COLORS.white,
+  },
+  categoryContainer: {
+    flexDirection: 'row',
+    paddingVertical: SPACING.xs,
+  },
+  categoryChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.neutral[200],
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: BORDER_RADIUS.full,
+    marginRight: SPACING.sm,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[300],
+  },
+  categoryChipSelected: {
+    backgroundColor: COLORS.primary[500],
+    borderColor: COLORS.primary[600],
+  },
+  categoryChipText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[700],
+  },
+  categoryChipTextSelected: {
+    color: COLORS.white,
   },
   submitButton: { marginTop: SPACING.lg },
 });
