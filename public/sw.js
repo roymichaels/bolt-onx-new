@@ -14,6 +14,7 @@ const peers = [
 
 const gun = typeof Gun !== 'undefined' ? Gun({ peers }) : null;
 let subscribedUser = null;
+let notificationListener = null;
 
 const CORE_CACHE_NAME = 'core-cache-v1';
 const CORE_ASSETS = [
@@ -66,7 +67,7 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'subscribe') {
     subscribedUser = event.data.username;
     if (gun) {
-      gun
+      notificationListener = gun
         .get('onx_notifications')
         .get(subscribedUser)
         .map()
@@ -79,6 +80,16 @@ self.addEventListener('message', (event) => {
           }
         });
     }
+  }
+  if (event.data && event.data.type === 'unsubscribe') {
+    if (notificationListener && typeof notificationListener.off === 'function') {
+      notificationListener.off();
+      notificationListener = null;
+    }
+    if (gun && subscribedUser) {
+      gun.get('onx_push_subscriptions').get(subscribedUser).put(null);
+    }
+    subscribedUser = null;
   }
 });
 
