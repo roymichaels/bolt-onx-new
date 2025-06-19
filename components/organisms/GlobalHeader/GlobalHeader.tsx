@@ -28,6 +28,7 @@ interface GlobalHeaderProps {
   onSearch?: (query: string) => void;
   searchPlaceholder?: string;
   autoShowSearchInput?: boolean;
+  logoUri?: string;
 }
 
 const { width } = Dimensions.get('window');
@@ -41,6 +42,7 @@ export function GlobalHeader({
   onSearch,
   searchPlaceholder = i18n.t('header.searchPlaceholder'),
   autoShowSearchInput = false,
+  logoUri,
 }: GlobalHeaderProps) {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
@@ -113,7 +115,9 @@ export function GlobalHeader({
   return (
     <View style={styles.container}>
       <View style={styles.headerLeft}>
-        {/* Left header area available for future content */}
+        {logoUri && (
+          <Avatar source={logoUri} size="sm" style={styles.logoAvatar} />
+        )}
       </View>
 
       {showSearchInput ? (
@@ -267,6 +271,9 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     justifyContent: 'flex-start',
     alignItems: 'center',
     flex: 1,
+  },
+  logoAvatar: {
+    marginRight: SPACING.sm,
   },
   logoText: {
     fontSize: FONT_SIZES.lg,
