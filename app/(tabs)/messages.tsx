@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, KeyboardAvoidingView, Platform, Modal, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Send, ArrowLeft, Phone, Video, MoveVertical as MoreVertical, Users, Plus, MessageCircle as MessageIcon } from 'lucide-react-native';
+import { Send, ArrowLeft, Mic, MoveVertical as MoreVertical, Users, Plus, MessageCircle as MessageIcon } from 'lucide-react-native';
+import { Audio } from 'expo-av';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
 import { seaService } from '@/services/sea';
@@ -25,7 +26,7 @@ interface Message {
   chatId: string;
   isDelivered?: boolean;
   isRead?: boolean;
-  type?: 'text' | 'system';
+  type?: 'text' | 'system' | 'voice';
 }
 
 interface ChatUser {
@@ -80,6 +81,8 @@ export default function MessagesScreen() {
   const [groupChat, setGroupChat] = useState<GroupChat | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [messageText, setMessageText] = useState('');
+  const [recording, setRecording] = useState<Audio.Recording | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [chatList, setChatList] = useState<ChatListItem[]>([]);
   const [groupChats, setGroupChats] = useState<GroupChat[]>([]);
@@ -375,6 +378,89 @@ export default function MessagesScreen() {
 
   const getChatId = (user1: string, user2: string) => {
     return [user1, user2].sort().join('_');
+  };
+
+  const startRecording = async () => {
+    try {
+      const perm = await Audio.requestPermissionsAsync();
+      if (!perm.granted) return;
+      await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
+      const { recording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+      setRecording(recording);
+      setIsRecording(true);
+    } catch (err) {
+      console.error('Failed to start recording', err);
+    }
+  };
+
+  const stopRecording = async () => {
+    try {
+      if (!recording) return;
+      setIsRecording(false);
+      await recording.stopAndUnloadAsync();
+      const uri = recording.getURI();
+      setRecording(null);
+      if (uri) {
+        await sendVoiceMessage(uri);
+      }
+    } catch (err) {
+      console.error('Failed to stop recording', err);
+    }
+  };
+
+  const sendVoiceMessage = async (uri: string) => {
+    if (!selectedChat || !currentUser || !isMounted.current) return;
+
+    const messageId = generateId();
+    const timestamp = Date.now();
+
+    if (selectedChatType === 'direct') {
+      const chatId = getChatId(currentUser.username, selectedChat);
+      const message = {
+        text: uri,
+        sender: currentUser.username,
+        senderName: currentUser.fullName,
+        timestamp,
+        chatId,
+        type: 'voice',
+      };
+      gun.get('onx_chats').get(chatId).get(messageId).put(message);
+      updateChat(chatId, {
+        lastMessage: { text: '[Voice message]', sender: message.sender, timestamp },
+        updatedAt: new Date(timestamp).toISOString(),
+      });
+    } else {
+      let text = uri;
+      let secret = groupChat?.secret;
+      if (!secret) {
+        const data = await new Promise(resolve => {
+          gun.get('onx_group_chats').get(selectedChat).once(resolve);
+        });
+        secret = data?.secret;
+      }
+      if (secret) {
+        const encrypted = await seaService.encryptData(text, secret);
+        if (encrypted) text = encrypted;
+      }
+      const message = {
+        text,
+        sender: currentUser.username,
+        senderName: currentUser.fullName,
+        timestamp,
+        groupId: selectedChat,
+        type: 'voice',
+      };
+      gun.get('onx_group_messages').get(selectedChat).get(messageId).put(message);
+      gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
+        text: '[Voice message]',
+        sender: message.sender,
+        timestamp: message.timestamp,
+      });
+    }
+
+    setTimeout(() => {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    }, 100);
   };
 
   const sendMessage = async () => {
@@ -942,23 +1028,17 @@ export default function MessagesScreen() {
               <Users size={20} color={COLORS.primary[500]} />
             </View>
           )}
-          <View style={styles.chatUserDetails}>
+          <TouchableOpacity
+            style={styles.chatUserDetails}
+            onPress={() => chatUser && handleUserPress(chatUser)}
+            activeOpacity={0.7}
+          >
             <Text style={styles.chatUserName}>{currentChatName}</Text>
             <Text style={styles.chatUserStatus}>{currentChatSubtitle}</Text>
-          </View>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.chatActions}>
-          {selectedChatType === 'direct' && (
-            <>
-              <TouchableOpacity style={styles.chatActionButton} activeOpacity={0.7}>
-                <Phone size={20} color={COLORS.neutral[600]} />
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.chatActionButton} activeOpacity={0.7}>
-                <Video size={20} color={COLORS.neutral[600]} />
-              </TouchableOpacity>
-            </>
-          )}
           <TouchableOpacity style={styles.chatActionButton} activeOpacity={0.7}>
             <MoreVertical size={20} color={COLORS.neutral[600]} />
           </TouchableOpacity>
@@ -1031,6 +1111,13 @@ export default function MessagesScreen() {
             multiline
             maxLength={500}
           />
+          <TouchableOpacity
+            style={[styles.recordButton, isRecording && styles.recordButtonActive]}
+            onPress={isRecording ? stopRecording : startRecording}
+            activeOpacity={0.7}
+          >
+            <Mic size={20} color={COLORS.white} />
+          </TouchableOpacity>
           <TouchableOpacity
             style={[styles.sendButton, !messageText.trim() && styles.sendButtonDisabled]}
             onPress={sendMessage}
@@ -1256,6 +1343,18 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.full,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  recordButton: {
+    backgroundColor: COLORS.primary[500],
+    width: 40,
+    height: 40,
+    borderRadius: BORDER_RADIUS.full,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: SPACING.sm,
+  },
+  recordButtonActive: {
+    backgroundColor: COLORS.error,
   },
   sendButtonDisabled: {
     backgroundColor: COLORS.neutral[200],
