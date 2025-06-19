@@ -22,6 +22,7 @@ import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
 import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/OfflineIndicator';
 import { View, Platform, I18nManager } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { registerSW } from '@/utils/registerSW';
 import { TenantService } from '@/services/tenant/TenantService';
 import { COLORS } from '@/utils/constants';
@@ -134,7 +135,7 @@ function AppContainer() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
           <OfflineIndicator />
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(auth)" />
@@ -165,6 +166,6 @@ function AppContainer() {
             visible={confirmed === false}
             onConfirm={confirm}
           />
-        </View>
+        </SafeAreaView>
   );
 }
