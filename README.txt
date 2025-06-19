@@ -29,7 +29,7 @@ This is a React Native Expo app built with Expo Router for social networking fun
 ## Getting Started
 
 1. Install dependencies: npm install
-2. Start the development server: npm start
+2. Start the development server: npm start (HMR is disabled by default)
 3. Use Expo Go app to scan QR code or run on simulator
 4. (Optional) Clear old Gun DB data (users, roles, keys, auth): `npm run clear-db`
 5. (Optional) Remove any plaintext passwords from user records: `npm run sanitize-db`
