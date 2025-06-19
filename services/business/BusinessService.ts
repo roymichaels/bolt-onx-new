@@ -1,6 +1,6 @@
 import { gun } from '@/services/gun';
 import { generateId, removeUndefinedFields as importedRemoveUndefinedFields } from '@/utils/helpers';
-import { Business, BusinessPost, BusinessReview, BusinessFollower } from '@/types/business';
+import { Business, BusinessPost, BusinessReview, BusinessFollower, BusinessCategory, BusinessProduct } from '@/types/business';
 import { KYCService } from '@/services/kyc/KYCService';
 import { TenantService } from '@/services/tenant/TenantService';
 
@@ -571,6 +571,53 @@ export class BusinessService {
     });
   }
 
+  // Business Categories
+  static async createCategory(businessId: string, name: string, parentId?: string): Promise<BusinessCategory> {
+    const category: BusinessCategory = {
+      id: generateId(),
+      businessId,
+      name,
+      parentId,
+    };
+
+    await new Promise<void>((resolve, reject) => {
+      gun
+        .get('onx_business_categories')
+        .get(businessId)
+        .get(category.id)
+        .put(category, (ack: any) => {
+          if (ack.err) {
+            reject(new Error(ack.err));
+          } else {
+            resolve();
+          }
+        });
+    });
+
+    return category;
+  }
+
+  static async getCategories(businessId: string): Promise<BusinessCategory[]> {
+    return new Promise((resolve) => {
+      const cats: BusinessCategory[] = [];
+      gun
+        .get('onx_business_categories')
+        .get(businessId)
+        .map()
+        .once((data, id) => {
+          if (data) {
+            cats.push({ ...(data as BusinessCategory), id });
+          }
+        });
+
+      setTimeout(() => resolve(cats), 300);
+    });
+  }
+
+  static async deleteCategory(businessId: string, categoryId: string): Promise<void> {
+    gun.get('onx_business_categories').get(businessId).get(categoryId).put(null);
+  }
+
   // Business Products
   static async createBusinessProduct(productData: Partial<BusinessProduct>): Promise<BusinessProduct> {
     const product: BusinessProduct = {
@@ -580,7 +627,7 @@ export class BusinessService {
       description: productData.description!,
       price: productData.price || 0,
       images: productData.images || [],
-      category: productData.category || 'other',
+      categoryId: productData.categoryId || '',
       tags: productData.tags || [],
       isAvailable: productData.isAvailable ?? true,
       createdAt: new Date().toISOString(),
@@ -1005,6 +1052,19 @@ export class BusinessService {
             });
 
           callback(prod);
+        }
+      });
+    return () => listener.off();
+  }
+
+  static onBusinessCategories(businessId: string, callback: (category: BusinessCategory) => void): () => void {
+    const listener = gun
+      .get('onx_business_categories')
+      .get(businessId)
+      .map()
+      .on((catData, catId) => {
+        if (catData) {
+          callback({ ...(catData as BusinessCategory), id: catId });
         }
       });
     return () => listener.off();

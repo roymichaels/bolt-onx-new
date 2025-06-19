@@ -119,7 +119,7 @@ export interface BusinessProduct {
   description: string;
   price: number;
   images: string[];
-  category: string;
+  categoryId?: string;
   tags?: string[];
   isAvailable: boolean;
   createdAt: string;
@@ -154,4 +154,11 @@ export interface BusinessFollower {
   userId: string;
   followedAt: string;
   isNotificationsEnabled: boolean;
+}
+
+export interface BusinessCategory {
+  id: string;
+  businessId: string;
+  name: string;
+  parentId?: string;
 }
