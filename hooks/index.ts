@@ -19,4 +19,4 @@ export { useRealtime } from './useRealtime';
 export { useGlobalState } from './useGlobalState';
 export { useFrameworkReady } from './useFrameworkReady';
 export { useNetwork } from '../contexts/NetworkContext';
-
+export { useInstallPrompt } from './useInstallPrompt';

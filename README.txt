@@ -64,3 +64,12 @@ This is a React Native Expo app built with Expo Router for social networking fun
    This uses EAS Build to create a production APK or AAB.
 
 Web push notifications are enabled through `public/sw.js` and require `WEB_PUSH_PUBLIC_KEY` to be defined in your `.env.*` files.
+
+### Cache Versions
+
+The service worker caches assets using versioned names. Update these values when
+making breaking changes so old caches are cleared on activate.
+
+- `core-cache-v2` – static application assets
+- `runtime-cache-v1` – API responses stored at runtime
+- `tenant-<slug>` – image cache for each tenant
