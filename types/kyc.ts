@@ -37,3 +37,11 @@ export interface CrossBusinessActivity {
   timestamp: string;
   reputationImpact: number; // -10 to +10
 }
+
+export interface BusinessToken {
+  id: string;
+  userId: string;
+  businessId: string;
+  issuedAt: string;
+  expiresAt: string;
+}

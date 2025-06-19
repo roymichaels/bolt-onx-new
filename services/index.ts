@@ -20,6 +20,7 @@ export { OrdersService } from './orders/OrdersService';
 export { SystemSettingsService } from './SystemSettingsService';
 export { AnalyticsService } from './AnalyticsService';
 export { KYCService } from './kyc/KYCService';
+export { BusinessTokenService } from './kyc/BusinessTokenService';
 export { ReputationService } from './reputation/ReputationService';
 export { UserSettingsService } from './UserSettingsService';
 
