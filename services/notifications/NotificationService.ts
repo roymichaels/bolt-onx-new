@@ -6,7 +6,7 @@ import { ENV } from '@/config/environment';
 import { isFeatureEnabled } from '@/config/features';
 import { loggingService } from '@/services/logging/LoggingService';
 import { eventEmitter } from '@/utils';
-import { isFeatureEnabled } from '@/config/features';
+import { BusinessService } from '@/services/business/BusinessService';
 
 export class NotificationService {
   static async create(userId: string, data: Omit<Notification, 'id' | 'isRead' | 'createdAt'>): Promise<Notification | null> {
@@ -105,6 +105,25 @@ export class NotificationService {
         title: 'KYC Status Updated',
         body: `Your KYC status is now ${data.status}`,
       }, key);
+    });
+
+    eventEmitter.on('businessFollowed', async ({ businessId, userId }) => {
+      const biz = await BusinessService.getBusiness(businessId);
+      if (biz?.ownerId && biz.ownerId !== userId) {
+        NotificationService.sendPushNotification(biz.ownerId, {
+          title: 'New Follower',
+          body: `${userId} followed your business`,
+        }, key);
+      }
+    });
+
+    eventEmitter.on('businessProductCreated', ({ product, ownerId }) => {
+      if (ownerId) {
+        NotificationService.sendPushNotification(ownerId, {
+          title: 'New Product',
+          body: product.name,
+        }, key);
+      }
     });
   }
 }
