@@ -32,3 +32,7 @@ export async function GET(
     return new Response('Error generating manifest', { status: 500 });
   }
 }
+
+export default function ManifestRoute() {
+  return null;
+}
