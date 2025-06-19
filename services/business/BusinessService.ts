@@ -46,6 +46,8 @@ export class BusinessService {
       category: businessData.category!,
       logo: businessData.logo,
       banner: businessData.banner,
+      primaryColor: businessData.primaryColor,
+      secondaryColor: businessData.secondaryColor,
       website: businessData.website,
       phone: businessData.phone,
       address: businessData.address,
@@ -239,8 +241,9 @@ export class BusinessService {
       ...updates,
       updatedAt: new Date().toISOString(),
     };
+    const sanitizedUpdates: Partial<Business> = removeUndefined(updatedData);
 
-    gun.get(TenantService.dbKey('businesses')).get(businessId).put(updatedData);
+    gun.get(TenantService.dbKey('businesses')).get(businessId).put(sanitizedUpdates);
   }
 
   static async getAllBusinesses(): Promise<Business[]> {

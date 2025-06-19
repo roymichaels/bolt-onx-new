@@ -8,6 +8,9 @@ export interface Business {
   category: string;
   logo?: string;
   banner?: string;
+  /** Hex or rgb color values used for theming */
+  primaryColor?: string;
+  secondaryColor?: string;
   website?: string;
   phone?: string;
   address?: {

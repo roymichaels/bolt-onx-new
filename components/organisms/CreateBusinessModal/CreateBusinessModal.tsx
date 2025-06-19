@@ -62,6 +62,8 @@ export default function CreateBusinessModal({
       zipCode: '',
       country: '',
     },
+    primaryColor: '',
+    secondaryColor: '',
       tags: '',
       acceptsOrders: false,
       hasDelivery: false,
@@ -121,6 +123,8 @@ export default function CreateBusinessModal({
           .split(',')
           .map(tag => tag.trim())
           .filter(tag => tag.length > 0),
+        primaryColor: formData.primaryColor.trim() || undefined,
+        secondaryColor: formData.secondaryColor.trim() || undefined,
         acceptsOrders: formData.acceptsOrders,
         hasDelivery: formData.hasDelivery,
       };
@@ -150,6 +154,8 @@ export default function CreateBusinessModal({
         zipCode: '',
         country: '',
       },
+      primaryColor: '',
+      secondaryColor: '',
       tags: '',
       acceptsOrders: false,
       hasDelivery: false,
@@ -294,6 +300,32 @@ export default function CreateBusinessModal({
                 placeholder="e.g., organic, local, premium (comma separated)"
                 placeholderTextColor={COLORS.neutral[400]}
                 maxLength={200}
+              />
+            </View>
+
+            <Text style={styles.sectionTitle}>Branding</Text>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Primary Color</Text>
+              <TextInput
+                style={styles.input}
+                value={formData.primaryColor}
+                onChangeText={(value) => handleInputChange('primaryColor', value)}
+                placeholder="#C88F00"
+                placeholderTextColor={COLORS.neutral[400]}
+                autoCapitalize="none"
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Secondary Color</Text>
+              <TextInput
+                style={styles.input}
+                value={formData.secondaryColor}
+                onChangeText={(value) => handleInputChange('secondaryColor', value)}
+                placeholder="#657786"
+                placeholderTextColor={COLORS.neutral[400]}
+                autoCapitalize="none"
               />
             </View>
           </View>
