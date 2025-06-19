@@ -21,6 +21,9 @@ export const ENV = {
   ANIMATION_DURATION: 300,
   DEBOUNCE_DELAY: 500,
 
+  // Web Push configuration
+  WEB_PUSH_PUBLIC_KEY: process.env.WEB_PUSH_PUBLIC_KEY || '',
+
   // Development flags
   DEBUG_MODE: __DEV__,
   ENABLE_LOGGING: __DEV__,
