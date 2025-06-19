@@ -19,10 +19,10 @@ import { Story } from '@/types';
 
 interface StoriesListProps {
   userId?: string;
-  userRole: string;
+  userRole?: string; // <- optional to prevent type errors if not passed
 }
 
-export default function StoriesList({ userId }: StoriesListProps) {
+export default function StoriesList({ userId, userRole }: StoriesListProps) {
   const { stories, deleteStory, refresh } = useStories(userId);
   const { allUsers, currentUser } = useGlobalState();
   const [activeStory, setActiveStory] = useState<Story | null>(null);
@@ -79,6 +79,7 @@ export default function StoriesList({ userId }: StoriesListProps) {
           );
         })}
       </ScrollView>
+
       <StoryViewer
         visible={!!activeStory}
         story={activeStory}
