@@ -4,8 +4,8 @@
     "slug": "TheCongress-community",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
-    "scheme": "TheCongress",
+    "icon": "./assets/images/icon-512.png",
+    "scheme": "thecongress",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
