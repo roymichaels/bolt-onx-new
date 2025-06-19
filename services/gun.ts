@@ -8,19 +8,19 @@ import SEA from 'gun/sea';
 
 // Use community relay peers for all environments to avoid localhost connection issues
 const peers = [
-  'http://gun-manhattan.herokuapp.com/gun',
-  'http://relay.129.153.59.37.nip.io/gun',
-  'http://relay.peer.ooo/gun',
-  'http://peer.wallie.io/gun',
-  'http://www-dweb-gun.dev.archive.org/gun',
+  'https://gun-manhattan.herokuapp.com/gun',
+  'https://relay.129.153.59.37.nip.io/gun',
+  'https://relay.peer.ooo/gun',
+  'https://peer.wallie.io/gun',
+  'https://www-dweb-gun.dev.archive.org/gun',
 ];
+
+// Ensure the SEA module is attached to the Gun constructor before instantiation
+(Gun as any).SEA = SEA;
 
 const gun = Gun({
   peers,
 });
-
-// Ensure the SEA module is attached to the Gun constructor
-(Gun as any).SEA = SEA;
 
 // Attach gun to window for testing purposes in development
 if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
