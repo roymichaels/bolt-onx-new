@@ -8,12 +8,15 @@ import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import { AuthService } from '@/services/auth';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import i18n from '@/i18n';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ username?: string; password?: string; general?: string }>({});
+  // Use language from context so this screen re-renders on language change
+  useLanguage();
 
   const validateForm = () => {
     const newErrors: { username?: string; password?: string } = {};

@@ -16,7 +16,7 @@ import { router } from 'expo-router';
 import Avatar from '@/components/ui/Avatar';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { eventEmitter } from '@/utils';
@@ -52,6 +52,8 @@ export function GlobalHeader({
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  // Re-render when language changes to update translated strings
+  useLanguage();
 
   useEffect(() => {
     if (autoShowSearchInput) {
