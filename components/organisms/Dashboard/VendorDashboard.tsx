@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, Dimensions, ViewStyle, TextStyle, Alert, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ShoppingBag, Users, Star, ChevronRight, Package, Megaphone, MessageCircle } from 'lucide-react-native';
 import BusinessList from '@/components/organisms/BusinessList/BusinessList';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -153,12 +154,11 @@ const VendorDashboard = () => {
   }
 
   return (
-    <>
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.scrollContent}
-      showsVerticalScrollIndicator={false}
-    >
+    <SafeAreaView style={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
       <View style={styles.header}>
         <Text style={styles.title}>Vendor Dashboard</Text>
         <Text style={styles.subtitle}>Manage your business and track performance</Text>
@@ -232,23 +232,23 @@ const VendorDashboard = () => {
         />
       </View>
 
-    </ScrollView>
-    <CreateBusinessModal
+      </ScrollView>
+      <CreateBusinessModal
       visible={showCreateBusinessModal}
       onClose={() => setShowCreateBusinessModal(false)}
       onCreateBusiness={handleCreateBusiness}
     />
-    <CreateProductModal
+      <CreateProductModal
       visible={showCreateProductModal}
       onClose={() => setShowCreateProductModal(false)}
       onCreateProduct={handleCreateProduct}
     />
-    <CreateBusinessPostModal
+      <CreateBusinessPostModal
       visible={showCreatePostModal}
       onClose={() => setShowCreatePostModal(false)}
       onCreatePost={handleCreatePost}
     />
-    </>
+    </SafeAreaView>
   );
 };
 
