@@ -19,6 +19,8 @@ import { useGlobalState } from '@/hooks/useGlobalState';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
+import Button from '@/components/ui/Button';
+import * as Sentry from '@sentry/react-native';
 
 interface GlobalHeaderProps {
   title?: string;
@@ -112,7 +114,12 @@ export function GlobalHeader({
   return (
     <View style={styles.container}>
       <View style={styles.headerLeft}>
-        <Text style={styles.logoText}>{i18n.t('appName')}</Text>
+        <Button
+          title="Try!"
+          onPress={() => {
+            Sentry.captureException(new Error('First error'));
+          }}
+        />
       </View>
 
       {showSearchInput ? (
@@ -172,7 +179,9 @@ export function GlobalHeader({
             onPress={openProfileModal}
           >
             <User size={20} color={COLORS.neutral[600]} />
-            <Text style={styles.dropdownItemText}>{i18n.t('header.profile')}</Text>
+            <Text style={styles.dropdownItemText}>
+              {i18n.t('header.profile')}
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -183,7 +192,9 @@ export function GlobalHeader({
             }}
           >
             <Settings size={20} color={COLORS.neutral[600]} />
-            <Text style={styles.dropdownItemText}>{i18n.t('header.dashboard')}</Text>
+            <Text style={styles.dropdownItemText}>
+              {i18n.t('header.dashboard')}
+            </Text>
           </TouchableOpacity>
 
           <View style={styles.languageWrapper}>

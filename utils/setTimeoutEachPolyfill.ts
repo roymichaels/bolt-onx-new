@@ -19,4 +19,3 @@ if (typeof (setTimeout as any).each !== 'function') {
     })(Array.from(list || []));
   };
 }
-
