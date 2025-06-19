@@ -3,6 +3,7 @@ import { Modal, View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, SPACING, BORDER_RADIUS } from '@/utils/constants';
 import LanguageSwitcher from './LanguageSwitcher';
+import i18n from '@/i18n';
 
 interface AgeConfirmationModalProps {
   visible: boolean;
@@ -12,17 +13,15 @@ interface AgeConfirmationModalProps {
 export default function AgeConfirmationModal({ visible, onConfirm }: AgeConfirmationModalProps) {
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onConfirm}>
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.title}>Age Verification Required</Text>
-        <Text style={styles.message}>
-          You must be 18 years or older to use this app. By tapping confirm you verify that you are at least 18 and understand the potential risks of viewing sensitive content.
-        </Text>
+        <SafeAreaView style={styles.container}>
+          <Text style={styles.title}>{i18n.t('ageVerification.title')}</Text>
+          <Text style={styles.message}>{i18n.t('ageVerification.message')}</Text>
         <View style={styles.switcherContainer}>
           <LanguageSwitcher />
         </View>
-        <TouchableOpacity style={styles.button} onPress={onConfirm}>
-          <Text style={styles.buttonText}>I am 18 or older</Text>
-        </TouchableOpacity>
+          <TouchableOpacity style={styles.button} onPress={onConfirm}>
+            <Text style={styles.buttonText}>{i18n.t('ageVerification.confirm')}</Text>
+          </TouchableOpacity>
       </SafeAreaView>
     </Modal>
   );
