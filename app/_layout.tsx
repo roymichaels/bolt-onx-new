@@ -15,8 +15,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
 import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/OfflineIndicator';
-import { View, Platform } from 'react-native';
+import { View, Platform, I18nManager } from 'react-native';
 import { registerSW } from '@/utils/registerSW';
+import { TenantService } from '@/services/tenant/TenantService';
 import { COLORS } from '@/utils/constants';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import ProfileModal from '@/components/ui/ProfileModal';
@@ -39,8 +40,7 @@ SplashScreen.preventAutoHideAsync();
 
 Sentry.init({
   dsn: ENV.SENTRY_DSN,
-  enabled: __DEV__,
-
+  enableInExpoDevelopment: true,
   debug: ENV.DEBUG_MODE,
 });
 
@@ -101,8 +101,10 @@ export default Sentry.wrap(function RootLayout() {
 
   useEffect(() => {
     if (Platform.OS === 'web' && 'serviceWorker' in navigator) {
+      const tenant = TenantService.resolve(window.location.hostname);
+      const slug = tenant?.slug;
       if (currentUser) {
-        registerSW(currentUser.username);
+        registerSW(currentUser.username, slug);
       } else if (previousUser.current) {
         navigator.serviceWorker.getRegistration('/sw.js').then((reg) => {
           reg?.active?.postMessage({ type: 'unsubscribe' });
@@ -118,11 +120,7 @@ export default Sentry.wrap(function RootLayout() {
       ? { id: currentUser.id, username: currentUser.username }
       : null;
 
-    if (Platform.OS === 'web' && Sentry.Browser?.setUser) {
-      Sentry.Browser.setUser(user);
-    } else if (Sentry.Native?.setUser) {
-      Sentry.Native.setUser(user);
-    }
+    Sentry.setUser(user);
   }, [currentUser]);
 
   useEffect(() => {
@@ -137,19 +135,16 @@ export default Sentry.wrap(function RootLayout() {
 
   return (
     <ErrorBoundary>
-      <LanguageProvider>
-        <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
-          <OfflineIndicator />
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(auth)" />
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen
-              name="stories/create"
-              options={{ presentation: 'modal' }}
-            />
-            <Stack.Screen name="+not-found" />
-          </Stack>
-          <StatusBar style="light" />
+    <LanguageProvider>
+    <View style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
+      <OfflineIndicator />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="stories/create" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="+not-found" />
+      </Stack>
+      <StatusBar style="light" />
 
           {/* Profile Modal for current user */}
           <ProfileModal

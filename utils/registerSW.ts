@@ -1,3 +1,16 @@
+import { ENV } from '@/config/environment';
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
 export async function registerSW(username?: string, businessSlug?: string) {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
     return;
@@ -12,7 +25,12 @@ export async function registerSW(username?: string, businessSlug?: string) {
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
       try {
-        sub = await reg.pushManager.subscribe({ userVisibleOnly: true });
+        const vapidKey = ENV.WEB_PUSH_PUBLIC_KEY;
+        const options: PushSubscriptionOptionsInit = { userVisibleOnly: true };
+        if (vapidKey) {
+          options.applicationServerKey = urlBase64ToUint8Array(vapidKey);
+        }
+        sub = await reg.pushManager.subscribe(options);
       } catch (err) {
         console.warn('SW: Push subscription failed', err);
       }

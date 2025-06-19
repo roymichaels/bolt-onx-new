@@ -1,5 +1,8 @@
 // Ensure crypto API is available before importing Gun and SEA
 import '@/utils/cryptoPolyfill';
+// Polyfill GUN's setTimeout.each utilities when running in environments
+// like React Native Web where they may not be defined.
+import '@/utils/setTimeoutEachPolyfill';
 import Gun from 'gun/gun';
 import 'gun/sea';
 

@@ -11,6 +11,7 @@ import { Link, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
+import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import { AuthService } from '@/services/auth';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import i18n from '@/i18n';
@@ -165,6 +166,9 @@ export default function SignupScreen() {
                 <Text style={styles.linkText}>{i18n.t('signup.signIn')}</Text>
               </Link>
             </View>
+            <View style={styles.languageSwitcher}>
+              <LanguageSwitcher />
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -262,5 +266,9 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
     color: COLORS.primary[500],
+  },
+  languageSwitcher: {
+    marginTop: SPACING.lg,
+    alignItems: 'center',
   },
 });

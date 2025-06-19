@@ -6,7 +6,7 @@
   "scripts": {
     "start": "cross-env EXPO_NO_TELEMETRY=1 expo start",
     "dev": "cross-env EXPO_NO_TELEMETRY=1 expo start",
-    "build:web": "expo export --platform web && @sentry/react-native upload-sourcemaps",
+    "build:web": "expo export --platform web && sentry-expo upload-sourcemaps",
     "lint": "npx expo lint",
     "test": "jest",
     "clear-db": "node scripts/clearGunDB.js",

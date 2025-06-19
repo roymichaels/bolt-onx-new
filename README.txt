@@ -60,3 +60,21 @@ EXPO_PUBLIC_ADMIN_DASHBOARD_URL=https://admin.underground.example.com
 - /hooks - Custom React hooks
 - /utils - Utility functions and constants
 - /types - TypeScript type definitions
+
+## Build and Deployment
+
+1. Copy `.env.example` to `.env.development`, `.env.staging`, or `.env.production` and update the values for your environment.
+
+2. Build the Progressive Web App:
+   ```bash
+   npm run build:pwa
+   ```
+   The optimized files will be generated in `web-build/` for deployment with Vercel or Netlify.
+
+3. Build the Android application:
+   ```bash
+   npm run build:android
+   ```
+   This uses EAS Build to create a production APK or AAB.
+
+Web push notifications are enabled through `public/sw.js` and require `WEB_PUSH_PUBLIC_KEY` to be set in your environment files.

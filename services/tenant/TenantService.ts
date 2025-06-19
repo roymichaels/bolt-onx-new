@@ -7,6 +7,7 @@ export interface Tenant {
 
 const TENANTS: Tenant[] = [
   { id: 'default', name: 'Default Tenant', slug: 'default', domain: 'localhost' },
+  { id: 'acme', name: 'Acme Corp', slug: 'acme', domain: 'acme.example.com' },
 ];
 
 export class TenantService {

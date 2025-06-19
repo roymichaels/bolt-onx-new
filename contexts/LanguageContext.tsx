@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { I18nManager } from 'react-native';
+import { I18nManager, Platform } from 'react-native';
 import * as Updates from 'expo-updates';
 import i18n from '@/i18n';
 
@@ -25,6 +25,17 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
       const lang = stored || 'en';
       setLanguageState(lang);
       i18n.locale = lang;
+      const rtl = lang === 'he';
+      if (Platform.OS === 'web') {
+        document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+      }
+      if (I18nManager.isRTL !== rtl) {
+        I18nManager.allowRTL(rtl);
+        I18nManager.forceRTL(rtl);
+        if (Platform.OS !== 'web' && !__DEV__) {
+          await Updates.reloadAsync();
+        }
+      }
     })();
   }, []);
 
@@ -33,10 +44,15 @@ export const LanguageProvider = ({ children }: { children: React.ReactNode }) =>
     i18n.locale = lang;
     await AsyncStorage.setItem('language', lang);
     const rtl = lang === 'he';
+    if (Platform.OS === 'web') {
+      document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+    }
     if (I18nManager.isRTL !== rtl) {
       I18nManager.allowRTL(rtl);
       I18nManager.forceRTL(rtl);
-      await Updates.reloadAsync();
+      if (Platform.OS !== 'web' && !__DEV__) {
+        await Updates.reloadAsync();
+      }
     }
   };
 

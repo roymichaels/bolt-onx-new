@@ -302,7 +302,10 @@ export class BusinessService {
         // For each business ID, get the business data
         let loadedCount = 0;
         businessIds.forEach(businessId => {
-          gun.get('onx_businesses').get(businessId).once((businessData) => {
+          gun
+            .get(TenantService.dbKey('businesses'))
+            .get(businessId)
+            .once((businessData) => {
             loadedCount++;
 
             if (businessData) {
@@ -314,7 +317,7 @@ export class BusinessService {
               } as Business;
 
               gun
-                .get('onx_businesses')
+                .get(TenantService.dbKey('businesses'))
                 .get(businessId)
                 .get('tags')
                 .map()
@@ -325,7 +328,7 @@ export class BusinessService {
                 });
 
               gun
-                .get('onx_businesses')
+                .get(TenantService.dbKey('businesses'))
                 .get(businessId)
                 .get('chatRepresentatives')
                 .map()
@@ -387,7 +390,10 @@ export class BusinessService {
         const businesses: Business[] = [];
         let loaded = 0;
         businessIds.forEach((bizId) => {
-          gun.get('onx_businesses').get(bizId).once((bizData) => {
+          gun
+            .get(TenantService.dbKey('businesses'))
+            .get(bizId)
+            .once((bizData) => {
             loaded++;
             if (bizData) {
               businesses.push({ ...bizData, id: bizId } as Business);
