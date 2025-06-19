@@ -54,6 +54,7 @@ import BusinessPrompt from '@/components/organisms/Dashboard/BusinessPrompt';
 import ContentModeration from '@/components/organisms/Dashboard/ContentModeration';
 import SystemSettings from '@/components/organisms/Dashboard/SystemSettings';
 import AnalyticsPanel from '@/components/organisms/Dashboard/AnalyticsPanel';
+import RoleSettings from '@/components/organisms/Dashboard/RoleSettings';
 
 export default function DashboardScreen() {
   const isMounted = useRef(true);
@@ -411,6 +412,8 @@ export default function DashboardScreen() {
       return <ContentModeration onRefresh={loadDashboardData} />;
     } else if (activeView === 'system_settings') {
       return <SystemSettings />;
+    } else if (activeView === 'settings') {
+      return <RoleSettings />;
     } else if (activeView === 'analytics') {
       return <AnalyticsPanel stats={stats} />;
     } else if (activeView === 'business') {
@@ -465,6 +468,11 @@ export default function DashboardScreen() {
         id: 'business',
         label: i18n.t('dashboardScreen.menuBusiness'),
         icon: Building,
+      },
+      {
+        id: 'settings',
+        label: i18n.t('dashboardScreen.menuSettings'),
+        icon: Settings,
       },
     ];
 

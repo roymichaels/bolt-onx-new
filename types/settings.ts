@@ -24,3 +24,15 @@ export interface NotificationSettings {
     end: number; // hour in 0-23
   };
 }
+
+export interface VendorSettings {
+  acceptOrders: boolean;
+  enableChat: boolean;
+  updatedAt?: string;
+}
+
+export interface DriverSettings {
+  isAvailable: boolean;
+  autoAcceptDeliveries: boolean;
+  updatedAt?: string;
+}
