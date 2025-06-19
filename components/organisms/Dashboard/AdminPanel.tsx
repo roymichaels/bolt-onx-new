@@ -40,6 +40,9 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/con
 import i18n from '@/i18n';
 
 import CryptoSettings from './CryptoSettings';
+import BusinessManagement from './BusinessManagement';
+import { Business } from '@/types/business';
+import { BusinessService } from '@/services/business/BusinessService';
 interface AdminUser {
   username: string;
   fullName: string;
@@ -67,7 +70,7 @@ interface CustomRole {
   color: string;
 }
 
-type TabType = 'overview' | 'users' | 'roles' | 'crypto';
+type TabType = 'overview' | 'users' | 'businesses' | 'roles' | 'crypto';
 
 export default function AdminPanel() {
   const { currentUser } = useGlobalState();
@@ -76,6 +79,7 @@ export default function AdminPanel() {
   const [currentUserRole, setCurrentUserRole] = useState<string>('user');
   const [currentUserLevel, setCurrentUserLevel] = useState(1);
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [businesses, setBusinesses] = useState<Business[]>([]);
   const [customRoles, setCustomRoles] = useState<CustomRole[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
@@ -96,6 +100,7 @@ export default function AdminPanel() {
       loadUserRole();
       loadUsers();
       loadCustomRoles();
+      loadBusinesses();
     }
   };
 
@@ -145,6 +150,11 @@ export default function AdminPanel() {
         });
       }
     });
+  };
+
+  const loadBusinesses = async () => {
+    const all = await BusinessService.getAllBusinesses();
+    setBusinesses(all);
   };
 
   const loadCustomRoles = () => {
@@ -243,6 +253,7 @@ export default function AdminPanel() {
   ];
   if (currentUserLevel >= 3) {
     availableTabs.push({ key: 'users', label: i18n.t('dashboardScreen.tabUsers'), icon: Users });
+    availableTabs.push({ key: 'businesses', label: i18n.t('dashboardScreen.tabBusinesses'), icon: Building2 });
     availableTabs.push({ key: 'roles', label: i18n.t('dashboardScreen.tabRoles'), icon: Shield });
   }
   if (currentUserLevel < 3) {
@@ -333,6 +344,9 @@ export default function AdminPanel() {
             )}
           />
         </View>
+      )}
+      {activeTab === 'businesses' && (
+        <BusinessManagement onRefresh={loadBusinesses} />
       )}
       {activeTab === 'roles' && (
         <ScrollView style={styles.tabContent} showsVerticalScrollIndicator={false}>

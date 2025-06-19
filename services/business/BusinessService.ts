@@ -1033,4 +1033,35 @@ export class BusinessService {
       handlers.forEach((off) => off());
     };
   }
+
+  // Business status management
+  static async getBusinessStatus(businessId: string): Promise<{ status: 'active' | 'banned'; reason?: string } | null> {
+    return new Promise((resolve) => {
+      gun.get('onx_business_status').get(businessId).once((data) => {
+        resolve(data || null);
+      });
+    });
+  }
+
+  static async setBusinessStatus(
+    businessId: string,
+    status: 'active' | 'banned',
+    actionBy?: string,
+    reason?: string,
+  ): Promise<void> {
+    const statusData = { status, reason, actionBy, actionAt: new Date().toISOString() };
+    gun.get('onx_business_status').get(businessId).put(statusData);
+    gun.get(TenantService.dbKey('businesses')).get(businessId).put({ isActive: status === 'active' });
+  }
+
+  static async deleteBusiness(businessId: string): Promise<void> {
+    const biz = await this.getBusiness(businessId);
+    await new Promise<void>((resolve) => {
+      gun.get(TenantService.dbKey('businesses')).get(businessId).put(null, () => resolve());
+    });
+    if (biz?.ownerId) {
+      gun.get(TenantService.dbKey('user_businesses')).get(biz.ownerId).get(businessId).put(null);
+    }
+    gun.get('onx_business_status').get(businessId).put(null);
+  }
 }
