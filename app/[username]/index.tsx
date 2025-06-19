@@ -32,7 +32,7 @@ import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import StoriesList from '@/components/organisms/StoriesList/StoriesList';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
-import { BusinessPost } from '@/types/business';
+import { BusinessPost, BusinessProduct } from '@/types/business';
 import i18n from '@/i18n';
 import { registerSW } from '@/utils/registerSW';
 
@@ -67,6 +67,7 @@ export default function BusinessScreen() {
 
   const [showEditImages, setShowEditImages] = useState(false);
   const [showHoursModal, setShowHoursModal] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<BusinessProduct | null>(null);
   
   // Default to the products tab so the profile feels more like an e-commerce
   // storefront when first opened
@@ -161,8 +162,10 @@ export default function BusinessScreen() {
               <ArrowLeft size={24} color={COLORS.neutral[600]} />
             </TouchableOpacity>
           )}
-          <Text style={styles.headerTitle}>{i18n.t('businessScreen.vendor')}</Text>
           <View style={styles.headerSpacer} />
+          <TouchableOpacity style={styles.shareButton}>
+            <Share2 size={20} color={COLORS.neutral[600]} />
+          </TouchableOpacity>
         </View>
         <View style={styles.loadingContainer}>
           <Text style={styles.loadingText}>{i18n.t('businessScreen.loadingVendor')}</Text>
@@ -176,19 +179,22 @@ export default function BusinessScreen() {
     : [business.ownerId];
   return (
     <SafeAreaView style={styles.container}>
-        <GlobalHeader title={business.name} showSearch={false} />
-        <StoriesList userId={business.ownerId} />
+        <GlobalHeader title={id} showSearch={false} />
         <View style={styles.header}>
           {canGoBack && (
             <TouchableOpacity style={styles.backButton} onPress={goBack}>
               <ArrowLeft size={24} color={COLORS.neutral[600]} />
             </TouchableOpacity>
           )}
-          <Text style={styles.headerTitle}>{business.name}</Text>
+          <View style={styles.headerSpacer} />
           <TouchableOpacity style={styles.shareButton}>
             <Share2 size={20} color={COLORS.neutral[600]} />
           </TouchableOpacity>
         </View>
+        <StoriesList userId={business.ownerId} />
+        {business.banner ? (
+          <Image source={{ uri: business.banner }} style={styles.banner} />
+        ) : null}
 
         <ScrollView showsVerticalScrollIndicator={false}>
           {/* Business Info */}
@@ -257,7 +263,7 @@ export default function BusinessScreen() {
             </View>
           </View>
 
-          {/* Tabs */}
+          {/* Catalog */}
           <View style={styles.tabsContainer}>
             {/* Products tab comes first to emphasize the store front */}
             <TouchableOpacity
@@ -318,9 +324,8 @@ export default function BusinessScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Content based on active tab */}
           <View style={styles.tabContent}>
-            {activeTab === 'feed' && (
+            {false && (
               <>
                 {/* Create Post Section */}
                 {business.ownerId === AuthService.getCurrentUser()?.username && (
@@ -523,7 +528,7 @@ export default function BusinessScreen() {
                 <ProductList
                   products={filteredProducts}
                   loading={productsLoading}
-                  onProductPress={(p) => router.push(`/${id}/product/${p.id}`)}
+                  onProductPress={(p) => setSelectedProduct(p)}
                 />
               </>
             )}
@@ -594,6 +599,27 @@ export default function BusinessScreen() {
             )}
           </View>
         </ScrollView>
+        <Modal
+          visible={!!selectedProduct}
+          animationType="slide"
+          onRequestClose={() => setSelectedProduct(null)}
+        >
+          {selectedProduct && (
+            <View style={styles.productModal}>
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {selectedProduct.images && selectedProduct.images.length > 0 && (
+                  <Image source={{ uri: selectedProduct.images[0] }} style={styles.productModalImage} />
+                )}
+                <View style={styles.productModalInfo}>
+                  <Text style={styles.productModalName}>{selectedProduct.name}</Text>
+                  <Text style={styles.productModalPrice}>${selectedProduct.price.toFixed(2)}</Text>
+                  <Text style={styles.productModalDescription}>{selectedProduct.description}</Text>
+                </View>
+                <Button title="Close" onPress={() => setSelectedProduct(null)} />
+              </ScrollView>
+            </View>
+          )}
+        </Modal>
         <ChatWidget usernames={chatUsernames} />
         <EditBusinessImagesModal
           visible={showEditImages}
@@ -1159,6 +1185,40 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[600],
     marginBottom: SPACING.xs,
     textAlign: 'center',
+  },
+  banner: {
+    width: '100%',
+    height: 160,
+  },
+  productModal: {
+    flex: 1,
+    backgroundColor: COLORS.neutral[100],
+  },
+  productModalImage: {
+    width: '100%',
+    height: 300,
+  },
+  productModalInfo: {
+    padding: SPACING.lg,
+  },
+  productModalName: {
+    fontSize: FONT_SIZES.xl,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.sm,
+  },
+  productModalPrice: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[500],
+    marginBottom: SPACING.md,
+  },
+  productModalDescription: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    marginBottom: SPACING.lg,
   },
   categories: {
     paddingHorizontal: SPACING.md,
