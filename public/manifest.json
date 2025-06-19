@@ -1,9 +1,12 @@
 {
   "name": "TheCongress",
   "short_name": "Congress",
+  "description": "A progressive web application for discussing policy and politics.",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#000",
+  "theme_color": "#000000",
+  "theme_color_dark": "#121212",
+  "theme_color_light": "#ffffff",
   "background_color": "#121212",
   "orientation": "portrait",
   "icons": [
@@ -15,6 +18,13 @@
     {
       "src": "/assets/images/icon-512.png",
       "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/assets/images/logo.png",
+      "sizes": "1032x435",
       "type": "image/png"
     }
   ]

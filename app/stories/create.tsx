@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, Image, Text } from 'react-native';
+import { View, StyleSheet, Image, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Camera, CameraView } from 'expo-camera';
 import type { FlashMode } from 'expo-camera';
@@ -11,6 +11,7 @@ import { BORDER_RADIUS, COLORS, SPACING } from '@/utils/constants';
 import { hexToRgba } from '@/styles/utils';
 import { uploadImageToPinata } from '@/services/pinata';
 import { useStories } from '@/hooks/useStories';
+import IconButton from '@/components/ui/IconButton';
 
 export default function StoryCreationScreen() {
   const cameraRef = useRef<CameraView | null>(null);
@@ -118,23 +119,23 @@ export default function StoryCreationScreen() {
             </View>
           )}
           <View style={styles.topBar}>
-            <TouchableOpacity
+            <IconButton
+              icon={<X color={COLORS.neutral[900]} size={24} />}
               onPress={() => router.back()}
               style={styles.iconButton}
-            >
-              <X color={COLORS.neutral[900]} size={24} />
-            </TouchableOpacity>
-            <TouchableOpacity
+              variant="ghost"
+            />
+            <IconButton
+              icon={
+                <Zap
+                  color={flash === 'on' ? COLORS.primary[500] : COLORS.neutral[900]}
+                  size={24}
+                />
+              }
               onPress={() => setFlash(flash === 'off' ? 'on' : 'off')}
               style={styles.iconButton}
-            >
-              <Zap
-                color={
-                  flash === 'on' ? COLORS.primary[500] : COLORS.neutral[900]
-                }
-                size={24}
-              />
-            </TouchableOpacity>
+              variant="ghost"
+            />
           </View>
           <View style={styles.bottomBar}>
             <TouchableOpacity
@@ -152,12 +153,12 @@ export default function StoryCreationScreen() {
               onPress={takePhoto}
               style={styles.captureButton}
             />
-            <TouchableOpacity
+            <IconButton
+              icon={<ImageIcon color={COLORS.neutral[900]} size={28} />}
               onPress={pickFromGallery}
               style={styles.iconButton}
-            >
-              <ImageIcon color={COLORS.neutral[900]} size={28} />
-            </TouchableOpacity>
+              variant="ghost"
+            />
           </View>
         </>
       )}

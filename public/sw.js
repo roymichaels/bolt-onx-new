@@ -16,7 +16,8 @@ const gun = typeof Gun !== 'undefined' ? Gun({ peers }) : null;
 let subscribedUser = null;
 let notificationListener = null;
 
-const CORE_CACHE_NAME = 'core-cache-v1';
+const CORE_CACHE_NAME = 'core-cache-v2';
+const RUNTIME_CACHE_NAME = 'runtime-cache-v1';
 const CORE_ASSETS = [
   '/',
   '/manifest.json',
@@ -44,7 +45,13 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.map((key) => (key !== CORE_CACHE_NAME ? caches.delete(key) : null))
+          keys.map((key) =>
+            [CORE_CACHE_NAME, TENANT_CACHE_NAME, RUNTIME_CACHE_NAME].includes(
+              key
+            )
+              ? null
+              : caches.delete(key)
+          )
         )
       )
       .then(() => self.clients.claim())
@@ -94,21 +101,35 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') {
+  if (event.request.method !== 'GET') return;
+
+  const url = new URL(event.request.url);
+  if (url.pathname.startsWith('/api')) {
+    event.respondWith(
+      caches.open(RUNTIME_CACHE_NAME).then((cache) =>
+        fetch(event.request)
+          .then((response) => {
+            if (response && response.ok) {
+              cache.put(event.request, response.clone());
+            }
+            return response;
+          })
+          .catch(() => cache.match(event.request))
+      )
+    );
     return;
   }
+
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      if (cached) {
-        return cached;
-      }
+      if (cached) return cached;
       return fetch(event.request)
         .then((response) => {
           const copy = response.clone();
           caches.open(CORE_CACHE_NAME).then((cache) => cache.put(event.request, copy));
           return response;
         })
-        .catch(() => caches.match('/'));
+        .catch(() => caches.match('/') || Response.error());
     })
   );
 });
