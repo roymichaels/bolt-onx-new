@@ -695,8 +695,7 @@ export class BusinessService {
       gun.get('onx_businesses').get(product.businessId).get('productsCount').put((count || 0) + 1);
     });
 
-    const biz = await this.getBusiness(product.businessId);
-    eventEmitter.emit('businessProductCreated', { product, ownerId: biz?.ownerId });
+    eventEmitter.emit('businessProductCreated', product);
 
     return product;
   }

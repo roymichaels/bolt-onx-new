@@ -945,7 +945,7 @@ and calls `sendPushNotification`:
 - `commentCreated` – confirms a user's comment was posted.
 - `kycStatusUpdated` – alerts a user when their KYC status changes.
 - `businessFollowed` – notifies a business owner when someone follows them.
-- `businessProductCreated` – confirms a new product was added to a business.
+- `businessProductCreated` – fired when `BusinessService.createBusinessProduct` stores a product so the business owner can be notified.
 
 To subscribe from the client:
 
