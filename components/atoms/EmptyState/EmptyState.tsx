@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Text } from '../Text/Text';
-import { Button } from '../Button/Button';
+import { Button } from '../../ui/Button';
 import { COLORS, SPACING, BORDER_RADIUS } from '@/utils/constants';
 
 interface EmptyStateProps {
@@ -13,28 +13,28 @@ interface EmptyStateProps {
   style?: any;
 }
 
-export function EmptyState({ 
-  icon, 
-  title, 
-  description, 
-  actionTitle, 
-  onAction, 
-  style 
+export function EmptyState({
+  icon,
+  title,
+  description,
+  actionTitle,
+  onAction,
+  style,
 }: EmptyStateProps) {
   return (
     <View style={[styles.container, style]}>
       {icon && <View style={styles.icon}>{icon}</View>}
-      <Text 
-        variant="h3" 
-        weight="medium" 
+      <Text
+        variant="h3"
+        weight="medium"
         color={COLORS.neutral[600]}
         style={styles.title}
       >
         {title}
       </Text>
       {description && (
-        <Text 
-          variant="body" 
+        <Text
+          variant="body"
           color={COLORS.neutral[500]}
           style={styles.description}
         >

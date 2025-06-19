@@ -1,10 +1,35 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform, Dimensions, ViewStyle, TextStyle, Alert, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Platform,
+  Dimensions,
+  ViewStyle,
+  TextStyle,
+  Alert,
+  ScrollView,
+} from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ShoppingBag, Users, Star, ChevronDown, Package, Megaphone, MessageCircle } from 'lucide-react-native';
+import {
+  ShoppingBag,
+  Users,
+  Star,
+  ChevronDown,
+  Package,
+  Megaphone,
+  MessageCircle,
+} from 'lucide-react-native';
 import BusinessList from '@/components/organisms/BusinessList/BusinessList';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import {
+  COLORS,
+  SPACING,
+  FONT_SIZES,
+  BORDER_RADIUS,
+  SHADOWS,
+} from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useUserBusinesses } from '@/hooks/useBusiness';
 import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
@@ -20,7 +45,8 @@ const isSmallScreen = width < 768;
 
 const VendorDashboard = () => {
   const { currentUser } = useGlobalState();
-  const { userBusinesses, loading, createBusiness, refresh } = useUserBusinesses();
+  const { userBusinesses, loading, createBusiness, refresh } =
+    useUserBusinesses();
   const [selectedBusiness, setSelectedBusiness] = useState<any>(null);
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [showCreateProductModal, setShowCreateProductModal] = useState(false);
@@ -102,7 +128,10 @@ const VendorDashboard = () => {
 
   const handlePreviewBusiness = () => {
     if (!selectedBusiness) return;
-    router.push({ pathname: '/[username]', params: { username: selectedBusiness.id } });
+    router.push({
+      pathname: '/[username]',
+      params: { username: selectedBusiness.id },
+    });
   };
 
   useEffect(() => {
@@ -114,8 +143,8 @@ const VendorDashboard = () => {
 
   useEffect(() => {
     if (!selectedBusiness) return;
-    const off = BusinessService.onBusinessUpdate(selectedBusiness.id, biz => {
-      setSelectedBusiness(prev => ({ ...(prev || biz), ...biz }));
+    const off = BusinessService.onBusinessUpdate(selectedBusiness.id, (biz) => {
+      setSelectedBusiness((prev) => ({ ...(prev || biz), ...biz }));
       setStats({
         totalProducts: biz.productsCount || 0,
         totalPosts: biz.postsCount || 0,
@@ -185,7 +214,6 @@ const VendorDashboard = () => {
     </View>
   );
 
-
   if (!selectedBusiness && userBusinesses.length === 0) {
     return (
       <>
@@ -193,7 +221,8 @@ const VendorDashboard = () => {
           <ShoppingBag size={48} color={COLORS.neutral[300]} />
           <Text style={styles.emptyTitle}>No Business Found</Text>
           <Text style={styles.emptyText}>
-            You don't have any vendor profiles yet. Create one to access your vendor dashboard.
+            You don&apos;t have any vendor profiles yet. Create one to access
+            your vendor dashboard.
           </Text>
           <Button
             title="Create Vendor Profile"
@@ -217,112 +246,116 @@ const VendorDashboard = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-      <View style={styles.header}>
-        <Text style={styles.title}>Vendor Dashboard</Text>
-        <Text style={styles.subtitle}>Manage your business and track performance</Text>
-        <Text style={styles.roleText}>Role: {currentUser?.role || 'vendor_role'}</Text>
-      </View>
+        <View style={styles.header}>
+          <Text style={styles.title}>Vendor Dashboard</Text>
+          <Text style={styles.subtitle}>
+            Manage your business and track performance
+          </Text>
+          <Text style={styles.roleText}>
+            Role: {currentUser?.role || 'vendor_role'}
+          </Text>
+        </View>
 
-      {userBusinesses.length > 0 && (
-        <BusinessList
-          businesses={userBusinesses}
-          loading={loading}
-          onBusinessPress={handleSelectBusiness}
-          onFollowPress={() => {}}
-          title="Your Businesses"
-        />
-      )}
+        {userBusinesses.length > 0 && (
+          <BusinessList
+            businesses={userBusinesses}
+            loading={loading}
+            onBusinessPress={handleSelectBusiness}
+            onFollowPress={() => {}}
+            title="Your Businesses"
+          />
+        )}
 
-      {userBusinesses.length > 1 && renderBusinessSelector()}
+        {userBusinesses.length > 1 && renderBusinessSelector()}
 
-      <View style={styles.statsContainer}>
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Products</Text>
-          <Text style={styles.statValue}>{stats.totalProducts}</Text>
-          <View style={styles.statIcon}>
-            <Package size={24} color={COLORS.primary[500]} />
+        <View style={styles.statsContainer}>
+          <View style={styles.statCard}>
+            <Text style={styles.statTitle}>Products</Text>
+            <Text style={styles.statValue}>{stats.totalProducts}</Text>
+            <View style={styles.statIcon}>
+              <Package size={24} color={COLORS.primary[500]} />
+            </View>
+          </View>
+
+          <View style={styles.statCard}>
+            <Text style={styles.statTitle}>Posts</Text>
+            <Text style={styles.statValue}>{stats.totalPosts}</Text>
+            <View style={styles.statIcon}>
+              <Megaphone size={24} color={COLORS.primary[500]} />
+            </View>
+          </View>
+
+          <View style={styles.statCard}>
+            <Text style={styles.statTitle}>Followers</Text>
+            <Text style={styles.statValue}>{stats.totalFollowers}</Text>
+            <View style={styles.statIcon}>
+              <Users size={24} color={COLORS.secondary[500]} />
+            </View>
+          </View>
+
+          <View style={styles.statCard}>
+            <Text style={styles.statTitle}>Reviews</Text>
+            <Text style={styles.statValue}>{stats.totalReviews}</Text>
+            <View style={styles.statIcon}>
+              <MessageCircle size={24} color={COLORS.primary[500]} />
+            </View>
+          </View>
+
+          <View style={styles.statCard}>
+            <Text style={styles.statTitle}>Rating</Text>
+            <Text style={styles.statValue}>
+              {stats.averageRating.toFixed(1)}
+            </Text>
+            <View style={styles.statIcon}>
+              <Star size={24} color={COLORS.warning} />
+            </View>
           </View>
         </View>
 
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Posts</Text>
-          <Text style={styles.statValue}>{stats.totalPosts}</Text>
-          <View style={styles.statIcon}>
-            <Megaphone size={24} color={COLORS.primary[500]} />
-          </View>
+        <View style={styles.actions}>
+          <Button
+            title="Add Product"
+            onPress={() => setShowCreateProductModal(true)}
+            style={styles.actionButton}
+          />
+          <Button
+            title="Add Post"
+            onPress={() => setShowCreatePostModal(true)}
+            style={styles.actionButton}
+          />
+          <Button
+            title="Preview Page"
+            onPress={handlePreviewBusiness}
+            variant="outline"
+            style={styles.actionButton}
+          />
+          <Button
+            title="Delete Business"
+            onPress={handleDeleteBusiness}
+            variant="outline"
+            style={styles.actionButton}
+          />
         </View>
-
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Followers</Text>
-          <Text style={styles.statValue}>{stats.totalFollowers}</Text>
-          <View style={styles.statIcon}>
-            <Users size={24} color={COLORS.secondary[500]} />
-          </View>
-        </View>
-
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Reviews</Text>
-          <Text style={styles.statValue}>{stats.totalReviews}</Text>
-          <View style={styles.statIcon}>
-            <MessageCircle size={24} color={COLORS.primary[500]} />
-          </View>
-        </View>
-
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Rating</Text>
-          <Text style={styles.statValue}>{stats.averageRating.toFixed(1)}</Text>
-          <View style={styles.statIcon}>
-            <Star size={24} color={COLORS.warning} />
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.actions}>
-        <Button
-          title="Add Product"
-          onPress={() => setShowCreateProductModal(true)}
-          style={styles.actionButton}
-        />
-        <Button
-          title="Add Post"
-          onPress={() => setShowCreatePostModal(true)}
-          style={styles.actionButton}
-        />
-        <Button
-          title="Preview Page"
-          onPress={handlePreviewBusiness}
-          variant="outline"
-          style={styles.actionButton}
-        />
-        <Button
-          title="Delete Business"
-          onPress={handleDeleteBusiness}
-          variant="outline"
-          style={styles.actionButton}
-        />
-      </View>
-
       </ScrollView>
       <CreateBusinessModal
-      visible={showCreateBusinessModal}
-      onClose={() => setShowCreateBusinessModal(false)}
-      onCreateBusiness={handleCreateBusiness}
-    />
+        visible={showCreateBusinessModal}
+        onClose={() => setShowCreateBusinessModal(false)}
+        onCreateBusiness={handleCreateBusiness}
+      />
       <CreateProductModal
-      visible={showCreateProductModal}
-      businessId={selectedBusiness?.id}
-      onClose={() => setShowCreateProductModal(false)}
-      onCreateProduct={handleCreateProduct}
-    />
+        visible={showCreateProductModal}
+        businessId={selectedBusiness?.id}
+        onClose={() => setShowCreateProductModal(false)}
+        onCreateProduct={handleCreateProduct}
+      />
       <CreateBusinessPostModal
-      visible={showCreatePostModal}
-      onClose={() => setShowCreatePostModal(false)}
-      onCreatePost={handleCreatePost}
-    />
+        visible={showCreatePostModal}
+        onClose={() => setShowCreatePostModal(false)}
+        onCreatePost={handleCreatePost}
+      />
     </SafeAreaView>
   );
 };
-
 
 interface VendorDashboardStyles {
   container: ViewStyle;
@@ -470,9 +503,14 @@ const styles = StyleSheet.create<VendorDashboardStyles>({
     padding: SPACING.md,
     marginRight: SPACING.md,
     marginBottom: SPACING.md,
-    width: Platform.OS === 'web'
-      ? (isSmallScreen ? '100%' : width < 1024 ? '48%' : '31%')
-      : '100%',
+    width:
+      Platform.OS === 'web'
+        ? isSmallScreen
+          ? '100%'
+          : width < 1024
+            ? '48%'
+            : '31%'
+        : '100%',
     ...SHADOWS.sm,
     position: 'relative',
   },
