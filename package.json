@@ -10,7 +10,10 @@
     "lint": "npx expo lint",
     "test": "jest",
     "clear-db": "node scripts/clearGunDB.js",
-    "sanitize-db": "node scripts/sanitizeUsers.js"
+    "sanitize-db": "node scripts/sanitizeUsers.js",
+    "prepare": "husky install",
+    "lint:ts": "eslint --ext .ts,.tsx .",
+    "format": "prettier --write \"**/*.{ts,tsx}\""
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.2.3",
@@ -82,7 +85,10 @@
     "react-test-renderer": "19.0.0",
     "service-worker-mock": "^2.0.5",
     "ts-jest": "^29.4.0",
-    "typescript": "~5.8.3"
+    "typescript": "~5.8.3",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.2",
+    "@testing-library/react-native": "^13.2.0"
   },
   "resolutions": {
     "@react-native-async-storage/async-storage": "2.1.2",
@@ -101,6 +107,12 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "unrs-resolver"
+    ]
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
     ]
   }
 }

@@ -14,7 +14,7 @@ export function OfflineIndicator() {
   return (
     <View style={styles.container}>
       <WifiOff size={16} color={COLORS.white} />
-      <Text style={styles.text}>You're offline</Text>
+      <Text style={styles.text}>You&apos;re offline</Text>
     </View>
   );
 }
