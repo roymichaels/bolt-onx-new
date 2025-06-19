@@ -160,7 +160,7 @@ export default function BusinessScreen() {
     : [business.ownerId];
   return (
     <SafeAreaView style={styles.container}>
-        <GlobalHeader title={business.name} showSearch={false} />
+        <GlobalHeader title={business.name} showSearch={false} logoUri={business.logo} />
         <View style={styles.header}>
           {canGoBack && (
             <TouchableOpacity style={styles.backButton} onPress={goBack}>
@@ -174,42 +174,8 @@ export default function BusinessScreen() {
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false}>
-          {/* Banner and Logo */}
-          <View style={styles.bannerContainer}>
-            {business.banner ? (
-              <Image source={{ uri: business.banner }} style={styles.banner} />
-            ) : (
-              <View style={styles.placeholderBanner} />
-            )}
-            {canEditImages && (
-              <TouchableOpacity style={styles.editBannerBtn} onPress={() => setShowEditImages(true)}>
-                <Camera size={20} color={COLORS.neutral[600]} />
-              </TouchableOpacity>
-            )}
-            
-            <View style={styles.logoContainer}>
-              {business.logo ? (
-                <Image source={{ uri: business.logo }} style={styles.logo} />
-              ) : (
-                <View style={styles.placeholderLogo}>
-                  <Cannabis size={32} color={COLORS.primary[500]} />
-                </View>
-              )}
-            </View>
-          </View>
-
           {/* Business Info */}
           <View style={styles.businessInfo}>
-            <View style={styles.profileRow}>
-              {business.logo ? (
-                <Image source={{ uri: business.logo }} style={styles.avatar} />
-              ) : (
-                <View style={styles.placeholderAvatar}>
-                  <Cannabis size={32} color={COLORS.primary[500]} />
-                </View>
-              )}
-              
-            </View>
 
             <Text style={styles.businessName}>{business.name}</Text>
 
@@ -661,84 +627,11 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
   },
-  bannerContainer: {
-    position: 'relative',
-  },
-  banner: {
-    width: '100%',
-    height: 180,
-  },
-  placeholderBanner: {
-    width: '100%',
-    height: 180,
-    backgroundColor: COLORS.neutral[800],
-  },
-  editBannerBtn: {
-    position: 'absolute',
-    right: SPACING.sm,
-    top: SPACING.sm,
-    backgroundColor: COLORS.neutral[100],
-    padding: SPACING.sm,
-    borderRadius: BORDER_RADIUS.full,
-    opacity: 0.8,
-  },
-  logoContainer: {
-    position: 'absolute',
-    bottom: -40,
-    left: SPACING.lg,
-  },
-  logo: {
-    width: 80,
-    height: 80,
-    borderRadius: BORDER_RADIUS.lg,
-    borderWidth: 3,
-    borderColor: COLORS.neutral[50],
-    backgroundColor: COLORS.neutral[800],
-    ...SHADOWS.md,
-  },
-  placeholderLogo: {
-    width: 80,
-    height: 80,
-    borderRadius: BORDER_RADIUS.lg,
-    borderWidth: 3,
-    borderColor: COLORS.neutral[50],
-    backgroundColor: COLORS.neutral[800],
-    justifyContent: 'center',
-    alignItems: 'center',
-    ...SHADOWS.md,
-  },
   businessInfo: {
     backgroundColor: COLORS.neutral[100],
     paddingHorizontal: SPACING.lg,
-    paddingTop: SPACING.xl + 20, // Extra space for logo
+    paddingTop: SPACING.lg,
     paddingBottom: SPACING.lg,
-  },
-  profileRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: SPACING.lg,
-  },
-  avatar: {
-    width: 90,
-    height: 90,
-    borderRadius: BORDER_RADIUS.full,
-    borderWidth: 3,
-    borderColor: COLORS.neutral[50],
-    backgroundColor: COLORS.neutral[800],
-    marginRight: SPACING.lg,
-    ...SHADOWS.md,
-  },
-  placeholderAvatar: {
-    width: 90,
-    height: 90,
-    borderRadius: BORDER_RADIUS.full,
-    borderWidth: 3,
-    borderColor: COLORS.neutral[50],
-    backgroundColor: COLORS.neutral[800],
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: SPACING.lg,
-    ...SHADOWS.md,
   },
   businessName: {
     fontSize: FONT_SIZES.xxl,
