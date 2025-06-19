@@ -208,6 +208,12 @@ export const translations = {
       followingBtn: 'Following',
       noPosts: 'No posts found'
     },
+    ageVerification: {
+      title: 'Age Verification Required',
+      message:
+        'You must be 18 years or older to use this app. By tapping confirm you verify that you are at least 18 and understand the potential risks of viewing sensitive content.',
+      confirm: 'I am 18 or older'
+    }
   },
   he: {
     appName: 'אפליקציה כללית',
@@ -418,5 +424,11 @@ export const translations = {
       followingBtn: 'עוקב',
       noPosts: 'לא נמצאו פוסטים'
     },
+    ageVerification: {
+      title: 'נדרש אימות גיל',
+      message:
+        'עליך להיות בן 18 או יותר כדי להשתמש באפליקציה זו. באישורך אתה מאשר שאתה לפחות בן 18 ומבין את הסיכונים האפשריים בצפייה בתוכן רגיש.',
+      confirm: 'אני בן 18 או יותר'
+    }
   },
 };

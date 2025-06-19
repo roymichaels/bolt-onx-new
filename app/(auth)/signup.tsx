@@ -15,6 +15,7 @@ import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import { AuthService } from '@/services/auth';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import i18n from '@/i18n';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function SignupScreen() {
   const [formData, setFormData] = useState<{
@@ -30,6 +31,8 @@ export default function SignupScreen() {
   });
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  // Subscribe to language changes for live translation updates
+  useLanguage();
 
   const updateFormData = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
