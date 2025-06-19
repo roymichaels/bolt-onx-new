@@ -7,6 +7,8 @@
     "start": "cross-env EXPO_NO_TELEMETRY=1 EXPO_NO_HMR=1 expo start",
     "dev": "cross-env EXPO_NO_TELEMETRY=1 EXPO_NO_HMR=1 expo start",
     "build:web": "cross-env EXPO_NO_HMR=1 expo export --platform web",
+    "prebuild:pwa": "bash scripts/prepare-pwa.sh",
+    "build:pwa": "bash scripts/build-pwa.sh",
     "lint": "npx expo lint",
     "test": "jest",
     "clear-db": "node scripts/clearGunDB.js",
