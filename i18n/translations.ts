@@ -127,6 +127,9 @@ export const translations = {
       offline: 'Offline',
       membersCount: '{{count}} members'
     },
+    notificationsScreen: {
+      title: 'Notifications'
+    },
     discoveryScreen: {
       subtitle: 'Find and connect with people',
       searchPlaceholder: 'Search people... (min 3 characters)',
@@ -294,6 +297,9 @@ export const translations = {
       online: 'מחובר',
       offline: 'לא מקוון',
       membersCount: '{{count}} חברים'
+    },
+    notificationsScreen: {
+      title: 'התראות'
     },
     discoveryScreen: {
       subtitle: 'מצא והתחבר לאנשים',
