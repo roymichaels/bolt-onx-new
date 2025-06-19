@@ -1,6 +1,22 @@
 import React, { useState } from 'react';
-import { View, FlatList, TextInput, StyleSheet, TouchableOpacity } from 'react-native';
-import { MessageCircle, Send, X } from 'lucide-react-native';
+import {
+  View,
+  FlatList,
+  TextInput,
+  StyleSheet,
+  TouchableOpacity,
+} from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import {
+  MessageCircle,
+  Send,
+  X,
+  Plus,
+  Trash2,
+  Pencil,
+  Paperclip,
+} from 'lucide-react-native';
 import { COLORS, SPACING, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { Text } from '@/components/atoms/Text/Text';
 import MessageBubble from '@/components/ui/MessageBubble';
@@ -15,16 +31,68 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [messageText, setMessageText] = useState('');
-  const { messages, sendMessage } = useMessages(selected || undefined);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [attachment, setAttachment] = useState<{
+    uri: string;
+    type: 'image' | 'file';
+  } | null>(null);
+  const [actionMessage, setActionMessage] = useState<{
+    id: string;
+    text: string;
+  } | null>(null);
+  const { messages, sendMessage, updateMessage, deleteMessage } = useMessages(
+    selected || undefined,
+  );
 
   const handleSend = async () => {
-    const ok = await sendMessage(messageText);
-    if (ok) setMessageText('');
+    if (editingId) {
+      const ok = await updateMessage(editingId, messageText);
+      if (ok) {
+        setEditingId(null);
+        setMessageText('');
+      }
+      return;
+    }
+
+    let ok = false;
+    if (attachment) {
+      ok = await sendMessage(attachment.uri, attachment.type);
+    } else {
+      ok = await sendMessage(messageText, 'text');
+    }
+    if (ok) {
+      setMessageText('');
+      setAttachment(null);
+    }
+  };
+
+  const onMessageLongPress = (msg: { id: string; text: string }) => {
+    setActionMessage(msg);
+    setEditingId(null);
+  };
+
+  const handleEdit = () => {
+    if (actionMessage) {
+      setEditingId(actionMessage.id);
+      setMessageText(actionMessage.text);
+      setActionMessage(null);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (actionMessage) {
+      await deleteMessage(actionMessage.id);
+      setActionMessage(null);
+    }
   };
 
   if (!open) {
     return (
-      <TouchableOpacity style={styles.fab} onPress={() => setOpen(true)} activeOpacity={0.7}>
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => setOpen(true)}
+        activeOpacity={0.7}
+      >
         <MessageCircle size={24} color={COLORS.white} />
       </TouchableOpacity>
     );
@@ -36,7 +104,11 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
         <Text variant="label" weight="medium" style={styles.headerTitle}>
           {selected ? `Chat with ${selected}` : 'Select representative'}
         </Text>
-        <TouchableOpacity onPress={() => setOpen(false)} style={styles.close} activeOpacity={0.7}>
+        <TouchableOpacity
+          onPress={() => setOpen(false)}
+          style={styles.close}
+          activeOpacity={0.7}
+        >
           <X size={16} color={COLORS.neutral[600]} />
         </TouchableOpacity>
       </View>
@@ -45,8 +117,14 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
           data={usernames}
           keyExtractor={(item) => item}
           renderItem={({ item }) => (
-            <TouchableOpacity style={styles.repItem} onPress={() => setSelected(item)} activeOpacity={0.7}>
-              <Text variant="body" weight="medium">{item}</Text>
+            <TouchableOpacity
+              style={styles.repItem}
+              onPress={() => setSelected(item)}
+              activeOpacity={0.7}
+            >
+              <Text variant="body" weight="medium">
+                {item}
+              </Text>
             </TouchableOpacity>
           )}
         />
@@ -58,9 +136,14 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
             renderItem={({ item }) => (
               <MessageBubble
                 message={item}
-                isOwnMessage={item.sender === AuthService.getCurrentUser()?.username}
+                isOwnMessage={
+                  item.sender === AuthService.getCurrentUser()?.username
+                }
                 showAvatar={false}
                 showTime
+                onLongPress={() =>
+                  onMessageLongPress({ id: item.id, text: item.text })
+                }
               />
             )}
             contentContainerStyle={styles.messages}
@@ -73,15 +156,87 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
               placeholder="Type a message..."
               placeholderTextColor={COLORS.neutral[400]}
             />
+            {attachment && (
+              <TouchableOpacity
+                onPress={() => setAttachment(null)}
+                style={styles.attachmentPreview}
+              >
+                <Text numberOfLines={1} style={styles.attachmentText}>
+                  {attachment.uri.split('/').pop()}
+                </Text>
+              </TouchableOpacity>
+            )}
+            {editingId && (
+              <TouchableOpacity
+                onPress={() => {
+                  setEditingId(null);
+                  setMessageText('');
+                }}
+              >
+                <X size={16} color={COLORS.neutral[400]} />
+              </TouchableOpacity>
+            )}
             <TouchableOpacity
-              style={[styles.sendButton, !messageText.trim() && styles.sendButtonDisabled]}
+              style={styles.attachButton}
+              onPress={async () => {
+                const res = await ImagePicker.launchImageLibraryAsync({
+                  mediaTypes: ImagePicker.MediaTypeOptions.Images,
+                });
+                if (!res.canceled && res.assets.length > 0) {
+                  setAttachment({ uri: res.assets[0].uri, type: 'image' });
+                }
+              }}
+            >
+              <Plus size={16} color={COLORS.neutral[600]} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.attachButton}
+              onPress={async () => {
+                const res = await DocumentPicker.getDocumentAsync({
+                  copyToCacheDirectory: false,
+                });
+                if (res.type === 'success') {
+                  setAttachment({ uri: res.uri, type: 'file' });
+                }
+              }}
+            >
+              <Paperclip size={16} color={COLORS.neutral[600]} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.sendButton,
+                !messageText.trim() && !attachment && styles.sendButtonDisabled,
+              ]}
               onPress={handleSend}
-              disabled={!messageText.trim()}
+              disabled={!messageText.trim() && !attachment}
               activeOpacity={0.7}
             >
-              <Send size={16} color={messageText.trim() ? COLORS.white : COLORS.neutral[400]} />
+              <Send
+                size={16}
+                color={
+                  messageText.trim() || attachment
+                    ? COLORS.white
+                    : COLORS.neutral[400]
+                }
+              />
             </TouchableOpacity>
           </View>
+          {actionMessage && (
+            <View style={styles.actionsMenu}>
+              <TouchableOpacity
+                onPress={handleEdit}
+                style={styles.actionButton}
+              >
+                <Pencil size={16} color={COLORS.neutral[600]} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={handleDelete}
+                style={styles.actionButton}
+              >
+                <Trash2 size={16} color={COLORS.error} />
+              </TouchableOpacity>
+            </View>
+          )}
         </>
       )}
     </View>
@@ -165,5 +320,30 @@ const styles = StyleSheet.create({
   },
   sendButtonDisabled: {
     backgroundColor: COLORS.neutral[200],
+  },
+  attachButton: {
+    padding: SPACING.xs,
+  },
+  attachmentPreview: {
+    maxWidth: 100,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[300],
+    borderRadius: BORDER_RADIUS.md,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: SPACING.xs,
+    marginRight: SPACING.xs,
+  },
+  attachmentText: {
+    fontSize: 10,
+    color: COLORS.neutral[600],
+  },
+  actionsMenu: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingHorizontal: SPACING.md,
+    paddingBottom: SPACING.xs,
+  },
+  actionButton: {
+    marginLeft: SPACING.md,
   },
 });

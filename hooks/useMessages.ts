@@ -1,5 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { databaseService, DatabaseMessage } from '@/services/database/DatabaseService';
+import {
+  databaseService,
+  DatabaseMessage,
+} from '@/services/database/DatabaseService';
 import { useAuth } from './useAuth';
 
 export function useMessages(chatUsername?: string) {
@@ -10,7 +13,10 @@ export function useMessages(chatUsername?: string) {
 
   useEffect(() => {
     if (currentUser && chatUsername) {
-      const newChatId = databaseService.getChatId(currentUser.username, chatUsername);
+      const newChatId = databaseService.getChatId(
+        currentUser.username,
+        chatUsername,
+      );
       setChatId(newChatId);
       loadMessages(newChatId);
     }
@@ -21,12 +27,14 @@ export function useMessages(chatUsername?: string) {
     try {
       const chatMessages = await databaseService.getChatMessages(chatId);
       setMessages(chatMessages);
-      
+
       // Set up real-time listener
       const unsubscribe = databaseService.onChatMessages(chatId, (message) => {
-        setMessages(prev => {
-          const filtered = prev.filter(m => m.id !== message.id);
-          return [...filtered, message].sort((a, b) => a.timestamp - b.timestamp);
+        setMessages((prev) => {
+          const filtered = prev.filter((m) => m.id !== message.id);
+          return [...filtered, message].sort(
+            (a, b) => a.timestamp - b.timestamp,
+          );
         });
       });
 
@@ -38,29 +46,66 @@ export function useMessages(chatUsername?: string) {
     }
   };
 
-  const sendMessage = useCallback(async (text: string): Promise<boolean> => {
-    if (!currentUser || !chatId || !text.trim()) return false;
+  const sendMessage = useCallback(
+    async (
+      text: string,
+      type: 'text' | 'image' | 'file' = 'text',
+    ): Promise<boolean> => {
+      if (!currentUser || !chatId || !text.trim()) return false;
 
-    try {
-      await databaseService.sendMessage({
-        text: text.trim(),
-        sender: currentUser.username,
-        senderName: currentUser.fullName,
-        chatId,
-        type: 'text',
-      });
-      
-      return true;
-    } catch (error) {
-      console.error('useMessages: Error sending message:', error);
-      return false;
-    }
-  }, [currentUser, chatId]);
+      try {
+        await databaseService.sendMessage({
+          text: text.trim(),
+          sender: currentUser.username,
+          senderName: currentUser.fullName,
+          chatId,
+          type,
+        });
+
+        return true;
+      } catch (error) {
+        console.error('useMessages: Error sending message:', error);
+        return false;
+      }
+    },
+    [currentUser, chatId],
+  );
+
+  const updateMessage = useCallback(
+    async (messageId: string, text: string) => {
+      if (!currentUser || !chatId || !text.trim()) return false;
+      try {
+        await databaseService.updateMessage(chatId, messageId, { text });
+        return true;
+      } catch (error) {
+        console.error('useMessages: Error updating message:', error);
+        return false;
+      }
+    },
+    [currentUser, chatId],
+  );
+
+  const deleteMessage = useCallback(
+    async (messageId: string) => {
+      if (!currentUser || !chatId) return false;
+      try {
+        await databaseService.deleteMessage(chatId, messageId);
+        setMessages((prev) => prev.filter((m) => m.id !== messageId));
+        return true;
+      } catch (error) {
+        console.error('useMessages: Error deleting message:', error);
+        return false;
+      }
+    },
+    [currentUser, chatId],
+  );
 
   return {
     messages,
     loading,
     sendMessage,
+    updateMessage,
+    deleteMessage,
     chatId,
   };
 }

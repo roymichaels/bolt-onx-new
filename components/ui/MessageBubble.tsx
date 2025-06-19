@@ -1,7 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  Linking,
+} from 'react-native';
 import { Audio } from 'expo-av';
-import { Play, Pause } from 'lucide-react-native';
+import { Play, Pause, File as FileIcon } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 
@@ -21,6 +28,7 @@ interface MessageBubbleProps {
   showName?: boolean;
   showTime?: boolean;
   onPress?: () => void;
+  onLongPress?: () => void;
 }
 
 export default function MessageBubble({
@@ -29,10 +37,13 @@ export default function MessageBubble({
   showAvatar = true,
   showName = false,
   showTime = true,
-  onPress
+  onPress,
+  onLongPress,
 }: MessageBubbleProps) {
   const isSystemMessage = message.type === 'system';
   const isVoiceMessage = message.type === 'voice';
+  const isImageMessage = message.type === 'image';
+  const isFileMessage = message.type === 'file';
   const [sound, setSound] = useState<Audio.Sound | null>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -53,12 +64,17 @@ export default function MessageBubble({
         setSound(null);
         return;
       }
-      const { sound: newSound } = await Audio.Sound.createAsync({ uri: message.text });
+      const { sound: newSound } = await Audio.Sound.createAsync({
+        uri: message.text,
+      });
       setSound(newSound);
       setPlaying(true);
-      newSound.setOnPlaybackStatusUpdate(status => {
+      newSound.setOnPlaybackStatusUpdate((status) => {
         // Only stop when the sound has finished playing
-        if (status.isLoaded && (status as Audio.AVPlaybackStatusSuccess).didJustFinish) {
+        if (
+          status.isLoaded &&
+          (status as Audio.AVPlaybackStatusSuccess).didJustFinish
+        ) {
           setPlaying(false);
           newSound.unloadAsync();
           setSound(null);
@@ -69,7 +85,7 @@ export default function MessageBubble({
       console.error('Failed to play sound', err);
     }
   };
-  
+
   if (isSystemMessage) {
     return (
       <View style={styles.systemMessageContainer}>
@@ -80,13 +96,15 @@ export default function MessageBubble({
       </View>
     );
   }
-  
+
   return (
-    <View style={[
-      styles.messageContainer, 
-      isOwnMessage && styles.ownMessageContainer,
-      !showTime && styles.groupedMessage
-    ]}>
+    <View
+      style={[
+        styles.messageContainer,
+        isOwnMessage && styles.ownMessageContainer,
+        !showTime && styles.groupedMessage,
+      ]}
+    >
       {!isOwnMessage && showAvatar && (
         <Avatar
           source={undefined}
@@ -96,14 +114,15 @@ export default function MessageBubble({
         />
       )}
       {!isOwnMessage && !showAvatar && <View style={styles.avatarSpacer} />}
-      
-      <TouchableOpacity 
+
+      <TouchableOpacity
         style={[
-          styles.messageBubble, 
+          styles.messageBubble,
           isOwnMessage && styles.ownMessageBubble,
-          !showTime && styles.groupedBubble
+          !showTime && styles.groupedBubble,
         ]}
         onPress={onPress}
+        onLongPress={onLongPress}
         activeOpacity={onPress ? 0.7 : 1}
       >
         {showName && (
@@ -112,25 +131,70 @@ export default function MessageBubble({
         {isVoiceMessage ? (
           <TouchableOpacity onPress={handlePlay} style={styles.voiceButton}>
             {playing ? (
-              <Pause size={20} color={isOwnMessage ? COLORS.white : COLORS.neutral[900]} />
+              <Pause
+                size={20}
+                color={isOwnMessage ? COLORS.white : COLORS.neutral[900]}
+              />
             ) : (
-              <Play size={20} color={isOwnMessage ? COLORS.white : COLORS.neutral[900]} />
+              <Play
+                size={20}
+                color={isOwnMessage ? COLORS.white : COLORS.neutral[900]}
+              />
             )}
           </TouchableOpacity>
+        ) : isImageMessage ? (
+          <Image source={{ uri: message.text }} style={styles.image} />
+        ) : isFileMessage ? (
+          <TouchableOpacity
+            onPress={() => Linking.openURL(message.text)}
+            style={styles.fileButton}
+          >
+            <FileIcon
+              size={20}
+              color={isOwnMessage ? COLORS.white : COLORS.neutral[900]}
+            />
+            <Text
+              style={[
+                styles.messageText,
+                isOwnMessage && styles.ownMessageText,
+              ]}
+              numberOfLines={1}
+            >
+              {message.text.split('/').pop()}
+            </Text>
+          </TouchableOpacity>
         ) : (
-          <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
+          <Text
+            style={[styles.messageText, isOwnMessage && styles.ownMessageText]}
+          >
             {message.text}
           </Text>
         )}
         {showTime && (
           <View style={styles.messageFooter}>
-            <Text style={[styles.messageTime, isOwnMessage && styles.ownMessageTime]}>
+            <Text
+              style={[
+                styles.messageTime,
+                isOwnMessage && styles.ownMessageTime,
+              ]}
+            >
               {formatMessageTime(message.timestamp)}
             </Text>
             {isOwnMessage && (
               <View style={styles.messageStatus}>
-                <View style={[styles.checkMark, message.isDelivered && styles.delivered]} />
-                <View style={[styles.checkMark, styles.secondCheck, message.isRead && styles.read]} />
+                <View
+                  style={[
+                    styles.checkMark,
+                    message.isDelivered && styles.delivered,
+                  ]}
+                />
+                <View
+                  style={[
+                    styles.checkMark,
+                    styles.secondCheck,
+                    message.isRead && styles.read,
+                  ]}
+                />
               </View>
             )}
           </View>
@@ -145,7 +209,7 @@ function formatMessageTime(timestamp: number): string {
   const date = new Date(timestamp);
   const now = new Date();
   const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
-  
+
   if (diffInHours < 24) {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } else {
@@ -224,6 +288,15 @@ const styles = StyleSheet.create({
   },
   ownMessageText: {
     color: COLORS.white,
+  },
+  image: {
+    width: 160,
+    height: 120,
+    borderRadius: BORDER_RADIUS.md,
+  },
+  fileButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   voiceButton: {
     padding: SPACING.sm,

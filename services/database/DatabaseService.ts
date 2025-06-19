@@ -41,7 +41,9 @@ export interface DatabaseRole {
 class DatabaseService {
   // User operations
   async createUser(userData: Partial<DatabaseUser>): Promise<DatabaseUser> {
-    const hashed = userData.password ? await hashPassword(userData.password) : undefined;
+    const hashed = userData.password
+      ? await hashPassword(userData.password)
+      : undefined;
     const { password, ...rest } = userData;
     const user: DatabaseUser = {
       id: generateId(),
@@ -66,22 +68,26 @@ class DatabaseService {
 
   async getUser(username: string): Promise<DatabaseUser | null> {
     return new Promise((resolve) => {
-      gun.get('onx_users').get(username).once((userData) => {
-        resolve(userData || null);
-      });
+      gun
+        .get('onx_users')
+        .get(username)
+        .once((userData) => {
+          resolve(userData || null);
+        });
     });
   }
 
   async sanitizeLegacyPassword(username: string): Promise<void> {
     return new Promise((resolve) => {
-      gun.get('onx_users')
+      gun
+        .get('onx_users')
         .get(username)
         .once((userData) => {
           if (userData && userData.password) {
             gun.get('onx_users').get(username).get('password').put(null);
             loggingService.info(
               'DatabaseService: Removed legacy password for',
-              username
+              username,
             );
           }
           resolve();
@@ -89,7 +95,10 @@ class DatabaseService {
     });
   }
 
-  async updateUser(username: string, updates: Partial<DatabaseUser>): Promise<void> {
+  async updateUser(
+    username: string,
+    updates: Partial<DatabaseUser>,
+  ): Promise<void> {
     if (updates.password) {
       const hashed = await hashPassword(updates.password);
       gun.get('onx_auth').get(username).put({ passwordHash: hashed });
@@ -106,12 +115,15 @@ class DatabaseService {
   async getAllUsers(): Promise<DatabaseUser[]> {
     return new Promise((resolve) => {
       const users: DatabaseUser[] = [];
-      
-      gun.get('onx_users').map().once((userData, username) => {
-        if (userData && userData.username) {
-          users.push(userData);
-        }
-      });
+
+      gun
+        .get('onx_users')
+        .map()
+        .once((userData, username) => {
+          if (userData && userData.username) {
+            users.push(userData);
+          }
+        });
 
       // Give some time for all users to load
       setTimeout(() => resolve(users), 1000);
@@ -119,7 +131,9 @@ class DatabaseService {
   }
 
   // Message operations
-  async sendMessage(messageData: Partial<DatabaseMessage>): Promise<DatabaseMessage> {
+  async sendMessage(
+    messageData: Partial<DatabaseMessage>,
+  ): Promise<DatabaseMessage> {
     const message: DatabaseMessage = {
       id: generateId(),
       text: messageData.text!,
@@ -137,15 +151,35 @@ class DatabaseService {
     return message;
   }
 
+  async updateMessage(
+    chatId: string,
+    messageId: string,
+    updates: Partial<DatabaseMessage>,
+  ): Promise<void> {
+    const updatedData = {
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    } as Partial<DatabaseMessage>;
+    gun.get('onx_chats').get(chatId).get(messageId).put(updatedData);
+  }
+
+  async deleteMessage(chatId: string, messageId: string): Promise<void> {
+    gun.get('onx_chats').get(chatId).get(messageId).put(null);
+  }
+
   async getChatMessages(chatId: string): Promise<DatabaseMessage[]> {
     return new Promise((resolve) => {
       const messages: DatabaseMessage[] = [];
-      
-      gun.get('onx_chats').get(chatId).map().once((messageData, messageId) => {
-        if (messageData && messageData.text) {
-          messages.push({ ...messageData, id: messageId });
-        }
-      });
+
+      gun
+        .get('onx_chats')
+        .get(chatId)
+        .map()
+        .once((messageData, messageId) => {
+          if (messageData && messageData.text) {
+            messages.push({ ...messageData, id: messageId });
+          }
+        });
 
       setTimeout(() => {
         resolve(messages.sort((a, b) => a.timestamp - b.timestamp));
@@ -160,28 +194,43 @@ class DatabaseService {
 
   async getUserRole(username: string): Promise<DatabaseRole | null> {
     return new Promise((resolve) => {
-      gun.get('onx_admin_roles').get(username).once((roleData) => {
-        resolve(roleData || null);
-      });
+      gun
+        .get('onx_admin_roles')
+        .get(username)
+        .once((roleData) => {
+          resolve(roleData || null);
+        });
     });
   }
 
   // Real-time listeners
-  onUserUpdate(username: string, callback: (user: DatabaseUser | null) => void): () => void {
+  onUserUpdate(
+    username: string,
+    callback: (user: DatabaseUser | null) => void,
+  ): () => void {
     const listener = gun.get('onx_users').get(username).on(callback);
     return () => listener.off();
   }
 
-  onChatMessages(chatId: string, callback: (message: DatabaseMessage) => void): () => void {
-    const listener = gun.get('onx_chats').get(chatId).map().on((messageData, messageId) => {
-      if (messageData && messageData.text) {
-        callback({ ...messageData, id: messageId });
-      }
-    });
+  onChatMessages(
+    chatId: string,
+    callback: (message: DatabaseMessage) => void,
+  ): () => void {
+    const listener = gun
+      .get('onx_chats')
+      .get(chatId)
+      .map()
+      .on((messageData, messageId) => {
+        if (messageData && messageData.text) {
+          callback({ ...messageData, id: messageId });
+        }
+      });
     return () => listener.off();
   }
 
-  onAllUsers(callback: (user: DatabaseUser, username: string) => void): () => void {
+  onAllUsers(
+    callback: (user: DatabaseUser, username: string) => void,
+  ): () => void {
     const listener = gun.get('onx_users').map().on(callback);
     return () => listener.off();
   }
@@ -193,7 +242,11 @@ class DatabaseService {
 
   async updateUserPresence(username: string, isOnline: boolean): Promise<void> {
     gun.get('onx_users').get(username).get('isOnline').put(isOnline);
-    gun.get('onx_users').get(username).get('lastSeen').put(new Date().toISOString());
+    gun
+      .get('onx_users')
+      .get(username)
+      .get('lastSeen')
+      .put(new Date().toISOString());
   }
 }
 
