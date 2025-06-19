@@ -8,6 +8,7 @@ import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
+import IconButton from '@/components/ui/IconButton';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, isAdminOrAbove } from '@/utils/helpers';
 import { eventEmitter } from '@/utils';
@@ -211,13 +212,12 @@ export default function DiscoveryScreen() {
           size="sm"
           style={styles.profileButton}
         />
-        <TouchableOpacity 
-          style={styles.quickChatButton}
+        <IconButton
+          icon={<MessageCircle size={20} color={COLORS.primary[500]} />}
           onPress={() => startDirectChat(item.username)}
-          activeOpacity={0.7}
-        >
-          <MessageCircle size={20} color={COLORS.primary[500]} />
-        </TouchableOpacity>
+          style={styles.quickChatButton}
+          variant="ghost"
+        />
       </View>
     </View>
   );

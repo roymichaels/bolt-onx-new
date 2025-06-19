@@ -26,6 +26,7 @@ export * from './templates/BusinessTemplate/BusinessTemplate';
 // UI Components (existing)
 export { default as Avatar } from './ui/Avatar';
 export { default as Button } from './ui/Button';
+export { default as IconButton } from './ui/IconButton';
 export { default as Input } from './ui/Input';
 export { default as BlurCard } from './ui/BlurCard';
 export { default as FrostedCard } from './ui/FrostedCard';

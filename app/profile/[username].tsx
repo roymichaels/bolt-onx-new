@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, Alert, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, MessageCircle, Calendar, MapPin, UserPlus, UserCheck } from 'lucide-react-native';
@@ -8,6 +8,7 @@ import { gun } from '@/services/gun';
 import { AuthUser } from '@/types';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
+import IconButton from '@/components/ui/IconButton';
 import FrostedCard from '@/components/ui/FrostedCard';
 import PostCard from '@/components/ui/PostCard';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
@@ -152,9 +153,12 @@ export default function UserProfileScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={goBack} activeOpacity={0.7}>
-            <ArrowLeft size={24} color={COLORS.neutral[600]} />
-          </TouchableOpacity>
+          <IconButton
+            icon={<ArrowLeft size={24} color={COLORS.neutral[600]} />}
+            onPress={goBack}
+            style={styles.backButton}
+            variant="ghost"
+          />
         </View>
         <View style={styles.loadingContainer}>
           <Text style={styles.loadingText}>Loading profile...</Text>
@@ -167,9 +171,12 @@ export default function UserProfileScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={goBack} activeOpacity={0.7}>
-            <ArrowLeft size={24} color={COLORS.neutral[600]} />
-          </TouchableOpacity>
+          <IconButton
+            icon={<ArrowLeft size={24} color={COLORS.neutral[600]} />}
+            onPress={goBack}
+            style={styles.backButton}
+            variant="ghost"
+          />
         </View>
         <View style={styles.errorContainer}>
           <Text style={styles.errorText}>User not found</Text>
@@ -182,9 +189,12 @@ export default function UserProfileScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={goBack} activeOpacity={0.7}>
-          <ArrowLeft size={24} color={COLORS.neutral[600]} />
-        </TouchableOpacity>
+        <IconButton
+          icon={<ArrowLeft size={24} color={COLORS.neutral[600]} />}
+          onPress={goBack}
+          style={styles.backButton}
+          variant="ghost"
+        />
         <Text style={styles.headerTitle}>Profile</Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -250,13 +260,11 @@ export default function UserProfileScreen() {
               size="md"
               style={styles.followButton}
             />
-            <TouchableOpacity 
-              style={styles.messageButton}
+            <IconButton
+              icon={<MessageCircle size={20} color={COLORS.white} />}
               onPress={startChat}
-              activeOpacity={0.7}
-            >
-              <MessageCircle size={20} color={COLORS.white} />
-            </TouchableOpacity>
+              style={styles.messageButton}
+            />
           </View>
         </FrostedCard>
 
