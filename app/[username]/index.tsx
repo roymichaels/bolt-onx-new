@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -11,7 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useLocalSearchParams, router } from 'expo-router';
-import { MapPin, Clock, ShoppingCart, Filter as FilterIcon } from 'lucide-react-native';
+import { MapPin, Clock, ShoppingCart, Filter as FilterIcon, Plus } from 'lucide-react-native';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 import FrostedCard from '@/components/ui/FrostedCard';
@@ -25,12 +25,16 @@ import FilterModal, { SortOrder } from '@/components/organisms/FilterModal/Filte
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import { useBusinessCategories } from '@/hooks/useBusinessCategories';
+import { useGlobalState } from '@/hooks/useGlobalState';
+import CreateProductModal from '@/components/organisms/CreateProductModal';
+import CategoryBuilderModal from '@/components/organisms/CategoryBuilderModal';
+import { BusinessService } from '@/services/business/BusinessService';
 import { COLORS, SPACING, FONT_SIZES, BREAKPOINTS } from '@/utils/constants';
 
 export default function BusinessScreen() {
   const { username: id } = useLocalSearchParams<{ username: string }>();
   const { business, isFollowing, followBusiness } = useBusiness(id);
-  const { products } = useBusinessProducts(id);
+  const { products, loading, refresh } = useBusinessProducts(id);
   const { categories } = useBusinessCategories(id);
   const { width: screenWidth } = useWindowDimensions();
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -39,6 +43,11 @@ export default function BusinessScreen() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortOrder, setSortOrder] = useState<SortOrder>('none');
   const [showFilters, setShowFilters] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const { currentUser } = useGlobalState();
+  const [productsOffset, setProductsOffset] = useState(0);
+  const scrollRef = useRef<ScrollView>(null);
 
   const numColumns = screenWidth >= BREAKPOINTS.lg ? 3 : 2;
   const itemWidth = screenWidth / numColumns - SPACING.sm * 2;
@@ -90,6 +99,7 @@ export default function BusinessScreen() {
           showDashboardButton={false}
         />
         <ScrollView
+          ref={scrollRef}
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
@@ -134,7 +144,7 @@ export default function BusinessScreen() {
               />
               <Button
                 title="Catalog"
-                onPress={() => router.push(`/${id}/catalog`)}
+                onPress={() => scrollRef.current?.scrollTo({ y: productsOffset, animated: true })}
                 style={styles.cta}
                 variant="ghost"
               />
@@ -142,7 +152,10 @@ export default function BusinessScreen() {
           </FrostedCard>
 
           {/* Products */}
-          <FrostedCard style={styles.productsCard}>
+          <FrostedCard
+            style={styles.productsCard}
+            onLayout={(e) => setProductsOffset(e.nativeEvent.layout.y)}
+          >
             <View style={styles.productsHeader}>
               <Text style={styles.sectionTitle}>Products</Text>
               <TouchableOpacity onPress={() => setShowFilters(true)}>
@@ -178,25 +191,41 @@ export default function BusinessScreen() {
                   </Text>
                 </TouchableOpacity>
               ))}
-            </ScrollView>
-            <View style={styles.grid}>
-              {filteredProducts.map((p) => (
-                <View
-                  key={p.id}
-                  style={[styles.gridItem, { width: itemWidth }]}
+              {currentUser?.username === business.ownerId && (
+                <TouchableOpacity
+                  style={styles.manageButton}
+                  onPress={() => setShowCategoryModal(true)}
                 >
-                  <ProductCard product={p} onPress={() => {}} />
-                  <Button
-                    title="Add to Cart"
-                    onPress={() => addToCart(p.id)}
-                    size="sm"
-                    style={styles.addButton}
-                    variant="ghost"
-                  />
-                </View>
-              ))}
-            </View>
+                  <Text style={styles.manageText}>Manage</Text>
+                </TouchableOpacity>
+              )}
+            </ScrollView>
+          <View style={styles.grid}>
+            {filteredProducts.map((p) => (
+              <View
+                key={p.id}
+                style={[styles.gridItem, { width: itemWidth }]}
+              >
+                <ProductCard product={p} onPress={() => {}} />
+                <Button
+                  title="Add to Cart"
+                  onPress={() => addToCart(p.id)}
+                  size="sm"
+                  style={styles.addButton}
+                  variant="ghost"
+                />
+              </View>
+            ))}
+          </View>
           </FrostedCard>
+          {currentUser?.username === business.ownerId && (
+            <TouchableOpacity
+              style={styles.floatingAddButton}
+              onPress={() => setShowCreateModal(true)}
+            >
+              <Plus size={24} color={COLORS.white} />
+            </TouchableOpacity>
+          )}
 
           {/* Reviews Section */}
           {business.reviewsCount > 0 && (
@@ -232,6 +261,24 @@ export default function BusinessScreen() {
           onSelectCategory={setSelectedCategory}
           onSelectSort={setSortOrder}
           onClose={() => setShowFilters(false)}
+        />
+        <CreateProductModal
+          visible={showCreateModal}
+          businessId={business.id}
+          onClose={() => setShowCreateModal(false)}
+          onCreateProduct={async (data) => {
+            await BusinessService.createBusinessProduct({
+              ...data,
+              businessId: business.id,
+              businessSlug: business.slug,
+            });
+            await refresh();
+          }}
+        />
+        <CategoryBuilderModal
+          visible={showCategoryModal}
+          businessId={business.id}
+          onClose={() => setShowCategoryModal(false)}
         />
       </SafeAreaView>
     </LinearGradient>
@@ -345,6 +392,26 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 2 },
+  },
+  floatingAddButton: {
+    position: 'absolute',
+    right: SPACING.lg,
+    bottom: SPACING.lg,
+    backgroundColor: COLORS.primary[500],
+    borderRadius: BORDER_RADIUS.full,
+    padding: SPACING.md,
+  },
+  manageButton: {
+    marginLeft: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.neutral[200],
+  },
+  manageText: {
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.neutral[600],
+    fontFamily: 'Inter-Medium',
   },
 
   reviewsCard: { marginBottom: SPACING.md },
