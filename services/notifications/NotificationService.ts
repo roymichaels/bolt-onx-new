@@ -5,6 +5,7 @@ import { PushNotificationService } from '@/services/notifications/PushNotificati
 import { ENV } from '@/config/environment';
 import { loggingService } from '@/services/logging/LoggingService';
 import { eventEmitter } from '@/utils';
+import { isFeatureEnabled } from '@/config/features';
 
 export class NotificationService {
   static async create(userId: string, data: Omit<Notification, 'id' | 'isRead' | 'createdAt'>): Promise<Notification | null> {
@@ -59,6 +60,9 @@ export class NotificationService {
     payload: { title: string; body: string },
     applicationServerKey: string
   ): Promise<void> {
+    if (!isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
+      return;
+    }
     if (typeof window !== 'undefined') {
       return;
     }

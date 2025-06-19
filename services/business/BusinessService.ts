@@ -6,6 +6,7 @@ import { TenantService } from '@/services/tenant/TenantService';
 
 import { loggingService } from '@/services/logging/LoggingService';
 import { eventEmitter } from '@/utils';
+import { isFeatureEnabled } from '@/config/features';
 
 // Remove keys with undefined values using helper if available
 const removeUndefined = <T extends Record<string, any>>(obj: T): T => {
@@ -838,7 +839,12 @@ export class BusinessService {
     this.updateBusinessReviewStats(review.businessId);
 
     gun.get('onx_businesses').get(review.businessId).once((biz) => {
-      if (biz && biz.ownerId && biz.ownerId !== review.userId) {
+      if (
+        biz &&
+        biz.ownerId &&
+        biz.ownerId !== review.userId &&
+        isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')
+      ) {
         NotificationService.create(biz.ownerId, {
           type: 'business_review',
           title: `${review.userName} reviewed your business`,
@@ -918,17 +924,19 @@ export class BusinessService {
     gun.get('onx_businesses').get(businessId).once((biz) => {
       if (biz && biz.ownerId && biz.ownerId !== userId) {
         gun.get('onx_users').get(userId).once((u) => {
-          NotificationService.create(biz.ownerId, {
-            type: 'business_follow',
-            title: `${u?.fullName || userId} followed your business`,
-            content: '',
-            fromUser: {
-              username: userId,
-              fullName: u?.fullName,
-              avatar: u?.avatar || null,
-            },
-            relatedId: businessId,
-          });
+          if (isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
+            NotificationService.create(biz.ownerId, {
+              type: 'business_follow',
+              title: `${u?.fullName || userId} followed your business`,
+              content: '',
+              fromUser: {
+                username: userId,
+                fullName: u?.fullName,
+                avatar: u?.avatar || null,
+              },
+              relatedId: businessId,
+            });
+          }
         });
       }
     });
