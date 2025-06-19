@@ -40,6 +40,7 @@ import CreatePostModal from '@/components/organisms/CreatePostModal/CreatePostMo
 import PostDetail from '@/components/organisms/PostDetail/PostDetail';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import StoriesList from '@/components/organisms/StoriesList/StoriesList';
+import SliderBanner from '@/components/organisms/SliderBanner';
 import PostCard from '@/components/ui/PostCard';
 import {
   COLORS,
@@ -47,6 +48,7 @@ import {
   FONT_SIZES,
   BORDER_RADIUS,
   SHADOWS,
+  MOCK_INTERESTS,
 } from '@/utils/constants';
 import {
   formatTimeAgo,
@@ -63,6 +65,12 @@ import { Post } from '@/types';
 const { width } = Dimensions.get('window');
 const MAX_POST_WIDTH =
   Platform.OS === 'web' ? Math.min(600, width * 0.9) : width; // Full width on mobile, 90% on web up to 600px
+
+const SLIDER_IMAGES = [
+  'https://images.pexels.com/photos/918327/pexels-photo-918327.jpeg',
+  'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
+  'https://images.pexels.com/photos/3186654/pexels-photo-3186654.jpeg',
+];
 
 export default function HomeScreen() {
   const isMounted = useRef(true);
@@ -365,6 +373,22 @@ export default function HomeScreen() {
             <>
               {/* Stories Section */}
               <StoriesList userRole={userRole} />
+
+              {/* Slider Banner */}
+              <SliderBanner images={SLIDER_IMAGES} />
+
+              {/* Explore Tags */}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.tagsScroll}
+              >
+                {MOCK_INTERESTS.map((tag, idx) => (
+                  <View key={idx} style={styles.tagItem}>
+                    <Text style={styles.tagText}>#{tag}</Text>
+                  </View>
+                ))}
+              </ScrollView>
 
               {/* My Businesses Section */}
               {userBusinesses.length > 0 && (
@@ -669,6 +693,22 @@ const styles = StyleSheet.create({
   },
   emptyFeedButton: {
     minWidth: 150,
+  },
+  tagsScroll: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+  },
+  tagItem: {
+    backgroundColor: COLORS.neutral[200],
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.full,
+    marginRight: SPACING.sm,
+  },
+  tagText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
   },
   becomeVendorSection: {
     backgroundColor: COLORS.neutral[100],
