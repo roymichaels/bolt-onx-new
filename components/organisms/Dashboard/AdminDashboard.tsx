@@ -19,7 +19,6 @@ import { HEADER_GRADIENT } from '@/utils/constants';
 import { router } from 'expo-router';
 import eventEmitter from '@/utils/eventEmitter';
 import {
-  ChartBar as BarChart3,
   Users,
   MessageCircle,
   Building,
@@ -37,7 +36,6 @@ import Avatar from '@/components/ui/Avatar';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { formatTimeAgo } from '@/utils/helpers';
 import i18n from '@/i18n';
-import UserManagement from './UserManagement';
 
 const { width } = Dimensions.get('window');
 const isSmallScreen = width < 768;
@@ -61,6 +59,7 @@ const AdminDashboard = ({
   recentUsers,
 }: AdminDashboardProps) => {
   const { currentUser } = useGlobalState();
+
   const handleRecentUserPress = (user: any) => {
     eventEmitter.emit('openProfileModal', {
       username: user.username,
@@ -74,17 +73,16 @@ const AdminDashboard = ({
       location: user.location,
     });
   };
+
   const handleViewAllUsers = () => {
     router.push('/users');
   };
+
   const renderFlaggedItem = ({ item }: { item: any }) => (
     <View style={styles.flaggedItem}>
       <View style={styles.flaggedHeader}>
         <View style={styles.flaggedType}>
-          {item.type === 'post' && (
-            <MessageCircle size={16} color={COLORS.error} />
-          )}
-          {item.type === 'comment' && (
+          {(item.type === 'post' || item.type === 'comment') && (
             <MessageCircle size={16} color={COLORS.error} />
           )}
           {item.type === 'user' && <Users size={16} color={COLORS.error} />}
@@ -249,9 +247,11 @@ const AdminDashboard = ({
                 </Text>
               </View>
             )}
-          </View>
+          </BlurCard>
 
-          <BlurCard style={[styles.section, isSmallScreen && { marginLeft: 0 }]}>
+          <BlurCard
+            style={[styles.section, isSmallScreen && { marginLeft: 0 }]}
+          >
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>
                 {i18n.t('dashboardScreen.recentUsers')}
