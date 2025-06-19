@@ -4,6 +4,7 @@ import { translations } from './translations';
 
 i18n.translations = translations;
 i18n.enableFallback = true;
-i18n.locale = Localization.locale.split('-')[0];
+const deviceLocale = Localization.locale ?? 'en';
+i18n.locale = deviceLocale.split('-')[0];
 
 export default i18n;
