@@ -28,7 +28,12 @@ export { NotificationService } from './notifications/NotificationService';
 export { PushNotificationService } from './notifications/PushNotificationService';
 
 // Pinata
-export { uploadImageToPinata, validateFileForPinata } from './pinata';
+export {
+  uploadImageToPinata,
+  validateFileForPinata,
+  uploadAudioToPinata,
+  validateAudioFileForPinata,
+} from './pinata';
 
 // Tenancy
 export { TenantService, tenantMiddleware } from './tenant/TenantService';
