@@ -28,6 +28,7 @@ export interface AuthUser {
   fullName: string;
   avatar?: string;
   token: string;
+  tenantId?: string;
   role?: string;
   kycStatus?: 'unverified' | 'pending' | 'verified' | 'premium' | 'banned';
   kycLevel?: number;
