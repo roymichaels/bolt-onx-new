@@ -20,7 +20,6 @@ import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
 import Button from '@/components/ui/Button';
-import * as Sentry from '@sentry/react-native';
 
 interface GlobalHeaderProps {
   title?: string;
@@ -114,12 +113,7 @@ export function GlobalHeader({
   return (
     <View style={styles.container}>
       <View style={styles.headerLeft}>
-        <Button
-          title="Try!"
-          onPress={() => {
-            Sentry.captureException(new Error('First error'));
-          }}
-        />
+        {/* Left header area available for future content */}
       </View>
 
       {showSearchInput ? (

@@ -27,8 +27,6 @@ import { eventEmitter } from '@/utils';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
 import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
-import * as Sentry from '@sentry/react-native';
-import { ENV } from '@/config/environment';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 // Import debug tools in development
@@ -38,13 +36,7 @@ if (__DEV__) {
 
 SplashScreen.preventAutoHideAsync();
 
-Sentry.init({
-  dsn: ENV.SENTRY_DSN,
-  enabled: __DEV__,
-  debug: ENV.DEBUG_MODE,
-});
-
-export default Sentry.wrap(function RootLayout() {
+export default function RootLayout() {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
   useGlobalUserData();
@@ -114,14 +106,6 @@ export default Sentry.wrap(function RootLayout() {
     }
   }, [currentUser]);
 
-  // Update Sentry user context when authentication state changes
-  useEffect(() => {
-    const user = currentUser
-      ? { id: currentUser.id, username: currentUser.username }
-      : null;
-
-    Sentry.setUser(user);
-  }, [currentUser]);
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
