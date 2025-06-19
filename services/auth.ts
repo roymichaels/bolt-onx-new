@@ -303,7 +303,6 @@ export class AuthService {
             lastSeen: now,
             kycStatus: 'unverified',
             lastKYCUpdate: now,
-            verificationHistory: [],
             reputationScore: 0,
           };
 
