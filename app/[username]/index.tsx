@@ -478,6 +478,7 @@ export default function BusinessScreen() {
                 products={products}
                 loading={productsLoading}
                 onProductPress={(p) => router.push(`/${id}/product/${p.id}`)}
+                numColumns={2}
               />
             )}
 
