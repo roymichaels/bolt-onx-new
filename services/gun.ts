@@ -3,8 +3,8 @@ import '@/utils/cryptoPolyfill';
 // Polyfill GUN's setTimeout.each utilities when running in environments
 // like React Native Web where they may not be defined.
 import '@/utils/setTimeoutEachPolyfill';
-import Gun from 'gun';
-import 'gun/sea';
+import Gun from 'gun/gun';
+import SEA from 'gun/sea';
 
 // Use community relay peers for all environments to avoid localhost connection issues
 const peers = [
@@ -19,6 +19,9 @@ const peers = [
 const gun = Gun({
   peers,
 });
+
+// Ensure the SEA module is attached to the Gun constructor
+(Gun as any).SEA = SEA;
 
 // Attach gun to window for testing purposes in development
 if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
