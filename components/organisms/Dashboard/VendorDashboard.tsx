@@ -85,6 +85,7 @@ const VendorDashboard = () => {
       await BusinessService.createBusinessProduct({
         ...productData,
         businessId: selectedBusiness.id,
+        businessSlug: selectedBusiness.slug,
       });
       await loadBusinessStats(selectedBusiness.id);
       setShowCreateProductModal(false);
