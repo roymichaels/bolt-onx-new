@@ -157,6 +157,11 @@ const [user, setUser] = useState<AuthUser | null>(null);
 const { currentUser, setCurrentUser } = useGlobalState();
 ```
 
+```typescript
+// Access multiple global values in any component
+const { currentUser, onlineUsers, totalUnreadCount } = useGlobalState();
+```
+
 Updates to the global state should go through the service so that all listeners
 are notified. To react to changes from anywhere in the app you can subscribe
 directly:
