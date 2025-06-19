@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform, ViewStyle, TextStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { MainTemplate } from '@/components/templates/MainTemplate/MainTemplate';
+import BlurCard from '@/components/ui/BlurCard';
+import { HEADER_GRADIENT } from '@/utils/constants';
 import { ChartBar as BarChart3, TrendingUp, Users, MessageCircle, Calendar, ChevronDown, Building } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { AnalyticsService, ActivityPoint } from '@/services/AnalyticsService';
@@ -53,11 +57,12 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
   };
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Analytics</Text>
-        <Text style={styles.subtitle}>Platform performance and metrics</Text>
-      </View>
+    <MainTemplate>
+      <ScrollView style={styles.container}>
+        <LinearGradient colors={HEADER_GRADIENT} style={styles.header}>
+          <Text style={styles.title}>Analytics</Text>
+          <Text style={styles.subtitle}>Platform performance and metrics</Text>
+        </LinearGradient>
 
       <View style={styles.timeRangeContainer}>
         <Text style={styles.timeRangeLabel}>Time Range:</Text>
@@ -116,7 +121,7 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
       </View>
 
       <View style={styles.statsContainer}>
-        <View style={styles.statCard}>
+        <BlurCard style={styles.statCard}>
           <View style={styles.statHeader}>
             <Text style={styles.statTitle}>Total Users</Text>
             <Users size={20} color={COLORS.primary[500]} />
@@ -126,9 +131,9 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
             <TrendingUp size={16} color={COLORS.success} />
             <Text style={styles.statTrend}>+12% from last week</Text>
           </View>
-        </View>
+        </BlurCard>
 
-        <View style={styles.statCard}>
+        <BlurCard style={styles.statCard}>
           <View style={styles.statHeader}>
             <Text style={styles.statTitle}>Active Users</Text>
             <Users size={20} color={COLORS.success} />
@@ -138,9 +143,9 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
             <TrendingUp size={16} color={COLORS.success} />
             <Text style={styles.statTrend}>+8% from last week</Text>
           </View>
-        </View>
+        </BlurCard>
 
-        <View style={styles.statCard}>
+        <BlurCard style={styles.statCard}>
           <View style={styles.statHeader}>
             <Text style={styles.statTitle}>Total Posts</Text>
             <MessageCircle size={20} color={COLORS.primary[500]} />
@@ -150,9 +155,9 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
             <TrendingUp size={16} color={COLORS.success} />
             <Text style={styles.statTrend}>+15% from last week</Text>
           </View>
-        </View>
+        </BlurCard>
 
-        <View style={styles.statCard}>
+        <BlurCard style={styles.statCard}>
           <View style={styles.statHeader}>
             <Text style={styles.statTitle}>Total Businesses</Text>
             <Building size={20} color={COLORS.primary[500]} />
@@ -162,7 +167,7 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
             <TrendingUp size={16} color={COLORS.success} />
             <Text style={styles.statTrend}>+5% from last week</Text>
           </View>
-        </View>
+        </BlurCard>
       </View>
 
       <View style={styles.chartSection}>
@@ -218,6 +223,7 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
         </View>
       </View>
     </ScrollView>
+    </MainTemplate>
   );
 };
 

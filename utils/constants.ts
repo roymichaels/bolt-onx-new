@@ -105,6 +105,8 @@ export const SHADOWS = {
   },
 };
 
+export const HEADER_GRADIENT = ['#1f005c', '#5b0060', '#870160'];
+
 export const MOCK_INTERESTS = [
   'Cannabis', 'Psychedelics', 'Cultivation', 'Extracts', 'Edibles', 'Microdosing',
   'Strains', 'Medicinal', 'Recreational', 'Legalization', 'Advocacy', 'Wellness',

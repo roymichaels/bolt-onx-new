@@ -11,7 +11,11 @@ import {
   TextStyle,
   ScrollView,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { LinearGradient } from 'expo-linear-gradient';
+import { MainTemplate } from '@/components/templates/MainTemplate/MainTemplate';
+import BlurCard from '@/components/ui/BlurCard';
+import { HEADER_GRADIENT } from '@/utils/constants';
 import { router } from 'expo-router';
 import eventEmitter from '@/utils/eventEmitter';
 import {
@@ -142,9 +146,9 @@ const AdminDashboard = ({
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <MainTemplate>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
+        <LinearGradient colors={HEADER_GRADIENT} style={styles.header}>
           <Text style={styles.title}>
             {i18n.t('dashboardScreen.adminTitle')}
           </Text>
@@ -154,10 +158,10 @@ const AdminDashboard = ({
           <Text style={styles.roleText}>
             {i18n.t('dashboardScreen.role')}: {currentUser?.role || 'admin'}
           </Text>
-        </View>
+        </LinearGradient>
 
         <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
+          <BlurCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.totalUsersLabel')}
             </Text>
@@ -165,9 +169,9 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <Users size={24} color={COLORS.primary[500]} />
             </View>
-          </View>
+          </BlurCard>
 
-          <View style={styles.statCard}>
+          <BlurCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.activeUsersLabel')}
             </Text>
@@ -175,9 +179,9 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <Users size={24} color={COLORS.success} />
             </View>
-          </View>
+          </BlurCard>
 
-          <View style={styles.statCard}>
+          <BlurCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.totalPostsLabel')}
             </Text>
@@ -185,9 +189,9 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <MessageCircle size={24} color={COLORS.primary[500]} />
             </View>
-          </View>
+          </BlurCard>
 
-          <View style={styles.statCard}>
+          <BlurCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.totalMessagesLabel')}
             </Text>
@@ -195,9 +199,9 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <MessageCircle size={24} color={COLORS.secondary[500]} />
             </View>
-          </View>
+          </BlurCard>
 
-          <View style={styles.statCard}>
+          <BlurCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.totalBusinessesLabel')}
             </Text>
@@ -205,9 +209,9 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <Building size={24} color={COLORS.primary[500]} />
             </View>
-          </View>
+          </BlurCard>
 
-          <View style={styles.statCard}>
+          <BlurCard style={styles.statCard}>
             <Text style={styles.statTitle}>
               {i18n.t('dashboardScreen.flaggedContentLabel')}
             </Text>
@@ -215,11 +219,11 @@ const AdminDashboard = ({
             <View style={styles.statIcon}>
               <Flag size={24} color={COLORS.error} />
             </View>
-          </View>
+          </BlurCard>
         </View>
 
         <View style={styles.contentContainer}>
-          <View style={styles.section}>
+          <BlurCard style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>
                 {i18n.t('dashboardScreen.flaggedContentLabel')}
@@ -247,7 +251,7 @@ const AdminDashboard = ({
             )}
           </View>
 
-          <View style={[styles.section, isSmallScreen && { marginLeft: 0 }]}>
+          <BlurCard style={[styles.section, isSmallScreen && { marginLeft: 0 }]}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>
                 {i18n.t('dashboardScreen.recentUsers')}
@@ -273,10 +277,10 @@ const AdminDashboard = ({
                 </Text>
               </View>
             )}
-          </View>
+          </BlurCard>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </MainTemplate>
   );
 };
 
