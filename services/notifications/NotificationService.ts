@@ -87,24 +87,42 @@ export class NotificationService {
     const key = ENV.WEB_PUSH_PUBLIC_KEY;
 
     eventEmitter.on('postCreated', post => {
-      NotificationService.sendPushNotification(post.userId, {
-        title: 'New Post',
-        body: post.content,
-      }, key);
+      if (isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
+        NotificationService.sendPushNotification(
+          post.userId,
+          {
+            title: 'New Post',
+            body: post.content,
+          },
+          key
+        );
+      }
     });
 
     eventEmitter.on('commentCreated', comment => {
-      NotificationService.sendPushNotification(comment.userId, {
-        title: 'New Comment',
-        body: comment.content,
-      }, key);
+      if (isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
+        NotificationService.sendPushNotification(
+          comment.userId,
+          {
+            title: 'New Comment',
+            body: comment.content,
+          },
+          key
+        );
+      }
     });
 
     eventEmitter.on('kycStatusUpdated', data => {
-      NotificationService.sendPushNotification(data.userId, {
-        title: 'KYC Status Updated',
-        body: `Your KYC status is now ${data.status}`,
-      }, key);
+      if (isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
+        NotificationService.sendPushNotification(
+          data.userId,
+          {
+            title: 'KYC Status Updated',
+            body: `Your KYC status is now ${data.status}`,
+          },
+          key
+        );
+      }
     });
   }
 }
