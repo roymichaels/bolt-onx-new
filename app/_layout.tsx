@@ -17,6 +17,7 @@ import { AuthService } from '@/services/auth';
 import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/OfflineIndicator';
 import { View, Platform, I18nManager } from 'react-native';
 import { registerSW } from '@/utils/registerSW';
+import { TenantService } from '@/services/tenant/TenantService';
 import { COLORS } from '@/utils/constants';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import ProfileModal from '@/components/ui/ProfileModal';
@@ -97,8 +98,10 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (Platform.OS === 'web' && 'serviceWorker' in navigator) {
+      const tenant = TenantService.resolve(window.location.hostname);
+      const slug = tenant?.slug;
       if (currentUser) {
-        registerSW(currentUser.username);
+        registerSW(currentUser.username, slug);
       } else if (previousUser.current) {
         navigator.serviceWorker.getRegistration('/sw.js').then(reg => {
           reg?.active?.postMessage({ type: 'unsubscribe' });
