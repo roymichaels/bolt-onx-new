@@ -644,6 +644,7 @@ export class BusinessService {
     const product: BusinessProduct = {
       id: generateId(),
       businessId: productData.businessId!,
+      tenantId: TenantService.getCurrentTenantId(),
       name: productData.name!,
       description: productData.description!,
       price: productData.price || 0,
