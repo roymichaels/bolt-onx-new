@@ -4,11 +4,32 @@ import { CrossBusinessActivity, UserReputation } from '@/types/kyc';
 import { loggingService } from '@/services/logging/LoggingService';
 
 export class ReputationService {
+  private static _serializeFlags(flags: string[]): Record<string, string> {
+    const result: Record<string, string> = {};
+    flags.forEach((flag, idx) => {
+      result[idx] = flag;
+    });
+    return result;
+  }
+
+  private static _deserializeFlags(data: any): string[] {
+    if (!data) return [];
+    if (Array.isArray(data)) return data;
+    return Object.keys(data)
+      .sort()
+      .map(key => data[key]);
+  }
   private static async _get(userId: string): Promise<UserReputation> {
     return new Promise(resolve => {
       gun.get('onx_user_reputation').get(userId).once((data: any) => {
         if (data) {
-          resolve({ ...data, userId });
+          const flags = this._deserializeFlags(data.flags);
+          const rep: UserReputation = {
+            ...data,
+            flags,
+            userId,
+          };
+          resolve(rep);
         } else {
           const now = new Date().toISOString();
           resolve({
@@ -35,8 +56,9 @@ export class ReputationService {
       : 0;
     rep.overallScore = Math.min(100, Math.max(0, Math.round(successRate * 100 - rep.disputeCount * 5)));
     rep.updatedAt = new Date().toISOString();
+    const storeRep = { ...rep, flags: this._serializeFlags(rep.flags) };
     await new Promise<void>((resolve, reject) => {
-      gun.get('onx_user_reputation').get(userId).put(rep, (ack: any) => {
+      gun.get('onx_user_reputation').get(userId).put(storeRep, (ack: any) => {
         if (ack.err) reject(new Error(ack.err));
         else resolve();
       });
@@ -50,8 +72,9 @@ export class ReputationService {
     rep.businessScores[businessId] = score;
     if (reason) rep.flags.push(reason);
     rep.updatedAt = new Date().toISOString();
+    const storeRep = { ...rep, flags: this._serializeFlags(rep.flags) };
     await new Promise<void>((resolve, reject) => {
-      gun.get('onx_user_reputation').get(userId).put(rep, (ack: any) => {
+      gun.get('onx_user_reputation').get(userId).put(storeRep, (ack: any) => {
         if (ack.err) reject(new Error(ack.err));
         else resolve();
       });
