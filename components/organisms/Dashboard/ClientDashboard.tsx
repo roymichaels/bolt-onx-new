@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ShoppingBag, MessageCircle, Heart, Bookmark, Clock, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -67,7 +68,8 @@ const ClientDashboard = () => {
   );
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
       <View style={styles.header}>
         <Text style={styles.title}>My Dashboard</Text>
         <Text style={styles.subtitle}>Track your activity and engagement</Text>
@@ -145,7 +147,8 @@ const ClientDashboard = () => {
           </View>
         )}
       </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 

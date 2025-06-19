@@ -1,13 +1,38 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, Platform, Dimensions, ViewStyle, TextStyle, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  FlatList,
+  Platform,
+  Dimensions,
+  ViewStyle,
+  TextStyle,
+  ScrollView,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import eventEmitter from '@/utils/eventEmitter';
-import { ChartBar as BarChart3, Users, MessageCircle, Building, Flag, ChevronRight } from 'lucide-react-native';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import {
+  ChartBar as BarChart3,
+  Users,
+  MessageCircle,
+  Building,
+  Flag,
+  ChevronRight,
+} from 'lucide-react-native';
+import {
+  COLORS,
+  SPACING,
+  FONT_SIZES,
+  BORDER_RADIUS,
+  SHADOWS,
+} from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { formatTimeAgo } from '@/utils/helpers';
+import i18n from '@/i18n';
 import UserManagement from './UserManagement';
 
 const { width } = Dimensions.get('window');
@@ -26,7 +51,11 @@ interface AdminDashboardProps {
   recentUsers: any[];
 }
 
-const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProps) => {
+const AdminDashboard = ({
+  stats,
+  flaggedItems,
+  recentUsers,
+}: AdminDashboardProps) => {
   const { currentUser } = useGlobalState();
   const handleRecentUserPress = (user: any) => {
     eventEmitter.emit('openProfileModal', {
@@ -48,38 +77,50 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
     <View style={styles.flaggedItem}>
       <View style={styles.flaggedHeader}>
         <View style={styles.flaggedType}>
-          {item.type === 'post' && <MessageCircle size={16} color={COLORS.error} />}
-          {item.type === 'comment' && <MessageCircle size={16} color={COLORS.error} />}
+          {item.type === 'post' && (
+            <MessageCircle size={16} color={COLORS.error} />
+          )}
+          {item.type === 'comment' && (
+            <MessageCircle size={16} color={COLORS.error} />
+          )}
           {item.type === 'user' && <Users size={16} color={COLORS.error} />}
         </View>
         <View style={styles.flaggedContent}>
           <Text style={styles.flaggedText}>
-            {item.type === 'user' 
-              ? `User @${item.contentId} was reported`
+            {item.type === 'user'
+              ? i18n.t('dashboardScreen.userReported', { user: item.contentId })
               : item.type === 'post'
-                ? 'Post was reported'
-                : 'Comment was reported'
-            }
+              ? i18n.t('dashboardScreen.postReported')
+              : i18n.t('dashboardScreen.commentReported')}
           </Text>
           <Text style={styles.flaggedReason}>{item.reason}</Text>
-          <Text style={styles.flaggedTime}>{formatTimeAgo(item.timestamp)}</Text>
+          <Text style={styles.flaggedTime}>
+            {formatTimeAgo(item.timestamp)}
+          </Text>
         </View>
       </View>
       <View style={styles.flaggedActions}>
         <TouchableOpacity style={styles.flaggedAction}>
           <Text style={styles.flaggedActionText}>
-            {item.type === 'user' ? 'Ban User' : 'Delete'}
+            {item.type === 'user'
+              ? i18n.t('dashboardScreen.banUser')
+              : i18n.t('general.delete')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.flaggedAction}>
-          <Text style={styles.flaggedActionText}>Ignore</Text>
+          <Text style={styles.flaggedActionText}>
+            {i18n.t('dashboardScreen.ignore')}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 
   const renderRecentUser = ({ item }: { item: any }) => (
-    <TouchableOpacity style={styles.recentUser} onPress={() => handleRecentUserPress(item)}>
+    <TouchableOpacity
+      style={styles.recentUser}
+      onPress={() => handleRecentUserPress(item)}
+    >
       <Avatar
         source={item.avatar}
         name={item.fullName}
@@ -90,7 +131,9 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
       <View style={styles.recentUserInfo}>
         <Text style={styles.recentUserName}>{item.fullName}</Text>
         <Text style={styles.recentUserUsername}>@{item.username}</Text>
-        <Text style={styles.recentUserTime}>Joined {formatTimeAgo(item.createdAt)}</Text>
+        <Text style={styles.recentUserTime}>
+          {i18n.t('profileScreen.joined')} {formatTimeAgo(item.createdAt)}
+        </Text>
       </View>
       <View style={styles.recentUserAction}>
         <ChevronRight size={16} color={COLORS.neutral[300]} />
@@ -101,112 +144,139 @@ const AdminDashboard = ({ stats, flaggedItems, recentUsers }: AdminDashboardProp
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Admin Dashboard</Text>
-        <Text style={styles.subtitle}>Overview of platform activity and metrics</Text>
-        <Text style={styles.roleText}>Role: {currentUser?.role || 'admin'}</Text>
-      </View>
-
-      <View style={styles.statsContainer}>
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Total Users</Text>
-          <Text style={styles.statValue}>{stats.totalUsers}</Text>
-          <View style={styles.statIcon}>
-            <Users size={24} color={COLORS.primary[500]} />
-          </View>
+        <View style={styles.header}>
+          <Text style={styles.title}>
+            {i18n.t('dashboardScreen.adminTitle')}
+          </Text>
+          <Text style={styles.subtitle}>
+            {i18n.t('dashboardScreen.adminSubtitle')}
+          </Text>
+          <Text style={styles.roleText}>
+            {i18n.t('dashboardScreen.role')}: {currentUser?.role || 'admin'}
+          </Text>
         </View>
 
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Active Users</Text>
-          <Text style={styles.statValue}>{stats.activeUsers}</Text>
-          <View style={styles.statIcon}>
-            <Users size={24} color={COLORS.success} />
-          </View>
-        </View>
-
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Total Posts</Text>
-          <Text style={styles.statValue}>{stats.totalPosts}</Text>
-          <View style={styles.statIcon}>
-            <MessageCircle size={24} color={COLORS.primary[500]} />
-          </View>
-        </View>
-
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Total Messages</Text>
-          <Text style={styles.statValue}>{stats.totalMessages}</Text>
-          <View style={styles.statIcon}>
-            <MessageCircle size={24} color={COLORS.secondary[500]} />
-          </View>
-        </View>
-
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Total Businesses</Text>
-          <Text style={styles.statValue}>{stats.totalBusinesses}</Text>
-          <View style={styles.statIcon}>
-            <Building size={24} color={COLORS.primary[500]} />
-          </View>
-        </View>
-
-        <View style={styles.statCard}>
-          <Text style={styles.statTitle}>Flagged Content</Text>
-          <Text style={styles.statValue}>{stats.flaggedContent}</Text>
-          <View style={styles.statIcon}>
-            <Flag size={24} color={COLORS.error} />
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.contentContainer}>
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Flagged Content</Text>
-            <TouchableOpacity>
-              <Text style={styles.sectionAction}>View All</Text>
-            </TouchableOpacity>
-          </View>
-          
-          {flaggedItems.length > 0 ? (
-            <FlatList
-              data={flaggedItems}
-              renderItem={renderFlaggedItem}
-              keyExtractor={(item) => item.id}
-              scrollEnabled={false}
-            />
-          ) : (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyStateText}>No flagged content</Text>
+        <View style={styles.statsContainer}>
+          <View style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.totalUsersLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.totalUsers}</Text>
+            <View style={styles.statIcon}>
+              <Users size={24} color={COLORS.primary[500]} />
             </View>
-          )}
+          </View>
+
+          <View style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.activeUsersLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.activeUsers}</Text>
+            <View style={styles.statIcon}>
+              <Users size={24} color={COLORS.success} />
+            </View>
+          </View>
+
+          <View style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.totalPostsLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.totalPosts}</Text>
+            <View style={styles.statIcon}>
+              <MessageCircle size={24} color={COLORS.primary[500]} />
+            </View>
+          </View>
+
+          <View style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.totalMessagesLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.totalMessages}</Text>
+            <View style={styles.statIcon}>
+              <MessageCircle size={24} color={COLORS.secondary[500]} />
+            </View>
+          </View>
+
+          <View style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.totalBusinessesLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.totalBusinesses}</Text>
+            <View style={styles.statIcon}>
+              <Building size={24} color={COLORS.primary[500]} />
+            </View>
+          </View>
+
+          <View style={styles.statCard}>
+            <Text style={styles.statTitle}>
+              {i18n.t('dashboardScreen.flaggedContentLabel')}
+            </Text>
+            <Text style={styles.statValue}>{stats.flaggedContent}</Text>
+            <View style={styles.statIcon}>
+              <Flag size={24} color={COLORS.error} />
+            </View>
+          </View>
         </View>
 
-        <View style={[styles.section, isSmallScreen && { marginLeft: 0 }]}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Recent Users</Text>
-            <TouchableOpacity onPress={handleViewAllUsers}>
-              <Text style={styles.sectionAction}>View All</Text>
-            </TouchableOpacity>
+        <View style={styles.contentContainer}>
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>
+                {i18n.t('dashboardScreen.flaggedContentLabel')}
+              </Text>
+              <TouchableOpacity>
+                <Text style={styles.sectionAction}>
+                  {i18n.t('dashboardScreen.viewAll')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {flaggedItems.length > 0 ? (
+              <FlatList
+                data={flaggedItems}
+                renderItem={renderFlaggedItem}
+                keyExtractor={(item) => item.id}
+                scrollEnabled={false}
+              />
+            ) : (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyStateText}>
+                  {i18n.t('dashboardScreen.noFlaggedContent')}
+                </Text>
+              </View>
+            )}
           </View>
-          
-          {recentUsers.length > 0 ? (
-            <FlatList
-              data={recentUsers}
-              renderItem={renderRecentUser}
-              keyExtractor={(item) => item.username}
-              scrollEnabled={false}
-            />
-        ) : (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyStateText}>No recent users</Text>
+
+          <View style={[styles.section, isSmallScreen && { marginLeft: 0 }]}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>
+                {i18n.t('dashboardScreen.recentUsers')}
+              </Text>
+              <TouchableOpacity onPress={handleViewAllUsers}>
+                <Text style={styles.sectionAction}>
+                  {i18n.t('dashboardScreen.viewAll')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {recentUsers.length > 0 ? (
+              <FlatList
+                data={recentUsers}
+                renderItem={renderRecentUser}
+                keyExtractor={(item) => item.username}
+                scrollEnabled={false}
+              />
+            ) : (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyStateText}>
+                  {i18n.t('dashboardScreen.noRecentUsers')}
+                </Text>
+              </View>
+            )}
           </View>
-        )}
-      </View>
-      <View style={styles.userManagementSection}>
-        <UserManagement onRefresh={() => {}} />
-      </View>
-    </View>
-    </ScrollView>
-  </SafeAreaView>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
@@ -288,9 +358,14 @@ const styles = StyleSheet.create<AdminDashboardStyles>({
     padding: SPACING.md,
     marginRight: SPACING.md,
     marginBottom: SPACING.md,
-    width: Platform.OS === 'web'
-      ? (width < 768 ? '100%' : width < 1024 ? '48%' : '31%')
-      : '100%',
+    width:
+      Platform.OS === 'web'
+        ? width < 768
+          ? '100%'
+          : width < 1024
+          ? '48%'
+          : '31%'
+        : '100%',
     ...SHADOWS.sm,
     position: 'relative',
   },

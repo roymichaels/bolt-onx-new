@@ -37,6 +37,7 @@ import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import i18n from '@/i18n';
 
 import CryptoSettings from './CryptoSettings';
 interface AdminUser {
@@ -231,26 +232,26 @@ export default function AdminPanel() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Loading admin dashboard...</Text>
+          <Text style={styles.loadingText}>{i18n.t('dashboardScreen.adminLoading')}</Text>
         </View>
       </SafeAreaView>
     );
   }
 
   const availableTabs: { key: TabType; label: string; icon: any }[] = [
-    { key: 'overview', label: 'Overview', icon: Eye },
+    { key: 'overview', label: i18n.t('dashboardScreen.tabOverview'), icon: Eye },
   ];
   if (currentUserLevel >= 3) {
-    availableTabs.push({ key: 'users', label: 'Users', icon: Users });
-    availableTabs.push({ key: 'roles', label: 'Roles', icon: Shield });
+    availableTabs.push({ key: 'users', label: i18n.t('dashboardScreen.tabUsers'), icon: Users });
+    availableTabs.push({ key: 'roles', label: i18n.t('dashboardScreen.tabRoles'), icon: Shield });
   }
   if (currentUserLevel < 3) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.accessDeniedContainer}>
           <Shield size={64} color={COLORS.neutral[400]} />
-          <Text style={styles.accessDeniedTitle}>Access Denied</Text>
-          <Text style={styles.accessDeniedText}>You need Level 3+ access to view the admin dashboard.</Text>
+          <Text style={styles.accessDeniedTitle}>{i18n.t('dashboardScreen.accessDeniedTitle')}</Text>
+          <Text style={styles.accessDeniedText}>{i18n.t('dashboardScreen.accessDeniedText')}</Text>
         </View>
       </SafeAreaView>
     );
@@ -259,7 +260,7 @@ export default function AdminPanel() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Admin Dashboard</Text>
+        <Text style={styles.headerTitle}>{i18n.t('dashboardScreen.adminTitle')}</Text>
       </View>
       <View style={styles.tabNavigation}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScrollView}>
@@ -284,8 +285,12 @@ export default function AdminPanel() {
       </View>
       {activeTab === 'overview' && (
         <ScrollView style={styles.tabContent} showsVerticalScrollIndicator={false}>
-          <Text style={styles.sectionTitle}>Total Users: {users.length}</Text>
-          <Text style={styles.sectionTitle}>Custom Roles: {customRoles.length}</Text>
+          <Text style={styles.sectionTitle}>
+            {i18n.t('dashboardScreen.totalUsersCount', { count: users.length })}
+          </Text>
+          <Text style={styles.sectionTitle}>
+            {i18n.t('dashboardScreen.customRolesCount', { count: customRoles.length })}
+          </Text>
         </ScrollView>
       )}
       {activeTab === 'users' && (
@@ -295,7 +300,7 @@ export default function AdminPanel() {
               <Search size={20} color={COLORS.neutral[400]} />
               <TextInput
                 style={styles.searchInput}
-                placeholder="Search users..."
+                placeholder={i18n.t('dashboardScreen.searchUsersPlaceholder')}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholderTextColor={COLORS.neutral[400]}
@@ -368,17 +373,17 @@ export default function AdminPanel() {
                   <>
                     <TouchableOpacity style={styles.dropdownItem} onPress={() => handleUserAction('view_profile', user)}>
                       <Eye size={16} color={COLORS.neutral[600]} />
-                      <Text style={styles.dropdownItemText}>View Profile</Text>
+                      <Text style={styles.dropdownItemText}>{i18n.t('dashboardScreen.viewProfile')}</Text>
                     </TouchableOpacity>
                     {user.status === 'active' ? (
                       <TouchableOpacity style={styles.dropdownItem} onPress={() => handleUserAction('ban', user)}>
                         <Ban size={16} color={COLORS.error} />
-                        <Text style={[styles.dropdownItemText, { color: COLORS.error }]}>Ban</Text>
+                        <Text style={[styles.dropdownItemText, { color: COLORS.error }]}>{i18n.t('dashboardScreen.ban')}</Text>
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity style={styles.dropdownItem} onPress={() => handleUserAction('reactivate', user)}>
                         <UserCheck size={16} color={COLORS.success} />
-                        <Text style={[styles.dropdownItemText, { color: COLORS.success }]}>Reactivate</Text>
+                        <Text style={[styles.dropdownItemText, { color: COLORS.success }]}>{i18n.t('dashboardScreen.reactivate')}</Text>
                       </TouchableOpacity>
                     )}
                   </>

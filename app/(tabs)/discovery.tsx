@@ -96,9 +96,6 @@ export default function DiscoveryScreen() {
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
-    if (query.length >= 3) {
-      performSearch();
-    }
   };
 
   const handleSearchSubmit = () => {
@@ -110,10 +107,9 @@ export default function DiscoveryScreen() {
 
   const selectHistoryItem = (query: string) => {
     if (!isMounted.current) return;
-    
+
     setSearchQuery(query);
     setShowSearchHistory(false);
-    performSearch();
   };
 
   const clearSearchHistory = () => {

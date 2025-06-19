@@ -34,22 +34,7 @@ This is a React Native Expo app built with Expo Router for social networking fun
 5. (Optional) Remove any plaintext passwords from user records: `npm run sanitize-db`
 6. (Optional) Disable push notifications by editing `config/features.ts`
 
-### Web Push Notifications
 
-When running on the web, a service worker in `public/sw.js` listens for new Gun.js notifications and displays browser alerts. The worker now registers automatically once a user logs in, so push alerts work out of the box. You can toggle push support at any time through `config/features.ts`.
-
-To enable Web Push API delivery, define `WEB_PUSH_PUBLIC_KEY` in your environment. The key should match the VAPID public key used by your push server.
-
-### Verification and Admin Setup
-
-Two additional variables configure document storage and the admin dashboard:
-
-```bash
-EXPO_PUBLIC_VERIFICATION_DOCS_DIR=/var/underground/verification
-EXPO_PUBLIC_ADMIN_DASHBOARD_URL=https://admin.underground.example.com
-```
-
-`EXPO_PUBLIC_VERIFICATION_DOCS_DIR` specifies where uploaded KYC images are stored on the server, while `EXPO_PUBLIC_ADMIN_DASHBOARD_URL` points the mobile app to your admin portal.
 
 
 ## Project Structure
