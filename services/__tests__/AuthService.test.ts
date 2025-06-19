@@ -54,13 +54,13 @@ describe('AuthService', () => {
     gun.get('onx_auth').get('john').put({ passwordHash: 'hash-pass' });
     const res = await AuthService.login('john', 'secret1');
     expect(res.success).toBe(true);
-    expect(StorageService.set).toHaveBeenCalledWith(STORAGE_KEYS.AUTH_TOKEN, expect.any(String));
+    expect(StorageService.set).toHaveBeenCalledWith(expect.stringContaining(STORAGE_KEYS.AUTH_TOKEN), expect.any(String));
   });
 
 it('signs up new user', async () => {
     const res = await AuthService.signup('newuser', 'secret1', 'New User');
     expect(res.success).toBe(true);
-    expect(StorageService.set).toHaveBeenCalledWith(STORAGE_KEYS.CURRENT_USER, expect.objectContaining({ username: 'newuser' }));
+    expect(StorageService.set).toHaveBeenCalledWith(expect.stringContaining(STORAGE_KEYS.CURRENT_USER), expect.objectContaining({ username: 'newuser' }));
   });
 });
 
@@ -189,7 +189,8 @@ describe('AuthService', () => {
     expect(res.success).toBe(true);
     expect(res.data?.username).toBe('alice');
 
-    const storedUser = await StorageService.get(STORAGE_KEYS.CURRENT_USER as any);
+    const userKey = Object.keys(mockStorage).find(k => k.includes(STORAGE_KEYS.CURRENT_USER))!;
+    const storedUser = await StorageService.get(userKey as any);
     expect((storedUser as any)?.username).toBe('alice');
     expect(globalState.getCurrentUser()?.username).toBe('alice');
   });
@@ -203,14 +204,16 @@ describe('AuthService', () => {
     expect(res.success).toBe(true);
     expect(res.data?.username).toBe('bob');
     expect(globalState.getCurrentUser()?.username).toBe('bob');
-    expect(await StorageService.get(STORAGE_KEYS.AUTH_TOKEN)).toBeDefined();
+    const tokenKey = Object.keys(mockStorage).find(k => k.includes(STORAGE_KEYS.AUTH_TOKEN))!;
+    expect(await StorageService.get(tokenKey)).toBeDefined();
   });
 
   it('logs out a user', async () => {
     // sign up then logout
     await AuthService.signup('carol', 'pass123', 'Carol');
     await AuthService.logout();
-    const token = await StorageService.get(STORAGE_KEYS.AUTH_TOKEN);
+    const logoutTokenKey = Object.keys(mockStorage).find(k => k.includes(STORAGE_KEYS.AUTH_TOKEN))!;
+    const token = await StorageService.get(logoutTokenKey);
     expect(token).toBeNull();
     expect(globalState.getCurrentUser()).toBeNull();
   });

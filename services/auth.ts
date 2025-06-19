@@ -12,6 +12,7 @@ import { ReputationService } from './reputation/ReputationService';
 import { RateLimitService } from './security/RateLimitService';
 import { loggingService } from '@/services/logging/LoggingService';
 import { eventEmitter } from '@/utils';
+import { TenantService } from './tenant/TenantService';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
@@ -20,6 +21,11 @@ export class AuthService {
   private static initPromise: Promise<void> | null = null;
   private static loginLimiter = new RateLimitService(3, 60_000);
   private static signupLimiter = new RateLimitService(3, 60_000);
+
+  private static key(base: string): string {
+    const tenant = TenantService.getCurrentTenantId();
+    return `${base}_${tenant}`;
+  }
 
   static __resetRateLimiters() {
     this.loginLimiter.reset();
@@ -43,8 +49,13 @@ export class AuthService {
       
       await new Promise(resolve => setTimeout(resolve, 100));
       
-      const user = await StorageService.get<AuthUser>(STORAGE_KEYS.CURRENT_USER);
-      const token = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
+      const lastTenant = await StorageService.get<string>(STORAGE_KEYS.LAST_TENANT);
+      if (lastTenant) {
+        TenantService.setCurrentTenantId(lastTenant);
+      }
+
+      const user = await StorageService.get<AuthUser>(this.key(STORAGE_KEYS.CURRENT_USER));
+      const token = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
       
       loggingService.info('Auth: Retrieved from storage - user:', user?.username, 'token:', token ? 'exists' : 'none');
       
@@ -62,6 +73,7 @@ export class AuthService {
         const userWithRole = {
           ...user,
           role: userRole,
+          tenantId: TenantService.getCurrentTenantId(),
           kycStatus: kyc.status || undefined,
           kycVerificationId: kyc.verificationId,
           kycExpiresAt: kyc.expiresAt,
@@ -182,12 +194,14 @@ export class AuthService {
             }
             const reputationData = await ReputationService.calculateReputation(username);
 
+            const tenantId = TenantService.getCurrentTenantId();
             const authUser: AuthUser = {
               id: userData.id || generateId(),
               username: userData.username,
               fullName: userData.fullName,
               avatar: userData.avatar,
               token: `token_${generateId()}`,
+              tenantId,
               role: userRole,
               kycStatus: kycRecord?.status || 'unverified',
               kycLevel: (kycRecord as any)?.verificationLevel || 0,
@@ -197,12 +211,13 @@ export class AuthService {
 
             try {
               loggingService.info('Auth: Storing auth data...');
-              await StorageService.set(STORAGE_KEYS.AUTH_TOKEN, authUser.token);
-              await StorageService.set(STORAGE_KEYS.CURRENT_USER, authUser);
+              await StorageService.set(this.key(STORAGE_KEYS.AUTH_TOKEN), authUser.token);
+              await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), authUser);
+              await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
               await StorageService.set('user_password_' + username, password); // Store for SEA
-              
-              const storedUser = await StorageService.get<AuthUser>(STORAGE_KEYS.CURRENT_USER);
-              const storedToken = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
+
+              const storedUser = await StorageService.get<AuthUser>(this.key(STORAGE_KEYS.CURRENT_USER));
+              const storedToken = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
               
               if (!storedUser || !storedToken) {
                 loggingService.error('Auth: Failed to verify stored data');
@@ -334,11 +349,13 @@ export class AuthService {
 
           const reputationInit = await ReputationService.calculateReputation(username);
 
+          const tenantId = TenantService.getCurrentTenantId();
           const authUser: AuthUser = {
             id: newUserData.id,
             username,
             fullName,
             token: `token_${generateId()}`,
+            tenantId,
             role: initialRole,
             kycStatus: kyc.status || undefined,
             kycVerificationId: kyc.verificationId,
@@ -348,12 +365,13 @@ export class AuthService {
 
           try {
             loggingService.info('Auth: Storing signup auth data...');
-            await StorageService.set(STORAGE_KEYS.AUTH_TOKEN, authUser.token);
-            await StorageService.set(STORAGE_KEYS.CURRENT_USER, authUser);
+            await StorageService.set(this.key(STORAGE_KEYS.AUTH_TOKEN), authUser.token);
+            await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), authUser);
+            await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
             await StorageService.set('user_password_' + username, password); // Store for SEA
-            
-            const storedUser = await StorageService.get<AuthUser>(STORAGE_KEYS.CURRENT_USER);
-            const storedToken = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
+
+            const storedUser = await StorageService.get<AuthUser>(this.key(STORAGE_KEYS.CURRENT_USER));
+            const storedToken = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
             
             if (!storedUser || !storedToken) {
               loggingService.error('Auth: Failed to verify stored signup data');
@@ -427,12 +445,14 @@ export class AuthService {
       loggingService.info('Auth: Stopping presence tracking');
       this.stopPresenceTracking();
       
+      const tenantId = TenantService.getCurrentTenantId();
       loggingService.info('Auth: Clearing storage');
-      await StorageService.remove(STORAGE_KEYS.AUTH_TOKEN);
-      await StorageService.remove(STORAGE_KEYS.CURRENT_USER);
+      await StorageService.remove(this.key(STORAGE_KEYS.AUTH_TOKEN));
+      await StorageService.remove(this.key(STORAGE_KEYS.CURRENT_USER));
+      await StorageService.remove(STORAGE_KEYS.LAST_TENANT);
       
-      const remainingUser = await StorageService.get<AuthUser>(STORAGE_KEYS.CURRENT_USER);
-      const remainingToken = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
+      const remainingUser = await StorageService.get<AuthUser>(this.key(STORAGE_KEYS.CURRENT_USER));
+      const remainingToken = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
       
       if (remainingUser || remainingToken) {
         loggingService.warn('Auth: Storage not fully cleared, forcing clear');
@@ -476,7 +496,7 @@ export class AuthService {
     await this.initialize();
     
     const user = this.currentUser;
-    const token = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
+    const token = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
     
     const isAuth = user !== null && token !== null;
     loggingService.info('Auth: isAuthenticated check - user:', user?.username || 'null', 'token:', token ? 'exists' : 'null', 'result:', isAuth);
@@ -490,7 +510,7 @@ export class AuthService {
       this.currentUser = updatedUser;
       globalState.setCurrentUser(updatedUser);
       
-      await StorageService.set(STORAGE_KEYS.CURRENT_USER, updatedUser);
+      await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), updatedUser);
       
       loggingService.info('Auth: User role updated to:', newRole);
     }
@@ -501,7 +521,7 @@ export class AuthService {
       this.currentUser = updatedUser;
       globalState.setCurrentUser(updatedUser);
 
-      await StorageService.set(STORAGE_KEYS.CURRENT_USER, updatedUser);
+      await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), updatedUser);
 
       loggingService.info('Auth: User profile updated');
     }

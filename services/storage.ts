@@ -54,6 +54,7 @@ export class StorageService {
 export const STORAGE_KEYS = {
   AUTH_TOKEN: 'auth_token',
   CURRENT_USER: 'current_user',
+  LAST_TENANT: 'last_tenant',
   POSTS_CACHE: 'posts_cache',
   MESSAGES_CACHE: 'messages_cache',
   SETTINGS: 'user_settings',
