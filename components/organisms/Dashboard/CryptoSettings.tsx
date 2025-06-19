@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MainTemplate } from '@/components/templates/MainTemplate/MainTemplate';
-import BlurCard from '@/components/ui/BlurCard';
+import FrostedCard from '@/components/ui/FrostedCard';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS, HEADER_GRADIENT } from '@/utils/constants';
 import Button from '@/components/ui/Button';
 import { CryptoPaymentService, CryptoSettings as CryptoSettingsType } from '@/services/payments/CryptoPaymentService';
@@ -32,7 +32,7 @@ export default function CryptoSettings() {
           <Text style={styles.subtitle}>Configure address and network for payments</Text>
         </LinearGradient>
 
-      <BlurCard style={styles.section}>
+      <FrostedCard style={styles.section}>
         <Text style={styles.label}>Payment Address</Text>
         <TextInput
           style={styles.input}
@@ -41,9 +41,9 @@ export default function CryptoSettings() {
           placeholder="Enter crypto address"
           placeholderTextColor={COLORS.neutral[300]}
         />
-      </BlurCard>
+      </FrostedCard>
 
-      <BlurCard style={styles.section}>
+      <FrostedCard style={styles.section}>
         <Text style={styles.label}>Network</Text>
         <TextInput
           style={styles.input}
@@ -52,7 +52,7 @@ export default function CryptoSettings() {
           placeholder="e.g. Bitcoin, Ethereum"
           placeholderTextColor={COLORS.neutral[300]}
         />
-      </BlurCard>
+      </FrostedCard>
 
       {settings.qrCode ? <Image source={{ uri: settings.qrCode }} style={styles.qr} /> : null}
 

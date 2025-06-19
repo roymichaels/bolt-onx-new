@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, TextInput
 import { Settings, Bell, Lock, MessageCircle } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Button from '@/components/ui/Button';
+import FrostedCard from '@/components/ui/FrostedCard';
 import { SystemSettingsService } from '@/services/SystemSettingsService';
 import { SystemSettings as SystemSettingsType } from '@/types/settings';
 
@@ -62,7 +63,7 @@ const SystemSettings = () => {
       </View>
 
       {/* Notification Settings */}
-      <View style={styles.section}>
+      <FrostedCard style={styles.section}>
         <View style={styles.sectionHeader}>
           <Bell size={20} color={COLORS.primary[500]} />
           <Text style={styles.sectionTitle}>Notification Settings</Text>
@@ -107,10 +108,10 @@ const SystemSettings = () => {
             thumbColor={COLORS.white}
           />
         </View>
-      </View>
+      </FrostedCard>
 
       {/* Privacy Settings */}
-      <View style={styles.section}>
+      <FrostedCard style={styles.section}>
         <View style={styles.sectionHeader}>
           <Lock size={20} color={COLORS.primary[500]} />
           <Text style={styles.sectionTitle}>Privacy Settings</Text>
@@ -142,10 +143,10 @@ const SystemSettings = () => {
             thumbColor={COLORS.white}
           />
         </View>
-      </View>
+      </FrostedCard>
 
       {/* Content Settings */}
-      <View style={styles.section}>
+      <FrostedCard style={styles.section}>
         <View style={styles.sectionHeader}>
           <MessageCircle size={20} color={COLORS.primary[500]} />
           <Text style={styles.sectionTitle}>Content Settings</Text>
@@ -202,10 +203,10 @@ const SystemSettings = () => {
             keyboardType="number-pad"
           />
         </View>
-      </View>
+      </FrostedCard>
 
       {/* System Settings */}
-      <View style={styles.section}>
+      <FrostedCard style={styles.section}>
         <View style={styles.sectionHeader}>
           <Settings size={20} color={COLORS.primary[500]} />
           <Text style={styles.sectionTitle}>System Settings</Text>
@@ -262,7 +263,7 @@ const SystemSettings = () => {
             thumbColor={COLORS.white}
           />
         </View>
-      </View>
+      </FrostedCard>
 
       <Button
         title="Save Settings"
@@ -293,7 +294,6 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[300],
   },
   section: {
-    backgroundColor: COLORS.white,
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.lg,
