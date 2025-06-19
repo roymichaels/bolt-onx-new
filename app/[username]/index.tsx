@@ -9,8 +9,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 import { useLocalSearchParams, router } from 'expo-router';
-import { MapPin, Clock } from 'lucide-react-native';
+import { MapPin, Clock, ShoppingCart } from 'lucide-react-native';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 import FrostedCard from '@/components/ui/FrostedCard';
@@ -29,6 +30,7 @@ export default function BusinessScreen() {
   const { products } = useBusinessProducts(id);
   const { width: screenWidth } = useWindowDimensions();
   const [cart, setCart] = useState<Record<string, number>>({});
+  const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
 
   const numColumns = screenWidth >= BREAKPOINTS.lg ? 3 : 2;
   const itemWidth = screenWidth / numColumns - SPACING.sm * 2;
@@ -40,8 +42,8 @@ export default function BusinessScreen() {
   const chatUsernames = business?.chatRepresentatives?.length
     ? business.chatRepresentatives
     : business
-    ? [business.ownerId]
-    : [];
+      ? [business.ownerId]
+      : [];
 
   if (!business) return null;
 
@@ -60,7 +62,6 @@ export default function BusinessScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-
           {/* Profile Card */}
           <FrostedCard style={styles.profileCard}>
             <View style={styles.profileTop}>
@@ -150,6 +151,15 @@ export default function BusinessScreen() {
           )}
         </ScrollView>
         <ChatWidget usernames={chatUsernames} />
+        {cartCount > 0 && (
+          <BlurView intensity={50} tint="dark" style={styles.cartBar}>
+            <View style={styles.cartInfo}>
+              <ShoppingCart size={20} color={COLORS.white} />
+              <Text style={styles.cartText}>{cartCount} items</Text>
+            </View>
+            <Button title="Checkout" onPress={() => {}} />
+          </BlurView>
+        )}
       </SafeAreaView>
     </LinearGradient>
   );
@@ -237,4 +247,20 @@ const styles = StyleSheet.create({
 
   reviewsCard: { marginBottom: SPACING.md },
   updatesCard: { marginBottom: SPACING.md },
+  cartBar: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    padding: SPACING.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  cartInfo: { flexDirection: 'row', alignItems: 'center' },
+  cartText: {
+    color: COLORS.white,
+    marginLeft: SPACING.sm,
+    fontFamily: 'Inter-Medium',
+  },
 });

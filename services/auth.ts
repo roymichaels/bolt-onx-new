@@ -47,26 +47,41 @@ export class AuthService {
 
   private static async _doInitialize(): Promise<void> {
     if (this.isInitialized) return;
-    
+
     try {
       loggingService.info('Auth: Initializing auth service...');
-      
-      await new Promise(resolve => setTimeout(resolve, 100));
-      
-      const lastTenant = await StorageService.get<string>(STORAGE_KEYS.LAST_TENANT);
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      const lastTenant = await StorageService.get<string>(
+        STORAGE_KEYS.LAST_TENANT,
+      );
       if (lastTenant) {
         TenantService.setCurrentTenantId(lastTenant);
       }
 
-      const user = await StorageService.get<AuthUser>(this.key(STORAGE_KEYS.CURRENT_USER));
-      const token = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
-      const expiresAt = await StorageService.get<string>(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT));
-      
-      loggingService.info('Auth: Retrieved from storage - user:', user?.username, 'token:', token ? 'exists' : 'none');
-      
+      const user = await StorageService.get<AuthUser>(
+        this.key(STORAGE_KEYS.CURRENT_USER),
+      );
+      const token = await StorageService.get<string>(
+        this.key(STORAGE_KEYS.AUTH_TOKEN),
+      );
+      const expiresAt = await StorageService.get<string>(
+        this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
+      );
+
+      loggingService.info(
+        'Auth: Retrieved from storage - user:',
+        user?.username,
+        'token:',
+        token ? 'exists' : 'none',
+      );
+
       if (user && token) {
         // Initialize SEA for the user
-        const password = await StorageService.get<string>('user_password_' + user.username);
+        const password = await StorageService.get<string>(
+          'user_password_' + user.username,
+        );
         if (password) {
           await seaService.authenticateUser(user.username, password);
         }
@@ -85,7 +100,7 @@ export class AuthService {
           reputationScore: rep.overallScore,
           tokenExpiresAt: expiresAt,
         } as AuthUser;
-        
+
         this.currentUser = userWithRole;
         globalState.setCurrentUser(userWithRole);
         this.startPresenceTracking();
@@ -93,7 +108,12 @@ export class AuthService {
         if (!expiresAt || new Date(expiresAt).getTime() <= Date.now()) {
           await this.refreshToken();
         }
-        loggingService.info('Auth: Session restored for:', user.username, 'with role:', userRole);
+        loggingService.info(
+          'Auth: Session restored for:',
+          user.username,
+          'with role:',
+          userRole,
+        );
       } else {
         loggingService.info('Auth: No existing session found');
         this.currentUser = null;
@@ -104,7 +124,7 @@ export class AuthService {
       this.currentUser = null;
       globalState.setCurrentUser(null);
     }
-    
+
     this.isInitialized = true;
     loggingService.info('Auth: Initialization complete');
   }
@@ -116,17 +136,28 @@ export class AuthService {
     }
 
     return new Promise((resolve) => {
-      gun.get('onx_admin_roles').get(username).once(async (roleData) => {
-        if (roleData && roleData.role) {
-          // Decrypt sensitive role data
-          const decryptedRole = await seaService.decryptSensitiveUserData(roleData.role, username);
-          const role = decryptedRole || roleData.role || 'user';
-          loggingService.info('Auth: Loaded role from Gun for', username, ':', role);
-          resolve(role);
-        } else {
-          resolve('user');
-        }
-      });
+      gun
+        .get('onx_admin_roles')
+        .get(username)
+        .once(async (roleData) => {
+          if (roleData && roleData.role) {
+            // Decrypt sensitive role data
+            const decryptedRole = await seaService.decryptSensitiveUserData(
+              roleData.role,
+              username,
+            );
+            const role = decryptedRole || roleData.role || 'user';
+            loggingService.info(
+              'Auth: Loaded role from Gun for',
+              username,
+              ':',
+              role,
+            );
+            resolve(role);
+          } else {
+            resolve('user');
+          }
+        });
     });
   }
 
@@ -143,21 +174,30 @@ export class AuthService {
     };
   }
 
-  static async login(username: string, password: string): Promise<ApiResponse<AuthUser>> {
+  static async login(
+    username: string,
+    password: string,
+  ): Promise<ApiResponse<AuthUser>> {
     try {
       console.log('Auth: Attempting login for:', username);
 
       if (!this.loginLimiter.isAllowed(username)) {
-        return { success: false, error: 'Too many login attempts. Please try again later.' };
+        return {
+          success: false,
+          error: 'Too many login attempts. Please try again later.',
+        };
       }
       loggingService.info('Auth: Attempting login for:', username);
-      
+
       if (!validateUsername(username)) {
         return { success: false, error: 'Invalid username format' };
       }
 
       if (password.length < 6) {
-        return { success: false, error: 'Password must be at least 6 characters' };
+        return {
+          success: false,
+          error: 'Password must be at least 6 characters',
+        };
       }
 
       const userRef = gun.get('onx_users').get(username);
@@ -177,15 +217,27 @@ export class AuthService {
         }, 5000);
 
         Promise.all([
-          new Promise(resolveUser => userRef.once(resolveUser)),
-          new Promise(resolveAuth => authRef.once(resolveAuth)),
+          new Promise((resolveUser) => userRef.once(resolveUser)),
+          new Promise((resolveAuth) => authRef.once(resolveAuth)),
         ]).then(async ([userData, authData]) => {
           if (hasResolved) return;
           hasResolved = true;
           clearTimeout(timeoutId);
 
-          loggingService.info('Auth: Received user data for login:', userData ? 'exists' : 'not found');
-          loggingService.info('Auth: Received auth data for login:', authData ? 'exists' : 'not found');
+          loggingService.info(
+            'Auth: Received user data for login:',
+            userData ? 'exists' : 'not found',
+          );
+          loggingService.info(
+            'Auth: Received auth data for login:',
+            authData ? 'exists' : 'not found',
+          );
+
+          if (!userData?.username || !userData?.fullName) {
+            loggingService.error('Auth: Invalid user data during login');
+            resolve({ success: false, error: 'Invalid user data' });
+            return;
+          }
 
           const isValid =
             userData &&
@@ -208,10 +260,13 @@ export class AuthService {
               resolve({ success: false, error: 'Account banned' });
               return;
             }
-            const reputationData = await ReputationService.calculateReputation(username);
+            const reputationData =
+              await ReputationService.calculateReputation(username);
 
             const tenantId = TenantService.getCurrentTenantId();
-            const expiresAt = new Date(Date.now() + this.TOKEN_TTL_MS).toISOString();
+            const expiresAt = new Date(
+              Date.now() + this.TOKEN_TTL_MS,
+            ).toISOString();
             const authUser: AuthUser = {
               id: userData.id || generateId(),
               username: userData.username,
@@ -229,32 +284,54 @@ export class AuthService {
 
             try {
               loggingService.info('Auth: Storing auth data...');
-              await StorageService.set(this.key(STORAGE_KEYS.AUTH_TOKEN), authUser.token);
-              await StorageService.set(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT), expiresAt);
-              await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), authUser);
+              await StorageService.set(
+                this.key(STORAGE_KEYS.AUTH_TOKEN),
+                authUser.token,
+              );
+              await StorageService.set(
+                this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
+                expiresAt,
+              );
+              await StorageService.set(
+                this.key(STORAGE_KEYS.CURRENT_USER),
+                authUser,
+              );
               await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
               await StorageService.set('user_password_' + username, password); // Store for SEA
 
-              const storedUser = await StorageService.get<AuthUser>(this.key(STORAGE_KEYS.CURRENT_USER));
-              const storedToken = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
-              
+              const storedUser = await StorageService.get<AuthUser>(
+                this.key(STORAGE_KEYS.CURRENT_USER),
+              );
+              const storedToken = await StorageService.get<string>(
+                this.key(STORAGE_KEYS.AUTH_TOKEN),
+              );
+
               if (!storedUser || !storedToken) {
                 loggingService.error('Auth: Failed to verify stored data');
-                resolve({ success: false, error: 'Login failed. Please try again.' });
+                resolve({
+                  success: false,
+                  error: 'Login failed. Please try again.',
+                });
                 return;
               }
-              
+
               this.currentUser = authUser;
               globalState.setCurrentUser(authUser);
               this.startPresenceTracking();
               this.startTokenRefresh();
               eventEmitter.emit('userLoggedIn', authUser);
-              
-              loggingService.info('Auth: Login successful, user stored and verified:', username);
+
+              loggingService.info(
+                'Auth: Login successful, user stored and verified:',
+                username,
+              );
               resolve({ success: true, data: authUser });
             } catch (error) {
               loggingService.error('Auth: Error storing auth data:', error);
-              resolve({ success: false, error: 'Login failed. Please try again.' });
+              resolve({
+                success: false,
+                error: 'Login failed. Please try again.',
+              });
             }
           } else if (userData) {
             resolve({ success: false, error: 'Invalid username or password' });
@@ -274,26 +351,39 @@ export class AuthService {
   static async signup(
     username: string,
     password: string,
-    fullName: string
+    fullName: string,
   ): Promise<ApiResponse<AuthUser>> {
     try {
       console.log('Auth: Attempting signup for:', username);
 
       if (!this.signupLimiter.isAllowed(username)) {
-        return { success: false, error: 'Too many signup attempts. Please try again later.' };
+        return {
+          success: false,
+          error: 'Too many signup attempts. Please try again later.',
+        };
       }
       loggingService.info('Auth: Attempting signup for:', username);
-      
+
       if (!validateUsername(username)) {
-        return { success: false, error: 'Username must be 3-20 characters, letters, numbers, and underscores only' };
+        return {
+          success: false,
+          error:
+            'Username must be 3-20 characters, letters, numbers, and underscores only',
+        };
       }
 
       if (password.length < 6) {
-        return { success: false, error: 'Password must be at least 6 characters' };
+        return {
+          success: false,
+          error: 'Password must be at least 6 characters',
+        };
       }
 
       if (fullName.trim().length < 2) {
-        return { success: false, error: 'Full name must be at least 2 characters' };
+        return {
+          success: false,
+          error: 'Full name must be at least 2 characters',
+        };
       }
 
       const userRef = gun.get('onx_users').get(username);
@@ -309,10 +399,21 @@ export class AuthService {
         const createNewUser = async (existingUser: any, authData: any) => {
           if (hasResolved) return;
 
-          loggingService.info('Auth: Checking existing user:', existingUser ? 'exists' : 'not found');
-          loggingService.info('Auth: Checking existing auth data:', authData ? 'exists' : 'not found');
+          loggingService.info(
+            'Auth: Checking existing user:',
+            existingUser ? 'exists' : 'not found',
+          );
+          loggingService.info(
+            'Auth: Checking existing auth data:',
+            authData ? 'exists' : 'not found',
+          );
 
-          if (existingUser && existingUser.username && authData && authData.passwordHash) {
+          if (
+            existingUser &&
+            existingUser.username &&
+            authData &&
+            authData.passwordHash
+          ) {
             hasResolved = true;
             clearTimeout(timeoutId);
             resolve({ success: false, error: 'Username already exists' });
@@ -345,8 +446,12 @@ export class AuthService {
           gun.get('onx_auth').get(username).put({ passwordHash: hashed });
 
           // Set default user role with encryption
-          const initialRole = username === 'roymichaels12' ? 'superadmin' : 'user';
-          const encryptedRole = await seaService.encryptSensitiveUserData(initialRole, username);
+          const initialRole =
+            username === 'roymichaels12' ? 'superadmin' : 'user';
+          const encryptedRole = await seaService.encryptSensitiveUserData(
+            initialRole,
+            username,
+          );
           const defaultRoleData = {
             role: encryptedRole || initialRole,
             status: 'active',
@@ -361,10 +466,13 @@ export class AuthService {
           await this.ensureSuperAdmin(username);
           const kyc = await this.loadKycStatus(username);
 
-          const reputationInit = await ReputationService.calculateReputation(username);
+          const reputationInit =
+            await ReputationService.calculateReputation(username);
 
           const tenantId = TenantService.getCurrentTenantId();
-          const expiresAt = new Date(Date.now() + this.TOKEN_TTL_MS).toISOString();
+          const expiresAt = new Date(
+            Date.now() + this.TOKEN_TTL_MS,
+          ).toISOString();
           const authUser: AuthUser = {
             id: newUserData.id,
             username,
@@ -381,66 +489,102 @@ export class AuthService {
 
           try {
             loggingService.info('Auth: Storing signup auth data...');
-            await StorageService.set(this.key(STORAGE_KEYS.AUTH_TOKEN), authUser.token);
-            await StorageService.set(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT), expiresAt);
-            await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), authUser);
+            await StorageService.set(
+              this.key(STORAGE_KEYS.AUTH_TOKEN),
+              authUser.token,
+            );
+            await StorageService.set(
+              this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
+              expiresAt,
+            );
+            await StorageService.set(
+              this.key(STORAGE_KEYS.CURRENT_USER),
+              authUser,
+            );
             await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
             await StorageService.set('user_password_' + username, password); // Store for SEA
 
-            const storedUser = await StorageService.get<AuthUser>(this.key(STORAGE_KEYS.CURRENT_USER));
-            const storedToken = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
-            
+            const storedUser = await StorageService.get<AuthUser>(
+              this.key(STORAGE_KEYS.CURRENT_USER),
+            );
+            const storedToken = await StorageService.get<string>(
+              this.key(STORAGE_KEYS.AUTH_TOKEN),
+            );
+
             if (!storedUser || !storedToken) {
               loggingService.error('Auth: Failed to verify stored signup data');
-              resolve({ success: false, error: 'Signup failed. Please try again.' });
+              resolve({
+                success: false,
+                error: 'Signup failed. Please try again.',
+              });
               return;
             }
-            
+
             this.currentUser = authUser;
             globalState.setCurrentUser(authUser);
             this.startPresenceTracking();
             this.startTokenRefresh();
 
-            gun.get('onx_admin_roles').map().once(async (roleData, adminUser) => {
-              if (roleData && roleData.role) {
-                const decrypted = await seaService.decryptSensitiveUserData(roleData.role, adminUser);
-                if (
-                  isAdminOrAbove(decrypted) &&
-                  isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')
-                ) {
-                  await NotificationService.create(adminUser, {
-                    type: 'signup',
-                    title: 'New user signup',
-                    content: `${username} joined the network`,
-                    relatedId: username,
-                    fromUser: {
-                      username,
-                      fullName,
-                      avatar: null,
-                    },
-                  });
+            gun
+              .get('onx_admin_roles')
+              .map()
+              .once(async (roleData, adminUser) => {
+                if (roleData && roleData.role) {
+                  const decrypted = await seaService.decryptSensitiveUserData(
+                    roleData.role,
+                    adminUser,
+                  );
+                  if (
+                    isAdminOrAbove(decrypted) &&
+                    isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')
+                  ) {
+                    await NotificationService.create(adminUser, {
+                      type: 'signup',
+                      title: 'New user signup',
+                      content: `${username} joined the network`,
+                      relatedId: username,
+                      fromUser: {
+                        username,
+                        fullName,
+                        avatar: null,
+                      },
+                    });
+                  }
                 }
-              }
-            });
-            
-            loggingService.info('Auth: Signup successful, user stored and verified:', username);
+              });
+
+            loggingService.info(
+              'Auth: Signup successful, user stored and verified:',
+              username,
+            );
             resolve({ success: true, data: authUser });
           } catch (error) {
-            loggingService.error('Auth: Error storing signup auth data:', error);
-            resolve({ success: false, error: 'Signup failed. Please try again.' });
+            loggingService.error(
+              'Auth: Error storing signup auth data:',
+              error,
+            );
+            resolve({
+              success: false,
+              error: 'Signup failed. Please try again.',
+            });
           }
         };
 
         Promise.all([
-          new Promise(resolveUser => userRef.once(resolveUser)),
-          new Promise(resolveAuth => authRef.once(resolveAuth)),
-        ]).then(([existingUser, authData]) => createNewUser(existingUser, authData));
+          new Promise((resolveUser) => userRef.once(resolveUser)),
+          new Promise((resolveAuth) => authRef.once(resolveAuth)),
+        ]).then(([existingUser, authData]) =>
+          createNewUser(existingUser, authData),
+        );
 
         timeoutId = setTimeout(() => {
           if (!hasResolved) {
             hasResolved = true;
             loggingService.info('Auth: Signup timeout');
-            resolve({ success: false, error: 'Signup failed. Please try again.' });
+            resolve({
+              success: false,
+              error: 'Signup failed. Please try again.',
+            });
           }
         }, 8000);
       });
@@ -453,45 +597,62 @@ export class AuthService {
   static async logout(): Promise<void> {
     const previousUser = this.currentUser;
     try {
-      loggingService.info('Auth: Starting logout process for user:', this.currentUser?.username);
-      
+      loggingService.info(
+        'Auth: Starting logout process for user:',
+        this.currentUser?.username,
+      );
+
       if (this.currentUser) {
         loggingService.info('Auth: Setting user offline in Gun.js');
-        gun.get('onx_users').get(this.currentUser.username).get('isOnline').put(false);
-        gun.get('onx_users').get(this.currentUser.username).get('lastSeen').put(new Date().toISOString());
-        
+        gun
+          .get('onx_users')
+          .get(this.currentUser.username)
+          .get('isOnline')
+          .put(false);
+        gun
+          .get('onx_users')
+          .get(this.currentUser.username)
+          .get('lastSeen')
+          .put(new Date().toISOString());
+
         // Clear SEA session
         seaService.clearSession();
-        
+
         // Clear stored password
-        await StorageService.remove('user_password_' + this.currentUser.username);
+        await StorageService.remove(
+          'user_password_' + this.currentUser.username,
+        );
       }
-      
+
       loggingService.info('Auth: Stopping presence tracking');
       this.stopPresenceTracking();
       this.stopTokenRefresh();
-      
+
       const tenantId = TenantService.getCurrentTenantId();
       loggingService.info('Auth: Clearing storage');
       await StorageService.remove(this.key(STORAGE_KEYS.AUTH_TOKEN));
       await StorageService.remove(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT));
       await StorageService.remove(this.key(STORAGE_KEYS.CURRENT_USER));
       await StorageService.remove(STORAGE_KEYS.LAST_TENANT);
-      
-      const remainingUser = await StorageService.get<AuthUser>(this.key(STORAGE_KEYS.CURRENT_USER));
-      const remainingToken = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
-      
+
+      const remainingUser = await StorageService.get<AuthUser>(
+        this.key(STORAGE_KEYS.CURRENT_USER),
+      );
+      const remainingToken = await StorageService.get<string>(
+        this.key(STORAGE_KEYS.AUTH_TOKEN),
+      );
+
       if (remainingUser || remainingToken) {
         loggingService.warn('Auth: Storage not fully cleared, forcing clear');
         await StorageService.clear();
       }
-      
+
       loggingService.info('Auth: Clearing in-memory state');
       this.currentUser = null;
-      
+
       loggingService.info('Auth: Clearing global state');
       globalState.clear();
-      
+
       this.isInitialized = false;
       this.initPromise = null;
 
@@ -510,11 +671,14 @@ export class AuthService {
       this.stopPresenceTracking();
       this.stopTokenRefresh();
       seaService.clearSession();
-      
+
       try {
         await StorageService.clear();
       } catch (storageError) {
-        loggingService.error('Auth: Error clearing storage during forced logout:', storageError);
+        loggingService.error(
+          'Auth: Error clearing storage during forced logout:',
+          storageError,
+        );
       }
 
       eventEmitter.emit('userLoggedOut', previousUser);
@@ -523,24 +687,38 @@ export class AuthService {
 
   static async getCurrentUser(): Promise<AuthUser | null> {
     await this.initialize();
-    loggingService.info('Auth: getCurrentUser returning:', this.currentUser?.username || 'null');
+    loggingService.info(
+      'Auth: getCurrentUser returning:',
+      this.currentUser?.username || 'null',
+    );
     return this.currentUser;
   }
 
   static async isAuthenticated(): Promise<boolean> {
     await this.initialize();
-    
+
     const user = this.currentUser;
-    const token = await StorageService.get<string>(this.key(STORAGE_KEYS.AUTH_TOKEN));
-    const expiresAt = await StorageService.get<string>(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT));
+    const token = await StorageService.get<string>(
+      this.key(STORAGE_KEYS.AUTH_TOKEN),
+    );
+    const expiresAt = await StorageService.get<string>(
+      this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
+    );
 
     const isAuth =
       user !== null &&
       token !== null &&
       !!expiresAt &&
       new Date(expiresAt).getTime() > Date.now();
-    loggingService.info('Auth: isAuthenticated check - user:', user?.username || 'null', 'token:', token ? 'exists' : 'null', 'result:', isAuth);
-    
+    loggingService.info(
+      'Auth: isAuthenticated check - user:',
+      user?.username || 'null',
+      'token:',
+      token ? 'exists' : 'null',
+      'result:',
+      isAuth,
+    );
+
     return isAuth;
   }
 
@@ -549,9 +727,12 @@ export class AuthService {
       const updatedUser = { ...this.currentUser, role: newRole };
       this.currentUser = updatedUser;
       globalState.setCurrentUser(updatedUser);
-      
-      await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), updatedUser);
-      
+
+      await StorageService.set(
+        this.key(STORAGE_KEYS.CURRENT_USER),
+        updatedUser,
+      );
+
       loggingService.info('Auth: User role updated to:', newRole);
     }
   }
@@ -561,7 +742,10 @@ export class AuthService {
       this.currentUser = updatedUser;
       globalState.setCurrentUser(updatedUser);
 
-      await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), updatedUser);
+      await StorageService.set(
+        this.key(STORAGE_KEYS.CURRENT_USER),
+        updatedUser,
+      );
 
       loggingService.info('Auth: User profile updated');
     }
@@ -577,21 +761,27 @@ export class AuthService {
         .once(async (roleData) => {
           const decrypted =
             roleData && roleData.role
-              ? await seaService.decryptSensitiveUserData(roleData.role, username)
+              ? await seaService.decryptSensitiveUserData(
+                  roleData.role,
+                  username,
+                )
               : null;
 
           if (!roleData || decrypted !== 'superadmin') {
             const encryptedRole = await seaService.encryptSensitiveUserData(
               'superadmin',
-              username
+              username,
             );
 
-            gun.get('onx_admin_roles').get(username).put({
-              role: encryptedRole || 'superadmin',
-              status: 'active',
-              grantedAt: new Date().toISOString(),
-              grantedBy: 'system',
-            });
+            gun
+              .get('onx_admin_roles')
+              .get(username)
+              .put({
+                role: encryptedRole || 'superadmin',
+                status: 'active',
+                grantedAt: new Date().toISOString(),
+                grantedBy: 'system',
+              });
           }
           if (
             AuthService.currentUser &&
@@ -608,14 +798,20 @@ export class AuthService {
     if (!this.currentUser) return;
 
     const username = this.currentUser.username;
-    const encryptedRole = await seaService.encryptSensitiveUserData('vendor_role', username);
+    const encryptedRole = await seaService.encryptSensitiveUserData(
+      'vendor_role',
+      username,
+    );
 
-    gun.get('onx_admin_roles').get(username).put({
-      role: encryptedRole || 'vendor_role',
-      status: 'active',
-      grantedAt: new Date().toISOString(),
-      grantedBy: username,
-    });
+    gun
+      .get('onx_admin_roles')
+      .get(username)
+      .put({
+        role: encryptedRole || 'vendor_role',
+        status: 'active',
+        grantedAt: new Date().toISOString(),
+        grantedBy: username,
+      });
 
     await this.updateUserRole('vendor_role');
   }
@@ -632,7 +828,7 @@ export class AuthService {
           if (roleData && roleData.role) {
             const decryptedRole = await seaService.decryptSensitiveUserData(
               roleData.role,
-              this.currentUser!.username
+              this.currentUser!.username,
             );
             resolve(decryptedRole || roleData.role || 'user');
           } else {
@@ -650,17 +846,40 @@ export class AuthService {
   private static startPresenceTracking() {
     if (!this.currentUser || this.userPresenceInterval) return;
 
-    loggingService.info('Auth: Starting presence tracking for:', this.currentUser.username);
-    
-    gun.get('onx_users').get(this.currentUser.username).get('isOnline').put(true);
-    gun.get('onx_users').get(this.currentUser.username).get('lastSeen').put(new Date().toISOString());
+    loggingService.info(
+      'Auth: Starting presence tracking for:',
+      this.currentUser.username,
+    );
+
+    gun
+      .get('onx_users')
+      .get(this.currentUser.username)
+      .get('isOnline')
+      .put(true);
+    gun
+      .get('onx_users')
+      .get(this.currentUser.username)
+      .get('lastSeen')
+      .put(new Date().toISOString());
 
     this.userPresenceInterval = setInterval(async () => {
       if (this.currentUser) {
         const now = new Date().toISOString();
-        gun.get('onx_users').get(this.currentUser.username).get('isOnline').put(true);
-        gun.get('onx_users').get(this.currentUser.username).get('lastSeen').put(now);
-        gun.get('onx_users').get(this.currentUser.username).get('lastActivity').put(now);
+        gun
+          .get('onx_users')
+          .get(this.currentUser.username)
+          .get('isOnline')
+          .put(true);
+        gun
+          .get('onx_users')
+          .get(this.currentUser.username)
+          .get('lastSeen')
+          .put(now);
+        gun
+          .get('onx_users')
+          .get(this.currentUser.username)
+          .get('lastActivity')
+          .put(now);
         await ReputationService.calculateReputation(this.currentUser.username);
       }
     }, 30000);
@@ -676,11 +895,14 @@ export class AuthService {
 
   private static startTokenRefresh() {
     if (!this.currentUser || this.tokenRefreshInterval) return;
-    this.tokenRefreshInterval = setInterval(() => {
-      this.refreshToken().catch((err) =>
-        loggingService.error('Auth: Token refresh error:', err)
-      );
-    }, this.TOKEN_TTL_MS - 5 * 60 * 1000);
+    this.tokenRefreshInterval = setInterval(
+      () => {
+        this.refreshToken().catch((err) =>
+          loggingService.error('Auth: Token refresh error:', err),
+        );
+      },
+      this.TOKEN_TTL_MS - 5 * 60 * 1000,
+    );
   }
 
   private static stopTokenRefresh() {
@@ -702,8 +924,14 @@ export class AuthService {
     };
     globalState.setCurrentUser(this.currentUser);
     await StorageService.set(this.key(STORAGE_KEYS.AUTH_TOKEN), newToken);
-    await StorageService.set(this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT), expiresAt);
-    await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), this.currentUser);
+    await StorageService.set(
+      this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
+      expiresAt,
+    );
+    await StorageService.set(
+      this.key(STORAGE_KEYS.CURRENT_USER),
+      this.currentUser,
+    );
     loggingService.info('Auth: Token refreshed');
   }
 }
