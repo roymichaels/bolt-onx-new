@@ -81,6 +81,22 @@ const VendorDashboard = () => {
     }
   };
 
+  const handleDeleteBusiness = () => {
+    if (!selectedBusiness) return;
+    Alert.alert('Delete', 'Are you sure you want to delete this business?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          await BusinessService.deleteBusiness(selectedBusiness.id);
+          setSelectedBusiness(null);
+          await refresh();
+        },
+      },
+    ]);
+  };
+
   useEffect(() => {
     if (userBusinesses.length > 0) {
       setSelectedBusiness(userBusinesses[0]);
@@ -228,6 +244,12 @@ const VendorDashboard = () => {
         <Button
           title="Add Post"
           onPress={() => setShowCreatePostModal(true)}
+          style={styles.actionButton}
+        />
+        <Button
+          title="Delete Business"
+          onPress={handleDeleteBusiness}
+          variant="outline"
           style={styles.actionButton}
         />
       </View>
