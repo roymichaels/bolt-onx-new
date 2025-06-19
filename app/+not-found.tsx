@@ -1,10 +1,11 @@
 import { Link, Stack } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import i18n from '@/i18n';
 
 export default function NotFoundScreen() {
   return (
-    <>
+    <SafeAreaView style={{ flex: 1 }}>
       <Stack.Screen options={{ title: i18n.t('notFound.title') }} />
       <View style={styles.container}>
         <Text style={styles.text}>{i18n.t('notFound.message')}</Text>
@@ -12,7 +13,7 @@ export default function NotFoundScreen() {
           <Text>{i18n.t('notFound.home')}</Text>
         </Link>
       </View>
-    </>
+    </SafeAreaView>
   );
 }
 
