@@ -7,10 +7,13 @@ import { LocationCoordinates } from '@/types/delivery';
 let MapView: any = View;
 let Marker: any = () => null;
 
+// Dynamically import react-native-maps only on native platforms to avoid
+// bundling native-only modules when building for the web.
 if (Platform.OS !== 'web') {
-  const Maps = require('react-native-maps');
-  MapView = Maps.default;
-  Marker = Maps.Marker;
+  import('react-native-maps').then((Maps) => {
+    MapView = Maps.default;
+    Marker = Maps.Marker;
+  });
 }
 
 export default function TrackDriverScreen() {
