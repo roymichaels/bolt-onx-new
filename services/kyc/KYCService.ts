@@ -3,6 +3,7 @@ import { generateId } from '@/utils/helpers';
 import { uploadImageToPinata } from '@/services/pinata';
 import { KYCVerification } from '@/types/kyc';
 import { loggingService } from '@/services/logging/LoggingService';
+import { eventEmitter } from '@/utils';
 
 export type KYCStatus = KYCVerification['status'];
 
@@ -65,6 +66,7 @@ export class KYCService {
     if (record) {
       gun.get('onx_users').get(record.userId).get('kycStatus').put(status);
       gun.get('onx_users').get(record.userId).get('lastKYCUpdate').put(new Date().toISOString());
+      eventEmitter.emit('kycStatusUpdated', { userId: record.userId, status });
     }
   }
 
