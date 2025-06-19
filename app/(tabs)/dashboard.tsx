@@ -316,7 +316,10 @@ export default function DashboardScreen() {
         .get(postId)
         .once((postData) => {
           if (!postData) {
-            Alert.alert(i18n.t('general.error'), i18n.t('dashboardScreen.postNotFound'));
+            Alert.alert(
+              i18n.t('general.error'),
+              i18n.t('dashboardScreen.postNotFound'),
+            );
             return;
           }
 
@@ -337,34 +340,47 @@ export default function DashboardScreen() {
               }
             });
 
-          Alert.alert(i18n.t('general.success'), i18n.t('dashboardScreen.postDeleted'));
+          Alert.alert(
+            i18n.t('general.success'),
+            i18n.t('dashboardScreen.postDeleted'),
+          );
 
           // Refresh data
           loadDashboardData();
         });
     } catch (error) {
       console.error('Error deleting post:', error);
-      Alert.alert(i18n.t('general.error'), i18n.t('dashboardScreen.postDeleteFailed'));
+      Alert.alert(
+        i18n.t('general.error'),
+        i18n.t('dashboardScreen.postDeleteFailed'),
+      );
     }
   };
 
   const handleBanUser = (username: string) => {
-    Alert.alert(i18n.t('dashboardScreen.banUser'), `${i18n.t('dashboardScreen.banConfirm')} ${username}?`, [
-      { text: i18n.t('general.cancel'), style: 'cancel' },
-      {
-        text: i18n.t('dashboardScreen.ban'),
-        style: 'destructive',
-        onPress: () => {
-          gun.get('onx_user_status').get(username).put({
-            status: 'banned',
-            reason: 'Violation of community guidelines',
-            actionBy: currentUser?.username,
-            actionAt: new Date().toISOString(),
-          });
-          Alert.alert(i18n.t('general.success'), i18n.t('dashboardScreen.userBanned'));
+    Alert.alert(
+      i18n.t('dashboardScreen.banUser'),
+      `${i18n.t('dashboardScreen.banConfirm')} ${username}?`,
+      [
+        { text: i18n.t('general.cancel'), style: 'cancel' },
+        {
+          text: i18n.t('dashboardScreen.ban'),
+          style: 'destructive',
+          onPress: () => {
+            gun.get('onx_user_status').get(username).put({
+              status: 'banned',
+              reason: 'Violation of community guidelines',
+              actionBy: currentUser?.username,
+              actionAt: new Date().toISOString(),
+            });
+            Alert.alert(
+              i18n.t('general.success'),
+              i18n.t('dashboardScreen.userBanned'),
+            );
+          },
         },
-      },
-    ]);
+      ],
+    );
   };
 
   const handleBecomeVendor = async () => {
@@ -375,9 +391,15 @@ export default function DashboardScreen() {
         await AuthService.becomeVendor();
         setUserRole('vendor_role');
       }
-      Alert.alert(i18n.t('general.success'), i18n.t('homeScreen.upgradeSuccess'));
+      Alert.alert(
+        i18n.t('general.success'),
+        i18n.t('homeScreen.upgradeSuccess'),
+      );
     } catch (error: any) {
-      Alert.alert(i18n.t('general.error'), error.message || i18n.t('homeScreen.upgradeError'));
+      Alert.alert(
+        i18n.t('general.error'),
+        error.message || i18n.t('homeScreen.upgradeError'),
+      );
     }
   };
 
@@ -434,18 +456,42 @@ export default function DashboardScreen() {
   // Determine which menu items to show based on user role
   const getMenuItems = () => {
     const baseItems = [
-      { id: 'dashboard', label: i18n.t('dashboardScreen.menuDashboard'), icon: BarChart3 },
-      { id: 'business', label: i18n.t('dashboardScreen.menuBusiness'), icon: Building },
+      {
+        id: 'dashboard',
+        label: i18n.t('dashboardScreen.menuDashboard'),
+        icon: BarChart3,
+      },
+      {
+        id: 'business',
+        label: i18n.t('dashboardScreen.menuBusiness'),
+        icon: Building,
+      },
     ];
 
     // Admin-specific menu items
     if (userRole === 'superadmin' || userRole === 'internal_admin') {
       return [
         ...baseItems,
-        { id: 'admin_panel', label: i18n.t('dashboardScreen.menuAdminPanel'), icon: Shield },
-        { id: 'content', label: i18n.t('dashboardScreen.menuContent'), icon: ShieldCheck },
-        { id: 'analytics', label: i18n.t('dashboardScreen.menuAnalytics'), icon: BarChart3 },
-        { id: 'system_settings', label: i18n.t('dashboardScreen.menuSystemSettings'), icon: Settings },
+        {
+          id: 'admin_panel',
+          label: i18n.t('dashboardScreen.menuAdminPanel'),
+          icon: Shield,
+        },
+        {
+          id: 'content',
+          label: i18n.t('dashboardScreen.menuContent'),
+          icon: ShieldCheck,
+        },
+        {
+          id: 'analytics',
+          label: i18n.t('dashboardScreen.menuAnalytics'),
+          icon: BarChart3,
+        },
+        {
+          id: 'system_settings',
+          label: i18n.t('dashboardScreen.menuSystemSettings'),
+          icon: Settings,
+        },
       ];
     }
 
@@ -457,16 +503,32 @@ export default function DashboardScreen() {
     ) {
       return [
         ...baseItems,
-        { id: 'products', label: i18n.t('dashboardScreen.menuProducts'), icon: Layers },
-        { id: 'orders', label: i18n.t('dashboardScreen.menuOrders'), icon: Briefcase },
-        { id: 'analytics', label: i18n.t('dashboardScreen.menuAnalytics'), icon: BarChart3 },
+        {
+          id: 'products',
+          label: i18n.t('dashboardScreen.menuProducts'),
+          icon: Layers,
+        },
+        {
+          id: 'orders',
+          label: i18n.t('dashboardScreen.menuOrders'),
+          icon: Briefcase,
+        },
+        {
+          id: 'analytics',
+          label: i18n.t('dashboardScreen.menuAnalytics'),
+          icon: BarChart3,
+        },
       ];
     }
 
     // Client/user menu items
     return [
       ...baseItems,
-      { id: 'orders', label: i18n.t('dashboardScreen.menuMyOrders'), icon: Briefcase },
+      {
+        id: 'orders',
+        label: i18n.t('dashboardScreen.menuMyOrders'),
+        icon: Briefcase,
+      },
     ];
   };
 
@@ -522,13 +584,13 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[50],
     paddingTop: 0,
     marginTop: 0,
   },
   topTabs: {
     borderBottomWidth: 1,
-    borderColor: COLORS.primary[100],
+    borderColor: COLORS.neutral[200],
   },
   topTabsContent: {
     height: '100%',
@@ -540,7 +602,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
   },
-  activeTopTabItem: { borderBottomWidth: 2, borderColor: COLORS.neutral[100] },
+  activeTopTabItem: { borderBottomWidth: 2, borderColor: COLORS.primary[500] },
   topTabText: { marginLeft: 4, color: COLORS.neutral[600] },
   activeTopTabText: { color: COLORS.primary[500] },
 });
