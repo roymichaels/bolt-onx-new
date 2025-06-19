@@ -66,7 +66,7 @@ export class KYCService {
     if (record) {
       gun.get('onx_users').get(record.userId).get('kycStatus').put(status);
       gun.get('onx_users').get(record.userId).get('lastKYCUpdate').put(new Date().toISOString());
-      eventEmitter.emit('kycStatusUpdated', record);
+      eventEmitter.emit('kycStatusUpdated', { userId: record.userId, status });
     }
   }
 

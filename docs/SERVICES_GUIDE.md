@@ -935,4 +935,14 @@ class DatabaseService {
 }
 ```
 
+### Event-Driven Push Notifications
+
+`NotificationService` wires push notifications to common events. When
+`FEATURES.NOTIFICATIONS.PUSH_NOTIFICATIONS` is enabled, it listens for events
+and calls `sendPushNotification`:
+
+- `postCreated` – notifies the author when a post is saved.
+- `commentCreated` – confirms a user's comment was posted.
+- `kycStatusUpdated` – alerts a user when their KYC status changes.
+
 This service architecture ensures UNDERGROUND has clean, maintainable, and testable business logic! 🔧
