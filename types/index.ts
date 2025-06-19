@@ -7,7 +7,7 @@ export type { Business, BusinessPost, BusinessReview, BusinessFollower } from '.
 
 export type { CryptoSettings } from './payment';
 export type { Order } from './order';
-export type { SystemSettings } from './settings';
+export type { SystemSettings, VendorSettings, DriverSettings } from './settings';
 export type { KYCVerification, UserReputation, CrossBusinessActivity } from './kyc';
 
 // Post types
