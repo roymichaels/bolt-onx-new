@@ -23,5 +23,9 @@ describe('BusinessService', () => {
     await BusinessService.updateBusiness(biz.id, { description: 'NewDesc' });
     const updated = await BusinessService.getBusiness(biz.id);
     expect(updated?.description).toBe('NewDesc');
+
+    await BusinessService.deleteBusiness(biz.id);
+    const deleted = await BusinessService.getBusiness(biz.id);
+    expect(deleted).toBeNull();
   });
 });

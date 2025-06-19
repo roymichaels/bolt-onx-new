@@ -8,11 +8,19 @@ interface ProductListProps {
   products: BusinessProduct[];
   loading?: boolean;
   onProductPress?: (product: BusinessProduct) => void;
+  numColumns?: number;
 }
 
-export default function ProductList({ products, loading = false, onProductPress }: ProductListProps) {
+export default function ProductList({
+  products,
+  loading = false,
+  onProductPress,
+  numColumns = 1,
+}: ProductListProps) {
   const renderItem = ({ item }: { item: BusinessProduct }) => (
-    <ProductCard product={item} onPress={() => onProductPress?.(item)} />
+    <View style={[styles.item, numColumns > 1 && styles.itemMultiColumn]}>
+      <ProductCard product={item} onPress={() => onProductPress?.(item)} />
+    </View>
   );
 
   return (
@@ -21,6 +29,8 @@ export default function ProductList({ products, loading = false, onProductPress 
       renderItem={renderItem}
       keyExtractor={(item) => item.id}
       contentContainerStyle={styles.container}
+      numColumns={numColumns}
+      columnWrapperStyle={numColumns > 1 ? styles.row : undefined}
       refreshing={loading}
       onRefresh={() => {}}
       ListEmptyComponent={
@@ -36,6 +46,16 @@ const styles = StyleSheet.create({
   container: {
     padding: SPACING.md,
     paddingBottom: SPACING.xxl,
+  },
+  row: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  item: {
+    flex: 1,
+  },
+  itemMultiColumn: {
+    paddingHorizontal: SPACING.sm / 2,
   },
   emptyContainer: {
     alignItems: 'center',
