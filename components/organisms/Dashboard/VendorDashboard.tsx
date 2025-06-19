@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, Dimensions, ViewStyle, TextStyle, Alert, ScrollView } from 'react-native';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ShoppingBag, Users, Star, ChevronRight, Package, Megaphone, MessageCircle } from 'lucide-react-native';
 import BusinessList from '@/components/organisms/BusinessList/BusinessList';
@@ -97,12 +98,32 @@ const VendorDashboard = () => {
     ]);
   };
 
+  const handlePreviewBusiness = () => {
+    if (!selectedBusiness) return;
+    router.push({ pathname: '/[username]', params: { username: selectedBusiness.id } });
+  };
+
   useEffect(() => {
     if (userBusinesses.length > 0) {
       setSelectedBusiness(userBusinesses[0]);
       loadBusinessStats(userBusinesses[0].id);
     }
   }, [userBusinesses]);
+
+  useEffect(() => {
+    if (!selectedBusiness) return;
+    const off = BusinessService.onBusinessUpdate(selectedBusiness.id, biz => {
+      setSelectedBusiness(prev => ({ ...(prev || biz), ...biz }));
+      setStats({
+        totalProducts: biz.productsCount || 0,
+        totalPosts: biz.postsCount || 0,
+        totalFollowers: biz.followersCount || 0,
+        totalReviews: biz.reviewsCount || 0,
+        averageRating: biz.averageRating || 0,
+      });
+    });
+    return off;
+  }, [selectedBusiness?.id]);
 
   const loadBusinessStats = async (businessId: string) => {
     try {
@@ -244,6 +265,12 @@ const VendorDashboard = () => {
         <Button
           title="Add Post"
           onPress={() => setShowCreatePostModal(true)}
+          style={styles.actionButton}
+        />
+        <Button
+          title="Preview Page"
+          onPress={handlePreviewBusiness}
+          variant="outline"
           style={styles.actionButton}
         />
         <Button
