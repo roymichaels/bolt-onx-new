@@ -7,6 +7,8 @@
     "start": "cross-env EXPO_NO_TELEMETRY=1 EXPO_NO_HMR=1 expo start",
     "dev": "cross-env EXPO_NO_TELEMETRY=1 EXPO_NO_HMR=1 expo start",
     "build:web": "cross-env EXPO_NO_HMR=1 expo export --platform web",
+    "prebuild:pwa": "cross-env node scripts/prepare-pwa.js",
+    "build:pwa": "cross-env npm run build:web",
     "serve": "node gun-server.js",
     "lint": "npx expo lint",
     "test": "jest",
