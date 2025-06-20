@@ -19,7 +19,7 @@ interface MessageBubbleProps {
     sender: string;
     senderName: string;
     timestamp: number;
-    type?: 'text' | 'system' | 'voice';
+    type?: 'text' | 'system' | 'voice' | 'location' | 'contact';
     isDelivered?: boolean;
     isRead?: boolean;
   };

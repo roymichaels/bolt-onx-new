@@ -3,12 +3,18 @@ export interface Message {
   senderId: string;
   receiverId: string;
   content: string;
-  type: 'text' | 'image' | 'voice' | 'file';
+  type: 'text' | 'image' | 'voice' | 'file' | 'location' | 'contact';
   timestamp: string;
   isRead: boolean;
   isDelivered: boolean;
   chatId?: string;
   replyTo?: string;
+}
+
+export interface ContactCard {
+  name: string;
+  phone: string;
+  email?: string;
 }
 
 export interface Chat {
