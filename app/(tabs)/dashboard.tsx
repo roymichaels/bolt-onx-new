@@ -57,6 +57,7 @@ import ContentModeration from '@/components/organisms/Dashboard/ContentModeratio
 import SystemSettings from '@/components/organisms/Dashboard/SystemSettings';
 import AnalyticsPanel from '@/components/organisms/Dashboard/AnalyticsPanel';
 import RoleSettings from '@/components/organisms/Dashboard/RoleSettings';
+import FeedbackTab from '@/components/organisms/Dashboard/FeedbackTab';
 
 export default function DashboardScreen() {
   const isMounted = useRef(true);
@@ -263,6 +264,8 @@ export default function DashboardScreen() {
       return <SystemSettings />;
     } else if (activeView === 'settings') {
       return <RoleSettings />;
+    } else if (activeView === 'feedback') {
+      return <FeedbackTab />;
     } else if (activeView === 'analytics') {
       return <AnalyticsPanel stats={stats} />;
     } else if (activeView === 'business') {
@@ -322,6 +325,11 @@ export default function DashboardScreen() {
         id: 'settings',
         label: i18n.t('dashboardScreen.menuSettings'),
         icon: Settings,
+      },
+      {
+        id: 'feedback',
+        label: i18n.t('dashboardScreen.menuFeedback'),
+        icon: Megaphone,
       },
     ];
 

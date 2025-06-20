@@ -117,15 +117,6 @@ export default function TabLayout() {
             ),
           }}
         />
-        <Tabs.Screen
-          name="settings"
-          options={{
-            title: i18n.t('tabs.settings'),
-            tabBarIcon: ({ size, color }) => (
-              <SettingsIcon size={size} color={color} />
-            ),
-          }}
-        />
       </Tabs>
     </SafeAreaView>
   );
