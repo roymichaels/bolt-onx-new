@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import '@/utils/cryptoPolyfill';
 import 'gun/sea';
-import { useEffect, useRef, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -33,6 +32,7 @@ import { useGlobalUserData } from '@/hooks/useGlobalUserData';
 import { eventEmitter } from '@/utils';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { NetworkProvider } from '@/contexts/NetworkContext';
+import { SettingsProvider } from '@/contexts/SettingsContext';
 import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
 import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
 import InstallPrompt from '@/components/ui/InstallPrompt';
@@ -51,7 +51,9 @@ export default function RootLayout() {
     <ErrorBoundary>
       <LanguageProvider>
         <NetworkProvider>
-          <AppContainer />
+          <SettingsProvider>
+            <AppContainer />
+          </SettingsProvider>
         </NetworkProvider>
       </LanguageProvider>
     </ErrorBoundary>
@@ -104,7 +106,7 @@ function AppContainer() {
 
     const unsubscribe = eventEmitter.on(
       'openProfileModal',
-      handleOpenProfileModal,
+      handleOpenProfileModal
     );
 
     return () => {
