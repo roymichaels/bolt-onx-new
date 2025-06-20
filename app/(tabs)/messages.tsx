@@ -26,7 +26,8 @@ import {
 import * as DocumentPicker from 'expo-document-picker';
 import { Audio } from 'expo-av';
 import { AuthService } from '@/services/auth';
-import { gun } from '@/services/gun';
+
+import { GroupChatService } from '@/services/groupChats/GroupChatService';
 import { seaService } from '@/services/sea';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
@@ -295,10 +296,7 @@ export default function MessagesScreen() {
 
     console.log('Loading group chats for user:', currentUser.username);
 
-    gun
-      .get('onx_group_chats')
-      .map()
-      .on((groupData: any, groupId: string) => {
+    GroupChatService.listenForUserGroups(currentUser.username, (groupData: any, groupId: string) => {
         if (
           groupData &&
           groupData.members &&
@@ -434,13 +432,9 @@ export default function MessagesScreen() {
       setMessages([]);
     }
 
-    messageListenerRef.current = gun
-      .get('onx_group_messages')
-      .get(selectedChat)
-      .map();
-
-    messageListenerRef.current.on((messageData: any, messageId: string) => {
-      (async () => {
+    messageListenerRef.current = GroupChatService.listenForMessages(
+      selectedChat,
+      async (messageData: any, messageId: string) => {
         if (
           messageData &&
           messageData.text &&
@@ -492,8 +486,8 @@ export default function MessagesScreen() {
             );
           });
         }
-      })();
-    });
+      },
+    );
   };
 
   const getChatId = (user1: string, user2: string) => {
@@ -596,16 +590,7 @@ export default function MessagesScreen() {
         groupId: selectedChat,
         type: 'voice',
       };
-      gun
-        .get('onx_group_messages')
-        .get(selectedChat)
-        .get(messageId)
-        .put(message);
-      gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
-        text: '[Voice message]',
-        sender: message.sender,
-        timestamp: message.timestamp,
-      });
+      GroupChatService.sendMessage(selectedChat, messageId, message);
     }
 
     setTimeout(() => {
@@ -680,18 +665,7 @@ export default function MessagesScreen() {
       };
 
       console.log('Sending group message to chat:', selectedChat);
-      gun
-        .get('onx_group_messages')
-        .get(selectedChat)
-        .get(messageId)
-        .put(message);
-
-      // Update group chat last message
-      gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
-        text: message.text,
-        sender: message.sender,
-        timestamp: message.timestamp,
-      });
+      GroupChatService.sendMessage(selectedChat, messageId, message);
     }
 
     setMessageText('');
@@ -702,47 +676,33 @@ export default function MessagesScreen() {
     }, 100);
   };
 
-  const createGroupChat = () => {
+  const createGroupChat = async () => {
     if (!currentUser) return;
 
-    const groupId = generateId();
-    const groupData = {
-      id: groupId,
+    const group = await GroupChatService.createGroupChat({
       name: newGroupName.trim() || 'New Group',
       description: '',
-      members: Array.from(new Set([currentUser.username, ...selectedMembers])),
-      admins: [currentUser.username],
+      members: selectedMembers,
       createdBy: currentUser.username,
-      createdAt: new Date().toISOString(),
-      secret: generateId(),
       isPrivate: createType === 'group',
-      unreadCount: 0,
-    };
+    });
 
-    gun.get('onx_group_chats').get(groupId).put(groupData);
-
-    const systemMessage = {
+    GroupChatService.sendMessage(group.id, generateId(), {
       text: `${currentUser.fullName} created the ${createType === 'channel' ? 'channel' : 'group'}`,
       sender: 'system',
       senderName: 'System',
       timestamp: Date.now(),
-      groupId,
+      groupId: group.id,
       type: 'system',
-    };
+    });
 
-    gun
-      .get('onx_group_messages')
-      .get(groupId)
-      .get(generateId())
-      .put(systemMessage);
-
-    setGroupChats((prev) => [...prev, groupData]);
+    setGroupChats((prev) => [...prev, group]);
     setShowCreateModal(false);
     setCreateType(null);
     setSelectedMembers([]);
     setNewGroupName('');
     setCreateStep('choose');
-    selectGroupChat(groupId);
+    selectGroupChat(group.id);
   };
 
   const selectDirectChat = (username: string) => {
