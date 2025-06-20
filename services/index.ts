@@ -27,6 +27,8 @@ export { UserSettingsService } from './UserSettingsService';
 // Notifications
 export { NotificationService } from './notifications/NotificationService';
 export { PushNotificationService } from './notifications/PushNotificationService';
+export { stickerService } from './stickers/StickerService';
+export { themeService } from './theme/ThemeService';
 
 // Pinata
 export {

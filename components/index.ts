@@ -17,6 +17,7 @@ export * from './organisms/ChatList/ChatList';
 export { default as StorageInfo } from './organisms/StorageInfo/StorageInfo';
 export { default as PushNotificationSettings } from './organisms/Settings/PushNotificationSettings';
 export { default as NotificationPreferences } from './organisms/Settings/NotificationPreferences';
+export { default as StickerPicker } from './organisms/StickerPicker';
 
 // Templates
 export * from './templates/AuthTemplate/AuthTemplate';

@@ -33,6 +33,7 @@ import { eventEmitter } from '@/utils';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { NetworkProvider } from '@/contexts/NetworkContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
+import { ThemeProvider } from '@/contexts/ThemeContext';
 import AgeConfirmationModal from '@/components/ui/AgeConfirmationModal';
 import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
 import InstallPrompt from '@/components/ui/InstallPrompt';
@@ -51,9 +52,11 @@ export default function RootLayout() {
     <ErrorBoundary>
       <LanguageProvider>
         <NetworkProvider>
-          <SettingsProvider>
-            <AppContainer />
-          </SettingsProvider>
+          <ThemeProvider>
+            <SettingsProvider>
+              <AppContainer />
+            </SettingsProvider>
+          </ThemeProvider>
         </NetworkProvider>
       </LanguageProvider>
     </ErrorBoundary>

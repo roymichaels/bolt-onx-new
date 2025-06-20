@@ -24,6 +24,7 @@ import {
   Bookmark,
   Image as ImageIcon,
   MapPin,
+  Settings,
   Smile,
   CreditCard as Edit2,
   MoveVertical as MoreVertical,
@@ -327,6 +328,14 @@ export default function HomeScreen() {
 
       {showSettings && (
         <View style={styles.settingsContainer}>
+          <TouchableOpacity
+            style={styles.settingsItem}
+            onPress={() => router.push('/settings')}
+            activeOpacity={0.7}
+          >
+            <Settings size={20} color={COLORS.neutral[600]} />
+            <Text style={styles.settingsItemText}>App Settings</Text>
+          </TouchableOpacity>
           <TouchableOpacity
             style={styles.settingsItem}
             onPress={handleLogout}
