@@ -33,8 +33,7 @@ import { gun } from '@/services/gun';
 import { ChannelService } from '@/services/channels/ChannelService';
 import { GroupChatService } from '@/services/groupChats/GroupChatService';
 import { seaService } from '@/services/sea';
-import { MessageService } from '@/services';
-import { gun } from '@/services/gun';
+import { MessageService } from '@/services/messages/MessageService';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
@@ -52,7 +51,6 @@ import { UserRole } from '@/types';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import { uploadAudioToPinata } from '@/services/pinata';
-import { MessageService } from '@/services/messages/MessageService';
 import type { DatabaseMessage } from '@/services/database/DatabaseService';
 
 interface Message {
@@ -910,49 +908,47 @@ export default function MessagesScreen() {
       createdBy: currentUser.username,
       isPrivate: createType === 'group',
       isBroadcast: createType === 'channel',
-      unreadCount: 0,
-    };
+    });
+
+    const groupId = group.id;
 
     if (createType === 'channel') {
       ChannelService.createChannel({
-        name: groupData.name,
-        description: groupData.description,
-        avatar: groupData.avatar,
-        members: groupData.members,
-        admins: groupData.admins,
-        createdBy: groupData.createdBy,
+        name: group.name,
+        description: group.description,
+        avatar: group.avatar,
+        members: group.members,
+        admins: group.admins,
+        createdBy: group.createdBy,
         isBroadcast: true,
       });
-      setChannels((prev) => [...prev, { ...groupData }]);
-    } else {
-      gun.get('onx_group_chats').get(groupId).put(groupData);
+      setChannels((prev) => [...prev, { ...group }]);
     }
-    });
 
-    GroupChatService.sendMessage(group.id, generateId(), {
+    GroupChatService.sendMessage(groupId, generateId(), {
       text: `${currentUser.fullName} created the ${createType === 'channel' ? 'channel' : 'group'}`,
       sender: 'system',
       senderName: 'System',
       timestamp: Date.now(),
-      groupId: group.id,
+      groupId,
       type: 'system',
     });
 
     if (createType !== 'channel') {
-      setGroupChats((prev) => [...prev, groupData]);
+      setGroupChats((prev) => [...prev, group]);
     }
-    setGroupChats((prev) => [...prev, group]);
+
     setShowCreateModal(false);
     setCreateType(null);
     setSelectedMembers([]);
     setNewGroupName('');
     setCreateStep('choose');
+
     if (createType === 'channel') {
       selectChannel(groupId);
     } else {
       selectGroupChat(groupId);
     }
-    selectGroupChat(group.id);
   };
 
   const selectDirectChat = (username: string) => {
