@@ -9,6 +9,8 @@ export interface Message {
   isDelivered: boolean;
   chatId?: string;
   replyTo?: string;
+  pinned?: boolean;
+  starred?: boolean;
 }
 
 export interface Chat {
