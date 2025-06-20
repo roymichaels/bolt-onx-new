@@ -849,6 +849,16 @@ export default function MessagesScreen() {
           messageText.trim() || (attachment ? `[File] ${attachment.name}` : ''),
       });
 
+      const channelMessage = {
+        text:
+          messageText.trim() || (attachment ? `[File] ${attachment.name}` : ''),
+        sender: currentUser.username,
+        senderName: currentUser.fullName,
+        timestamp,
+        groupId: selectedChat,
+        type: 'text',
+      };
+      GroupChatService.sendMessage(selectedChat, messageId, channelMessage);
       messageService.sendGroupMessage(selectedChat, messageId, message);
     }
 
