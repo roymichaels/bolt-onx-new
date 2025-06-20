@@ -8,7 +8,7 @@ import {
   Linking,
 } from 'react-native';
 import { Audio } from 'expo-av';
-import { Play, Pause, File as FileIcon } from 'lucide-react-native';
+import { Play, Pause, File as FileIcon, Pin, Star } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 
@@ -22,6 +22,9 @@ interface MessageBubbleProps {
     type?: 'text' | 'system' | 'voice' | 'location' | 'contact';
     isDelivered?: boolean;
     isRead?: boolean;
+    pinned?: boolean;
+    starred?: boolean;
+    reactions?: Record<string, string[]>;
   };
   isOwnMessage: boolean;
   showAvatar?: boolean;
@@ -180,6 +183,21 @@ export default function MessageBubble({
             >
               {formatMessageTime(message.timestamp)}
             </Text>
+            {message.pinned && (
+              <Pin
+                size={12}
+                color={isOwnMessage ? COLORS.white : COLORS.neutral[500]}
+                style={styles.statusIcon}
+              />
+            )}
+            {message.starred && (
+              <Star
+                size={12}
+                color={COLORS.warning}
+                fill={COLORS.warning}
+                style={styles.statusIcon}
+              />
+            )}
             {isOwnMessage && (
               <View style={styles.messageStatus}>
                 <View
@@ -197,6 +215,17 @@ export default function MessageBubble({
                 />
               </View>
             )}
+          </View>
+        )}
+        {message.reactions && Object.keys(message.reactions).length > 0 && (
+          <View style={styles.reactionsRow}>
+            {Object.entries(message.reactions).map(([emoji, users]) => (
+              <View key={emoji} style={styles.reaction}>
+                <Text style={styles.reactionText}>
+                  {emoji} {users.length}
+                </Text>
+              </View>
+            ))}
           </View>
         )}
       </TouchableOpacity>
@@ -341,5 +370,26 @@ const styles = StyleSheet.create({
   read: {
     borderColor: COLORS.success,
     opacity: 1,
+  },
+  statusIcon: {
+    marginLeft: SPACING.xs,
+  },
+  reactionsRow: {
+    flexDirection: 'row',
+    marginTop: SPACING.xs,
+    flexWrap: 'wrap',
+  },
+  reaction: {
+    backgroundColor: COLORS.neutral[200],
+    borderRadius: BORDER_RADIUS.md,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: 2,
+    marginRight: SPACING.xs,
+  },
+  reactionText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+
+
   },
 });

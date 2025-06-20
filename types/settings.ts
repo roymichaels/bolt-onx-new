@@ -36,3 +36,10 @@ export interface DriverSettings {
   autoAcceptDeliveries: boolean;
   updatedAt?: string;
 }
+
+export interface PrivacySettings {
+  showOnlineStatus: boolean;
+  showLastSeen: boolean;
+  showAvatar: boolean;
+  updatedAt?: string;
+}

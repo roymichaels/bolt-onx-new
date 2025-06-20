@@ -27,8 +27,12 @@ export interface DatabaseMessage {
   type: 'text' | 'image' | 'file' | 'voice' | 'location' | 'contact';
   location?: import('../../types/delivery').LocationCoordinates;
   contact?: import('../../types/message').ContactCard;
+  type: 'text' | 'image' | 'file';
+  selfDestructAt?: number;
   isDelivered?: boolean;
   isRead?: boolean;
+  pinned?: boolean;
+  starred?: boolean;
 }
 
 export interface DatabaseRole {
@@ -178,7 +182,11 @@ class DatabaseService {
         .get(chatId)
         .map()
         .once((messageData, messageId) => {
-          if (messageData && messageData.text) {
+          if (
+            messageData &&
+            messageData.text &&
+            (!messageData.selfDestructAt || messageData.selfDestructAt > Date.now())
+          ) {
             messages.push({ ...messageData, id: messageId });
           }
         });
@@ -223,7 +231,11 @@ class DatabaseService {
       .get(chatId)
       .map()
       .on((messageData, messageId) => {
-        if (messageData && messageData.text) {
+        if (
+          messageData &&
+          messageData.text &&
+          (!messageData.selfDestructAt || messageData.selfDestructAt > Date.now())
+        ) {
           callback({ ...messageData, id: messageId });
         }
       });
