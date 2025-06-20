@@ -13,6 +13,7 @@ describe('GroupChatService', () => {
       name: 'Test',
       members: ['bob'],
       createdBy: 'alice',
+      isBroadcast: true,
     });
 
     const store = __getStore();
@@ -22,6 +23,18 @@ describe('GroupChatService', () => {
 
     expect(store['onx_group_chats'][group.id].members).toContain('bob');
     expect(store['onx_group_invites'][group.id]['bob'].status).toBe('accepted');
+  });
+
+  it('persists broadcast flag when creating group', async () => {
+    const group = await GroupChatService.createGroupChat({
+      name: 'Broadcast',
+      members: [],
+      createdBy: 'alice',
+      isBroadcast: true,
+    });
+
+    const store = __getStore();
+    expect(store['onx_group_chats'][group.id].isBroadcast).toBe(true);
   });
 
   it('prevents non-admin from removing member', async () => {
