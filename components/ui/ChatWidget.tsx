@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   FlatList,
@@ -17,6 +17,7 @@ import {
   Pencil,
   Paperclip,
   Smile,
+  ChevronLeft,
 } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -32,7 +33,10 @@ interface ChatWidgetProps {
   bottomOffset?: number;
 }
 
-export default function ChatWidget({ usernames, bottomOffset = 0 }: ChatWidgetProps) {
+export default function ChatWidget({
+  usernames,
+  bottomOffset = 0,
+}: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [messageText, setMessageText] = useState('');
@@ -49,6 +53,12 @@ export default function ChatWidget({ usernames, bottomOffset = 0 }: ChatWidgetPr
   const { messages, sendMessage, updateMessage, deleteMessage } = useMessages(
     selected || undefined,
   );
+
+  useEffect(() => {
+    if (open && usernames.length === 1) {
+      setSelected(usernames[0]);
+    }
+  }, [open, usernames]);
 
   const handleSend = async () => {
     if (editingId) {
@@ -118,6 +128,15 @@ export default function ChatWidget({ usernames, bottomOffset = 0 }: ChatWidgetPr
   return (
     <View style={[styles.container, { bottom: SPACING.xl + bottomOffset }]}>
       <View style={styles.header}>
+        {selected && (
+          <TouchableOpacity
+            onPress={() => setSelected(null)}
+            style={styles.back}
+            activeOpacity={0.7}
+          >
+            <ChevronLeft size={16} color={COLORS.neutral[600]} />
+          </TouchableOpacity>
+        )}
         <Text variant="label" weight="medium" style={styles.headerTitle}>
           {selected ? `Chat with ${selected}` : 'Select representative'}
         </Text>
@@ -244,9 +263,7 @@ export default function ChatWidget({ usernames, bottomOffset = 0 }: ChatWidgetPr
               />
             </TouchableOpacity>
           </View>
-          {showStickers && (
-            <StickerPicker onSelect={handleSelectSticker} />
-          )}
+          {showStickers && <StickerPicker onSelect={handleSelectSticker} />}
           {actionMessage && (
             <View style={styles.actionsMenu}>
               <TouchableOpacity
@@ -311,6 +328,9 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[800],
   },
   close: {
+    padding: SPACING.xs,
+  },
+  back: {
     padding: SPACING.xs,
   },
   repItem: {
