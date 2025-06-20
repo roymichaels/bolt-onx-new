@@ -856,7 +856,7 @@ export default function MessagesScreen() {
         type: 'text',
       };
       GroupChatService.sendMessage(selectedChat, messageId, channelMessage);
-      messageService.sendGroupMessage(selectedChat, messageId, message);
+      messageService.sendGroupMessage(selectedChat, messageId, channelMessage);
     }
 
     setMessageText('');
