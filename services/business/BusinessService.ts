@@ -7,6 +7,7 @@ import { TenantService } from '@/services/tenant/TenantService';
 import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 import { isFeatureEnabled } from '@/config/features';
+import { putWithAck } from '@/utils/gunHelpers';
 
 // Remove keys with undefined values using helper if available
 const removeUndefined = <T extends Record<string, any>>(obj: T): T => {
@@ -94,21 +95,10 @@ export class BusinessService {
     const { tags, chatRepresentatives, ...businessRecord } = sanitizedBusiness as any;
 
     loggingService.info('BusinessService: Storing business in Gun.js:', business.id);
-    await new Promise<void>((resolve, reject) => {
-      const timeout = setTimeout(resolve, 1000); // resolve if ack doesn't arrive
-      gun
-        .get(TenantService.dbKey('businesses'))
-        .get(business.id)
-        .put(businessRecord, (ack: any) => {
-          clearTimeout(timeout);
-          if (ack.err) {
-            loggingService.error('BusinessService: Error storing business:', ack.err);
-            reject(new Error(ack.err));
-          } else {
-            resolve();
-          }
-        });
-    });
+    await putWithAck(
+      gun.get(TenantService.dbKey('businesses')).get(business.id),
+      businessRecord,
+    );
 
     // Store tags individually
     if (tags && tags.length > 0) {
@@ -142,29 +132,17 @@ export class BusinessService {
 
     // Add to owner's business list
     loggingService.info('BusinessService: Adding business to owner list:', business.ownerId);
-    await new Promise<void>((resolve, reject) => {
-      const timeout = setTimeout(resolve, 1000);
+    await putWithAck(
       gun
         .get(TenantService.dbKey('user_businesses'))
         .get(business.ownerId)
-        .get(business.id)
-        .put(
-          {
-            businessId: business.id,
-            role: 'owner',
-            createdAt: business.createdAt,
-          },
-          (ack: any) => {
-            clearTimeout(timeout);
-            if (ack.err) {
-              loggingService.error('BusinessService: Error adding business to owner list:', ack.err);
-              reject(new Error(ack.err));
-            } else {
-              resolve();
-            }
-          }
-        );
-    });
+        .get(business.id),
+      {
+        businessId: business.id,
+        role: 'owner',
+        createdAt: business.createdAt,
+      },
+    );
 
     // Update business count for category
     gun.get('onx_business_categories').get(sanitizedBusiness.category).once((categoryData) => {
@@ -500,19 +478,10 @@ export class BusinessService {
 
     const { images, tags, ...postRecord } = post;
 
-    await new Promise<void>((resolve, reject) => {
-      gun
-        .get('onx_business_posts')
-        .get(post.businessId)
-        .get(post.id)
-        .put(postRecord, (ack: any) => {
-          if (ack.err) {
-            reject(new Error(ack.err));
-          } else {
-            resolve();
-          }
-        });
-    });
+    await putWithAck(
+      gun.get('onx_business_posts').get(post.businessId).get(post.id),
+      postRecord,
+    );
 
     images.forEach((img, index) => {
       gun
@@ -601,21 +570,10 @@ export class BusinessService {
       parentId,
     });
 
-    await new Promise<void>((resolve, reject) => {
-      const timeout = setTimeout(resolve, 1000);
-      gun
-        .get('onx_business_categories')
-        .get(businessId)
-        .get(category.id)
-        .put(category, (ack: any) => {
-          clearTimeout(timeout);
-          if (ack.err) {
-            reject(new Error(ack.err));
-          } else {
-            resolve();
-          }
-        });
-    });
+    await putWithAck(
+      gun.get('onx_business_categories').get(businessId).get(category.id),
+      category,
+    );
 
     return category;
   }
@@ -663,21 +621,10 @@ export class BusinessService {
     // Store products under a consistent businessId key similar to posts
     const businessId = product.businessId;
 
-    await new Promise<void>((resolve, reject) => {
-      const timeout = setTimeout(resolve, 1000);
-      gun
-        .get('onx_business_products')
-        .get(businessId)
-        .get(product.id)
-        .put(productRecord, (ack: any) => {
-          clearTimeout(timeout);
-          if (ack.err) {
-            reject(new Error(ack.err));
-          } else {
-            resolve();
-          }
-        });
-    });
+    await putWithAck(
+      gun.get('onx_business_products').get(businessId).get(product.id),
+      productRecord,
+    );
 
     images.forEach((img, index) => {
       gun
@@ -826,19 +773,10 @@ export class BusinessService {
 
     const { images, ...reviewRecord } = review;
 
-    await new Promise<void>((resolve, reject) => {
-      gun
-        .get('onx_business_reviews')
-        .get(review.businessId)
-        .get(review.id)
-        .put(reviewRecord, (ack: any) => {
-          if (ack.err) {
-            reject(new Error(ack.err));
-          } else {
-            resolve();
-          }
-        });
-    });
+    await putWithAck(
+      gun.get('onx_business_reviews').get(review.businessId).get(review.id),
+      reviewRecord,
+    );
 
     images.forEach((img, index) => {
       gun
@@ -1166,9 +1104,10 @@ export class BusinessService {
 
   static async deleteBusiness(businessId: string): Promise<void> {
     const biz = await this.getBusiness(businessId);
-    await new Promise<void>((resolve) => {
-      gun.get(TenantService.dbKey('businesses')).get(businessId).put(null, () => resolve());
-    });
+    await putWithAck(
+      gun.get(TenantService.dbKey('businesses')).get(businessId),
+      null,
+    );
     if (biz?.ownerId) {
       gun.get(TenantService.dbKey('user_businesses')).get(biz.ownerId).get(businessId).put(null);
     }
