@@ -29,7 +29,8 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as ExpoLocation from 'expo-location';
 import { Audio } from 'expo-av';
 import { AuthService } from '@/services/auth';
-
+import { gun } from '@/services/gun';
+import { ChannelService } from '@/services/channels/ChannelService';
 import { GroupChatService } from '@/services/groupChats/GroupChatService';
 import { seaService } from '@/services/sea';
 import { MessageService } from '@/services';
@@ -89,6 +90,7 @@ interface GroupChat {
   createdAt: string;
   secret?: string;
   isPrivate: boolean;
+  isBroadcast?: boolean;
   lastMessage?: {
     text: string;
     sender: string;
@@ -99,7 +101,7 @@ interface GroupChat {
 
 interface ChatListItem {
   id: string;
-  type: 'direct' | 'group';
+  type: 'direct' | 'group' | 'channel';
   name: string;
   avatar?: string;
   isOnline?: boolean;
@@ -135,9 +137,9 @@ export default function MessagesScreen() {
 
   const REACTIONS = ['👍', '❤️', '😂', '🔥', '🎉'];
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
-  const [selectedChatType, setSelectedChatType] = useState<'direct' | 'group'>(
-    'direct',
-  );
+  const [selectedChatType, setSelectedChatType] = useState<
+    'direct' | 'group' | 'channel'
+  >('direct');
   const [chatUser, setChatUser] = useState<ChatUser | null>(null);
   const [groupChat, setGroupChat] = useState<GroupChat | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -149,6 +151,7 @@ export default function MessagesScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [chatList, setChatList] = useState<ChatListItem[]>([]);
   const [groupChats, setGroupChats] = useState<GroupChat[]>([]);
+  const [channels, setChannels] = useState<GroupChat[]>([]);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [createStep, setCreateStep] = useState<'choose' | 'selectUsers'>(
     'choose',
@@ -202,6 +205,7 @@ export default function MessagesScreen() {
     if (currentUser && isMounted.current) {
       loadAllChats();
       loadGroupChats();
+      loadChannels();
     }
   }, [currentUser]);
 
@@ -217,9 +221,12 @@ export default function MessagesScreen() {
       if (selectedChatType === 'direct') {
         loadDirectChatData();
         loadDirectMessages();
-      } else {
+      } else if (selectedChatType === 'group') {
         loadGroupChatData();
         loadGroupMessages();
+      } else {
+        loadChannelData();
+        loadChannelMessages();
       }
 
       const chatId =
@@ -361,6 +368,33 @@ export default function MessagesScreen() {
         }
       },
     );
+  };
+
+  const loadChannels = () => {
+    if (!currentUser) return;
+
+    gun
+      .get('onx_channels')
+      .map()
+      .on((channelData: any, channelId: string) => {
+        if (
+          channelData &&
+          channelData.members &&
+          channelData.members.includes(currentUser.username) &&
+          isMounted.current
+        ) {
+          const exists = channels.some((c) => c.id === channelId);
+          if (exists) {
+            setChannels((prev) =>
+              prev.map((c) =>
+                c.id === channelId ? { ...channelData, id: channelId } : c,
+              ),
+            );
+          } else {
+            setChannels((prev) => [...prev, { ...channelData, id: channelId }]);
+          }
+        }
+      });
   };
 
   const loadDirectChatData = () => {
@@ -556,6 +590,59 @@ export default function MessagesScreen() {
     );
   };
 
+  const loadChannelData = () => {
+    if (!selectedChat) return;
+
+    gun
+      .get('onx_channels')
+      .get(selectedChat)
+      .once((data) => {
+        if (data && isMounted.current) {
+          setGroupChat(data);
+        }
+      });
+  };
+
+  const loadChannelMessages = () => {
+    if (!selectedChat) return;
+
+    if (messageListenerRef.current) {
+      messageListenerRef.current.off();
+      messageListenerRef.current = null;
+    }
+
+    if (isMounted.current) {
+      setMessages([]);
+    }
+
+    messageListenerRef.current = gun
+      .get('onx_channel_posts')
+      .get(selectedChat)
+      .map();
+
+    messageListenerRef.current.on((messageData: any, messageId: string) => {
+      if (messageData && isMounted.current) {
+        setMessages((prev) => {
+          const filtered = prev.filter((m) => m.id !== messageId);
+          const newMessage: Message = {
+            id: messageId,
+            text: messageData.text,
+            sender: messageData.sender,
+            senderName: messageData.senderName,
+            timestamp: messageData.timestamp,
+            chatId: selectedChat,
+            isDelivered: true,
+            isRead: messageData.sender === currentUser?.username,
+            type: messageData.type || 'text',
+          };
+          return [...filtered, newMessage].sort(
+            (a, b) => a.timestamp - b.timestamp,
+          );
+        });
+      }
+    });
+  };
+
   const getChatId = (user1: string, user2: string) => {
     return [user1, user2].sort().join('_');
   };
@@ -705,7 +792,7 @@ export default function MessagesScreen() {
         },
         updatedAt: new Date(timestamp).toISOString(),
       });
-    } else {
+    } else if (selectedChatType === 'group') {
       let text =
         messageText.trim() || (attachment ? `[File] ${attachment.name}` : '');
       let secret = groupChat?.secret;
@@ -731,6 +818,27 @@ export default function MessagesScreen() {
       };
 
       console.log('Sending group message to chat:', selectedChat);
+      gun
+        .get('onx_group_messages')
+        .get(selectedChat)
+        .get(messageId)
+        .put(message);
+
+      // Update group chat last message
+      gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
+        text: message.text,
+        sender: message.sender,
+        timestamp: message.timestamp,
+      });
+    } else {
+      await ChannelService.postMessage(selectedChat, {
+        userId: currentUser.username,
+        userName: currentUser.fullName,
+        role: currentUser.role,
+        text:
+          messageText.trim() || (attachment ? `[File] ${attachment.name}` : ''),
+      });
+
       GroupChatService.sendMessage(selectedChat, messageId, message);
     }
 
@@ -785,6 +893,24 @@ export default function MessagesScreen() {
       members: selectedMembers,
       createdBy: currentUser.username,
       isPrivate: createType === 'group',
+      isBroadcast: createType === 'channel',
+      unreadCount: 0,
+    };
+
+    if (createType === 'channel') {
+      ChannelService.createChannel({
+        name: groupData.name,
+        description: groupData.description,
+        avatar: groupData.avatar,
+        members: groupData.members,
+        admins: groupData.admins,
+        createdBy: groupData.createdBy,
+        isBroadcast: true,
+      });
+      setChannels((prev) => [...prev, { ...groupData }]);
+    } else {
+      gun.get('onx_group_chats').get(groupId).put(groupData);
+    }
     });
 
     GroupChatService.sendMessage(group.id, generateId(), {
@@ -796,12 +922,20 @@ export default function MessagesScreen() {
       type: 'system',
     });
 
+    if (createType !== 'channel') {
+      setGroupChats((prev) => [...prev, groupData]);
+    }
     setGroupChats((prev) => [...prev, group]);
     setShowCreateModal(false);
     setCreateType(null);
     setSelectedMembers([]);
     setNewGroupName('');
     setCreateStep('choose');
+    if (createType === 'channel') {
+      selectChannel(groupId);
+    } else {
+      selectGroupChat(groupId);
+    }
     selectGroupChat(group.id);
   };
 
@@ -824,6 +958,14 @@ export default function MessagesScreen() {
     setSelectedChat(groupId);
     setSelectedChatType('group');
     markChatAsRead(groupId);
+  };
+
+  const selectChannel = (channelId: string) => {
+    if (!isMounted.current) return;
+
+    setSelectedChat(channelId);
+    setSelectedChatType('channel');
+    markChatAsRead(channelId);
   };
 
   const goBack = () => {
@@ -972,14 +1114,16 @@ export default function MessagesScreen() {
             const username =
               parts.find((u) => u !== currentUser?.username) || '';
             selectDirectChat(username);
-          } else {
+          } else if (item.type === 'group') {
             selectGroupChat(item.id);
+          } else {
+            selectChannel(item.id);
           }
         }}
         activeOpacity={0.7}
       >
         <View style={styles.chatItemLeft}>
-          {item.type === 'group' ? (
+          {item.type === 'group' || item.type === 'channel' ? (
             <View style={styles.groupAvatarContainer}>
               <Users size={24} color={COLORS.primary[500]} />
             </View>
@@ -1005,7 +1149,7 @@ export default function MessagesScreen() {
             >
               {item.name}
             </Text>
-            {item.type === 'group' && (
+            {(item.type === 'group' || item.type === 'channel') && (
               <Users
                 size={14}
                 color={COLORS.neutral[400]}
@@ -1035,7 +1179,9 @@ export default function MessagesScreen() {
             </Text>
           ) : (
             <Text style={styles.chatItemNoMessage}>
-              {item.type === 'group' ? 'Group created' : 'No messages yet'}
+              {item.type === 'group' || item.type === 'channel'
+                ? 'Group created'
+                : 'No messages yet'}
             </Text>
           )}
         </View>
@@ -1083,6 +1229,16 @@ export default function MessagesScreen() {
       unreadCount: group.unreadCount || 0,
       updatedAt: group.createdAt,
     })),
+    ...channels.map((ch) => ({
+      id: ch.id,
+      type: 'channel' as const,
+      name: ch.name,
+      avatar: ch.avatar,
+      members: ch.members,
+      lastMessage: ch.lastMessage,
+      unreadCount: ch.unreadCount || 0,
+      updatedAt: ch.createdAt,
+    })),
   ].sort(
     (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
   );
@@ -1090,7 +1246,8 @@ export default function MessagesScreen() {
   const filteredChatList = combinedChatList.filter((item) => {
     if (chatFilter === 'all') return true;
     if (chatFilter === 'direct') return item.type === 'direct';
-    if (chatFilter === 'group') return item.type === 'group';
+    if (chatFilter === 'group')
+      return item.type === 'group' || item.type === 'channel';
     return true;
   });
 

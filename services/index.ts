@@ -1,6 +1,10 @@
 // Database
 export { databaseService } from './database/DatabaseService';
-export type { DatabaseUser, DatabaseMessage, DatabaseRole } from './database/DatabaseService';
+export type {
+  DatabaseUser,
+  DatabaseMessage,
+  DatabaseRole,
+} from './database/DatabaseService';
 
 // Auth
 export { AuthService } from './auth';
@@ -47,6 +51,7 @@ export { tenantDomainMiddleware } from './tenant/TenantMiddleware';
 // Logging
 export { loggingService, LogLevel } from './logging';
 export { DashboardService } from './dashboard/DashboardService';
+export { ChannelService } from './channels/ChannelService';
 export { LocationService } from './location/LocationService';
 
 
@@ -54,4 +59,3 @@ export { MessageService } from "./messages/MessageService";
 
 
 export { GroupChatService } from './groupChats/GroupChatService';
-
