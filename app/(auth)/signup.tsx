@@ -12,12 +12,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher';
-import { AuthService } from '@/services/auth';
+import { useAuth } from '@/hooks';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import i18n from '@/i18n';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function SignupScreen() {
+  const { signup } = useAuth();
   const [formData, setFormData] = useState<{
     username: string;
     password: string;
@@ -75,7 +76,7 @@ export default function SignupScreen() {
     setLoading(true);
 
     try {
-      const result = await AuthService.signup(
+      const result = await signup(
         formData.username.trim(),
         formData.password,
         formData.fullName.trim(),
@@ -164,7 +165,9 @@ export default function SignupScreen() {
             />
 
             <View style={styles.footer}>
-              <Text style={styles.footerText}>{i18n.t('signup.hasAccount')} </Text>
+              <Text style={styles.footerText}>
+                {i18n.t('signup.hasAccount')}{' '}
+              </Text>
               <Link href="/(auth)/login" style={styles.link}>
                 <Text style={styles.linkText}>{i18n.t('signup.signIn')}</Text>
               </Link>
