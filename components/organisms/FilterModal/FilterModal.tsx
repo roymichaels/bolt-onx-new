@@ -4,6 +4,8 @@ import { X } from 'lucide-react-native';
 import { BusinessCategory } from '@/types/business';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 
+const GOLD = '#B99C5A';
+
 export type SortOrder = 'none' | 'priceAsc' | 'priceDesc';
 
 interface FilterModalProps {
@@ -123,19 +125,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     borderRadius: BORDER_RADIUS.full,
-    backgroundColor: COLORS.neutral[200],
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: GOLD,
     marginRight: SPACING.sm,
     marginBottom: SPACING.sm,
   },
   chipActive: {
-    backgroundColor: COLORS.primary[500],
+    backgroundColor: COLORS.neutral[100],
+    borderColor: GOLD,
   },
   chipText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
-    color: COLORS.neutral[700],
+    color: GOLD,
   },
   chipTextActive: {
-    color: COLORS.white,
+    color: GOLD,
   },
 });
