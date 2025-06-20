@@ -1,5 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, FlatList, StyleSheet, Text, TextInput, TouchableOpacity } from 'react-native';
+import {
+  View,
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { MessageCircle, User, Clock } from 'lucide-react-native';
@@ -29,6 +36,7 @@ interface DiscoveryUser {
 
 export default function DiscoveryScreen() {
   const isMounted = useRef(true);
+  const searchTimeout = useRef<NodeJS.Timeout | null>(null);
   const { currentUser, allUsers, searchUsers } = useGlobalState();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<DiscoveryUser[]>([]);
@@ -43,14 +51,31 @@ export default function DiscoveryScreen() {
 
     return () => {
       isMounted.current = false;
+      if (searchTimeout.current) {
+        clearTimeout(searchTimeout.current);
+        searchTimeout.current = null;
+      }
     };
   }, []);
 
   useEffect(() => {
-    if (searchQuery.length >= 3 && isMounted.current) {
-      performSearch();
-    } else if (isMounted.current) {
+    if (!isMounted.current) return;
+
+    if (searchTimeout.current) {
+      clearTimeout(searchTimeout.current);
+      searchTimeout.current = null;
+    }
+
+    if (searchQuery.length >= 3) {
+      setLoading(true);
+      searchTimeout.current = setTimeout(() => {
+        if (isMounted.current) {
+          performSearch();
+        }
+      }, 300);
+    } else {
       setSearchResults([]);
+      setLoading(false);
     }
   }, [searchQuery]);
 
@@ -64,30 +89,35 @@ export default function DiscoveryScreen() {
 
   const loadSearchHistory = async () => {
     if (!currentUser) return;
-    
-    gun.get('onx_search_history').get(currentUser.username).once((historyData) => {
-      if (historyData && historyData.searches && isMounted.current) {
-        setSearchHistory(historyData.searches.slice(0, 10)); // Keep last 10 searches
-      }
-    });
+
+    gun
+      .get('onx_search_history')
+      .get(currentUser.username)
+      .once((historyData) => {
+        if (historyData && historyData.searches && isMounted.current) {
+          setSearchHistory(historyData.searches.slice(0, 10)); // Keep last 10 searches
+        }
+      });
   };
 
   const saveSearchToHistory = (query: string) => {
     if (!currentUser || query.length < 3 || !isMounted.current) return;
 
-    const updatedHistory = [query, ...searchHistory.filter(h => h !== query)].slice(0, 10);
+    const updatedHistory = [
+      query,
+      ...searchHistory.filter((h) => h !== query),
+    ].slice(0, 10);
     setSearchHistory(updatedHistory);
-    
+
     gun.get('onx_search_history').get(currentUser.username).put({
       searches: updatedHistory,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
   };
 
   const performSearch = () => {
     if (searchQuery.length < 3 || !isMounted.current) return;
 
-    setLoading(true);
     const results = searchUsers(searchQuery);
     if (isMounted.current) {
       setSearchResults(results);
@@ -115,12 +145,12 @@ export default function DiscoveryScreen() {
 
   const clearSearchHistory = () => {
     if (!isMounted.current) return;
-    
+
     setSearchHistory([]);
     if (currentUser) {
       gun.get('onx_search_history').get(currentUser.username).put({
         searches: [],
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
     }
   };
@@ -142,7 +172,7 @@ export default function DiscoveryScreen() {
       location: user.location,
       isOnline: user.isOnline,
       lastSeen: user.lastSeen,
-      joinedAt: user.joinedAt
+      joinedAt: user.joinedAt,
     });
   };
 
@@ -150,16 +180,16 @@ export default function DiscoveryScreen() {
     // Navigate directly to chat with this user
     router.push({
       pathname: '/(tabs)/messages',
-      params: { 
+      params: {
         chatWith: username,
-        openChat: 'true' // Flag to open chat directly
-      }
+        openChat: 'true', // Flag to open chat directly
+      },
     });
   };
 
   const renderUser = ({ item }: { item: DiscoveryUser }) => (
     <View style={styles.userCard}>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.userHeader}
         onPress={() => handleUserPress(item)}
         activeOpacity={0.7}
@@ -184,12 +214,15 @@ export default function DiscoveryScreen() {
       </TouchableOpacity>
 
       {item.bio && (
-        <TouchableOpacity onPress={() => handleUserPress(item)} activeOpacity={0.7}>
+        <TouchableOpacity
+          onPress={() => handleUserPress(item)}
+          activeOpacity={0.7}
+        >
           <Text style={styles.bio}>{item.bio}</Text>
         </TouchableOpacity>
       )}
 
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.interests}
         onPress={() => handleUserPress(item)}
         activeOpacity={0.7}
@@ -246,9 +279,13 @@ export default function DiscoveryScreen() {
       {showSearchHistory && searchHistory.length > 0 && (
         <View style={styles.searchHistoryContainer}>
           <View style={styles.searchHistoryHeader}>
-            <Text style={styles.searchHistoryTitle}>{i18n.t('discoveryScreen.recentSearches')}</Text>
+            <Text style={styles.searchHistoryTitle}>
+              {i18n.t('discoveryScreen.recentSearches')}
+            </Text>
             <TouchableOpacity onPress={clearSearchHistory} activeOpacity={0.7}>
-              <Text style={styles.clearHistoryText}>{i18n.t('general.clear')}</Text>
+              <Text style={styles.clearHistoryText}>
+                {i18n.t('general.clear')}
+              </Text>
             </TouchableOpacity>
           </View>
           <FlatList
@@ -273,12 +310,18 @@ export default function DiscoveryScreen() {
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               {loading ? (
-                <Text style={styles.loadingText}>{i18n.t('discoveryScreen.searching')}</Text>
+                <Text style={styles.loadingText}>
+                  {i18n.t('discoveryScreen.searching')}
+                </Text>
               ) : (
                 <>
                   <User size={48} color={COLORS.neutral[400]} />
-                  <Text style={styles.emptyText}>{i18n.t('discoveryScreen.noUsersFound')}</Text>
-                  <Text style={styles.emptySubtext}>{i18n.t('discoveryScreen.tryDifferentSearch')}</Text>
+                  <Text style={styles.emptyText}>
+                    {i18n.t('discoveryScreen.noUsersFound')}
+                  </Text>
+                  <Text style={styles.emptySubtext}>
+                    {i18n.t('discoveryScreen.tryDifferentSearch')}
+                  </Text>
                 </>
               )}
             </View>
@@ -290,7 +333,9 @@ export default function DiscoveryScreen() {
       {searchQuery.length < 3 && !showSearchHistory && (
         <View style={styles.defaultContainer}>
           <User size={64} color={COLORS.neutral[300]} />
-          <Text style={styles.defaultTitle}>{i18n.t('discoveryScreen.defaultTitle')}</Text>
+          <Text style={styles.defaultTitle}>
+            {i18n.t('discoveryScreen.defaultTitle')}
+          </Text>
           <Text style={styles.defaultSubtitle}>
             {i18n.t('discoveryScreen.defaultSubtitle')}
           </Text>
