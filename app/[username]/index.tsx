@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, router } from 'expo-router';
 import { ShoppingCart, Plus, Filter } from 'lucide-react-native';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
@@ -211,7 +211,12 @@ export default function BusinessScreen() {
               columnWrapperStyle={styles.row}
               renderItem={({ item }) => (
                 <View style={styles.gridItem}>
-                  <ProductCard product={item} onPress={() => {}} />
+                  <ProductCard
+                    product={item}
+                    onPress={() =>
+                      router.push(`/${id}/product/${item.id}`)
+                    }
+                  />
                   <Button
                     title="Add to Cart"
                     onPress={() => addToCart(item.id)}
