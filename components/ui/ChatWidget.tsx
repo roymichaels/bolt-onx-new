@@ -107,10 +107,10 @@ export default function ChatWidget({ usernames, bottomOffset = 0 }: ChatWidgetPr
       >
         <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
         <LinearGradient
-          colors={[COLORS.neutral[800] + 'AA', COLORS.neutral[700] + '55']}
+          colors={["#B99C5A", "#B99C5A"]}
           style={StyleSheet.absoluteFill}
         />
-        <MessageCircle size={24} color={COLORS.neutral[900]} />
+        <MessageCircle size={24} color="#B99C5A" />
       </TouchableOpacity>
     );
   }
@@ -172,6 +172,7 @@ export default function ChatWidget({ usernames, bottomOffset = 0 }: ChatWidgetPr
               onChangeText={setMessageText}
               placeholder="Type a message..."
               placeholderTextColor={COLORS.neutral[400]}
+              selectionColor="#B99C5A"
             />
             {attachment && (
               <TouchableOpacity
@@ -238,7 +239,7 @@ export default function ChatWidget({ usernames, bottomOffset = 0 }: ChatWidgetPr
                 size={16}
                 color={
                   messageText.trim() || attachment
-                    ? COLORS.white
+                    ? COLORS.neutral[900]
                     : COLORS.neutral[400]
                 }
               />
@@ -277,7 +278,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: BORDER_RADIUS.full,
-    backgroundColor: COLORS.neutral[800] + '55',
+    backgroundColor: '#B99C5A',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center',
@@ -291,7 +292,7 @@ const styles = StyleSheet.create({
     right: SPACING.xl,
     width: 300,
     maxHeight: 400,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     ...SHADOWS.md,
     overflow: 'hidden',
@@ -304,7 +305,7 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
-    backgroundColor: COLORS.neutral[50],
+    backgroundColor: COLORS.neutral[100],
   },
   headerTitle: {
     flex: 1,
@@ -341,7 +342,7 @@ const styles = StyleSheet.create({
     marginRight: SPACING.sm,
   },
   sendButton: {
-    backgroundColor: COLORS.primary[500],
+    backgroundColor: '#B99C5A',
     width: 36,
     height: 36,
     borderRadius: BORDER_RADIUS.full,
