@@ -1,8 +1,29 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, FlatList, KeyboardAvoidingView, Platform, Modal, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Modal,
+  ScrollView,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Send, ArrowLeft, Mic, MoveVertical as MoreVertical, Users, Plus, MessageCircle as MessageIcon } from 'lucide-react-native';
+import {
+  Send,
+  ArrowLeft,
+  Mic,
+  MoveVertical as MoreVertical,
+  Users,
+  Plus,
+  Paperclip,
+  MessageCircle as MessageIcon,
+} from 'lucide-react-native';
+import * as DocumentPicker from 'expo-document-picker';
 import { Audio } from 'expo-av';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
@@ -12,7 +33,13 @@ import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import MessageBubble from '@/components/ui/MessageBubble';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import {
+  COLORS,
+  SPACING,
+  FONT_SIZES,
+  BORDER_RADIUS,
+  SHADOWS,
+} from '@/utils/constants';
 import { formatTimeAgo, generateId, isAdminOrAbove } from '@/utils/helpers';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
@@ -74,10 +101,24 @@ interface ChatListItem {
 
 export default function MessagesScreen() {
   const isMounted = useRef(true);
-  const { chatWith, openChat } = useLocalSearchParams<{ chatWith?: string; openChat?: string }>();
-  const { currentUser, searchUsers, updateChat, getChat, chats, markChatAsRead, incrementUnreadCount, allUsers } = useGlobalState();
+  const { chatWith, openChat } = useLocalSearchParams<{
+    chatWith?: string;
+    openChat?: string;
+  }>();
+  const {
+    currentUser,
+    searchUsers,
+    updateChat,
+    getChat,
+    chats,
+    markChatAsRead,
+    incrementUnreadCount,
+    allUsers,
+  } = useGlobalState();
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
-  const [selectedChatType, setSelectedChatType] = useState<'direct' | 'group'>('direct');
+  const [selectedChatType, setSelectedChatType] = useState<'direct' | 'group'>(
+    'direct',
+  );
   const [chatUser, setChatUser] = useState<ChatUser | null>(null);
   const [groupChat, setGroupChat] = useState<GroupChat | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -88,17 +129,28 @@ export default function MessagesScreen() {
   const [chatList, setChatList] = useState<ChatListItem[]>([]);
   const [groupChats, setGroupChats] = useState<GroupChat[]>([]);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [createStep, setCreateStep] = useState<'choose' | 'selectUsers'>('choose');
-  const [createType, setCreateType] = useState<'dm' | 'group' | 'channel' | null>(null);
+  const [createStep, setCreateStep] = useState<'choose' | 'selectUsers'>(
+    'choose',
+  );
+  const [createType, setCreateType] = useState<
+    'dm' | 'group' | 'channel' | null
+  >(null);
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [newGroupName, setNewGroupName] = useState('');
   const [autoSearch, setAutoSearch] = useState(false);
-  const [chatFilter, setChatFilter] = useState<'all' | 'direct' | 'group'>('all');
+  const [chatFilter, setChatFilter] = useState<'all' | 'direct' | 'group'>(
+    'all',
+  );
   const [isTyping, setIsTyping] = useState(false);
   const [filteredUsers, setFilteredUsers] = useState<any[]>([]);
   const flatListRef = useRef<FlatList>(null);
   const messageListenerRef = useRef<any>(null);
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
+  const [attachment, setAttachment] = useState<{
+    uri: string;
+    name: string;
+  } | null>(null);
   const chatListenerRef = useRef<any>(null);
 
   useEffect(() => {
@@ -143,10 +195,11 @@ export default function MessagesScreen() {
         loadGroupChatData();
         loadGroupMessages();
       }
-      
-      const chatId = selectedChatType === 'direct' 
-        ? getChatId(currentUser.username, selectedChat)
-        : selectedChat;
+
+      const chatId =
+        selectedChatType === 'direct'
+          ? getChatId(currentUser.username, selectedChat)
+          : selectedChat;
       markChatAsRead(chatId);
     } else if (isMounted.current) {
       setMessages([]);
@@ -199,29 +252,39 @@ export default function MessagesScreen() {
     }
 
     chatListenerRef.current = gun.get('onx_chats').map();
-    
-    chatListenerRef.current.on((chatData: any, chatId: string) => {
-      if (chatData && chatId && chatId.includes(currentUser.username) && isMounted.current) {
-        console.log('Found direct chat:', chatId);
-        
-        gun.get('onx_chats').get(chatId).map().once((messageData: any, messageId: string) => {
-          if (messageData && messageData.text && isMounted.current) {
-            const existingChat = getChat(chatId);
-            const isNewerMessage = !existingChat?.lastMessage || 
-              messageData.timestamp > existingChat.lastMessage.timestamp;
 
-            if (isNewerMessage) {
-              updateChat(chatId, {
-                lastMessage: {
-                  text: messageData.text,
-                  sender: messageData.sender,
-                  timestamp: messageData.timestamp,
-                },
-                updatedAt: new Date(messageData.timestamp).toISOString(),
-              });
+    chatListenerRef.current.on((chatData: any, chatId: string) => {
+      if (
+        chatData &&
+        chatId &&
+        chatId.includes(currentUser.username) &&
+        isMounted.current
+      ) {
+        console.log('Found direct chat:', chatId);
+
+        gun
+          .get('onx_chats')
+          .get(chatId)
+          .map()
+          .once((messageData: any, messageId: string) => {
+            if (messageData && messageData.text && isMounted.current) {
+              const existingChat = getChat(chatId);
+              const isNewerMessage =
+                !existingChat?.lastMessage ||
+                messageData.timestamp > existingChat.lastMessage.timestamp;
+
+              if (isNewerMessage) {
+                updateChat(chatId, {
+                  lastMessage: {
+                    text: messageData.text,
+                    sender: messageData.sender,
+                    timestamp: messageData.timestamp,
+                  },
+                  updatedAt: new Date(messageData.timestamp).toISOString(),
+                });
+              }
             }
-          }
-        });
+          });
       }
     });
   };
@@ -231,45 +294,63 @@ export default function MessagesScreen() {
 
     console.log('Loading group chats for user:', currentUser.username);
 
-    gun.get('onx_group_chats').map().on((groupData: any, groupId: string) => {
-      if (groupData && groupData.members && groupData.members.includes(currentUser.username) && isMounted.current) {
-        console.log('Found group chat:', groupData.name);
-        
-        // Check if group already exists
-        const exists = groupChats.some(g => g.id === groupId);
-        
-        if (exists) {
-          setGroupChats(prev => prev.map(g => g.id === groupId ? { ...groupData, id: groupId } : g));
-        } else {
-          setGroupChats(prev => [...prev, { ...groupData, id: groupId }]);
+    gun
+      .get('onx_group_chats')
+      .map()
+      .on((groupData: any, groupId: string) => {
+        if (
+          groupData &&
+          groupData.members &&
+          groupData.members.includes(currentUser.username) &&
+          isMounted.current
+        ) {
+          console.log('Found group chat:', groupData.name);
+
+          // Check if group already exists
+          const exists = groupChats.some((g) => g.id === groupId);
+
+          if (exists) {
+            setGroupChats((prev) =>
+              prev.map((g) =>
+                g.id === groupId ? { ...groupData, id: groupId } : g,
+              ),
+            );
+          } else {
+            setGroupChats((prev) => [...prev, { ...groupData, id: groupId }]);
+          }
         }
-      }
-    });
+      });
   };
 
   const loadDirectChatData = () => {
     if (!selectedChat) return;
-    
-    gun.get('onx_users').get(selectedChat).once((userData) => {
-      if (userData && isMounted.current) {
-        setChatUser({
-          username: selectedChat,
-          fullName: userData.fullName || selectedChat,
-          avatar: userData.avatar,
-          isOnline: userData.isOnline || false,
-        });
-      }
-    });
+
+    gun
+      .get('onx_users')
+      .get(selectedChat)
+      .once((userData) => {
+        if (userData && isMounted.current) {
+          setChatUser({
+            username: selectedChat,
+            fullName: userData.fullName || selectedChat,
+            avatar: userData.avatar,
+            isOnline: userData.isOnline || false,
+          });
+        }
+      });
   };
 
   const loadGroupChatData = () => {
     if (!selectedChat) return;
-    
-    gun.get('onx_group_chats').get(selectedChat).once((groupData) => {
-      if (groupData && isMounted.current) {
-        setGroupChat(groupData);
-      }
-    });
+
+    gun
+      .get('onx_group_chats')
+      .get(selectedChat)
+      .once((groupData) => {
+        if (groupData && isMounted.current) {
+          setGroupChat(groupData);
+        }
+      });
   };
 
   const loadDirectMessages = () => {
@@ -282,27 +363,41 @@ export default function MessagesScreen() {
 
     const chatId = getChatId(currentUser.username, selectedChat);
     console.log('Loading direct messages for chat:', chatId);
-    
+
     if (isMounted.current) {
       setMessages([]);
     }
-    
+
     messageListenerRef.current = gun.get('onx_chats').get(chatId).map();
-    
+
     messageListenerRef.current.on((messageData: any, messageId: string) => {
       (async () => {
-        if (messageData && messageData.text && messageData.chatId === chatId && isMounted.current) {
-          console.log('Received direct message for chat:', chatId, 'messageId:', messageId);
+        if (
+          messageData &&
+          messageData.text &&
+          messageData.chatId === chatId &&
+          isMounted.current
+        ) {
+          console.log(
+            'Received direct message for chat:',
+            chatId,
+            'messageId:',
+            messageId,
+          );
 
           let text = messageData.text;
           const senderKey = await seaService.getPublicKey(messageData.sender);
           if (senderKey) {
-            const decrypted = await seaService.decryptData(messageData.text, senderKey);
-            if (decrypted) text = typeof decrypted === 'string' ? decrypted : text;
+            const decrypted = await seaService.decryptData(
+              messageData.text,
+              senderKey,
+            );
+            if (decrypted)
+              text = typeof decrypted === 'string' ? decrypted : text;
           }
 
-          setMessages(prev => {
-            const filtered = prev.filter(m => m.id !== messageId);
+          setMessages((prev) => {
+            const filtered = prev.filter((m) => m.id !== messageId);
             const newMessage: Message = {
               id: messageId,
               text,
@@ -315,7 +410,9 @@ export default function MessagesScreen() {
               type: messageData.type || 'text',
             };
 
-            return [...filtered, newMessage].sort((a, b) => a.timestamp - b.timestamp);
+            return [...filtered, newMessage].sort(
+              (a, b) => a.timestamp - b.timestamp,
+            );
           });
         }
       })();
@@ -331,33 +428,52 @@ export default function MessagesScreen() {
     }
 
     console.log('Loading group messages for chat:', selectedChat);
-    
+
     if (isMounted.current) {
       setMessages([]);
     }
-    
-    messageListenerRef.current = gun.get('onx_group_messages').get(selectedChat).map();
-    
+
+    messageListenerRef.current = gun
+      .get('onx_group_messages')
+      .get(selectedChat)
+      .map();
+
     messageListenerRef.current.on((messageData: any, messageId: string) => {
       (async () => {
-        if (messageData && messageData.text && messageData.groupId === selectedChat && isMounted.current) {
-          console.log('Received group message for chat:', selectedChat, 'messageId:', messageId);
+        if (
+          messageData &&
+          messageData.text &&
+          messageData.groupId === selectedChat &&
+          isMounted.current
+        ) {
+          console.log(
+            'Received group message for chat:',
+            selectedChat,
+            'messageId:',
+            messageId,
+          );
 
           let text = messageData.text;
           let secret = groupChat?.secret;
           if (!secret) {
-            const data = await new Promise(resolve => {
-              gun.get('onx_group_chats').get(selectedChat).once(resolve);
-            });
+            const data = await new Promise<{ secret?: string } | null>(
+              (resolve) => {
+                gun.get('onx_group_chats').get(selectedChat).once(resolve);
+              },
+            );
             secret = data?.secret;
           }
           if (secret) {
-            const decrypted = await seaService.decryptData(messageData.text, secret);
-            if (decrypted) text = typeof decrypted === 'string' ? decrypted : text;
+            const decrypted = await seaService.decryptData(
+              messageData.text,
+              secret,
+            );
+            if (decrypted)
+              text = typeof decrypted === 'string' ? decrypted : text;
           }
 
-          setMessages(prev => {
-            const filtered = prev.filter(m => m.id !== messageId);
+          setMessages((prev) => {
+            const filtered = prev.filter((m) => m.id !== messageId);
             const newMessage: Message = {
               id: messageId,
               text,
@@ -370,7 +486,9 @@ export default function MessagesScreen() {
               type: messageData.type || 'text',
             };
 
-            return [...filtered, newMessage].sort((a, b) => a.timestamp - b.timestamp);
+            return [...filtered, newMessage].sort(
+              (a, b) => a.timestamp - b.timestamp,
+            );
           });
         }
       })();
@@ -385,8 +503,13 @@ export default function MessagesScreen() {
     try {
       const perm = await Audio.requestPermissionsAsync();
       if (!perm.granted) return;
-      await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
-      const { recording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
+      const { recording } = await Audio.Recording.createAsync(
+        Audio.RecordingOptionsPresets.HIGH_QUALITY,
+      );
       setRecording(recording);
       setIsRecording(true);
     } catch (err) {
@@ -442,16 +565,22 @@ export default function MessagesScreen() {
       };
       gun.get('onx_chats').get(chatId).get(messageId).put(message);
       updateChat(chatId, {
-        lastMessage: { text: '[Voice message]', sender: message.sender, timestamp },
+        lastMessage: {
+          text: '[Voice message]',
+          sender: message.sender,
+          timestamp,
+        },
         updatedAt: new Date(timestamp).toISOString(),
       });
     } else {
       let text = voiceUrl;
       let secret = groupChat?.secret;
       if (!secret) {
-        const data = await new Promise(resolve => {
-          gun.get('onx_group_chats').get(selectedChat).once(resolve);
-        });
+        const data = await new Promise<{ secret?: string } | null>(
+          (resolve) => {
+            gun.get('onx_group_chats').get(selectedChat).once(resolve);
+          },
+        );
         secret = data?.secret;
       }
       if (secret) {
@@ -466,7 +595,11 @@ export default function MessagesScreen() {
         groupId: selectedChat,
         type: 'voice',
       };
-      gun.get('onx_group_messages').get(selectedChat).get(messageId).put(message);
+      gun
+        .get('onx_group_messages')
+        .get(selectedChat)
+        .get(messageId)
+        .put(message);
       gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
         text: '[Voice message]',
         sender: message.sender,
@@ -480,14 +613,21 @@ export default function MessagesScreen() {
   };
 
   const sendMessage = async () => {
-    if (!messageText.trim() || !selectedChat || !currentUser || !isMounted.current) return;
+    if (
+      (!messageText.trim() && !attachment) ||
+      !selectedChat ||
+      !currentUser ||
+      !isMounted.current
+    )
+      return;
 
     const messageId = generateId();
     const timestamp = Date.now();
 
     if (selectedChatType === 'direct') {
       const chatId = getChatId(currentUser.username, selectedChat);
-      let text = messageText.trim();
+      let text =
+        messageText.trim() || (attachment ? `[File] ${attachment.name}` : '');
       const recipientKey = await seaService.getPublicKey(selectedChat);
       if (recipientKey) {
         const encrypted = await seaService.encryptData(text, recipientKey);
@@ -504,7 +644,7 @@ export default function MessagesScreen() {
 
       console.log('Sending direct message to chat:', chatId);
       gun.get('onx_chats').get(chatId).get(messageId).put(message);
-      
+
       updateChat(chatId, {
         lastMessage: {
           text: message.text,
@@ -514,12 +654,15 @@ export default function MessagesScreen() {
         updatedAt: new Date(timestamp).toISOString(),
       });
     } else {
-      let text = messageText.trim();
+      let text =
+        messageText.trim() || (attachment ? `[File] ${attachment.name}` : '');
       let secret = groupChat?.secret;
       if (!secret) {
-        const data = await new Promise(resolve => {
-          gun.get('onx_group_chats').get(selectedChat).once(resolve);
-        });
+        const data = await new Promise<{ secret?: string } | null>(
+          (resolve) => {
+            gun.get('onx_group_chats').get(selectedChat).once(resolve);
+          },
+        );
         secret = data?.secret;
       }
       if (secret) {
@@ -536,8 +679,12 @@ export default function MessagesScreen() {
       };
 
       console.log('Sending group message to chat:', selectedChat);
-      gun.get('onx_group_messages').get(selectedChat).get(messageId).put(message);
-      
+      gun
+        .get('onx_group_messages')
+        .get(selectedChat)
+        .get(messageId)
+        .put(message);
+
       // Update group chat last message
       gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
         text: message.text,
@@ -547,7 +694,8 @@ export default function MessagesScreen() {
     }
 
     setMessageText('');
-    
+    setAttachment(null);
+
     setTimeout(() => {
       flatListRef.current?.scrollToEnd({ animated: true });
     }, 100);
@@ -581,9 +729,13 @@ export default function MessagesScreen() {
       type: 'system',
     };
 
-    gun.get('onx_group_messages').get(groupId).get(generateId()).put(systemMessage);
+    gun
+      .get('onx_group_messages')
+      .get(groupId)
+      .get(generateId())
+      .put(systemMessage);
 
-    setGroupChats(prev => [...prev, groupData]);
+    setGroupChats((prev) => [...prev, groupData]);
     setShowCreateModal(false);
     setCreateType(null);
     setSelectedMembers([]);
@@ -594,7 +746,7 @@ export default function MessagesScreen() {
 
   const selectDirectChat = (username: string) => {
     if (!isMounted.current) return;
-    
+
     console.log('Selecting direct chat with:', username);
     setSelectedChat(username);
     setSelectedChatType('direct');
@@ -606,7 +758,7 @@ export default function MessagesScreen() {
 
   const selectGroupChat = (groupId: string) => {
     if (!isMounted.current) return;
-    
+
     console.log('Selecting group chat:', groupId);
     setSelectedChat(groupId);
     setSelectedChatType('group');
@@ -615,7 +767,7 @@ export default function MessagesScreen() {
 
   const goBack = () => {
     if (!isMounted.current) return;
-    
+
     setSelectedChat(null);
     setSelectedChatType('direct');
     setMessages([]);
@@ -634,24 +786,24 @@ export default function MessagesScreen() {
 
   const handleTyping = (text: string) => {
     if (!isMounted.current) return;
-    
+
     setMessageText(text);
-    
+
     if (!isTyping && text.trim()) {
       setIsTyping(true);
     }
-    
+
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
-    
+
     typingTimeoutRef.current = setTimeout(() => {
       if (isMounted.current) {
         setIsTyping(false);
       }
     }, 1000);
   };
-  
+
   const handleUserPress = (user: any) => {
     if (
       currentUser?.role !== 'vendor_role' &&
@@ -667,7 +819,7 @@ export default function MessagesScreen() {
       isOnline: user.isOnline,
       lastSeen: user.lastSeen,
       joinedAt: user.joinedAt || new Date().toISOString(),
-      interests: user.interests || ['Cannabis', 'Wellness']
+      interests: user.interests || ['Cannabis', 'Wellness'],
     });
   };
 
@@ -694,20 +846,24 @@ export default function MessagesScreen() {
 
   const renderChatItem = ({ item }: { item: ChatListItem }) => {
     // Find the other user in direct chats
-    let chatUser;
+    let chatUser: ChatUser | undefined;
     if (item.type === 'direct' && currentUser) {
       const idParts = typeof item.id === 'string' ? item.id.split('_') : [];
-      const otherUsername = idParts.find(u => u !== currentUser.username);
-      chatUser = allUsers.find(u => u.username === otherUsername);
+      const otherUsername = idParts.find((u) => u !== currentUser.username);
+      chatUser = allUsers.find((u) => u.username === otherUsername);
     }
-    
+
     return (
       <TouchableOpacity
-        style={[styles.chatItem, selectedChat === item.id && styles.selectedChatItem]}
+        style={[
+          styles.chatItem,
+          selectedChat === item.id && styles.selectedChatItem,
+        ]}
         onPress={() => {
           if (item.type === 'direct') {
             const parts = typeof item.id === 'string' ? item.id.split('_') : [];
-            const username = parts.find(u => u !== currentUser?.username) || '';
+            const username =
+              parts.find((u) => u !== currentUser?.username) || '';
             selectDirectChat(username);
           } else {
             selectGroupChat(item.id);
@@ -731,17 +887,23 @@ export default function MessagesScreen() {
             />
           )}
         </View>
-        
+
         <View style={styles.chatItemInfo}>
           <View style={styles.chatItemHeader}>
-            <Text style={[
-              styles.chatItemName,
-              item.unreadCount > 0 && styles.unreadChatName
-            ]}>
+            <Text
+              style={[
+                styles.chatItemName,
+                item.unreadCount > 0 && styles.unreadChatName,
+              ]}
+            >
               {item.name}
             </Text>
             {item.type === 'group' && (
-              <Users size={14} color={COLORS.neutral[400]} style={styles.groupIcon} />
+              <Users
+                size={14}
+                color={COLORS.neutral[400]}
+                style={styles.groupIcon}
+              />
             )}
             {item.lastMessage && (
               <Text style={styles.chatItemTime}>
@@ -750,12 +912,18 @@ export default function MessagesScreen() {
             )}
           </View>
           {item.lastMessage ? (
-            <Text style={[
-              styles.chatItemLastMessage,
-              item.unreadCount > 0 && styles.unreadLastMessage
-            ]} numberOfLines={1}>
-              {item.lastMessage.sender === currentUser?.username ? 'You: ' : 
-               item.type === 'group' && item.lastMessage.sender !== 'system' ? `${item.lastMessage.sender}: ` : ''}
+            <Text
+              style={[
+                styles.chatItemLastMessage,
+                item.unreadCount > 0 && styles.unreadLastMessage,
+              ]}
+              numberOfLines={1}
+            >
+              {item.lastMessage.sender === currentUser?.username
+                ? 'You: '
+                : item.type === 'group' && item.lastMessage.sender !== 'system'
+                  ? `${item.lastMessage.sender}: `
+                  : ''}
               {item.lastMessage.text}
             </Text>
           ) : (
@@ -777,25 +945,28 @@ export default function MessagesScreen() {
 
   // Prepare the combined chat list
   const combinedChatList = [
-    ...chats.map(chat => {
-      const parts = typeof chat.chatId === 'string' ? chat.chatId.split('_') : [];
-      const otherUsername = parts.find(u => u !== currentUser?.username);
-      const user = allUsers.find(u => u.username === otherUsername);
-      
-      if (!otherUsername || !user) return null;
-      
-      return {
-        id: chat.chatId,
-        type: 'direct' as const,
-        name: user.fullName,
-        avatar: user.avatar,
-        isOnline: user.isOnline,
-        lastMessage: chat.lastMessage,
-        unreadCount: chat.unreadCount,
-        updatedAt: chat.updatedAt,
-      };
-    }).filter((chat): chat is ChatListItem => chat !== null),
-    ...groupChats.map(group => ({
+    ...(chats
+      .map((chat) => {
+        const parts =
+          typeof chat.chatId === 'string' ? chat.chatId.split('_') : [];
+        const otherUsername = parts.find((u) => u !== currentUser?.username);
+        const user = allUsers.find((u) => u.username === otherUsername);
+
+        if (!otherUsername || !user) return null;
+
+        return {
+          id: chat.chatId,
+          type: 'direct' as const,
+          name: user.fullName,
+          avatar: user.avatar,
+          isOnline: user.isOnline,
+          lastMessage: chat.lastMessage,
+          unreadCount: chat.unreadCount,
+          updatedAt: chat.updatedAt,
+        };
+      })
+      .filter(Boolean) as ChatListItem[]),
+    ...groupChats.map((group) => ({
       id: group.id,
       type: 'group' as const,
       name: group.name,
@@ -804,10 +975,12 @@ export default function MessagesScreen() {
       lastMessage: group.lastMessage,
       unreadCount: group.unreadCount || 0,
       updatedAt: group.createdAt,
-    }))
-  ].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+    })),
+  ].sort(
+    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+  );
 
-  const filteredChatList = combinedChatList.filter(item => {
+  const filteredChatList = combinedChatList.filter((item) => {
     if (chatFilter === 'all') return true;
     if (chatFilter === 'direct') return item.type === 'direct';
     if (chatFilter === 'group') return item.type === 'group';
@@ -827,35 +1000,61 @@ export default function MessagesScreen() {
 
         <View style={styles.chatFilters}>
           <TouchableOpacity
-            style={[styles.filterButton, chatFilter === 'all' && styles.activeFilter]}
+            style={[
+              styles.filterButton,
+              chatFilter === 'all' && styles.activeFilter,
+            ]}
             onPress={() => setChatFilter('all')}
           >
-            <Text style={[styles.filterText, chatFilter === 'all' && styles.activeFilterText]}>
+            <Text
+              style={[
+                styles.filterText,
+                chatFilter === 'all' && styles.activeFilterText,
+              ]}
+            >
               {i18n.t('messagesScreen.filterAll')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.filterButton, chatFilter === 'direct' && styles.activeFilter]}
+            style={[
+              styles.filterButton,
+              chatFilter === 'direct' && styles.activeFilter,
+            ]}
             onPress={() => setChatFilter('direct')}
           >
-            <Text style={[styles.filterText, chatFilter === 'direct' && styles.activeFilterText]}>
+            <Text
+              style={[
+                styles.filterText,
+                chatFilter === 'direct' && styles.activeFilterText,
+              ]}
+            >
               {i18n.t('messagesScreen.filterDMs')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.filterButton, chatFilter === 'group' && styles.activeFilter]}
+            style={[
+              styles.filterButton,
+              chatFilter === 'group' && styles.activeFilter,
+            ]}
             onPress={() => setChatFilter('group')}
           >
-            <Text style={[styles.filterText, chatFilter === 'group' && styles.activeFilterText]}>
+            <Text
+              style={[
+                styles.filterText,
+                chatFilter === 'group' && styles.activeFilterText,
+              ]}
+            >
               {i18n.t('messagesScreen.filterGroups')}
             </Text>
           </TouchableOpacity>
         </View>
-        
+
         <FlatList
           data={searchQuery ? filteredUsers : filteredChatList}
           renderItem={searchQuery ? renderUserItem : renderChatItem}
-          keyExtractor={(item) => searchQuery ? item.username : item.id}
+          keyExtractor={(item) =>
+            'username' in item ? (item as any).username : item.id
+          }
           contentContainerStyle={styles.usersList}
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
@@ -880,7 +1079,7 @@ export default function MessagesScreen() {
             </View>
           }
         />
-        
+
         {/* Create Group Button */}
         <TouchableOpacity
           style={styles.createGroupButton}
@@ -904,15 +1103,44 @@ export default function MessagesScreen() {
               <View style={styles.modalContent}>
                 {createStep === 'choose' ? (
                   <>
-                    <Text style={styles.modalTitle}>{i18n.t('messagesScreen.startNew')}</Text>
-                    <Button title={i18n.t('messagesScreen.privateMessage')} onPress={() => { setShowCreateModal(false); setAutoSearch(true); }} />
-                    <Button title={i18n.t('messagesScreen.group')} onPress={() => { setCreateType('group'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
-                    <Button title={i18n.t('messagesScreen.channel')} onPress={() => { setCreateType('channel'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
-                    <Button title={i18n.t('general.cancel')} variant="outline" onPress={() => setShowCreateModal(false)} style={styles.modalOption} />
+                    <Text style={styles.modalTitle}>
+                      {i18n.t('messagesScreen.startNew')}
+                    </Text>
+                    <Button
+                      title={i18n.t('messagesScreen.privateMessage')}
+                      onPress={() => {
+                        setShowCreateModal(false);
+                        setAutoSearch(true);
+                      }}
+                    />
+                    <Button
+                      title={i18n.t('messagesScreen.group')}
+                      onPress={() => {
+                        setCreateType('group');
+                        setCreateStep('selectUsers');
+                      }}
+                      style={styles.modalOption}
+                    />
+                    <Button
+                      title={i18n.t('messagesScreen.channel')}
+                      onPress={() => {
+                        setCreateType('channel');
+                        setCreateStep('selectUsers');
+                      }}
+                      style={styles.modalOption}
+                    />
+                    <Button
+                      title={i18n.t('general.cancel')}
+                      variant="outline"
+                      onPress={() => setShowCreateModal(false)}
+                      style={styles.modalOption}
+                    />
                   </>
                 ) : (
                   <>
-                    <Text style={styles.modalTitle}>{i18n.t('messagesScreen.addMembers')}</Text>
+                    <Text style={styles.modalTitle}>
+                      {i18n.t('messagesScreen.addMembers')}
+                    </Text>
                     <TextInput
                       style={styles.groupNameInput}
                       placeholder={i18n.t('messagesScreen.namePlaceholder')}
@@ -921,27 +1149,53 @@ export default function MessagesScreen() {
                       placeholderTextColor={COLORS.neutral[400]}
                     />
                     <ScrollView style={{ maxHeight: 200 }}>
-                      {allUsers.map(u => (
+                      {allUsers.map((u) => (
                         <TouchableOpacity
                           key={u.username}
-                          style={[styles.userSelectItem, selectedMembers.includes(u.username) && styles.userSelectItemSelected]}
+                          style={[
+                            styles.userSelectItem,
+                            selectedMembers.includes(u.username) &&
+                              styles.userSelectItemSelected,
+                          ]}
                           onPress={() => {
-                            setSelectedMembers(prev => prev.includes(u.username) ? prev.filter(m => m !== u.username) : [...prev, u.username]);
+                            setSelectedMembers((prev) =>
+                              prev.includes(u.username)
+                                ? prev.filter((m) => m !== u.username)
+                                : [...prev, u.username],
+                            );
                           }}
                         >
-                          <Avatar source={u.avatar} name={u.fullName} size="sm" />
-                          <Text style={[
-                            styles.userSelectText,
-                            selectedMembers.includes(u.username) && styles.userSelectTextSelected,
-                          ]}
+                          <Avatar
+                            source={u.avatar}
+                            name={u.fullName}
+                            size="sm"
+                          />
+                          <Text
+                            style={[
+                              styles.userSelectText,
+                              selectedMembers.includes(u.username) &&
+                                styles.userSelectTextSelected,
+                            ]}
                           >
                             {u.fullName}
                           </Text>
                         </TouchableOpacity>
                       ))}
                     </ScrollView>
-                    <Button title={i18n.t('messagesScreen.create')} onPress={createGroupChat} style={styles.modalOption} />
-                    <Button title={i18n.t('messagesScreen.back')} variant="outline" onPress={() => { setCreateStep('choose'); setSelectedMembers([]); }} style={styles.modalOption} />
+                    <Button
+                      title={i18n.t('messagesScreen.create')}
+                      onPress={createGroupChat}
+                      style={styles.modalOption}
+                    />
+                    <Button
+                      title={i18n.t('messagesScreen.back')}
+                      variant="outline"
+                      onPress={() => {
+                        setCreateStep('choose');
+                        setSelectedMembers([]);
+                      }}
+                      style={styles.modalOption}
+                    />
                   </>
                 )}
               </View>
@@ -962,15 +1216,44 @@ export default function MessagesScreen() {
               <View style={styles.modalContent}>
                 {createStep === 'choose' ? (
                   <>
-                    <Text style={styles.modalTitle}>{i18n.t('messagesScreen.startNew')}</Text>
-                    <Button title={i18n.t('messagesScreen.privateMessage')} onPress={() => { setShowCreateModal(false); setAutoSearch(true); }} />
-                    <Button title={i18n.t('messagesScreen.group')} onPress={() => { setCreateType('group'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
-                    <Button title={i18n.t('messagesScreen.channel')} onPress={() => { setCreateType('channel'); setCreateStep('selectUsers'); }} style={styles.modalOption} />
-                    <Button title={i18n.t('general.cancel')} variant="outline" onPress={() => setShowCreateModal(false)} style={styles.modalOption} />
+                    <Text style={styles.modalTitle}>
+                      {i18n.t('messagesScreen.startNew')}
+                    </Text>
+                    <Button
+                      title={i18n.t('messagesScreen.privateMessage')}
+                      onPress={() => {
+                        setShowCreateModal(false);
+                        setAutoSearch(true);
+                      }}
+                    />
+                    <Button
+                      title={i18n.t('messagesScreen.group')}
+                      onPress={() => {
+                        setCreateType('group');
+                        setCreateStep('selectUsers');
+                      }}
+                      style={styles.modalOption}
+                    />
+                    <Button
+                      title={i18n.t('messagesScreen.channel')}
+                      onPress={() => {
+                        setCreateType('channel');
+                        setCreateStep('selectUsers');
+                      }}
+                      style={styles.modalOption}
+                    />
+                    <Button
+                      title={i18n.t('general.cancel')}
+                      variant="outline"
+                      onPress={() => setShowCreateModal(false)}
+                      style={styles.modalOption}
+                    />
                   </>
                 ) : (
                   <>
-                    <Text style={styles.modalTitle}>{i18n.t('messagesScreen.addMembers')}</Text>
+                    <Text style={styles.modalTitle}>
+                      {i18n.t('messagesScreen.addMembers')}
+                    </Text>
                     <TextInput
                       style={styles.groupNameInput}
                       placeholder={i18n.t('messagesScreen.namePlaceholder')}
@@ -979,27 +1262,53 @@ export default function MessagesScreen() {
                       placeholderTextColor={COLORS.neutral[400]}
                     />
                     <ScrollView style={{ maxHeight: 200 }}>
-                      {allUsers.map(u => (
+                      {allUsers.map((u) => (
                         <TouchableOpacity
                           key={u.username}
-                          style={[styles.userSelectItem, selectedMembers.includes(u.username) && styles.userSelectItemSelected]}
+                          style={[
+                            styles.userSelectItem,
+                            selectedMembers.includes(u.username) &&
+                              styles.userSelectItemSelected,
+                          ]}
                           onPress={() => {
-                            setSelectedMembers(prev => prev.includes(u.username) ? prev.filter(m => m !== u.username) : [...prev, u.username]);
+                            setSelectedMembers((prev) =>
+                              prev.includes(u.username)
+                                ? prev.filter((m) => m !== u.username)
+                                : [...prev, u.username],
+                            );
                           }}
                         >
-                          <Avatar source={u.avatar} name={u.fullName} size="sm" />
-                          <Text style={[
-                            styles.userSelectText,
-                            selectedMembers.includes(u.username) && styles.userSelectTextSelected,
-                          ]}
+                          <Avatar
+                            source={u.avatar}
+                            name={u.fullName}
+                            size="sm"
+                          />
+                          <Text
+                            style={[
+                              styles.userSelectText,
+                              selectedMembers.includes(u.username) &&
+                                styles.userSelectTextSelected,
+                            ]}
                           >
                             {u.fullName}
                           </Text>
                         </TouchableOpacity>
                       ))}
                     </ScrollView>
-                    <Button title={i18n.t('messagesScreen.create')} onPress={createGroupChat} style={styles.modalOption} />
-                    <Button title={i18n.t('messagesScreen.back')} variant="outline" onPress={() => { setCreateStep('choose'); setSelectedMembers([]); }} style={styles.modalOption} />
+                    <Button
+                      title={i18n.t('messagesScreen.create')}
+                      onPress={createGroupChat}
+                      style={styles.modalOption}
+                    />
+                    <Button
+                      title={i18n.t('messagesScreen.back')}
+                      variant="outline"
+                      onPress={() => {
+                        setCreateStep('choose');
+                        setSelectedMembers([]);
+                      }}
+                      style={styles.modalOption}
+                    />
                   </>
                 )}
               </View>
@@ -1010,20 +1319,25 @@ export default function MessagesScreen() {
     );
   }
 
-  const currentChatName = selectedChatType === 'direct'
-    ? chatUser?.fullName || selectedChat
-    : groupChat?.name || i18n.t('messagesScreen.groupChat');
+  const currentChatName =
+    selectedChatType === 'direct'
+      ? chatUser?.fullName || selectedChat
+      : groupChat?.name || i18n.t('messagesScreen.groupChat');
 
-  const selectedGroup = groupChat || groupChats.find(g => g.id === selectedChat);
-  const currentChatSubtitle = selectedChatType === 'direct'
-    ? (isTyping
+  const selectedGroup =
+    groupChat || groupChats.find((g) => g.id === selectedChat);
+  const currentChatSubtitle =
+    selectedChatType === 'direct'
+      ? isTyping
         ? i18n.t('messagesScreen.typing')
         : chatUser?.isOnline
           ? i18n.t('messagesScreen.online')
-          : i18n.t('messagesScreen.offline'))
-    : selectedGroup && Array.isArray(selectedGroup.members)
-      ? i18n.t('messagesScreen.membersCount', { count: selectedGroup.members.length })
-      : '';
+          : i18n.t('messagesScreen.offline')
+      : selectedGroup && Array.isArray(selectedGroup.members)
+        ? i18n.t('messagesScreen.membersCount', {
+            count: selectedGroup.members.length,
+          })
+        : '';
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1035,7 +1349,7 @@ export default function MessagesScreen() {
         >
           <ArrowLeft size={24} color={COLORS.neutral[600]} />
         </TouchableOpacity>
-        
+
         <View style={styles.chatUserInfo}>
           {selectedChatType === 'direct' ? (
             <Avatar
@@ -1080,14 +1394,23 @@ export default function MessagesScreen() {
             const isOwnMessage = item.sender === currentUser?.username;
             const isSystemMessage = item.type === 'system';
             const prevMessage = index > 0 ? messages[index - 1] : null;
-            const nextMessage = index < messages.length - 1 ? messages[index + 1] : null;
-            
-            const showAvatar = !isOwnMessage && !isSystemMessage && (!nextMessage || nextMessage.sender !== item.sender);
-            const showName = !isOwnMessage && !isSystemMessage && (!prevMessage || prevMessage.sender !== item.sender) && selectedChatType === 'group';
-            const showTime = !nextMessage || 
-              nextMessage.sender !== item.sender || 
-              (nextMessage.timestamp - item.timestamp) > 300000;
-              
+            const nextMessage =
+              index < messages.length - 1 ? messages[index + 1] : null;
+
+            const showAvatar =
+              !isOwnMessage &&
+              !isSystemMessage &&
+              (!nextMessage || nextMessage.sender !== item.sender);
+            const showName =
+              !isOwnMessage &&
+              !isSystemMessage &&
+              (!prevMessage || prevMessage.sender !== item.sender) &&
+              selectedChatType === 'group';
+            const showTime =
+              !nextMessage ||
+              nextMessage.sender !== item.sender ||
+              nextMessage.timestamp - item.timestamp > 300000;
+
             return (
               <MessageBubble
                 message={item}
@@ -1101,7 +1424,9 @@ export default function MessagesScreen() {
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.messagesList}
           showsVerticalScrollIndicator={false}
-          onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
+          onContentSizeChange={() =>
+            flatListRef.current?.scrollToEnd({ animated: true })
+          }
           onLayout={() => flatListRef.current?.scrollToEnd({ animated: false })}
           ListEmptyComponent={
             <View style={styles.emptyMessagesContainer}>
@@ -1113,7 +1438,9 @@ export default function MessagesScreen() {
               </Text>
               <Text style={styles.emptyMessagesSubtext}>
                 {selectedChatType === 'direct'
-                  ? i18n.t('messagesScreen.sendPrompt', { name: currentChatName })
+                  ? i18n.t('messagesScreen.sendPrompt', {
+                      name: currentChatName,
+                    })
                   : i18n.t('messagesScreen.groupPrompt')}
               </Text>
             </View>
@@ -1134,20 +1461,70 @@ export default function MessagesScreen() {
             multiline
             maxLength={500}
           />
+          {attachment && (
+            <TouchableOpacity
+              onPress={() => setAttachment(null)}
+              style={styles.attachmentPreview}
+            >
+              <Text numberOfLines={1} style={styles.attachmentText}>
+                {attachment.name}
+              </Text>
+            </TouchableOpacity>
+          )}
+          <View style={styles.attachWrapper}>
+            <TouchableOpacity
+              style={styles.attachButton}
+              onPress={() => setShowAttachmentMenu(!showAttachmentMenu)}
+              activeOpacity={0.7}
+            >
+              <Paperclip size={20} color={COLORS.neutral[600]} />
+            </TouchableOpacity>
+            {showAttachmentMenu && (
+              <View style={styles.attachMenu}>
+                <TouchableOpacity
+                  style={styles.attachMenuItem}
+                  onPress={async () => {
+                    const res = await DocumentPicker.getDocumentAsync({});
+                    if (res.type === 'success') {
+                      setAttachment({ uri: res.uri, name: res.name || 'file' });
+                    }
+                    setShowAttachmentMenu(false);
+                  }}
+                >
+                  <Text style={styles.attachMenuItemText}>
+                    {i18n.t('messagesScreen.pickDocument')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
           <TouchableOpacity
-            style={[styles.recordButton, isRecording && styles.recordButtonActive]}
+            style={[
+              styles.recordButton,
+              isRecording && styles.recordButtonActive,
+            ]}
             onPress={isRecording ? stopRecording : startRecording}
             activeOpacity={0.7}
           >
             <Mic size={20} color={COLORS.white} />
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.sendButton, !messageText.trim() && styles.sendButtonDisabled]}
+            style={[
+              styles.sendButton,
+              !messageText.trim() && styles.sendButtonDisabled,
+            ]}
             onPress={sendMessage}
-            disabled={!messageText.trim()}
+            disabled={!messageText.trim() && !attachment}
             activeOpacity={0.7}
           >
-            <Send size={20} color={messageText.trim() ? COLORS.white : COLORS.neutral[400]} />
+            <Send
+              size={20}
+              color={
+                messageText.trim() || attachment
+                  ? COLORS.white
+                  : COLORS.neutral[400]
+              }
+            />
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
@@ -1159,8 +1536,10 @@ export default function MessagesScreen() {
 function formatChatTime(timestamp: number): string {
   const date = new Date(timestamp);
   const now = new Date();
-  const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
-  
+  const diffInDays = Math.floor(
+    (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24),
+  );
+
   if (diffInDays === 0) {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   } else if (diffInDays === 1) {
@@ -1215,7 +1594,7 @@ const styles = StyleSheet.create({
   selectedChatItem: {
     backgroundColor: COLORS.primary[50],
     borderWidth: 1,
-    borderColor: COLORS.primary[200],
+    borderColor: COLORS.primary[100],
   },
   chatItemLeft: {
     marginRight: SPACING.sm,
@@ -1381,6 +1760,46 @@ const styles = StyleSheet.create({
   },
   sendButtonDisabled: {
     backgroundColor: COLORS.neutral[200],
+  },
+  attachWrapper: {
+    position: 'relative',
+    marginRight: SPACING.sm,
+  },
+  attachButton: {
+    padding: SPACING.sm,
+  },
+  attachMenu: {
+    position: 'absolute',
+    bottom: 50,
+    right: 0,
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.sm,
+    width: 160,
+    ...SHADOWS.md,
+    zIndex: 20,
+  },
+  attachMenuItem: {
+    paddingVertical: SPACING.sm,
+  },
+  attachMenuItemText: {
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+  },
+  attachmentPreview: {
+    maxWidth: 100,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[300],
+    borderRadius: BORDER_RADIUS.md,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: SPACING.xs,
+    marginRight: SPACING.xs,
+  },
+  attachmentText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[700],
   },
   emptyContainer: {
     flex: 1,
