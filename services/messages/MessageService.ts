@@ -1,6 +1,7 @@
 import { databaseService } from '@/services/database/DatabaseService';
+import { gun } from '@/services/gun';
 import { LocationCoordinates } from '@/types/delivery';
-import { ContactCard } from '@/types/message';
+import { ContactCard, Message } from '@/types';
 
 export class MessageService {
   static async sendLocationMessage(
@@ -32,11 +33,9 @@ export class MessageService {
       senderName,
       chatId,
       type: 'contact',
-=======
-import { gun } from '@/services/gun';
-import { Message } from '@/types';
+    });
+  }
 
-export class MessageService {
   static async pinMessage(chatId: string, messageId: string): Promise<void> {
     gun.get('onx_pinned_messages').get(chatId).get(messageId).put(true);
   }
@@ -45,13 +44,16 @@ export class MessageService {
     gun.get('onx_pinned_messages').get(chatId).get(messageId).put(null);
   }
 
-  static async isMessagePinned(chatId: string, messageId: string): Promise<boolean> {
-    return new Promise(resolve => {
+  static async isMessagePinned(
+    chatId: string,
+    messageId: string,
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
       gun
         .get('onx_pinned_messages')
         .get(chatId)
         .get(messageId)
-        .once(data => resolve(!!data));
+        .once((data) => resolve(!!data));
     });
   }
 
@@ -63,17 +65,19 @@ export class MessageService {
     gun.get('onx_starred_messages').get(userId).get(messageId).put(null);
   }
 
-  static async isMessageStarred(userId: string, messageId: string): Promise<boolean> {
-    return new Promise(resolve => {
+  static async isMessageStarred(
+    userId: string,
+    messageId: string,
+  ): Promise<boolean> {
+    return new Promise((resolve) => {
       gun
         .get('onx_starred_messages')
         .get(userId)
         .get(messageId)
-        .once(data => resolve(!!data));
+        .once((data) => resolve(!!data));
+    });
+  }
 
-
-
-export class MessageService {
   static async addReaction(
     messageId: string,
     userId: string,
@@ -142,14 +146,20 @@ export class MessageService {
         .get(chatKey)
         .map()
         .once((data, id) => {
-          if (data && (id === threadId || data.threadId === threadId || data.replyTo === threadId)) {
+          if (
+            data &&
+            (id === threadId ||
+              data.threadId === threadId ||
+              data.replyTo === threadId)
+          ) {
             messages.push({ ...(data as any), id } as Message);
           }
         });
       setTimeout(() => {
-        resolve(messages.sort((a, b) => a.timestamp.localeCompare(b.timestamp)));
+        resolve(
+          messages.sort((a, b) => a.timestamp.localeCompare(b.timestamp)),
+        );
       }, 100);
-
     });
   }
 }

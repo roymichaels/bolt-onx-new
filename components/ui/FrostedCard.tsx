@@ -4,6 +4,11 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BORDER_RADIUS, SPACING, COLORS } from '@/utils/constants';
 
+interface FrostedCardProps {
+  children?: React.ReactNode;
+  style?: ViewStyle;
+}
+
 export default function FrostedCard({ children, style }: FrostedCardProps) {
   return (
     <BlurView intensity={30} tint="dark" style={[styles.container, style]}>

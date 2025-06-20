@@ -32,13 +32,13 @@ import { AuthService } from '@/services/auth';
 
 import { GroupChatService } from '@/services/groupChats/GroupChatService';
 import { seaService } from '@/services/sea';
-import { LocationService, MessageService } from '@/services';
+import { MessageService } from '@/services';
+import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import MessageBubble from '@/components/ui/MessageBubble';
-import { MessageService } from '@/services/messages/MessageService';
 import {
   COLORS,
   SPACING,
@@ -51,7 +51,6 @@ import { UserRole } from '@/types';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import { uploadAudioToPinata } from '@/services/pinata';
-import { MessageService } from '@/services/messages/MessageService';
 
 interface Message {
   id: string;
@@ -336,7 +335,9 @@ export default function MessagesScreen() {
 
     console.log('Loading group chats for user:', currentUser.username);
 
-    GroupChatService.listenForUserGroups(currentUser.username, (groupData: any, groupId: string) => {
+    GroupChatService.listenForUserGroups(
+      currentUser.username,
+      (groupData: any, groupId: string) => {
         if (
           groupData &&
           groupData.members &&
@@ -358,7 +359,8 @@ export default function MessagesScreen() {
             setGroupChats((prev) => [...prev, { ...groupData, id: groupId }]);
           }
         }
-      });
+      },
+    );
   };
 
   const loadDirectChatData = () => {
@@ -367,7 +369,7 @@ export default function MessagesScreen() {
     gun
       .get('onx_users')
       .get(selectedChat)
-      .once((userData) => {
+      .once((userData: any) => {
         if (userData && isMounted.current) {
           setChatUser({
             username: selectedChat,
@@ -385,7 +387,7 @@ export default function MessagesScreen() {
     gun
       .get('onx_group_chats')
       .get(selectedChat)
-      .once((groupData) => {
+      .once((groupData: any) => {
         if (groupData && isMounted.current) {
           setGroupChat(groupData);
         }
@@ -461,7 +463,9 @@ export default function MessagesScreen() {
             ) {
               return filtered;
             }
-            return [...filtered, newMessage].filter(filterExpired).sort((a, b) => a.timestamp - b.timestamp);
+            return [...filtered, newMessage]
+              .filter(filterExpired)
+              .sort((a, b) => a.timestamp - b.timestamp);
           });
         }
       })();
@@ -543,7 +547,9 @@ export default function MessagesScreen() {
             ) {
               return filtered;
             }
-            return [...filtered, newMessage].filter(filterExpired).sort((a, b) => a.timestamp - b.timestamp);
+            return [...filtered, newMessage]
+              .filter(filterExpired)
+              .sort((a, b) => a.timestamp - b.timestamp);
           });
         }
       },
@@ -758,10 +764,15 @@ export default function MessagesScreen() {
   const shareContactCard = async () => {
     if (!currentUser || !selectedChat) return;
     const chatId = getChatId(currentUser.username, selectedChat);
-    await MessageService.sendContactMessage(chatId, currentUser.username, currentUser.fullName, {
-      name: currentUser.fullName,
-      phone: currentUser.username,
-    });
+    await MessageService.sendContactMessage(
+      chatId,
+      currentUser.username,
+      currentUser.fullName,
+      {
+        name: currentUser.fullName,
+        phone: currentUser.username,
+      },
+    );
     setShowAttachmentMenu(false);
   };
 
@@ -878,13 +889,18 @@ export default function MessagesScreen() {
 
   const addReaction = async (emoji: string) => {
     if (!reactionTarget || !currentUser) return;
-    await MessageService.addReaction(reactionTarget.id, currentUser.username, emoji);
-    setMessages(prev =>
-      prev.map(m => {
+    await MessageService.addReaction(
+      reactionTarget.id,
+      currentUser.username,
+      emoji,
+    );
+    setMessages((prev) =>
+      prev.map((m) => {
         if (m.id === reactionTarget.id) {
           const map = { ...(m.reactions || {}) };
           const arr = map[emoji] || [];
-          if (!arr.includes(currentUser.username)) arr.push(currentUser.username);
+          if (!arr.includes(currentUser.username))
+            arr.push(currentUser.username);
           map[emoji] = arr;
           return { ...m, reactions: map };
         }
@@ -1507,7 +1523,9 @@ export default function MessagesScreen() {
       >
         <FlatList
           ref={flatListRef}
-          data={messages.filter(m => (showPinned ? m.pinned : true)).filter(m => (showStarred ? m.starred : true))}
+          data={messages
+            .filter((m) => (showPinned ? m.pinned : true))
+            .filter((m) => (showStarred ? m.starred : true))}
           renderItem={({ item, index }) => {
             const isOwnMessage = item.sender === currentUser?.username;
             const isSystemMessage = item.type === 'system';
@@ -1605,8 +1623,12 @@ export default function MessagesScreen() {
                   style={styles.attachMenuItem}
                   onPress={async () => {
                     const res = await DocumentPicker.getDocumentAsync({});
-                    if (res.type === 'success') {
-                      setAttachment({ uri: res.uri, name: res.name || 'file' });
+                    if (!res.canceled && res.assets?.length) {
+                      const file = res.assets[0];
+                      setAttachment({
+                        uri: file.uri,
+                        name: file.name || 'file',
+                      });
                     }
                     setShowAttachmentMenu(false);
                   }}
@@ -1680,7 +1702,11 @@ export default function MessagesScreen() {
         </TouchableOpacity>
       </Modal>
 
-      <Modal visible={showThreadModal} animationType="slide" onRequestClose={() => setShowThreadModal(false)}>
+      <Modal
+        visible={showThreadModal}
+        animationType="slide"
+        onRequestClose={() => setShowThreadModal(false)}
+      >
         <SafeAreaView style={styles.threadContainer}>
           <View style={styles.threadHeader}>
             <TouchableOpacity onPress={() => setShowThreadModal(false)}>
