@@ -51,12 +51,13 @@ export { tenantDomainMiddleware } from './tenant/TenantMiddleware';
 // Logging
 export { loggingService, LogLevel } from './logging';
 export { DashboardService } from './dashboard/DashboardService';
+export { DeviceService } from './DeviceService';
+
 export { MessageService } from './messages/MessageService';
 export { ChannelService } from './channels/ChannelService';
 export { LocationService } from './location/LocationService';
 
 
-export { MessageService } from "./messages/MessageService";
 
 
 export { GroupChatService } from './groupChats/GroupChatService';
