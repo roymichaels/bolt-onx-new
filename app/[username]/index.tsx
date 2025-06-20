@@ -24,7 +24,9 @@ import SearchBar from '@/components/ui/SearchBar';
 import CategoryBuilderModal from '@/components/organisms/CategoryBuilderModal';
 import BusinessBottomTabs from '@/components/ui/BusinessBottomTabs';
 import CreateBusinessPostModal from '@/components/organisms/CreateBusinessPostModal';
-import FilterModal, { SortOrder } from '@/components/organisms/FilterModal/FilterModal';
+import FilterModal, {
+  SortOrder,
+} from '@/components/organisms/FilterModal/FilterModal';
 import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import ImagePreviewModal from '@/components/ui/ImagePreviewModal';
 
@@ -38,7 +40,6 @@ import {
   COLORS,
   SPACING,
   FONT_SIZES,
-  BREAKPOINTS,
   BORDER_RADIUS,
 } from '@/utils/constants';
 
@@ -76,7 +77,8 @@ export default function BusinessScreen() {
   const { currentUser } = useGlobalState();
   const scrollRef = useRef<ScrollView>(null);
 
-  const numColumns = screenWidth >= BREAKPOINTS.lg ? 3 : 2;
+  // Display products in a simple two-column grid
+  const numColumns = 2;
   const itemWidth = screenWidth / numColumns - SPACING.sm * 2;
 
   const addToCart = (pid: string) => {
@@ -170,18 +172,36 @@ export default function BusinessScreen() {
               </TouchableOpacity>
             )}
             <TouchableOpacity
-              style={[styles.categoryItem, selectedCategory === 'All' && styles.categoryActive]}
+              style={[
+                styles.categoryItem,
+                selectedCategory === 'All' && styles.categoryActive,
+              ]}
               onPress={() => setSelectedCategory('All')}
             >
-              <Text style={[styles.categoryText, selectedCategory === 'All' && styles.categoryTextActive]}>All</Text>
+              <Text
+                style={[
+                  styles.categoryText,
+                  selectedCategory === 'All' && styles.categoryTextActive,
+                ]}
+              >
+                All
+              </Text>
             </TouchableOpacity>
             {categories.map((cat) => (
               <TouchableOpacity
                 key={cat.id}
-                style={[styles.categoryItem, selectedCategory === cat.id && styles.categoryActive]}
+                style={[
+                  styles.categoryItem,
+                  selectedCategory === cat.id && styles.categoryActive,
+                ]}
                 onPress={() => setSelectedCategory(cat.id)}
               >
-                <Text style={[styles.categoryText, selectedCategory === cat.id && styles.categoryTextActive]}>
+                <Text
+                  style={[
+                    styles.categoryText,
+                    selectedCategory === cat.id && styles.categoryTextActive,
+                  ]}
+                >
                   {cat.name}
                 </Text>
               </TouchableOpacity>
