@@ -3,6 +3,7 @@ import { StorageService, STORAGE_KEYS } from './storage';
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { validateUsername, generateId, isAdminOrAbove } from '@/utils/helpers';
+import { UserRole } from '@/types';
 import { hashPassword, verifyPassword } from '@/utils/security';
 import { gun } from './gun';
 import { databaseService } from './database/DatabaseService';
@@ -566,7 +567,7 @@ export class AuthService {
                     adminUser,
                   );
                   if (
-                    isAdminOrAbove(decrypted) &&
+                    isAdminOrAbove(decrypted as UserRole) &&
                     isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')
                   ) {
                     await NotificationService.create(adminUser, {

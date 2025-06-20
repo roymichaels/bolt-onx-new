@@ -42,6 +42,7 @@ import {
   SHADOWS,
 } from '@/utils/constants';
 import { formatTimeAgo, isAdminOrAbove } from '@/utils/helpers';
+import { UserRole } from '@/types';
 import i18n from '@/i18n';
 
 // Dashboard Components
@@ -60,7 +61,7 @@ import RoleSettings from '@/components/organisms/Dashboard/RoleSettings';
 export default function DashboardScreen() {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
-  const [userRole, setUserRole] = useState<string>('user');
+  const [userRole, setUserRole] = useState<UserRole>(UserRole.Client);
   const [activeView, setActiveView] = useState<string>('dashboard');
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
@@ -238,7 +239,7 @@ export default function DashboardScreen() {
     try {
       if (!isAdminOrAbove(userRole) && !userRole.includes('vendor')) {
         await AuthService.becomeVendor();
-        setUserRole('vendor_role');
+        setUserRole(UserRole.Vendor);
       }
       Alert.alert(
         i18n.t('general.success'),
@@ -266,7 +267,7 @@ export default function DashboardScreen() {
       return <AnalyticsPanel stats={stats} />;
     } else if (activeView === 'business') {
       if (
-        userRole === 'vendor_role' ||
+        userRole === UserRole.Vendor ||
         userRole.includes('vendor') ||
         isAdminOrAbove(userRole)
       ) {
@@ -275,7 +276,7 @@ export default function DashboardScreen() {
       return <BusinessPrompt onBecomeVendor={handleBecomeVendor} />;
     } else if (activeView === 'orders') {
       if (
-        userRole === 'vendor_role' ||
+        userRole === UserRole.Vendor ||
         userRole.includes('vendor') ||
         isAdminOrAbove(userRole)
       ) {
@@ -284,7 +285,7 @@ export default function DashboardScreen() {
       return <ClientOrders />;
     } else {
       // Default dashboard view based on role
-      if (userRole === 'superadmin' || userRole === 'internal_admin') {
+      if (userRole === UserRole.SuperAdmin || userRole === UserRole.InternalAdmin) {
         return (
           <AdminDashboard
             stats={stats}
@@ -293,7 +294,7 @@ export default function DashboardScreen() {
           />
         );
       } else if (
-        userRole === 'vendor_role' ||
+        userRole === UserRole.Vendor ||
         userRole.includes('vendor') ||
         isAdminOrAbove(userRole)
       ) {
@@ -325,7 +326,7 @@ export default function DashboardScreen() {
     ];
 
     // Admin-specific menu items
-    if (userRole === 'superadmin' || userRole === 'internal_admin') {
+    if (userRole === UserRole.SuperAdmin || userRole === UserRole.InternalAdmin) {
       return [
         ...baseItems,
         {
@@ -353,7 +354,7 @@ export default function DashboardScreen() {
 
     // Vendor-specific menu items
     if (
-      userRole === 'vendor_role' ||
+      userRole === UserRole.Vendor ||
       userRole.includes('vendor') ||
       isAdminOrAbove(userRole)
     ) {

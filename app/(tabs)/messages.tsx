@@ -41,6 +41,7 @@ import {
   SHADOWS,
 } from '@/utils/constants';
 import { formatTimeAgo, generateId, isAdminOrAbove } from '@/utils/helpers';
+import { UserRole } from '@/types';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import { uploadAudioToPinata } from '@/services/pinata';
@@ -806,9 +807,9 @@ export default function MessagesScreen() {
 
   const handleUserPress = (user: any) => {
     if (
-      currentUser?.role !== 'vendor_role' &&
+      currentUser?.role !== UserRole.Vendor &&
       !currentUser?.role?.includes('vendor') &&
-      !isAdminOrAbove(currentUser?.role)
+      !isAdminOrAbove(currentUser?.role as UserRole)
     ) {
       return;
     }

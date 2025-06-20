@@ -43,12 +43,13 @@ import {
   BREAKPOINTS,
   BORDER_RADIUS,
 } from '@/utils/constants';
+import { UserRole } from '@/types';
 
-const getRoleLevel = (role?: string): number => {
+const getRoleLevel = (role?: UserRole): number => {
   if (!role) return 1;
-  if (role === 'superadmin') return 5;
-  if (role === 'internal_admin') return 4;
-  if (role === 'vendor_role' || role === 'client_role') return 3;
+  if (role === UserRole.SuperAdmin) return 5;
+  if (role === UserRole.InternalAdmin) return 4;
+  if (role === UserRole.Vendor || role === UserRole.Client) return 3;
   if (role.includes('team')) return 2;
   return 1;
 };
@@ -119,7 +120,7 @@ export default function BusinessScreen() {
 
   const isOwner = currentUser?.username === business?.ownerId;
   const isVendorOrAbove = currentUser
-    ? getRoleLevel(currentUser.role) >= 3
+    ? getRoleLevel(currentUser.role as UserRole) >= 3
     : false;
 
   if (!business) return null;
