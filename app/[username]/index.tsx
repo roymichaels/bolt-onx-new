@@ -32,7 +32,8 @@ import { BusinessService } from '@/services/business/BusinessService';
 import { COLORS, SPACING, FONT_SIZES, BREAKPOINTS } from '@/utils/constants';
 
 export default function BusinessScreen() {
-  const { username: id } = useLocalSearchParams<{ username: string }>();
+  const params = useLocalSearchParams<{ username?: string; businessSlug?: string }>();
+  const id = (params.username || params.businessSlug) as string | undefined;
   const { business, isFollowing, followBusiness } = useBusiness(id);
   const { products, loading, refresh } = useBusinessProducts(id);
   const { categories } = useBusinessCategories(id);
