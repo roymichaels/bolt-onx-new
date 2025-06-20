@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MainTemplate } from '@/components/templates/MainTemplate/MainTemplate';
@@ -6,22 +6,15 @@ import FrostedCard from '@/components/ui/FrostedCard';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS, HEADER_GRADIENT } from '@/utils/constants';
 import Button from '@/components/ui/Button';
 import { CryptoPaymentService, CryptoSettings as CryptoSettingsType } from '@/services/payments/CryptoPaymentService';
+import { useSettings } from '@/contexts/SettingsContext';
 
 export default function CryptoSettings() {
-  const [settings, setSettings] = useState<CryptoSettingsType>({ address: '', network: '' });
-
-  useEffect(() => {
-    CryptoPaymentService.getSettings().then((data) => {
-      if (data) setSettings(data);
-    });
-  }, []);
-
-  const update = (key: keyof CryptoSettingsType, value: string) => {
-    setSettings((prev) => ({ ...prev, [key]: value }));
-  };
+  const { cryptoSettings, updateCryptoSetting } = useSettings();
+  if (!cryptoSettings) return null;
 
   const save = async () => {
-    await CryptoPaymentService.saveSettings(settings);
+    // Values are persisted on change, this simply re-saves current state
+    await CryptoPaymentService.saveSettings(cryptoSettings);
   };
 
   return (
@@ -36,8 +29,8 @@ export default function CryptoSettings() {
         <Text style={styles.label}>Payment Address</Text>
         <TextInput
           style={styles.input}
-          value={settings.address}
-          onChangeText={(v) => update('address', v)}
+          value={cryptoSettings.address}
+          onChangeText={(v) => updateCryptoSetting('address', v)}
           placeholder="Enter crypto address"
           placeholderTextColor={COLORS.neutral[300]}
         />
@@ -47,14 +40,14 @@ export default function CryptoSettings() {
         <Text style={styles.label}>Network</Text>
         <TextInput
           style={styles.input}
-          value={settings.network}
-          onChangeText={(v) => update('network', v)}
+          value={cryptoSettings.network}
+          onChangeText={(v) => updateCryptoSetting('network', v)}
           placeholder="e.g. Bitcoin, Ethereum"
           placeholderTextColor={COLORS.neutral[300]}
         />
       </FrostedCard>
 
-      {settings.qrCode ? <Image source={{ uri: settings.qrCode }} style={styles.qr} /> : null}
+      {cryptoSettings.qrCode ? <Image source={{ uri: cryptoSettings.qrCode }} style={styles.qr} /> : null}
 
       <Button title="Save Settings" onPress={save} style={styles.saveButton} />
     </ScrollView>
