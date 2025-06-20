@@ -35,6 +35,7 @@ export const translations = {
       messages: 'Messages',
       alerts: 'Alerts',
       dashboard: 'Dashboard',
+      settings: 'Settings',
     },
     errors: {
       usernameRequired: 'Username is required',
@@ -251,6 +252,7 @@ export const translations = {
       messages: 'הודעות',
       alerts: 'התראות',
       dashboard: 'לוח בקרה',
+      settings: 'הגדרות',
     },
     errors: {
       usernameRequired: 'יש להזין שם משתמש',
