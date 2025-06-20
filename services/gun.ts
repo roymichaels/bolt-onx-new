@@ -4,6 +4,7 @@ import '@/utils/cryptoPolyfill';
 // like React Native Web where they may not be defined.
 import '@/utils/setTimeoutEachPolyfill';
 import Gun from 'gun/gun';
+import { ENV } from '@/config/environment';
 let SEA: any;
 try {
   SEA = require('gun/sea');
@@ -12,14 +13,8 @@ try {
   console.warn('SEA module failed to load, falling back to CryptoJS only', err);
 }
 
-// Use community relay peers for all environments to avoid localhost connection issues
-const peers = [
-  'https://gun-manhattan.herokuapp.com/gun',
-  'https://relay.129.153.59.37.nip.io/gun',
-  'https://relay.peer.ooo/gun',
-  'https://peer.wallie.io/gun',
-  'https://www-dweb-gun.dev.archive.org/gun',
-];
+// Use peers from environment configuration
+const peers = ENV.GUN_PEERS;
 
 const gun = Gun({
   peers,
