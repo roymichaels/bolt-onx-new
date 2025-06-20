@@ -24,6 +24,7 @@ interface ChatInfo {
   };
   unreadCount: number;
   updatedAt: string;
+  archived?: boolean;
 }
 
 export function useGlobalState() {

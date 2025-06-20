@@ -52,6 +52,8 @@ import { UserRole } from '@/types';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import { uploadAudioToPinata } from '@/services/pinata';
+import { MessageService } from '@/services/messages/MessageService';
+import type { DatabaseMessage } from '@/services/database/DatabaseService';
 
 interface Message {
   id: string;
@@ -113,6 +115,7 @@ interface ChatListItem {
   };
   unreadCount: number;
   updatedAt: string;
+  archived?: boolean;
 }
 
 const filterExpired = (m: Message) =>
@@ -167,6 +170,7 @@ export default function MessagesScreen() {
   );
   const [isTyping, setIsTyping] = useState(false);
   const [filteredUsers, setFilteredUsers] = useState<any[]>([]);
+  const [messageResults, setMessageResults] = useState<DatabaseMessage[]>([]);
   const flatListRef = useRef<FlatList>(null);
   const messageListenerRef = useRef<any>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -255,8 +259,10 @@ export default function MessagesScreen() {
   useEffect(() => {
     if (searchQuery.trim()) {
       setFilteredUsers(searchUsers(searchQuery));
+      MessageService.searchMessages(searchQuery).then(setMessageResults);
     } else {
       setFilteredUsers([]);
+      setMessageResults([]);
     }
   }, [searchQuery]);
 
@@ -300,6 +306,16 @@ export default function MessagesScreen() {
     }
 
     chatListenerRef.current = gun.get('onx_chats').map();
+
+    gun
+      .get('onx_archived_chats')
+      .get(currentUser.username)
+      .map()
+      .once((val: any, cId: string) => {
+        if (isMounted.current) {
+          updateChat(cId, { archived: !!val });
+        }
+      });
 
     chatListenerRef.current.on((chatData: any, chatId: string) => {
       if (
@@ -1107,6 +1123,7 @@ export default function MessagesScreen() {
         style={[
           styles.chatItem,
           selectedChat === item.id && styles.selectedChatItem,
+          item.archived && styles.archivedChat,
         ]}
         onPress={() => {
           if (item.type === 'direct') {
@@ -1118,6 +1135,13 @@ export default function MessagesScreen() {
             selectGroupChat(item.id);
           } else {
             selectChannel(item.id);
+          }
+        }}
+        onLongPress={() => {
+          if (currentUser) {
+            const newStatus = !item.archived;
+            MessageService.setArchivedStatus(currentUser.username, item.id, newStatus);
+            updateChat(item.id, { archived: newStatus });
           }
         }}
         activeOpacity={0.7}
@@ -1216,6 +1240,7 @@ export default function MessagesScreen() {
           lastMessage: chat.lastMessage,
           unreadCount: chat.unreadCount,
           updatedAt: chat.updatedAt,
+          archived: chat.archived,
         };
       })
       .filter(Boolean) as ChatListItem[]),
@@ -1228,6 +1253,7 @@ export default function MessagesScreen() {
       lastMessage: group.lastMessage,
       unreadCount: group.unreadCount || 0,
       updatedAt: group.createdAt,
+      archived: (getChat(group.id)?.archived) || false,
     })),
     ...channels.map((ch) => ({
       id: ch.id,
@@ -1243,7 +1269,21 @@ export default function MessagesScreen() {
     (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
   );
 
+  const messageChatIds = new Set(messageResults.map((m) => m.chatId));
   const filteredChatList = combinedChatList.filter((item) => {
+    const filterMatch =
+      chatFilter === 'all' ||
+      (chatFilter === 'direct' && item.type === 'direct') ||
+      (chatFilter === 'group' && item.type === 'group');
+    if (!filterMatch) return false;
+    if (!searchQuery.trim()) return true;
+    const textMatch =
+      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (item.lastMessage?.text
+        ?.toLowerCase()
+        .includes(searchQuery.toLowerCase()));
+    const msgMatch = messageChatIds.has(item.id);
+    return textMatch || msgMatch;
     if (chatFilter === 'all') return true;
     if (chatFilter === 'direct') return item.type === 'direct';
     if (chatFilter === 'group')
@@ -1948,6 +1988,9 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.lg,
     marginBottom: SPACING.sm,
     position: 'relative',
+  },
+  archivedChat: {
+    opacity: 0.5,
   },
   selectedChatItem: {
     backgroundColor: COLORS.primary[50],

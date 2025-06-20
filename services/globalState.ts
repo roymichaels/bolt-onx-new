@@ -21,6 +21,7 @@ interface ChatInfo {
   };
   unreadCount: number;
   updatedAt: string;
+  archived?: boolean;
 }
 
 class GlobalStateManager {
@@ -117,6 +118,7 @@ class GlobalStateManager {
       chatId,
       unreadCount: 0,
       updatedAt: new Date().toISOString(),
+      archived: false,
     };
 
     this.chats.set(chatId, { ...existing, ...chatInfo });
