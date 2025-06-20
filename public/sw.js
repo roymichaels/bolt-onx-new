@@ -18,6 +18,7 @@ let notificationListener = null;
 
 const CORE_CACHE_NAME = 'core-cache-v2';
 const RUNTIME_CACHE_NAME = 'runtime-cache-v1';
+const POSTS_CACHE_NAME = 'posts-cache-v1';
 const CORE_ASSETS = [
   '/',
   '/manifest.json',
@@ -29,7 +30,7 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CORE_CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CORE_CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)),
   );
   self.skipWaiting();
 });
@@ -47,15 +48,15 @@ self.addEventListener('activate', (event) => {
         Promise.all(
           keys.map((key) =>
             [CORE_CACHE_NAME, TENANT_CACHE_NAME, RUNTIME_CACHE_NAME].includes(
-              key
+              key,
             )
               ? null
-              : caches.delete(key)
-          )
-        )
+              : caches.delete(key),
+          ),
+        ),
       )
       .then(() => self.clients.claim())
-      .then(() => updateClients)
+      .then(() => updateClients),
   );
 });
 
@@ -89,7 +90,10 @@ self.addEventListener('message', (event) => {
     }
   }
   if (event.data && event.data.type === 'unsubscribe') {
-    if (notificationListener && typeof notificationListener.off === 'function') {
+    if (
+      notificationListener &&
+      typeof notificationListener.off === 'function'
+    ) {
       notificationListener.off();
       notificationListener = null;
     }
@@ -101,9 +105,49 @@ self.addEventListener('message', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+
+  if (
+    url.pathname.startsWith('/api/posts') ||
+    url.pathname.startsWith('/api/messages')
+  ) {
+    if (event.request.method === 'POST') {
+      event.respondWith(
+        fetch(event.request.clone()).catch(async () => {
+          const body = await event.request.clone().text();
+          const headers = {};
+          event.request.headers.forEach((v, k) => {
+            headers[k] = v;
+          });
+          offlinePostQueue.push({ url: event.request.url, body, headers });
+          await self.registration.sync.register('syncOfflinePosts');
+          return new Response(JSON.stringify({ queued: true }), {
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }),
+      );
+      return;
+    }
+
+    if (event.request.method === 'GET') {
+      event.respondWith(
+        caches.open(POSTS_CACHE_NAME).then((cache) =>
+          fetch(event.request)
+            .then((response) => {
+              if (response && response.ok) {
+                cache.put(event.request, response.clone());
+              }
+              return response;
+            })
+            .catch(() => cache.match(event.request)),
+        ),
+      );
+      return;
+    }
+  }
+
   if (event.request.method !== 'GET') return;
 
-  const url = new URL(event.request.url);
   if (url.pathname.startsWith('/api')) {
     event.respondWith(
       caches.open(RUNTIME_CACHE_NAME).then((cache) =>
@@ -114,8 +158,8 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
           })
-          .catch(() => cache.match(event.request))
-      )
+          .catch(() => cache.match(event.request)),
+      ),
     );
     return;
   }
@@ -126,15 +170,18 @@ self.addEventListener('fetch', (event) => {
       return fetch(event.request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CORE_CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          caches
+            .open(CORE_CACHE_NAME)
+            .then((cache) => cache.put(event.request, copy));
           return response;
         })
         .catch(() => caches.match('/') || Response.error());
-    })
+    }),
   );
 });
 
 const queuedMessages = [];
+const offlinePostQueue = [];
 
 self.addEventListener('push', (event) => {
   if (event.data) {
@@ -157,16 +204,18 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const url = event.notification.data && event.notification.data.url;
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {
-      for (const client of clientsArr) {
-        if (client.url === url && 'focus' in client) {
-          return client.focus();
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clientsArr) => {
+        for (const client of clientsArr) {
+          if (client.url === url && 'focus' in client) {
+            return client.focus();
+          }
         }
-      }
-      if (self.clients.openWindow && url) {
-        return self.clients.openWindow(url);
-      }
-    })
+        if (self.clients.openWindow && url) {
+          return self.clients.openWindow(url);
+        }
+      }),
   );
 });
 
@@ -179,11 +228,25 @@ self.addEventListener('sync', (event) => {
             body: msg.body || msg.content,
             icon: '/assets/images/icon-192.png',
             data: msg,
-          })
-        )
+          }),
+        ),
       ).then(() => {
         queuedMessages.length = 0;
-      })
+      }),
+    );
+  } else if (event.tag === 'syncOfflinePosts') {
+    event.waitUntil(
+      Promise.all(
+        offlinePostQueue.map((req) =>
+          fetch(req.url, {
+            method: 'POST',
+            headers: req.headers,
+            body: req.body,
+          }),
+        ),
+      ).then(() => {
+        offlinePostQueue.length = 0;
+      }),
     );
   }
 });
@@ -202,8 +265,8 @@ self.addEventListener('fetch', (event) => {
               return network;
             })
             .catch(() => cache.match(FALLBACK_LOGO));
-        })
-      )
+        }),
+      ),
     );
   }
 });

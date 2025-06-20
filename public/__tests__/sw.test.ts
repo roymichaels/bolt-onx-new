@@ -8,7 +8,9 @@ describe('Service Worker caching', () => {
     self.skipWaiting = jest.fn();
     self.importScripts = jest.fn();
     // default fetch for install
-    (global as any).fetch = jest.fn(() => Promise.resolve(new Response('data')));
+    (global as any).fetch = jest.fn(() =>
+      Promise.resolve(new Response('data')),
+    );
     require('../sw.js');
   });
 
@@ -35,5 +37,18 @@ describe('Service Worker caching', () => {
     await self.ExtendableEvent.eventsDoneWaiting();
     expect(postMessage).toHaveBeenCalledWith({ type: 'sw-updated' });
     expect(self.snapshot().caches['old-cache']).toBeUndefined();
+  });
+
+  it('caches posts for offline', async () => {
+    await self.trigger('install');
+    await self.ExtendableEvent.eventsDoneWaiting();
+    (global as any).fetch = jest.fn(() =>
+      Promise.resolve(new Response('post-data')),
+    );
+    await self.trigger('fetch', new Request('/api/posts'));
+    await self.ExtendableEvent.eventsDoneWaiting();
+    const cache = await caches.open('posts-cache-v1');
+    const res = await cache.match(self.location.origin + '/api/posts');
+    expect(res).toBeDefined();
   });
 });
