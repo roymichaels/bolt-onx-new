@@ -1,6 +1,7 @@
 import { AuthUser, ApiResponse } from '@/types';
 import { StorageService, STORAGE_KEYS } from './storage';
 import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { validateUsername, generateId, isAdminOrAbove } from '@/utils/helpers';
 import { hashPassword, verifyPassword } from '@/utils/security';
 import { gun } from './gun';
@@ -81,9 +82,20 @@ export class AuthService {
 
       if (user && token) {
         // Initialize SEA for the user
-        const password = await SecureStore.getItemAsync(
-          'user_password_' + user.username,
-        );
+        let password: string | null = null;
+        try {
+          password = await SecureStore.getItemAsync(
+            'user_password_' + user.username,
+          );
+        } catch (error) {
+          loggingService.warn(
+            'SecureStore unavailable, falling back to AsyncStorage:',
+            error,
+          );
+          password = await AsyncStorage.getItem(
+            'user_password_' + user.username,
+          );
+        }
         if (password) {
           await seaService.authenticateUser(user.username, password);
         }
@@ -294,10 +306,18 @@ export class AuthService {
                 authUser,
               );
               await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
-              await SecureStore.setItemAsync(
-                'user_password_' + username,
-                password,
-              );
+              try {
+                await SecureStore.setItemAsync(
+                  'user_password_' + username,
+                  password,
+                );
+              } catch (error) {
+                loggingService.warn(
+                  'SecureStore unavailable, falling back to AsyncStorage:',
+                  error,
+                );
+                await AsyncStorage.setItem('user_password_' + username, password);
+              }
 
               const storedUser = await StorageService.get<AuthUser>(
                 this.key(STORAGE_KEYS.CURRENT_USER),
@@ -502,10 +522,18 @@ export class AuthService {
               authUser,
             );
             await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
-            await SecureStore.setItemAsync(
-              'user_password_' + username,
-              password,
-            );
+            try {
+              await SecureStore.setItemAsync(
+                'user_password_' + username,
+                password,
+              );
+            } catch (error) {
+              loggingService.warn(
+                'SecureStore unavailable, falling back to AsyncStorage:',
+                error,
+              );
+              await AsyncStorage.setItem('user_password_' + username, password);
+            }
 
             const storedUser = await StorageService.get<AuthUser>(
               this.key(STORAGE_KEYS.CURRENT_USER),
@@ -622,9 +650,19 @@ export class AuthService {
         seaService.clearSession();
 
         // Clear stored password
-        await SecureStore.deleteItemAsync(
-          'user_password_' + this.currentUser.username,
-        );
+        try {
+          await SecureStore.deleteItemAsync(
+            'user_password_' + this.currentUser.username,
+          );
+        } catch (error) {
+          loggingService.warn(
+            'SecureStore unavailable, falling back to AsyncStorage:',
+            error,
+          );
+          await AsyncStorage.removeItem(
+            'user_password_' + this.currentUser.username,
+          );
+        }
       }
 
       loggingService.info('Auth: Stopping presence tracking');
