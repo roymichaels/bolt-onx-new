@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, TextInput, Alert, Platform } from 'react-native';
 import { Settings, Bell, Lock, MessageCircle } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -6,49 +6,15 @@ import Button from '@/components/ui/Button';
 import FrostedCard from '@/components/ui/FrostedCard';
 import { SystemSettingsService } from '@/services/SystemSettingsService';
 import { SystemSettings as SystemSettingsType } from '@/types/settings';
+import { useSettings } from '@/contexts/SettingsContext';
 
 const SystemSettings = () => {
-  const [settings, setSettings] = useState<SystemSettingsType>({
-    // Notification Settings
-    enablePushNotifications: true,
-    notifyNewUsers: true,
-    notifyReports: true,
-    
-    // Privacy Settings
-    allowPublicProfiles: true,
-    allowUserSearching: true,
-    
-    // Content Settings
-    allowExplicitContent: false,
-    requireContentApproval: false,
-    maxImagesPerPost: 10,
-    maxCharactersPerPost: 500,
-    
-    // System Settings
-    maintenanceMode: false,
-    darkMode: false,
-    debugMode: false,
-    analyticsEnabled: true,
-  });
-
-  useEffect(() => {
-    const load = async () => {
-      const data = await SystemSettingsService.getSettings();
-      if (data) setSettings(data);
-    };
-    load();
-  }, []);
-
-  const updateSetting = (key: string, value: any) => {
-    setSettings(prev => ({
-      ...prev,
-      [key]: value
-    }));
-  };
+  const { systemSettings, updateSystemSetting } = useSettings();
+  if (!systemSettings) return null;
 
   const saveSettings = async () => {
     try {
-      await SystemSettingsService.saveSettings(settings);
+      await SystemSettingsService.saveSettings(systemSettings);
       Alert.alert('Success', 'Settings saved successfully');
     } catch (err) {
       Alert.alert('Error', 'Failed to save settings');
@@ -75,8 +41,8 @@ const SystemSettings = () => {
             <Text style={styles.settingDescription}>Enable push notifications for all users</Text>
           </View>
           <Switch
-            value={settings.enablePushNotifications}
-            onValueChange={(value) => updateSetting('enablePushNotifications', value)}
+            value={systemSettings.enablePushNotifications}
+            onValueChange={(value) => updateSystemSetting('enablePushNotifications', value)}
             trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
             thumbColor={COLORS.white}
           />
@@ -89,8 +55,8 @@ const SystemSettings = () => {
             <Text style={styles.settingDescription}>Notify admins when new users register</Text>
           </View>
           <Switch
-            value={settings.notifyNewUsers}
-            onValueChange={(value) => updateSetting('notifyNewUsers', value)}
+            value={systemSettings.notifyNewUsers}
+            onValueChange={(value) => updateSystemSetting('notifyNewUsers', value)}
             trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
             thumbColor={COLORS.white}
           />
@@ -102,8 +68,8 @@ const SystemSettings = () => {
             <Text style={styles.settingDescription}>Notify admins when content is reported</Text>
           </View>
           <Switch
-            value={settings.notifyReports}
-            onValueChange={(value) => updateSetting('notifyReports', value)}
+            value={systemSettings.notifyReports}
+            onValueChange={(value) => updateSystemSetting('notifyReports', value)}
             trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
             thumbColor={COLORS.white}
           />
@@ -124,8 +90,8 @@ const SystemSettings = () => {
             <Text style={styles.settingDescription}>Profiles can be viewed without logging in</Text>
           </View>
           <Switch
-            value={settings.allowPublicProfiles}
-            onValueChange={(value) => updateSetting('allowPublicProfiles', value)}
+            value={systemSettings.allowPublicProfiles}
+            onValueChange={(value) => updateSystemSetting('allowPublicProfiles', value)}
             trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
             thumbColor={COLORS.white}
           />
@@ -137,8 +103,8 @@ const SystemSettings = () => {
             <Text style={styles.settingDescription}>Users can search for other users</Text>
           </View>
           <Switch
-            value={settings.allowUserSearching}
-            onValueChange={(value) => updateSetting('allowUserSearching', value)}
+            value={systemSettings.allowUserSearching}
+            onValueChange={(value) => updateSystemSetting('allowUserSearching', value)}
             trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
             thumbColor={COLORS.white}
           />
@@ -158,8 +124,8 @@ const SystemSettings = () => {
             <Text style={styles.settingDescription}>Allow posting of adult or explicit content</Text>
           </View>
           <Switch
-            value={settings.allowExplicitContent}
-            onValueChange={(value) => updateSetting('allowExplicitContent', value)}
+            value={systemSettings.allowExplicitContent}
+            onValueChange={(value) => updateSystemSetting('allowExplicitContent', value)}
             trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
             thumbColor={COLORS.white}
           />
@@ -171,8 +137,8 @@ const SystemSettings = () => {
             <Text style={styles.settingDescription}>All posts require admin approval</Text>
           </View>
           <Switch
-            value={settings.requireContentApproval}
-            onValueChange={(value) => updateSetting('requireContentApproval', value)}
+            value={systemSettings.requireContentApproval}
+            onValueChange={(value) => updateSystemSetting('requireContentApproval', value)}
             trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
             thumbColor={COLORS.white}
           />
@@ -185,8 +151,8 @@ const SystemSettings = () => {
           </View>
           <TextInput
             style={styles.settingInput}
-            value={settings.maxImagesPerPost.toString()}
-            onChangeText={(value) => updateSetting('maxImagesPerPost', parseInt(value) || 0)}
+            value={systemSettings.maxImagesPerPost.toString()}
+            onChangeText={(value) => updateSystemSetting('maxImagesPerPost', parseInt(value) || 0)}
             keyboardType="number-pad"
           />
         </View>
@@ -198,8 +164,8 @@ const SystemSettings = () => {
           </View>
           <TextInput
             style={styles.settingInput}
-            value={settings.maxCharactersPerPost.toString()}
-            onChangeText={(value) => updateSetting('maxCharactersPerPost', parseInt(value) || 0)}
+            value={systemSettings.maxCharactersPerPost.toString()}
+            onChangeText={(value) => updateSystemSetting('maxCharactersPerPost', parseInt(value) || 0)}
             keyboardType="number-pad"
           />
         </View>
@@ -218,8 +184,8 @@ const SystemSettings = () => {
             <Text style={styles.settingDescription}>Put the platform in maintenance mode</Text>
           </View>
           <Switch
-            value={settings.maintenanceMode}
-            onValueChange={(value) => updateSetting('maintenanceMode', value)}
+            value={systemSettings.maintenanceMode}
+            onValueChange={(value) => updateSystemSetting('maintenanceMode', value)}
             trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
             thumbColor={COLORS.white}
           />
@@ -231,8 +197,8 @@ const SystemSettings = () => {
             <Text style={styles.settingDescription}>Enable dark mode for all users</Text>
           </View>
           <Switch
-            value={settings.darkMode}
-            onValueChange={(value) => updateSetting('darkMode', value)}
+            value={systemSettings.darkMode}
+            onValueChange={(value) => updateSystemSetting('darkMode', value)}
             trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
             thumbColor={COLORS.white}
           />
@@ -244,8 +210,8 @@ const SystemSettings = () => {
             <Text style={styles.settingDescription}>Enable debug logging and tools</Text>
           </View>
           <Switch
-            value={settings.debugMode}
-            onValueChange={(value) => updateSetting('debugMode', value)}
+            value={systemSettings.debugMode}
+            onValueChange={(value) => updateSystemSetting('debugMode', value)}
             trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
             thumbColor={COLORS.white}
           />
@@ -257,8 +223,8 @@ const SystemSettings = () => {
             <Text style={styles.settingDescription}>Collect anonymous usage data</Text>
           </View>
           <Switch
-            value={settings.analyticsEnabled}
-            onValueChange={(value) => updateSetting('analyticsEnabled', value)}
+            value={systemSettings.analyticsEnabled}
+            onValueChange={(value) => updateSystemSetting('analyticsEnabled', value)}
             trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
             thumbColor={COLORS.white}
           />

@@ -36,6 +36,7 @@ import { uploadImageToPinata, compressImage } from '@/services/pinata';
 import Avatar from '@/components/ui/Avatar';
 import { PostsService } from '@/services/posts/PostsService';
 import { isAdminOrAbove } from '@/utils/helpers';
+import { UserRole } from '@/types';
 import EmojiPicker from '@/components/ui/EmojiPicker';
 import LocationPicker from '@/components/ui/LocationPicker';
 import TagPicker from '@/components/ui/TagPicker';
@@ -61,7 +62,7 @@ export default function CreatePostModal({
   postToEdit = null
 }: CreatePostModalProps) {
   const { currentUser } = useGlobalState();
-  const userRole = currentUser?.role || 'user';
+  const userRole = (currentUser?.role || UserRole.Client) as UserRole;
   const canPost = isAdminOrAbove(userRole);
   const [postText, setPostText] = useState('');
   const [images, setImages] = useState<string[]>([]);

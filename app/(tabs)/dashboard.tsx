@@ -29,6 +29,7 @@ import {
 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
+import { DashboardService } from '@/services/dashboard/DashboardService';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
@@ -41,6 +42,7 @@ import {
   SHADOWS,
 } from '@/utils/constants';
 import { formatTimeAgo, isAdminOrAbove } from '@/utils/helpers';
+import { UserRole } from '@/types';
 import i18n from '@/i18n';
 
 // Dashboard Components
@@ -59,7 +61,7 @@ import RoleSettings from '@/components/organisms/Dashboard/RoleSettings';
 export default function DashboardScreen() {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
-  const [userRole, setUserRole] = useState<string>('user');
+  const [userRole, setUserRole] = useState<UserRole>(UserRole.Client);
   const [activeView, setActiveView] = useState<string>('dashboard');
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
@@ -116,12 +118,12 @@ export default function DashboardScreen() {
 
     try {
       // Load stats
-      const usersCount = await countUsers();
-      const activeUsersCount = await countActiveUsers();
-      const postsCount = await countPosts();
-      const messagesCount = await countMessages();
-      const businessesCount = await countBusinesses();
-      const flaggedCount = await countFlaggedContent();
+      const usersCount = await DashboardService.countUsers();
+      const activeUsersCount = await DashboardService.countActiveUsers();
+      const postsCount = await DashboardService.countPosts();
+      const messagesCount = await DashboardService.countMessages();
+      const businessesCount = await DashboardService.countBusinesses();
+      const flaggedCount = await DashboardService.countFlaggedContent();
 
       if (isMounted.current) {
         setStats({
@@ -135,13 +137,13 @@ export default function DashboardScreen() {
       }
 
       // Load flagged content
-      const flagged = await loadFlaggedContent();
+      const flagged = await DashboardService.loadFlaggedContent();
       if (isMounted.current) {
         setFlaggedItems(flagged);
       }
 
       // Load recent users
-      const recent = await loadRecentUsers();
+      const recent = await DashboardService.loadRecentUsers();
       if (isMounted.current) {
         setRecentUsers(recent);
       }
@@ -154,160 +156,7 @@ export default function DashboardScreen() {
     }
   };
 
-  // Data loading functions
-  const countUsers = async (): Promise<number> => {
-    return new Promise((resolve) => {
-      let count = 0;
-      gun
-        .get('onx_users')
-        .map()
-        .once(() => {
-          count++;
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
-  };
-
-  const countActiveUsers = async (): Promise<number> => {
-    return new Promise((resolve) => {
-      let count = 0;
-      gun
-        .get('onx_users')
-        .map()
-        .once((userData) => {
-          if (userData && userData.isOnline) {
-            count++;
-          }
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
-  };
-
-  const countPosts = async (): Promise<number> => {
-    return new Promise((resolve) => {
-      let count = 0;
-      gun
-        .get('onx_posts')
-        .map()
-        .once(() => {
-          count++;
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
-  };
-
-  const countMessages = async (): Promise<number> => {
-    return new Promise((resolve) => {
-      let count = 0;
-      gun
-        .get('onx_chats')
-        .map()
-        .once((chatData, chatId) => {
-          gun
-            .get('onx_chats')
-            .get(chatId)
-            .map()
-            .once(() => {
-              count++;
-            });
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
-  };
-
-  const countBusinesses = async (): Promise<number> => {
-    return new Promise((resolve) => {
-      let count = 0;
-      gun
-        .get('onx_businesses')
-        .map()
-        .once(() => {
-          count++;
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
-  };
-
-  const countFlaggedContent = async (): Promise<number> => {
-    return new Promise((resolve) => {
-      let count = 0;
-      gun
-        .get('onx_flagged_content')
-        .map()
-        .once(() => {
-          count++;
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
-  };
-
-  const loadFlaggedContent = async (): Promise<any[]> => {
-    return new Promise((resolve) => {
-      const items: any[] = [];
-      gun
-        .get('onx_flagged_content')
-        .map()
-        .once((flaggedData, flaggedId) => {
-          if (flaggedData) {
-            items.push({
-              id: flaggedId,
-              ...flaggedData,
-              timestamp: flaggedData.timestamp || new Date().toISOString(),
-            });
-          }
-        });
-
-      setTimeout(() => {
-        resolve(
-          items
-            .sort(
-              (a, b) =>
-                new Date(b.timestamp).getTime() -
-                new Date(a.timestamp).getTime(),
-            )
-            .slice(0, 5),
-        );
-      }, 500);
-    });
-  };
-
-  const loadRecentUsers = async (): Promise<any[]> => {
-    return new Promise((resolve) => {
-      const users: any[] = [];
-      gun
-        .get('onx_users')
-        .map()
-        .once((userData, username) => {
-          if (userData) {
-            users.push({
-              username,
-              fullName: userData.fullName || username,
-              avatar: userData.avatar,
-              createdAt: userData.createdAt || new Date().toISOString(),
-              isOnline: userData.isOnline || false,
-            });
-          }
-        });
-
-      setTimeout(() => {
-        resolve(
-          users
-            .sort(
-              (a, b) =>
-                new Date(b.createdAt).getTime() -
-                new Date(a.createdAt).getTime(),
-            )
-            .slice(0, 5),
-        );
-      }, 500);
-    });
-  };
+  // Data loading functions are now provided by DashboardService
 
   const handleDeletePost = async (postId: string) => {
     try {
@@ -390,7 +239,7 @@ export default function DashboardScreen() {
     try {
       if (!isAdminOrAbove(userRole) && !userRole.includes('vendor')) {
         await AuthService.becomeVendor();
-        setUserRole('vendor_role');
+        setUserRole(UserRole.Vendor);
       }
       Alert.alert(
         i18n.t('general.success'),
@@ -418,7 +267,7 @@ export default function DashboardScreen() {
       return <AnalyticsPanel stats={stats} />;
     } else if (activeView === 'business') {
       if (
-        userRole === 'vendor_role' ||
+        userRole === UserRole.Vendor ||
         userRole.includes('vendor') ||
         isAdminOrAbove(userRole)
       ) {
@@ -427,7 +276,7 @@ export default function DashboardScreen() {
       return <BusinessPrompt onBecomeVendor={handleBecomeVendor} />;
     } else if (activeView === 'orders') {
       if (
-        userRole === 'vendor_role' ||
+        userRole === UserRole.Vendor ||
         userRole.includes('vendor') ||
         isAdminOrAbove(userRole)
       ) {
@@ -436,7 +285,7 @@ export default function DashboardScreen() {
       return <ClientOrders />;
     } else {
       // Default dashboard view based on role
-      if (userRole === 'superadmin' || userRole === 'internal_admin') {
+      if (userRole === UserRole.SuperAdmin || userRole === UserRole.InternalAdmin) {
         return (
           <AdminDashboard
             stats={stats}
@@ -445,7 +294,7 @@ export default function DashboardScreen() {
           />
         );
       } else if (
-        userRole === 'vendor_role' ||
+        userRole === UserRole.Vendor ||
         userRole.includes('vendor') ||
         isAdminOrAbove(userRole)
       ) {
@@ -477,7 +326,7 @@ export default function DashboardScreen() {
     ];
 
     // Admin-specific menu items
-    if (userRole === 'superadmin' || userRole === 'internal_admin') {
+    if (userRole === UserRole.SuperAdmin || userRole === UserRole.InternalAdmin) {
       return [
         ...baseItems,
         {
@@ -505,7 +354,7 @@ export default function DashboardScreen() {
 
     // Vendor-specific menu items
     if (
-      userRole === 'vendor_role' ||
+      userRole === UserRole.Vendor ||
       userRole.includes('vendor') ||
       isAdminOrAbove(userRole)
     ) {

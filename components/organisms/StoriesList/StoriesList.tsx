@@ -15,7 +15,7 @@ import Avatar from '@/components/ui/Avatar';
 import StoryViewer from '@/components/organisms/StoryViewer/StoryViewer';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
 import { isAdminOrAbove } from '@/utils/helpers';
-import { Story } from '@/types';
+import { Story, UserRole } from '@/types';
 
 interface StoriesListProps {
   userId?: string;
@@ -31,7 +31,7 @@ export default function StoriesList({ userId, userRole }: StoriesListProps) {
     !!currentUser &&
     (!userId ||
       currentUser.username === userId ||
-      isAdminOrAbove(currentUser.role));
+      isAdminOrAbove(currentUser.role as UserRole));
 
   const getUser = (userId: string) =>
     allUsers.find((u) => u.username === userId);
@@ -94,7 +94,7 @@ export default function StoriesList({ userId, userRole }: StoriesListProps) {
           !!activeStory &&
           !!currentUser &&
           (activeStory.userId === currentUser.username ||
-            isAdminOrAbove(currentUser.role))
+            isAdminOrAbove(currentUser.role as UserRole))
         }
         onDelete={async () => {
           if (activeStory) {

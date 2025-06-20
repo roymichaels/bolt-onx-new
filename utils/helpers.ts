@@ -1,3 +1,5 @@
+import { UserRole } from '@/types';
+
 export const formatTimeAgo = (dateString: string): string => {
   if (!dateString) return 'Unknown time';
   
@@ -133,9 +135,9 @@ export const formatTime = (timestamp: number | string): string => {
   }
 };
 
-export const isAdminOrAbove = (role?: string): boolean => {
+export const isAdminOrAbove = (role?: UserRole): boolean => {
   if (!role) return false;
-  return role === 'superadmin' || role.includes('admin');
+  return role === UserRole.SuperAdmin || role.includes('admin');
 };
 
 export interface RolePermissions {
@@ -175,10 +177,10 @@ export const ROLE_PERMISSIONS: Record<string, RolePermissions> = {
 };
 
 export const hasPermission = (
-  user: { role?: string } | string | null | undefined,
+  user: { role?: UserRole } | UserRole | null | undefined,
   permission: keyof RolePermissions
 ): boolean => {
-  const role = typeof user === 'string' ? user : user?.role;
+  const role = typeof user === 'string' ? (user as UserRole) : user?.role;
   if (!role) return false;
   const perms = ROLE_PERMISSIONS[role];
   return perms ? !!perms[permission] : false;

@@ -49,7 +49,7 @@ export function useMessages(chatUsername?: string) {
   const sendMessage = useCallback(
     async (
       text: string,
-      type: 'text' | 'image' | 'file' = 'text',
+      type: 'text' | 'image' | 'file' | 'voice' | 'location' | 'contact' = 'text',
     ): Promise<boolean> => {
       if (!currentUser || !chatId || !text.trim()) return false;
 

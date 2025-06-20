@@ -42,12 +42,13 @@ import {
   FONT_SIZES,
   BORDER_RADIUS,
 } from '@/utils/constants';
+import { UserRole } from '@/types';
 
-const getRoleLevel = (role?: string): number => {
+const getRoleLevel = (role?: UserRole): number => {
   if (!role) return 1;
-  if (role === 'superadmin') return 5;
-  if (role === 'internal_admin') return 4;
-  if (role === 'vendor_role' || role === 'client_role') return 3;
+  if (role === UserRole.SuperAdmin) return 5;
+  if (role === UserRole.InternalAdmin) return 4;
+  if (role === UserRole.Vendor || role === UserRole.Client) return 3;
   if (role.includes('team')) return 2;
   return 1;
 };
@@ -77,9 +78,10 @@ export default function BusinessScreen() {
   const { currentUser } = useGlobalState();
   const scrollRef = useRef<ScrollView>(null);
 
-  // Display products in a simple two-column grid
   const numColumns = 2;
   const itemWidth = screenWidth / numColumns - SPACING.sm * 2;
+  // Offset for the staggered layout
+  const columnOffset = itemWidth / 2;
 
   const addToCart = (pid: string) => {
     setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + 1 }));
@@ -116,7 +118,7 @@ export default function BusinessScreen() {
 
   const isOwner = currentUser?.username === business?.ownerId;
   const isVendorOrAbove = currentUser
-    ? getRoleLevel(currentUser.role) >= 3
+    ? getRoleLevel(currentUser.role as UserRole) >= 3
     : false;
 
   if (!business) return null;
@@ -209,19 +211,45 @@ export default function BusinessScreen() {
           </ScrollView>
 
           <FrostedCard style={styles.productsCard}>
-            <View style={styles.grid}>
-              {filteredProducts.map((p) => (
-                <View key={p.id} style={[styles.gridItem, { width: itemWidth }]}>
-                  <ProductCard product={p} onPress={() => {}} />
-                  <Button
-                    title="Add to Cart"
-                    onPress={() => addToCart(p.id)}
-                    size="sm"
-                    style={styles.addButton}
-                    variant="ghost"
-                  />
-                </View>
-              ))}
+            <View style={styles.masonryGrid}>
+              <View style={styles.column}>
+                {filteredProducts
+                  .filter((_, idx) => idx % 2 === 0)
+                  .map((p) => (
+                    <View
+                      key={p.id}
+                      style={[styles.gridItem, { width: itemWidth }]}
+                    >
+                      <ProductCard product={p} onPress={() => {}} />
+                      <Button
+                        title="Add to Cart"
+                        onPress={() => addToCart(p.id)}
+                        size="sm"
+                        style={styles.addButton}
+                        variant="ghost"
+                      />
+                    </View>
+                  ))}
+              </View>
+              <View style={[styles.column, { marginTop: columnOffset }]}>
+                {filteredProducts
+                  .filter((_, idx) => idx % 2 !== 0)
+                  .map((p) => (
+                    <View
+                      key={p.id}
+                      style={[styles.gridItem, { width: itemWidth }]}
+                    >
+                      <ProductCard product={p} onPress={() => {}} />
+                      <Button
+                        title="Add to Cart"
+                        onPress={() => addToCart(p.id)}
+                        size="sm"
+                        style={styles.addButton}
+                        variant="ghost"
+                      />
+                    </View>
+                  ))}
+              </View>
             </View>
           </FrostedCard>
         </ScrollView>
@@ -243,7 +271,6 @@ export default function BusinessScreen() {
             await BusinessService.createBusinessProduct({
               ...data,
               businessId: business.id,
-              businessSlug: business.slug,
             });
             await refresh();
           }}
@@ -348,11 +375,11 @@ const styles = StyleSheet.create({
   },
 
   productsCard: { marginBottom: SPACING.md },
-  grid: {
+  masonryGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'space-between',
   },
+  column: { flex: 1 },
   gridItem: { marginBottom: SPACING.lg },
   addButton: {
     marginTop: SPACING.xs,

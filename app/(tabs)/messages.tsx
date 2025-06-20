@@ -22,12 +22,18 @@ import {
   Plus,
   Paperclip,
   MessageCircle as MessageIcon,
+  Pin,
+  Star,
 } from 'lucide-react-native';
 import * as DocumentPicker from 'expo-document-picker';
+import * as ExpoLocation from 'expo-location';
 import { Audio } from 'expo-av';
 import { AuthService } from '@/services/auth';
-import { gun } from '@/services/gun';
+
+import { GroupChatService } from '@/services/groupChats/GroupChatService';
 import { seaService } from '@/services/sea';
+import { MessageService } from '@/services';
+import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
@@ -41,6 +47,7 @@ import {
   SHADOWS,
 } from '@/utils/constants';
 import { formatTimeAgo, generateId, isAdminOrAbove } from '@/utils/helpers';
+import { UserRole } from '@/types';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import { uploadAudioToPinata } from '@/services/pinata';
@@ -52,9 +59,16 @@ interface Message {
   senderName: string;
   timestamp: number;
   chatId: string;
+  selfDestructAt?: number;
   isDelivered?: boolean;
   isRead?: boolean;
-  type?: 'text' | 'system' | 'voice';
+  type?: 'text' | 'system' | 'voice' | 'location' | 'contact';
+  pinned?: boolean;
+  starred?: boolean;
+
+  reactions?: Record<string, string[]>;
+  replyTo?: string;
+  threadId?: string;
 }
 
 interface ChatUser {
@@ -99,6 +113,9 @@ interface ChatListItem {
   updatedAt: string;
 }
 
+const filterExpired = (m: Message) =>
+  !m.selfDestructAt || m.selfDestructAt > Date.now();
+
 export default function MessagesScreen() {
   const isMounted = useRef(true);
   const { chatWith, openChat } = useLocalSearchParams<{
@@ -115,6 +132,8 @@ export default function MessagesScreen() {
     incrementUnreadCount,
     allUsers,
   } = useGlobalState();
+
+  const REACTIONS = ['👍', '❤️', '😂', '🔥', '🎉'];
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const [selectedChatType, setSelectedChatType] = useState<'direct' | 'group'>(
     'direct',
@@ -122,6 +141,8 @@ export default function MessagesScreen() {
   const [chatUser, setChatUser] = useState<ChatUser | null>(null);
   const [groupChat, setGroupChat] = useState<GroupChat | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [showPinned, setShowPinned] = useState(false);
+  const [showStarred, setShowStarred] = useState(false);
   const [messageText, setMessageText] = useState('');
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -151,6 +172,11 @@ export default function MessagesScreen() {
     uri: string;
     name: string;
   } | null>(null);
+  const [reactionTarget, setReactionTarget] = useState<Message | null>(null);
+  const [showReactionPicker, setShowReactionPicker] = useState(false);
+  const [threadRoot, setThreadRoot] = useState<Message | null>(null);
+  const [threadMessages, setThreadMessages] = useState<Message[]>([]);
+  const [showThreadModal, setShowThreadModal] = useState(false);
   const chatListenerRef = useRef<any>(null);
 
   useEffect(() => {
@@ -233,6 +259,21 @@ export default function MessagesScreen() {
     }
   }, [autoSearch]);
 
+  useEffect(() => {
+    if (!messages.length) return;
+    const now = Date.now();
+    const next = Math.min(
+      ...messages
+        .filter((m) => m.selfDestructAt && m.selfDestructAt > now)
+        .map((m) => m.selfDestructAt as number),
+    );
+    if (!isFinite(next)) return;
+    const t = setTimeout(() => {
+      setMessages((prev) => prev.filter(filterExpired));
+    }, next - now);
+    return () => clearTimeout(t);
+  }, [messages]);
+
   const checkAuthAndLoadData = async () => {
     const isAuthenticated = await AuthService.isAuthenticated();
     if (!isAuthenticated) {
@@ -294,10 +335,9 @@ export default function MessagesScreen() {
 
     console.log('Loading group chats for user:', currentUser.username);
 
-    gun
-      .get('onx_group_chats')
-      .map()
-      .on((groupData: any, groupId: string) => {
+    GroupChatService.listenForUserGroups(
+      currentUser.username,
+      (groupData: any, groupId: string) => {
         if (
           groupData &&
           groupData.members &&
@@ -319,7 +359,8 @@ export default function MessagesScreen() {
             setGroupChats((prev) => [...prev, { ...groupData, id: groupId }]);
           }
         }
-      });
+      },
+    );
   };
 
   const loadDirectChatData = () => {
@@ -328,7 +369,7 @@ export default function MessagesScreen() {
     gun
       .get('onx_users')
       .get(selectedChat)
-      .once((userData) => {
+      .once((userData: any) => {
         if (userData && isMounted.current) {
           setChatUser({
             username: selectedChat,
@@ -346,7 +387,7 @@ export default function MessagesScreen() {
     gun
       .get('onx_group_chats')
       .get(selectedChat)
-      .once((groupData) => {
+      .once((groupData: any) => {
         if (groupData && isMounted.current) {
           setGroupChat(groupData);
         }
@@ -396,6 +437,10 @@ export default function MessagesScreen() {
               text = typeof decrypted === 'string' ? decrypted : text;
           }
 
+          const [pinned, starred] = await Promise.all([
+            MessageService.isMessagePinned(messageData.chatId, messageId),
+            MessageService.isMessageStarred(currentUser.username, messageId),
+          ]);
           setMessages((prev) => {
             const filtered = prev.filter((m) => m.id !== messageId);
             const newMessage: Message = {
@@ -405,14 +450,22 @@ export default function MessagesScreen() {
               senderName: messageData.senderName,
               timestamp: messageData.timestamp,
               chatId: messageData.chatId,
+              selfDestructAt: messageData.selfDestructAt,
               isDelivered: true,
               isRead: messageData.sender === currentUser.username,
               type: messageData.type || 'text',
+              pinned,
+              starred,
             };
-
-            return [...filtered, newMessage].sort(
-              (a, b) => a.timestamp - b.timestamp,
-            );
+            if (
+              newMessage.selfDestructAt &&
+              newMessage.selfDestructAt <= Date.now()
+            ) {
+              return filtered;
+            }
+            return [...filtered, newMessage]
+              .filter(filterExpired)
+              .sort((a, b) => a.timestamp - b.timestamp);
           });
         }
       })();
@@ -433,13 +486,9 @@ export default function MessagesScreen() {
       setMessages([]);
     }
 
-    messageListenerRef.current = gun
-      .get('onx_group_messages')
-      .get(selectedChat)
-      .map();
-
-    messageListenerRef.current.on((messageData: any, messageId: string) => {
-      (async () => {
+    messageListenerRef.current = GroupChatService.listenForMessages(
+      selectedChat,
+      async (messageData: any, messageId: string) => {
         if (
           messageData &&
           messageData.text &&
@@ -472,6 +521,10 @@ export default function MessagesScreen() {
               text = typeof decrypted === 'string' ? decrypted : text;
           }
 
+          const [pinned, starred] = await Promise.all([
+            MessageService.isMessagePinned(selectedChat, messageId),
+            MessageService.isMessageStarred(currentUser.username, messageId),
+          ]);
           setMessages((prev) => {
             const filtered = prev.filter((m) => m.id !== messageId);
             const newMessage: Message = {
@@ -481,18 +534,26 @@ export default function MessagesScreen() {
               senderName: messageData.senderName,
               timestamp: messageData.timestamp,
               chatId: messageData.groupId,
+              selfDestructAt: messageData.selfDestructAt,
               isDelivered: true,
               isRead: messageData.sender === currentUser.username,
               type: messageData.type || 'text',
+              pinned,
+              starred,
             };
-
-            return [...filtered, newMessage].sort(
-              (a, b) => a.timestamp - b.timestamp,
-            );
+            if (
+              newMessage.selfDestructAt &&
+              newMessage.selfDestructAt <= Date.now()
+            ) {
+              return filtered;
+            }
+            return [...filtered, newMessage]
+              .filter(filterExpired)
+              .sort((a, b) => a.timestamp - b.timestamp);
           });
         }
-      })();
-    });
+      },
+    );
   };
 
   const getChatId = (user1: string, user2: string) => {
@@ -595,16 +656,7 @@ export default function MessagesScreen() {
         groupId: selectedChat,
         type: 'voice',
       };
-      gun
-        .get('onx_group_messages')
-        .get(selectedChat)
-        .get(messageId)
-        .put(message);
-      gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
-        text: '[Voice message]',
-        sender: message.sender,
-        timestamp: message.timestamp,
-      });
+      GroupChatService.sendMessage(selectedChat, messageId, message);
     }
 
     setTimeout(() => {
@@ -679,18 +731,7 @@ export default function MessagesScreen() {
       };
 
       console.log('Sending group message to chat:', selectedChat);
-      gun
-        .get('onx_group_messages')
-        .get(selectedChat)
-        .get(messageId)
-        .put(message);
-
-      // Update group chat last message
-      gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
-        text: message.text,
-        sender: message.sender,
-        timestamp: message.timestamp,
-      });
+      GroupChatService.sendMessage(selectedChat, messageId, message);
     }
 
     setMessageText('');
@@ -701,47 +742,67 @@ export default function MessagesScreen() {
     }, 100);
   };
 
-  const createGroupChat = () => {
+  const shareCurrentLocation = async () => {
+    if (!currentUser || !selectedChat) return;
+    try {
+      const perm = await ExpoLocation.requestForegroundPermissionsAsync();
+      if (!perm.granted) return;
+      const pos = await ExpoLocation.getCurrentPositionAsync({});
+      const chatId = getChatId(currentUser.username, selectedChat);
+      await MessageService.sendLocationMessage(
+        chatId,
+        currentUser.username,
+        currentUser.fullName,
+        { latitude: pos.coords.latitude, longitude: pos.coords.longitude },
+      );
+    } catch (err) {
+      console.error('share location failed', err);
+    }
+    setShowAttachmentMenu(false);
+  };
+
+  const shareContactCard = async () => {
+    if (!currentUser || !selectedChat) return;
+    const chatId = getChatId(currentUser.username, selectedChat);
+    await MessageService.sendContactMessage(
+      chatId,
+      currentUser.username,
+      currentUser.fullName,
+      {
+        name: currentUser.fullName,
+        phone: currentUser.username,
+      },
+    );
+    setShowAttachmentMenu(false);
+  };
+
+  const createGroupChat = async () => {
     if (!currentUser) return;
 
-    const groupId = generateId();
-    const groupData = {
-      id: groupId,
+    const group = await GroupChatService.createGroupChat({
       name: newGroupName.trim() || 'New Group',
       description: '',
-      members: Array.from(new Set([currentUser.username, ...selectedMembers])),
-      admins: [currentUser.username],
+      members: selectedMembers,
       createdBy: currentUser.username,
-      createdAt: new Date().toISOString(),
-      secret: generateId(),
       isPrivate: createType === 'group',
-      unreadCount: 0,
-    };
+    });
 
-    gun.get('onx_group_chats').get(groupId).put(groupData);
-
-    const systemMessage = {
+    GroupChatService.sendMessage(group.id, generateId(), {
       text: `${currentUser.fullName} created the ${createType === 'channel' ? 'channel' : 'group'}`,
       sender: 'system',
       senderName: 'System',
       timestamp: Date.now(),
-      groupId,
+      groupId: group.id,
       type: 'system',
-    };
+    });
 
-    gun
-      .get('onx_group_messages')
-      .get(groupId)
-      .get(generateId())
-      .put(systemMessage);
-
-    setGroupChats((prev) => [...prev, groupData]);
+    setGroupChats((prev) => [...prev, group]);
     setShowCreateModal(false);
     setCreateType(null);
     setSelectedMembers([]);
     setNewGroupName('');
     setCreateStep('choose');
-    selectGroupChat(groupId);
+    selectGroupChat(group.id);
   };
 
   const selectDirectChat = (username: string) => {
@@ -804,11 +865,57 @@ export default function MessagesScreen() {
     }, 1000);
   };
 
+  const handleMessageLongPress = (msg: Message) => {
+    setReactionTarget(msg);
+    setShowReactionPicker(true);
+  };
+
+  const handleMessagePress = async (msg: Message) => {
+    if (!currentUser || !selectedChat) return;
+    const chatKey =
+      selectedChatType === 'direct'
+        ? getChatId(currentUser.username, selectedChat)
+        : selectedChat;
+    const threadId = msg.threadId || msg.id;
+    const thread = await MessageService.getThread(
+      chatKey,
+      threadId,
+      selectedChatType === 'group',
+    );
+    setThreadRoot(msg);
+    setThreadMessages(thread);
+    setShowThreadModal(true);
+  };
+
+  const addReaction = async (emoji: string) => {
+    if (!reactionTarget || !currentUser) return;
+    await MessageService.addReaction(
+      reactionTarget.id,
+      currentUser.username,
+      emoji,
+    );
+    setMessages((prev) =>
+      prev.map((m) => {
+        if (m.id === reactionTarget.id) {
+          const map = { ...(m.reactions || {}) };
+          const arr = map[emoji] || [];
+          if (!arr.includes(currentUser.username))
+            arr.push(currentUser.username);
+          map[emoji] = arr;
+          return { ...m, reactions: map };
+        }
+        return m;
+      }),
+    );
+    setShowReactionPicker(false);
+    setReactionTarget(null);
+  };
+
   const handleUserPress = (user: any) => {
     if (
-      currentUser?.role !== 'vendor_role' &&
+      currentUser?.role !== UserRole.Vendor &&
       !currentUser?.role?.includes('vendor') &&
-      !isAdminOrAbove(currentUser?.role)
+      !isAdminOrAbove(currentUser?.role as UserRole)
     ) {
       return;
     }
@@ -1376,6 +1483,33 @@ export default function MessagesScreen() {
         </View>
 
         <View style={styles.chatActions}>
+          <TouchableOpacity
+            style={styles.chatActionButton}
+            onPress={() => {
+              setShowPinned((p) => !p);
+              setShowStarred(false);
+            }}
+            activeOpacity={0.7}
+          >
+            <Pin
+              size={20}
+              color={showPinned ? COLORS.primary[500] : COLORS.neutral[600]}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.chatActionButton}
+            onPress={() => {
+              setShowStarred((s) => !s);
+              setShowPinned(false);
+            }}
+            activeOpacity={0.7}
+          >
+            <Star
+              size={20}
+              color={showStarred ? COLORS.warning : COLORS.neutral[600]}
+              fill={showStarred ? COLORS.warning : 'none'}
+            />
+          </TouchableOpacity>
           <TouchableOpacity style={styles.chatActionButton} activeOpacity={0.7}>
             <MoreVertical size={20} color={COLORS.neutral[600]} />
           </TouchableOpacity>
@@ -1389,7 +1523,9 @@ export default function MessagesScreen() {
       >
         <FlatList
           ref={flatListRef}
-          data={messages}
+          data={messages
+            .filter((m) => (showPinned ? m.pinned : true))
+            .filter((m) => (showStarred ? m.starred : true))}
           renderItem={({ item, index }) => {
             const isOwnMessage = item.sender === currentUser?.username;
             const isSystemMessage = item.type === 'system';
@@ -1418,6 +1554,8 @@ export default function MessagesScreen() {
                 showAvatar={showAvatar}
                 showName={showName}
                 showTime={showTime}
+                onLongPress={() => handleMessageLongPress(item)}
+                onPress={() => handleMessagePress(item)}
               />
             );
           }}
@@ -1485,8 +1623,12 @@ export default function MessagesScreen() {
                   style={styles.attachMenuItem}
                   onPress={async () => {
                     const res = await DocumentPicker.getDocumentAsync({});
-                    if (res.type === 'success') {
-                      setAttachment({ uri: res.uri, name: res.name || 'file' });
+                    if (!res.canceled && res.assets?.length) {
+                      const file = res.assets[0];
+                      setAttachment({
+                        uri: file.uri,
+                        name: file.name || 'file',
+                      });
                     }
                     setShowAttachmentMenu(false);
                   }}
@@ -1494,6 +1636,18 @@ export default function MessagesScreen() {
                   <Text style={styles.attachMenuItemText}>
                     {i18n.t('messagesScreen.pickDocument')}
                   </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.attachMenuItem}
+                  onPress={shareCurrentLocation}
+                >
+                  <Text style={styles.attachMenuItemText}>Share Location</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.attachMenuItem}
+                  onPress={shareContactCard}
+                >
+                  <Text style={styles.attachMenuItemText}>Share Contact</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -1528,6 +1682,53 @@ export default function MessagesScreen() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
+      <Modal visible={showReactionPicker} transparent animationType="fade">
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowReactionPicker(false)}
+        >
+          <View style={styles.reactionPicker}>
+            {REACTIONS.map((r) => (
+              <TouchableOpacity
+                key={r}
+                onPress={() => addReaction(r)}
+                style={styles.reactionOption}
+              >
+                <Text style={styles.reactionOptionText}>{r}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      <Modal
+        visible={showThreadModal}
+        animationType="slide"
+        onRequestClose={() => setShowThreadModal(false)}
+      >
+        <SafeAreaView style={styles.threadContainer}>
+          <View style={styles.threadHeader}>
+            <TouchableOpacity onPress={() => setShowThreadModal(false)}>
+              <ArrowLeft size={20} color={COLORS.neutral[900]} />
+            </TouchableOpacity>
+            <Text style={styles.threadTitle}>{threadRoot?.senderName}</Text>
+          </View>
+          <FlatList
+            data={threadMessages}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <MessageBubble
+                message={item}
+                isOwnMessage={item.sender === currentUser?.username}
+                showAvatar
+                showName
+                showTime
+              />
+            )}
+          />
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -1932,5 +2133,31 @@ const styles = StyleSheet.create({
   },
   userSelectTextSelected: {
     color: COLORS.black,
+  },
+  reactionPicker: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.white,
+    padding: SPACING.md,
+    borderRadius: BORDER_RADIUS.lg,
+  },
+  reactionOption: {
+    marginHorizontal: SPACING.xs,
+  },
+  reactionOptionText: {
+    fontSize: 24,
+  },
+  threadContainer: {
+    flex: 1,
+    backgroundColor: COLORS.neutral[50],
+  },
+  threadHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SPACING.md,
+  },
+  threadTitle: {
+    marginLeft: SPACING.sm,
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
   },
 });

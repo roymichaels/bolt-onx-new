@@ -1,6 +1,6 @@
 import { gun } from '@/services/gun';
 import { generateId, isAdminOrAbove } from '@/utils/helpers';
-import { Post } from '@/types';
+import { Post, UserRole } from '@/types';
 import { NotificationService } from '@/services/notifications/NotificationService';
 import { BusinessService } from '@/services/business/BusinessService';
 import { Business } from '@/types/business';
@@ -19,10 +19,10 @@ export class PostsService {
     images?: string[];
     tags?: string[];
     location?: string;
-    role?: string;
+    role?: UserRole;
   }): Promise<Post> {
     try {
-      if (!isAdminOrAbove(data.role)) {
+      if (!isAdminOrAbove(data.role as UserRole)) {
         throw new Error('Unauthorized');
       }
       loggingService.info('PostsService: Creating post for user:', data.userId);

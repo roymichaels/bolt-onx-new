@@ -8,6 +8,7 @@ import Avatar from './Avatar';
 import { BusinessService } from '@/services/business/BusinessService';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { isAdminOrAbove } from '@/utils/helpers';
+import { UserRole } from '@/types';
 import i18n from '@/i18n';
 
 interface BusinessProfileModalProps {
@@ -33,7 +34,7 @@ export default function BusinessProfileModal({ visible, onClose, business, onDel
 
   const canManage =
     currentUser?.username === business.ownerId ||
-    isAdminOrAbove(currentUser?.role);
+    isAdminOrAbove(currentUser?.role as UserRole);
 
   const handleDelete = () => {
     Alert.alert(i18n.t('general.delete'), i18n.t('dashboardScreen.deleteBusinessConfirm'), [

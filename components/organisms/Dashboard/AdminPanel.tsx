@@ -38,6 +38,7 @@ import Avatar from '@/components/ui/Avatar';
 import UserProfileModal from '@/components/ui/UserProfileModal';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { hasPermission } from '@/utils/helpers';
+import { UserRole } from '@/types';
 import i18n from '@/i18n';
 
 import CryptoSettings from './CryptoSettings';
@@ -108,12 +109,12 @@ export default function AdminPanel() {
   const loadUserRole = () => {
     if (!currentUser) return;
     gun.get('onx_admin_roles').get(currentUser.username).once((roleData) => {
-      const role = roleData?.role || 'user';
+      const role: UserRole = (roleData?.role || UserRole.Client) as UserRole;
       setCurrentUserRole(role);
       let level = 1;
-      if (role === 'superadmin') level = 5;
-      else if (role === 'internal_admin') level = 4;
-      else if (role === 'vendor_role' || role === 'client_role') level = 3;
+      if (role === UserRole.SuperAdmin) level = 5;
+      else if (role === UserRole.InternalAdmin) level = 4;
+      else if (role === UserRole.Vendor || role === UserRole.Client) level = 3;
       else if (role.includes('team')) level = 2;
       setCurrentUserLevel(level);
       setLoading(false);
@@ -133,7 +134,7 @@ export default function AdminPanel() {
               fullName: userData.fullName || username,
               avatar: userData.avatar,
               role,
-              roleLevel: getRoleLevel(role),
+              roleLevel: getRoleLevel(role as UserRole),
               roleCategory: getRoleCategory(role),
               grantedAt: roleData?.grantedAt || userData.createdAt || new Date().toISOString(),
               grantedBy: roleData?.grantedBy || 'system',
@@ -174,10 +175,10 @@ export default function AdminPanel() {
     });
   };
 
-  const getRoleLevel = (role: string): number => {
-    if (role === 'superadmin') return 5;
-    if (role === 'internal_admin') return 4;
-    if (role === 'vendor_role' || role === 'client_role') return 3;
+  const getRoleLevel = (role: UserRole): number => {
+    if (role === UserRole.SuperAdmin) return 5;
+    if (role === UserRole.InternalAdmin) return 4;
+    if (role === UserRole.Vendor || role === UserRole.Client) return 3;
     if (role.includes('team')) return 2;
     return 1;
   };

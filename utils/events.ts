@@ -11,11 +11,15 @@ export interface EventPayloads {
     driverId: string;
     location: import('../types/delivery').LocationCoordinates;
   };
+  user_location_updated: {
+    username: string;
+    location: import('../types/delivery').LocationCoordinates;
+  };
   openProfileModal: {
     username: string;
     fullName: string;
     avatar?: string | null;
-    role?: string;
+    role?: import('../types').UserRole;
     isOnline?: boolean;
     lastSeen?: string;
     joinedAt: string;

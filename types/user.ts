@@ -13,7 +13,7 @@ export interface User {
   followersCount: number;
   followingCount: number;
   postsCount: number;
-  role?: string;
+  role?: import('./roles').UserRole;
   kycStatus?: 'unverified' | 'pending' | 'verified' | 'premium' | 'banned';
   kycLevel?: number;
   kycExpiresAt?: string;
@@ -30,7 +30,7 @@ export interface AuthUser {
   token: string;
   tokenExpiresAt?: string;
   tenantId?: string;
-  role?: string;
+  role?: import('./roles').UserRole;
   kycStatus?: 'unverified' | 'pending' | 'verified' | 'premium' | 'banned';
   kycLevel?: number;
   kycExpiresAt?: string;

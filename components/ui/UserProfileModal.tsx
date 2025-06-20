@@ -30,6 +30,7 @@ import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
+import { UserRole } from '@/types';
 
 interface UserProfileModalProps {
   visible: boolean;
@@ -104,9 +105,9 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     gun.get('onx_admin_roles').get(currentUser.username).once((roleData) => {
       if (roleData && roleData.role && isMounted.current) {
         let level = 1;
-        if (roleData.role === 'superadmin') level = 5;
-        else if (roleData.role === 'internal_admin') level = 4;
-        else if (roleData.role === 'vendor_role' || roleData.role === 'client_role') level = 3;
+        if (roleData.role === UserRole.SuperAdmin) level = 5;
+        else if (roleData.role === UserRole.InternalAdmin) level = 4;
+        else if (roleData.role === UserRole.Vendor || roleData.role === UserRole.Client) level = 3;
         else if (roleData.role.includes('team')) level = 2;
         
         setCurrentUserLevel(level);

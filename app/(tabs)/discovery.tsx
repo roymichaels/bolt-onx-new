@@ -18,6 +18,7 @@ import Button from '@/components/ui/Button';
 import IconButton from '@/components/ui/IconButton';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, isAdminOrAbove } from '@/utils/helpers';
+import { UserRole } from '@/types';
 import { eventEmitter } from '@/utils';
 import { gun } from '@/services/gun';
 import i18n from '@/i18n';
@@ -157,9 +158,9 @@ export default function DiscoveryScreen() {
 
   const handleUserPress = (user: DiscoveryUser) => {
     if (
-      currentUser?.role !== 'vendor_role' &&
+      currentUser?.role !== UserRole.Vendor &&
       !currentUser?.role?.includes('vendor') &&
-      !isAdminOrAbove(currentUser?.role)
+      !isAdminOrAbove(currentUser?.role as UserRole)
     ) {
       return;
     }

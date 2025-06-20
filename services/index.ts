@@ -3,7 +3,7 @@ export { databaseService } from './database/DatabaseService';
 export type { DatabaseUser, DatabaseMessage, DatabaseRole } from './database/DatabaseService';
 
 // Auth
-export { AuthService } from './auth/AuthService';
+export { AuthService } from './auth';
 
 // Storage
 export { StorageService, STORAGE_KEYS } from './storage';
@@ -23,6 +23,7 @@ export { KYCService } from './kyc/KYCService';
 export { BusinessTokenService } from './kyc/BusinessTokenService';
 export { ReputationService } from './reputation/ReputationService';
 export { UserSettingsService } from './UserSettingsService';
+export { PrivacySettingsService } from './PrivacySettingsService';
 
 // Notifications
 export { NotificationService } from './notifications/NotificationService';
@@ -42,3 +43,12 @@ export { tenantDomainMiddleware } from './tenant/TenantMiddleware';
 
 // Logging
 export { loggingService, LogLevel } from './logging';
+export { DashboardService } from './dashboard/DashboardService';
+export { LocationService } from './location/LocationService';
+
+
+export { MessageService } from "./messages/MessageService";
+
+
+export { GroupChatService } from './groupChats/GroupChatService';
+

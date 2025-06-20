@@ -1,31 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet, Switch } from 'react-native';
 import { Truck } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
-import { useGlobalState } from '@/hooks/useGlobalState';
-import { DriverSettings as DriverSettingsType } from '@/types/settings';
-import { DriverSettingsService } from '@/services/DriverSettingsService';
+import { useSettings } from '@/contexts/SettingsContext';
 
 export default function DriverSettings() {
-  const { currentUser } = useGlobalState();
-  const [settings, setSettings] = useState<DriverSettingsType>({
-    isAvailable: true,
-    autoAcceptDeliveries: false,
-  });
-
-  useEffect(() => {
-    if (!currentUser) return;
-    DriverSettingsService.getSettings(currentUser.username).then(data => {
-      if (data) setSettings(data);
-    });
-  }, [currentUser]);
-
-  const update = (key: keyof DriverSettingsType, value: boolean) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
-    if (currentUser) {
-      DriverSettingsService.saveSettings(currentUser.username, { ...settings, [key]: value });
-    }
-  };
+  const { driverSettings, updateDriverSetting } = useSettings();
+  if (!driverSettings) return null;
 
   return (
     <View style={styles.container}>
@@ -39,8 +20,8 @@ export default function DriverSettings() {
           <Text style={styles.settingLabel}>Available for Deliveries</Text>
         </View>
         <Switch
-          value={settings.isAvailable}
-          onValueChange={v => update('isAvailable', v)}
+          value={driverSettings.isAvailable}
+          onValueChange={v => updateDriverSetting('isAvailable', v)}
           trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
           thumbColor={COLORS.white}
         />
@@ -51,8 +32,8 @@ export default function DriverSettings() {
           <Text style={styles.settingLabel}>Auto-Accept Assignments</Text>
         </View>
         <Switch
-          value={settings.autoAcceptDeliveries}
-          onValueChange={v => update('autoAcceptDeliveries', v)}
+          value={driverSettings.autoAcceptDeliveries}
+          onValueChange={v => updateDriverSetting('autoAcceptDeliveries', v)}
           trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
           thumbColor={COLORS.white}
         />

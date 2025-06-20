@@ -1,7 +1,8 @@
 // Re-export all types
 export type { ApiResponse, PaginatedResponse, ApiError } from './api';
 export type { User, AuthUser, UserProfile } from './user';
-export type { Message, Chat, ChatParticipant } from './message';
+export type { Message, Chat, ChatParticipant, ContactCard } from './message';
+export { UserRole } from './roles';
 
 export type { Business, BusinessPost, BusinessReview, BusinessFollower } from './business';
 
