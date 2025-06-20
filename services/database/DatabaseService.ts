@@ -27,7 +27,6 @@ export interface DatabaseMessage {
   type: 'text' | 'image' | 'file' | 'voice' | 'location' | 'contact';
   location?: import('../../types/delivery').LocationCoordinates;
   contact?: import('../../types/message').ContactCard;
-  type: 'text' | 'image' | 'file';
   selfDestructAt?: number;
   isDelivered?: boolean;
   isRead?: boolean;
@@ -185,7 +184,8 @@ class DatabaseService {
           if (
             messageData &&
             messageData.text &&
-            (!messageData.selfDestructAt || messageData.selfDestructAt > Date.now())
+            (!messageData.selfDestructAt ||
+              messageData.selfDestructAt > Date.now())
           ) {
             messages.push({ ...messageData, id: messageId });
           }
@@ -234,7 +234,8 @@ class DatabaseService {
         if (
           messageData &&
           messageData.text &&
-          (!messageData.selfDestructAt || messageData.selfDestructAt > Date.now())
+          (!messageData.selfDestructAt ||
+            messageData.selfDestructAt > Date.now())
         ) {
           callback({ ...messageData, id: messageId });
         }
