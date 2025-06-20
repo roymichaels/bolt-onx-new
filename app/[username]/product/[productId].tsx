@@ -1,21 +1,29 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft, Plus, Minus } from 'lucide-react-native';
 import { BusinessService } from '@/services/business/BusinessService';
-import { BusinessProduct } from '@/types/business';
+import { BusinessProduct, BusinessReview } from '@/types/business';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
+import SliderBanner from '@/components/organisms/SliderBanner';
+import Button from '@/components/ui/Button';
+import ProductCard from '@/components/organisms/ProductCard/ProductCard';
+import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import i18n from '@/i18n';
 
 export default function ProductDetailScreen() {
   const { username: id, productId } = useLocalSearchParams<{ username: string; productId: string }>();
   const [product, setProduct] = useState<BusinessProduct | null>(null);
+  const [reviews, setReviews] = useState<BusinessReview[]>([]);
+  const [quantity, setQuantity] = useState(1);
+  const { products: allProducts } = useBusinessProducts(id);
 
   useEffect(() => {
     if (id && productId) {
       BusinessService.getBusinessProduct(id, productId).then(setProduct);
+      BusinessService.getBusinessReviews(id).then(setReviews);
     }
   }, [id, productId]);
 
@@ -39,7 +47,7 @@ export default function ProductDetailScreen() {
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
         {product.images && product.images.length > 0 && (
-          <Image source={{ uri: product.images[0] }} style={styles.image} />
+          <SliderBanner images={product.images} />
         )}
         <View style={styles.info}>
           <Text style={styles.name}>{product.name}</Text>
@@ -49,7 +57,59 @@ export default function ProductDetailScreen() {
           <Text style={styles.description}>
             {i18n.t('productScreen.description')}: {product.description}
           </Text>
+          <View style={styles.qtyRow}>
+            <TouchableOpacity
+              style={styles.qtyButton}
+              onPress={() => setQuantity(Math.max(1, quantity - 1))}
+            >
+              <Minus size={16} color={COLORS.neutral[600]} />
+            </TouchableOpacity>
+            <Text style={styles.qtyText}>{quantity}</Text>
+            <TouchableOpacity
+              style={styles.qtyButton}
+              onPress={() => setQuantity(quantity + 1)}
+            >
+              <Plus size={16} color={COLORS.neutral[600]} />
+            </TouchableOpacity>
+            <Button
+              title="Add to Cart"
+              onPress={() => alert('Added to cart')}
+              style={styles.cartButton}
+              size="sm"
+            />
+          </View>
         </View>
+        {allProducts.filter((p) => p.id !== product.id).length > 0 && (
+          <View style={styles.relatedSection}>
+            <Text style={styles.sectionTitle}>Related Products</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              {allProducts
+                .filter((p) => p.id !== product.id)
+                .slice(0, 5)
+                .map((p) => (
+                  <View key={p.id} style={styles.relatedItem}>
+                    <ProductCard
+                      product={p}
+                      onPress={() =>
+                        router.push(`/${id}/product/${p.id}`)
+                      }
+                    />
+                  </View>
+                ))}
+            </ScrollView>
+          </View>
+        )}
+        {reviews.length > 0 && (
+          <View style={styles.reviewsSection}>
+            <Text style={styles.sectionTitle}>Reviews</Text>
+            {reviews.slice(0, 3).map((rev) => (
+              <View key={rev.id} style={styles.reviewItem}>
+                <Text style={styles.reviewTitle}>{rev.title}</Text>
+                <Text style={styles.reviewContent}>{rev.content}</Text>
+              </View>
+            ))}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -83,10 +143,6 @@ const styles = StyleSheet.create({
   headerSpacer: {
     width: 40,
   },
-  image: {
-    width: '100%',
-    height: 300,
-  },
   info: {
     padding: SPACING.lg,
   },
@@ -106,6 +162,47 @@ const styles = StyleSheet.create({
   description: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+  },
+  qtyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: SPACING.md,
+  },
+  qtyButton: {
+    width: 32,
+    height: 32,
+    borderRadius: BORDER_RADIUS.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.neutral[200],
+    marginHorizontal: SPACING.xs,
+  },
+  qtyText: {
+    fontSize: FONT_SIZES.md,
+    color: COLORS.neutral[600],
+    minWidth: 24,
+    textAlign: 'center',
+  },
+  cartButton: { marginLeft: SPACING.md },
+  relatedSection: { padding: SPACING.lg },
+  relatedItem: { width: 160, marginRight: SPACING.md },
+  sectionTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.sm,
+  },
+  reviewsSection: { padding: SPACING.lg },
+  reviewItem: { marginBottom: SPACING.md },
+  reviewTitle: {
+    fontFamily: 'Inter-Medium',
+    fontSize: FONT_SIZES.md,
+    color: COLORS.neutral[600],
+  },
+  reviewContent: {
+    fontFamily: 'Inter-Regular',
+    fontSize: FONT_SIZES.sm,
     color: COLORS.neutral[500],
   },
 });
