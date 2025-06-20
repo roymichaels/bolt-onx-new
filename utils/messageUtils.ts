@@ -2,9 +2,8 @@ export const getChatId = (user1: string, user2: string) => {
   return [user1, user2].sort().join('_');
 };
 
-export const filterExpired = <T extends { selfDestructAt?: number }>(m: T) => {
-  return !m.selfDestructAt || m.selfDestructAt > Date.now();
-};
+export const filterExpired = (m: { selfDestructAt?: number }) =>
+  !m.selfDestructAt || m.selfDestructAt > Date.now();
 
 export function formatChatTime(timestamp: number): string {
   const date = new Date(timestamp);
