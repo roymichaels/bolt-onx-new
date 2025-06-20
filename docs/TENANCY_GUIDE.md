@@ -4,7 +4,7 @@ This project supports multiple tenants so that data for different customers can 
 
 ## TenantService Overview
 
-The `TenantService` lives in `services/tenant/TenantService.ts` and contains a list of configured tenants and helper methods to resolve the current tenant.
+The `TenantService` lives in `services/tenant/TenantService.ts` and loads the configured tenants from `config/tenants.json` or from the `TENANTS` environment variable. It also provides helper methods to resolve the current tenant.
 
 ```typescript
 export interface Tenant {
@@ -14,9 +14,9 @@ export interface Tenant {
   domain: string;
 }
 
-const TENANTS: Tenant[] = [
-  { id: 'default', name: 'Default Tenant', slug: 'default', domain: 'localhost' },
-];
+import { loadTenants } from '@/config/tenants';
+
+const TENANTS: Tenant[] = loadTenants();
 
 export class TenantService {
   private static currentTenantId = 'default';
@@ -61,18 +61,10 @@ The resulting node name is `onx_<tenantId>_posts`, effectively isolating records
 
 ## Adding a New Tenant
 
-1. Open `services/tenant/TenantService.ts`.
-2. Add a new entry to the `TENANTS` array with an `id`, human friendly name, `slug`, and `domain`:
-
-```typescript
-const TENANTS: Tenant[] = [
-  { id: 'default', name: 'Default Tenant', slug: 'default', domain: 'localhost' },
-  { id: 'acme', name: 'Acme Corp', slug: 'acme', domain: 'acme.example.com' },
-];
-```
-
-3. Redeploy or restart the server so middleware picks up the new tenant.
-4. Use the tenant's slug or domain in URLs to resolve the tenant at runtime.
+1. Edit `config/tenants.json` and add an object with an `id`, human friendly name, `slug`, and `domain`.
+   Deployments can alternatively supply a `TENANTS` environment variable containing a JSON array of tenants.
+2. Redeploy or restart the server so middleware picks up the new tenant.
+3. Use the tenant's slug or domain in URLs to resolve the tenant at runtime.
 
 ## Service Worker Caching Per Tenant
 
