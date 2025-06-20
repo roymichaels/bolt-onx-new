@@ -158,16 +158,22 @@ class GlobalStateManager {
 
   // Search functionality
   searchUsers(query: string): OnlineUser[] {
-    if (!query.trim()) {
+    if (!query || !query.trim()) {
       return this.onlineUsers;
     }
 
     const lowercaseQuery = query.toLowerCase();
-    return this.allUsers.filter(user =>
-      user.fullName.toLowerCase().includes(lowercaseQuery) ||
-      user.username.toLowerCase().includes(lowercaseQuery) ||
-      (user.bio && user.bio.toLowerCase().includes(lowercaseQuery))
-    );
+    return this.allUsers.filter(user => {
+      const name = (user.fullName || '').toLowerCase();
+      const username = (user.username || '').toLowerCase();
+      const bio = (user.bio || '').toLowerCase();
+
+      return (
+        name.includes(lowercaseQuery) ||
+        username.includes(lowercaseQuery) ||
+        bio.includes(lowercaseQuery)
+      );
+    });
   }
 
   // Listener management
