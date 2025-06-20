@@ -40,6 +40,11 @@ import { BusinessService } from '@/services/business/BusinessService';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { UserRole } from '@/types';
 
+const MAIN_CATEGORIES = [
+  { id: 'flowers', label: 'Flowers' },
+  { id: 'specials', label: 'Specials' },
+];
+
 const getRoleLevel = (role?: UserRole): number => {
   if (!role) return 1;
   if (role === UserRole.SuperAdmin) return 5;
@@ -63,6 +68,9 @@ export default function BusinessScreen() {
   const [cart, setCart] = useState<Record<string, number>>({});
   const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
   const [search, setSearch] = useState('');
+  const [selectedMainCategory, setSelectedMainCategory] = useState(
+    MAIN_CATEGORIES[0].id,
+  );
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
@@ -76,6 +84,11 @@ export default function BusinessScreen() {
 
   const numColumns = 2;
 
+  const subCategories = useMemo(
+    () => categories.filter((c) => c.parentId === selectedMainCategory),
+    [categories, selectedMainCategory],
+  );
+
   const addToCart = (pid: string) => {
     setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + 1 }));
   };
@@ -84,6 +97,13 @@ export default function BusinessScreen() {
     let list = products;
     if (selectedCategory !== 'All') {
       list = list.filter((p) => p.categoryId === selectedCategory);
+    } else if (selectedMainCategory) {
+      const allowed = categories
+        .filter((c) => c.parentId === selectedMainCategory)
+        .map((c) => c.id);
+      if (allowed.length > 0) {
+        list = list.filter((p) => allowed.includes(p.categoryId || ''));
+      }
     }
     const q = search.toLowerCase();
     list = q
@@ -101,7 +121,7 @@ export default function BusinessScreen() {
     }
 
     return list;
-  }, [products, search, selectedCategory, sortOrder]);
+  }, [products, search, selectedCategory, sortOrder, selectedMainCategory, categories]);
 
   const chatUsernames = business?.chatRepresentatives?.length
     ? business.chatRepresentatives
@@ -150,14 +170,46 @@ export default function BusinessScreen() {
               onPress={() => setFilterVisible(true)}
             >
               <Filter size={20} color={COLORS.white} />
-            </TouchableOpacity>
-          </View>
+          </TouchableOpacity>
+        </View>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categoryList}
-          >
+        <View style={styles.mainCategoryContainer}>
+          {MAIN_CATEGORIES.map((mc) => (
+            <TouchableOpacity
+              key={mc.id}
+              onPress={() => {
+                setSelectedMainCategory(mc.id);
+                setSelectedCategory('All');
+              }}
+              activeOpacity={0.9}
+              style={styles.mainCategoryWrapper}
+            >
+              <FrostedCard
+                style={[
+                  styles.mainCategoryCard,
+                  selectedMainCategory === mc.id &&
+                    styles.mainCategoryCardActive,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.mainCategoryText,
+                    selectedMainCategory === mc.id &&
+                      styles.mainCategoryTextActive,
+                  ]}
+                >
+                  {mc.label}
+                </Text>
+              </FrostedCard>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categoryList}
+        >
             {currentUser?.username === business.ownerId && (
               <TouchableOpacity
                 style={styles.categoryItem}
@@ -182,7 +234,7 @@ export default function BusinessScreen() {
                 All
               </Text>
             </TouchableOpacity>
-            {categories.map((cat) => (
+            {subCategories.map((cat) => (
               <TouchableOpacity
                 key={cat.id}
                 style={[
@@ -267,7 +319,7 @@ export default function BusinessScreen() {
         />
         <FilterModal
           visible={filterVisible}
-          categories={categories}
+          categories={subCategories}
           selectedCategory={selectedCategory}
           sortOrder={sortOrder}
           onSelectCategory={setSelectedCategory}
@@ -321,6 +373,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: BORDER_RADIUS.full,
     backgroundColor: COLORS.primary[500],
+  },
+
+  mainCategoryContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  mainCategoryWrapper: { marginRight: SPACING.sm },
+  mainCategoryCard: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    borderRadius: BORDER_RADIUS.lg,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  mainCategoryCardActive: {
+    backgroundColor: COLORS.primary[500],
+    borderColor: COLORS.primary[500],
+  },
+  mainCategoryText: {
+    color: COLORS.neutral[200],
+    fontFamily: 'Inter-Medium',
+  },
+  mainCategoryTextActive: {
+    color: COLORS.white,
   },
 
   categoryList: { paddingBottom: SPACING.md, paddingHorizontal: SPACING.md },
