@@ -42,3 +42,4 @@ export { tenantDomainMiddleware } from './tenant/TenantMiddleware';
 
 // Logging
 export { loggingService, LogLevel } from './logging';
+export { DashboardService } from './dashboard/DashboardService';
