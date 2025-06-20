@@ -23,6 +23,7 @@ export { KYCService } from './kyc/KYCService';
 export { BusinessTokenService } from './kyc/BusinessTokenService';
 export { ReputationService } from './reputation/ReputationService';
 export { UserSettingsService } from './UserSettingsService';
+export { PrivacySettingsService } from './PrivacySettingsService';
 
 // Notifications
 export { NotificationService } from './notifications/NotificationService';

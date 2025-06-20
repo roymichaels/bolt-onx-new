@@ -25,6 +25,7 @@ export interface DatabaseMessage {
   timestamp: number;
   chatId: string;
   type: 'text' | 'image' | 'file';
+  selfDestructAt?: number;
   isDelivered?: boolean;
   isRead?: boolean;
 }
@@ -176,7 +177,11 @@ class DatabaseService {
         .get(chatId)
         .map()
         .once((messageData, messageId) => {
-          if (messageData && messageData.text) {
+          if (
+            messageData &&
+            messageData.text &&
+            (!messageData.selfDestructAt || messageData.selfDestructAt > Date.now())
+          ) {
             messages.push({ ...messageData, id: messageId });
           }
         });
@@ -221,7 +226,11 @@ class DatabaseService {
       .get(chatId)
       .map()
       .on((messageData, messageId) => {
-        if (messageData && messageData.text) {
+        if (
+          messageData &&
+          messageData.text &&
+          (!messageData.selfDestructAt || messageData.selfDestructAt > Date.now())
+        ) {
           callback({ ...messageData, id: messageId });
         }
       });

@@ -53,6 +53,7 @@ interface Message {
   senderName: string;
   timestamp: number;
   chatId: string;
+  selfDestructAt?: number;
   isDelivered?: boolean;
   isRead?: boolean;
   type?: 'text' | 'system' | 'voice';
@@ -99,6 +100,9 @@ interface ChatListItem {
   unreadCount: number;
   updatedAt: string;
 }
+
+const filterExpired = (m: Message) =>
+  !m.selfDestructAt || m.selfDestructAt > Date.now();
 
 export default function MessagesScreen() {
   const isMounted = useRef(true);
@@ -233,6 +237,21 @@ export default function MessagesScreen() {
       setAutoSearch(false);
     }
   }, [autoSearch]);
+
+  useEffect(() => {
+    if (!messages.length) return;
+    const now = Date.now();
+    const next = Math.min(
+      ...messages
+        .filter((m) => m.selfDestructAt && m.selfDestructAt > now)
+        .map((m) => m.selfDestructAt as number),
+    );
+    if (!isFinite(next)) return;
+    const t = setTimeout(() => {
+      setMessages((prev) => prev.filter(filterExpired));
+    }, next - now);
+    return () => clearTimeout(t);
+  }, [messages]);
 
   const checkAuthAndLoadData = async () => {
     const isAuthenticated = await AuthService.isAuthenticated();
@@ -406,14 +425,18 @@ export default function MessagesScreen() {
               senderName: messageData.senderName,
               timestamp: messageData.timestamp,
               chatId: messageData.chatId,
+              selfDestructAt: messageData.selfDestructAt,
               isDelivered: true,
               isRead: messageData.sender === currentUser.username,
               type: messageData.type || 'text',
             };
-
-            return [...filtered, newMessage].sort(
-              (a, b) => a.timestamp - b.timestamp,
-            );
+            if (
+              newMessage.selfDestructAt &&
+              newMessage.selfDestructAt <= Date.now()
+            ) {
+              return filtered;
+            }
+            return [...filtered, newMessage].filter(filterExpired).sort((a, b) => a.timestamp - b.timestamp);
           });
         }
       })();
@@ -482,14 +505,18 @@ export default function MessagesScreen() {
               senderName: messageData.senderName,
               timestamp: messageData.timestamp,
               chatId: messageData.groupId,
+              selfDestructAt: messageData.selfDestructAt,
               isDelivered: true,
               isRead: messageData.sender === currentUser.username,
               type: messageData.type || 'text',
             };
-
-            return [...filtered, newMessage].sort(
-              (a, b) => a.timestamp - b.timestamp,
-            );
+            if (
+              newMessage.selfDestructAt &&
+              newMessage.selfDestructAt <= Date.now()
+            ) {
+              return filtered;
+            }
+            return [...filtered, newMessage].filter(filterExpired).sort((a, b) => a.timestamp - b.timestamp);
           });
         }
       })();
