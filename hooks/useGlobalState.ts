@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { globalState } from '@/services/globalState';
+import { globalState, ChatInfo } from '@/services/globalState';
 import { AuthUser } from '@/types';
 
 interface OnlineUser {
@@ -13,18 +13,6 @@ interface OnlineUser {
   location?: string;
   joinedAt: string;
   role?: string;
-}
-
-interface ChatInfo {
-  chatId: string;
-  lastMessage?: {
-    text: string;
-    sender: string;
-    timestamp: number;
-  };
-  unreadCount: number;
-  updatedAt: string;
-  archived?: boolean;
 }
 
 export function useGlobalState() {

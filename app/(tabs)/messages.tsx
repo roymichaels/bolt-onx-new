@@ -34,11 +34,15 @@ import { ChannelService } from '@/services/channels/ChannelService';
 import { GroupChatService } from '@/services/groupChats/GroupChatService';
 import { seaService } from '@/services/sea';
 import { MessageService } from '@/services/messages/MessageService';
+import { messageService } from '@/services/messageService';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
-import MessageBubble from '@/components/ui/MessageBubble';
+import MessageBubble from '@/components/messages/MessageBubble';
+import Composer from '@/components/messages/Composer';
+import ReactionPicker from '@/components/messages/ReactionPicker';
+import ThreadModal from '@/components/messages/ThreadModal';
 import {
   COLORS,
   SPACING,
@@ -47,6 +51,7 @@ import {
   SHADOWS,
 } from '@/utils/constants';
 import { formatTimeAgo, generateId, isAdminOrAbove } from '@/utils/helpers';
+import { formatChatTime, getChatId, filterExpired } from '@/utils/messageUtils';
 import { UserRole } from '@/types';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
@@ -97,8 +102,6 @@ interface ChatListItem {
   archived?: boolean;
 }
 
-const filterExpired = (m: Message) =>
-  !m.selfDestructAt || m.selfDestructAt > Date.now();
 
 export default function MessagesScreen() {
   const isMounted = useRef(true);
@@ -438,16 +441,16 @@ export default function MessagesScreen() {
       setMessages([]);
     }
 
-    messageListenerRef.current = gun.get('onx_chats').get(chatId).map();
-
-    messageListenerRef.current.on((messageData: any, messageId: string) => {
-      (async () => {
-        if (
-          messageData &&
-          messageData.text &&
-          messageData.chatId === chatId &&
-          isMounted.current
-        ) {
+    messageListenerRef.current = messageService.listenForDirectMessages(
+      chatId,
+      (messageData: any, messageId: string) => {
+        (async () => {
+          if (
+            messageData &&
+            messageData.text &&
+            messageData.chatId === chatId &&
+            isMounted.current
+          ) {
           console.log(
             'Received direct message for chat:',
             chatId,
@@ -523,7 +526,7 @@ export default function MessagesScreen() {
       setMessages([]);
     }
 
-    messageListenerRef.current = GroupChatService.listenForMessages(
+    messageListenerRef.current = messageService.listenForGroupMessages(
       selectedChat,
       async (messageData: any, messageId: string) => {
         if (
@@ -654,9 +657,6 @@ export default function MessagesScreen() {
     });
   };
 
-  const getChatId = (user1: string, user2: string) => {
-    return [user1, user2].sort().join('_');
-  };
 
   const startRecording = async () => {
     try {
@@ -722,7 +722,7 @@ export default function MessagesScreen() {
         chatId,
         type: 'voice',
       };
-      gun.get('onx_chats').get(chatId).get(messageId).put(message);
+      messageService.sendDirectMessage(chatId, messageId, message);
       updateChat(chatId, {
         lastMessage: {
           text: '[Voice message]',
@@ -754,7 +754,7 @@ export default function MessagesScreen() {
         groupId: selectedChat,
         type: 'voice',
       };
-      GroupChatService.sendMessage(selectedChat, messageId, message);
+      messageService.sendGroupMessage(selectedChat, messageId, message);
     }
 
     setTimeout(() => {
@@ -793,7 +793,7 @@ export default function MessagesScreen() {
       };
 
       console.log('Sending direct message to chat:', chatId);
-      gun.get('onx_chats').get(chatId).get(messageId).put(message);
+      messageService.sendDirectMessage(chatId, messageId, message);
 
       updateChat(chatId, {
         lastMessage: {
@@ -829,11 +829,7 @@ export default function MessagesScreen() {
       };
 
       console.log('Sending group message to chat:', selectedChat);
-      gun
-        .get('onx_group_messages')
-        .get(selectedChat)
-        .get(messageId)
-        .put(message);
+      messageService.sendGroupMessage(selectedChat, messageId, message);
 
       // Update group chat last message
       gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
@@ -850,7 +846,17 @@ export default function MessagesScreen() {
           messageText.trim() || (attachment ? `[File] ${attachment.name}` : ''),
       });
 
-      GroupChatService.sendMessage(selectedChat, messageId, message);
+      const channelMessage = {
+        text:
+          messageText.trim() || (attachment ? `[File] ${attachment.name}` : ''),
+        sender: currentUser.username,
+        senderName: currentUser.fullName,
+        timestamp,
+        groupId: selectedChat,
+        type: 'text',
+      };
+      GroupChatService.sendMessage(selectedChat, messageId, channelMessage);
+      messageService.sendGroupMessage(selectedChat, messageId, message);
     }
 
     setMessageText('');
@@ -922,7 +928,7 @@ export default function MessagesScreen() {
       setChannels((prev) => [...prev, { ...group }]);
     }
 
-    GroupChatService.sendMessage(groupId, generateId(), {
+    messageService.sendGroupMessage(groupId, generateId(), {
       text: `${currentUser.fullName} created the ${createType === 'channel' ? 'channel' : 'group'}`,
       sender: 'system',
       senderName: 'System',
@@ -1777,173 +1783,45 @@ export default function MessagesScreen() {
           }
         />
 
-        <View style={styles.messageInputContainer}>
-          <TextInput
-            style={styles.messageInput}
-            value={messageText}
-            onChangeText={handleTyping}
-            placeholder={
-              selectedChatType === 'direct'
-                ? i18n.t('messagesScreen.placeholderDirect')
-                : i18n.t('messagesScreen.placeholderGroup')
+        <Composer
+          text={messageText}
+          onChangeText={handleTyping}
+          onSend={sendMessage}
+          isRecording={isRecording}
+          onToggleRecord={isRecording ? stopRecording : startRecording}
+          attachment={attachment ?? undefined}
+          onPickDocument={async () => {
+            const res = await DocumentPicker.getDocumentAsync({});
+            if (!res.canceled && res.assets?.length) {
+              const file = res.assets[0];
+              setAttachment({ uri: file.uri, name: file.name || 'file' });
             }
-            placeholderTextColor={COLORS.neutral[400]}
-            multiline
-            maxLength={500}
-          />
-          {attachment && (
-            <TouchableOpacity
-              onPress={() => setAttachment(null)}
-              style={styles.attachmentPreview}
-            >
-              <Text numberOfLines={1} style={styles.attachmentText}>
-                {attachment.name}
-              </Text>
-            </TouchableOpacity>
-          )}
-          <View style={styles.attachWrapper}>
-            <TouchableOpacity
-              style={styles.attachButton}
-              onPress={() => setShowAttachmentMenu(!showAttachmentMenu)}
-              activeOpacity={0.7}
-            >
-              <Paperclip size={20} color={COLORS.neutral[600]} />
-            </TouchableOpacity>
-            {showAttachmentMenu && (
-              <View style={styles.attachMenu}>
-                <TouchableOpacity
-                  style={styles.attachMenuItem}
-                  onPress={async () => {
-                    const res = await DocumentPicker.getDocumentAsync({});
-                    if (!res.canceled && res.assets?.length) {
-                      const file = res.assets[0];
-                      setAttachment({
-                        uri: file.uri,
-                        name: file.name || 'file',
-                      });
-                    }
-                    setShowAttachmentMenu(false);
-                  }}
-                >
-                  <Text style={styles.attachMenuItemText}>
-                    {i18n.t('messagesScreen.pickDocument')}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.attachMenuItem}
-                  onPress={shareCurrentLocation}
-                >
-                  <Text style={styles.attachMenuItemText}>Share Location</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.attachMenuItem}
-                  onPress={shareContactCard}
-                >
-                  <Text style={styles.attachMenuItemText}>Share Contact</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
-          <TouchableOpacity
-            style={[
-              styles.recordButton,
-              isRecording && styles.recordButtonActive,
-            ]}
-            onPress={isRecording ? stopRecording : startRecording}
-            activeOpacity={0.7}
-          >
-            <Mic size={20} color={COLORS.white} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.sendButton,
-              !messageText.trim() && styles.sendButtonDisabled,
-            ]}
-            onPress={sendMessage}
-            disabled={!messageText.trim() && !attachment}
-            activeOpacity={0.7}
-          >
-            <Send
-              size={20}
-              color={
-                messageText.trim() || attachment
-                  ? COLORS.white
-                  : COLORS.neutral[400]
-              }
-            />
-          </TouchableOpacity>
-        </View>
+            setShowAttachmentMenu(false);
+          }}
+          onShareLocation={shareCurrentLocation}
+          onShareContact={shareContactCard}
+          onRemoveAttachment={() => setAttachment(null)}
+          showAttachmentMenu={showAttachmentMenu}
+          toggleAttachmentMenu={() => setShowAttachmentMenu(!showAttachmentMenu)}
+        />
       </KeyboardAvoidingView>
-      <Modal visible={showReactionPicker} transparent animationType="fade">
-        <TouchableOpacity
-          style={styles.modalOverlay}
-          activeOpacity={1}
-          onPress={() => setShowReactionPicker(false)}
-        >
-          <View style={styles.reactionPicker}>
-            {REACTIONS.map((r) => (
-              <TouchableOpacity
-                key={r}
-                onPress={() => addReaction(r)}
-                style={styles.reactionOption}
-              >
-                <Text style={styles.reactionOptionText}>{r}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </TouchableOpacity>
-      </Modal>
+      <ReactionPicker
+        visible={showReactionPicker}
+        reactions={REACTIONS}
+        onSelect={addReaction}
+        onClose={() => setShowReactionPicker(false)}
+      />
 
-      <Modal
+      <ThreadModal
         visible={showThreadModal}
-        animationType="slide"
-        onRequestClose={() => setShowThreadModal(false)}
-      >
-        <SafeAreaView style={styles.threadContainer}>
-          <View style={styles.threadHeader}>
-            <TouchableOpacity onPress={() => setShowThreadModal(false)}>
-              <ArrowLeft size={20} color={COLORS.neutral[900]} />
-            </TouchableOpacity>
-            <Text style={styles.threadTitle}>{threadRoot?.senderName}</Text>
-          </View>
-          <FlatList
-            data={threadMessages}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <MessageBubble
-                message={item}
-                isOwnMessage={item.sender === currentUser?.username}
-                showAvatar
-                showName
-                showTime
-              />
-            )}
-          />
-        </SafeAreaView>
-      </Modal>
+        messages={threadMessages}
+        threadRoot={threadRoot}
+        currentUser={currentUser?.username}
+        onClose={() => setShowThreadModal(false)}
+      />
     </SafeAreaView>
   );
 }
-
-// Helper function to format chat time
-function formatChatTime(timestamp: number): string {
-  const date = new Date(timestamp);
-  const now = new Date();
-  const diffInDays = Math.floor(
-    (now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24),
-  );
-
-  if (diffInDays === 0) {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  } else if (diffInDays === 1) {
-    return i18n.t('general.yesterday');
-  } else if (diffInDays < 7) {
-    return date.toLocaleDateString([], { weekday: 'short' });
-  } else {
-    return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
-  }
-}
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
