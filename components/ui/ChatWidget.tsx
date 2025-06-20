@@ -25,7 +25,7 @@ import { COLORS, SPACING, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { Text } from '@/components/atoms/Text/Text';
 import MessageBubble from '@/components/messages/MessageBubble';
 import { useMessages } from '@/hooks/useMessages';
-import { AuthService } from '@/services/auth';
+import { useAuth } from '@/hooks/useAuth';
 import StickerPicker from '@/components/organisms/StickerPicker';
 
 interface ChatWidgetProps {
@@ -38,6 +38,7 @@ export default function ChatWidget({
   bottomOffset = 0,
 }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
+  const { currentUser } = useAuth();
   const [selected, setSelected] = useState<string | null>(null);
   const [messageText, setMessageText] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -172,13 +173,11 @@ export default function ChatWidget({
             renderItem={({ item }) => (
               <MessageBubble
                 message={item}
-                isOwnMessage={
-                  item.sender === AuthService.getCurrentUser()?.username
-                }
+                isOwnMessage={item.senderId === currentUser?.username}
                 showAvatar={false}
                 showTime
                 onLongPress={() =>
-                  onMessageLongPress({ id: item.id, text: item.text })
+                  onMessageLongPress({ id: item.id, text: item.content })
                 }
               />
             )}
@@ -238,8 +237,8 @@ export default function ChatWidget({
                 const res = await DocumentPicker.getDocumentAsync({
                   copyToCacheDirectory: false,
                 });
-                if (res.type === 'success') {
-                  setAttachment({ uri: res.uri, type: 'file' });
+                if (!res.canceled && res.assets && res.assets.length > 0) {
+                  setAttachment({ uri: res.assets[0].uri, type: 'file' });
                 }
               }}
             >
