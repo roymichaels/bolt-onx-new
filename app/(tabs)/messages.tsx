@@ -33,6 +33,7 @@ import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import MessageBubble from '@/components/ui/MessageBubble';
+import { MessageService } from '@/services/messages/MessageService';
 import {
   COLORS,
   SPACING,
@@ -56,6 +57,9 @@ interface Message {
   isDelivered?: boolean;
   isRead?: boolean;
   type?: 'text' | 'system' | 'voice';
+  reactions?: Record<string, string[]>;
+  replyTo?: string;
+  threadId?: string;
 }
 
 interface ChatUser {
@@ -116,6 +120,8 @@ export default function MessagesScreen() {
     incrementUnreadCount,
     allUsers,
   } = useGlobalState();
+
+  const REACTIONS = ['👍', '❤️', '😂', '🔥', '🎉'];
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const [selectedChatType, setSelectedChatType] = useState<'direct' | 'group'>(
     'direct',
@@ -152,6 +158,11 @@ export default function MessagesScreen() {
     uri: string;
     name: string;
   } | null>(null);
+  const [reactionTarget, setReactionTarget] = useState<Message | null>(null);
+  const [showReactionPicker, setShowReactionPicker] = useState(false);
+  const [threadRoot, setThreadRoot] = useState<Message | null>(null);
+  const [threadMessages, setThreadMessages] = useState<Message[]>([]);
+  const [showThreadModal, setShowThreadModal] = useState(false);
   const chatListenerRef = useRef<any>(null);
 
   useEffect(() => {
@@ -805,6 +816,47 @@ export default function MessagesScreen() {
     }, 1000);
   };
 
+  const handleMessageLongPress = (msg: Message) => {
+    setReactionTarget(msg);
+    setShowReactionPicker(true);
+  };
+
+  const handleMessagePress = async (msg: Message) => {
+    if (!currentUser || !selectedChat) return;
+    const chatKey =
+      selectedChatType === 'direct'
+        ? getChatId(currentUser.username, selectedChat)
+        : selectedChat;
+    const threadId = msg.threadId || msg.id;
+    const thread = await MessageService.getThread(
+      chatKey,
+      threadId,
+      selectedChatType === 'group',
+    );
+    setThreadRoot(msg);
+    setThreadMessages(thread);
+    setShowThreadModal(true);
+  };
+
+  const addReaction = async (emoji: string) => {
+    if (!reactionTarget || !currentUser) return;
+    await MessageService.addReaction(reactionTarget.id, currentUser.username, emoji);
+    setMessages(prev =>
+      prev.map(m => {
+        if (m.id === reactionTarget.id) {
+          const map = { ...(m.reactions || {}) };
+          const arr = map[emoji] || [];
+          if (!arr.includes(currentUser.username)) arr.push(currentUser.username);
+          map[emoji] = arr;
+          return { ...m, reactions: map };
+        }
+        return m;
+      }),
+    );
+    setShowReactionPicker(false);
+    setReactionTarget(null);
+  };
+
   const handleUserPress = (user: any) => {
     if (
       currentUser?.role !== UserRole.Vendor &&
@@ -1419,6 +1471,8 @@ export default function MessagesScreen() {
                 showAvatar={showAvatar}
                 showName={showName}
                 showTime={showTime}
+                onLongPress={() => handleMessageLongPress(item)}
+                onPress={() => handleMessagePress(item)}
               />
             );
           }}
@@ -1529,6 +1583,49 @@ export default function MessagesScreen() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
+      <Modal visible={showReactionPicker} transparent animationType="fade">
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowReactionPicker(false)}
+        >
+          <View style={styles.reactionPicker}>
+            {REACTIONS.map((r) => (
+              <TouchableOpacity
+                key={r}
+                onPress={() => addReaction(r)}
+                style={styles.reactionOption}
+              >
+                <Text style={styles.reactionOptionText}>{r}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      <Modal visible={showThreadModal} animationType="slide" onRequestClose={() => setShowThreadModal(false)}>
+        <SafeAreaView style={styles.threadContainer}>
+          <View style={styles.threadHeader}>
+            <TouchableOpacity onPress={() => setShowThreadModal(false)}>
+              <ArrowLeft size={20} color={COLORS.neutral[900]} />
+            </TouchableOpacity>
+            <Text style={styles.threadTitle}>{threadRoot?.senderName}</Text>
+          </View>
+          <FlatList
+            data={threadMessages}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <MessageBubble
+                message={item}
+                isOwnMessage={item.sender === currentUser?.username}
+                showAvatar
+                showName
+                showTime
+              />
+            )}
+          />
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -1933,5 +2030,31 @@ const styles = StyleSheet.create({
   },
   userSelectTextSelected: {
     color: COLORS.black,
+  },
+  reactionPicker: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.white,
+    padding: SPACING.md,
+    borderRadius: BORDER_RADIUS.lg,
+  },
+  reactionOption: {
+    marginHorizontal: SPACING.xs,
+  },
+  reactionOptionText: {
+    fontSize: 24,
+  },
+  threadContainer: {
+    flex: 1,
+    backgroundColor: COLORS.neutral[50],
+  },
+  threadHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SPACING.md,
+  },
+  threadTitle: {
+    marginLeft: SPACING.sm,
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
   },
 });

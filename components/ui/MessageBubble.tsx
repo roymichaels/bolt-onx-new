@@ -22,6 +22,7 @@ interface MessageBubbleProps {
     type?: 'text' | 'system' | 'voice';
     isDelivered?: boolean;
     isRead?: boolean;
+    reactions?: Record<string, string[]>;
   };
   isOwnMessage: boolean;
   showAvatar?: boolean;
@@ -199,6 +200,17 @@ export default function MessageBubble({
             )}
           </View>
         )}
+        {message.reactions && Object.keys(message.reactions).length > 0 && (
+          <View style={styles.reactionsRow}>
+            {Object.entries(message.reactions).map(([emoji, users]) => (
+              <View key={emoji} style={styles.reaction}>
+                <Text style={styles.reactionText}>
+                  {emoji} {users.length}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
       </TouchableOpacity>
     </View>
   );
@@ -341,5 +353,21 @@ const styles = StyleSheet.create({
   read: {
     borderColor: COLORS.success,
     opacity: 1,
+  },
+  reactionsRow: {
+    flexDirection: 'row',
+    marginTop: SPACING.xs,
+    flexWrap: 'wrap',
+  },
+  reaction: {
+    backgroundColor: COLORS.neutral[200],
+    borderRadius: BORDER_RADIUS.md,
+    paddingHorizontal: SPACING.xs,
+    paddingVertical: 2,
+    marginRight: SPACING.xs,
+  },
+  reactionText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
   },
 });
