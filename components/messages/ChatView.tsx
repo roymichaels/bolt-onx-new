@@ -1,0 +1,124 @@
+import React, { useState, useRef } from 'react';
+import {
+  View,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+} from 'react-native';
+import { ArrowLeft } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import MessageBubble from '@/components/messages/MessageBubble';
+import Composer from '@/components/messages/Composer';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import type { Message } from '@/types';
+
+interface ChatViewProps {
+  messages: Message[];
+  currentUser?: string | null;
+  selectedChatType: 'direct' | 'group' | 'channel';
+  onSendMessage: (text: string) => void;
+  onAddReaction: (id: string, emoji: string) => void;
+  onBack: () => void;
+  title?: string;
+}
+
+export default function ChatView({
+  messages,
+  currentUser,
+  selectedChatType,
+  onSendMessage,
+  onBack,
+  title,
+}: ChatViewProps) {
+  const [text, setText] = useState('');
+  const listRef = useRef<FlatList>(null);
+
+  const handleSend = () => {
+    onSendMessage(text);
+    setText('');
+    setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <ArrowLeft size={24} color={COLORS.neutral[600]} onPress={onBack} />
+        <Text style={styles.title}>{title}</Text>
+      </View>
+      <KeyboardAvoidingView
+        style={styles.chatContainer}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+      >
+        <FlatList
+          ref={listRef}
+          data={messages}
+          renderItem={({ item, index }) => {
+            const prev = index > 0 ? messages[index - 1] : null;
+            const next = index < messages.length - 1 ? messages[index + 1] : null;
+            const isOwn = item.senderId === currentUser;
+            const showAvatar = !isOwn && (!next || next.senderId !== item.senderId);
+            const showName =
+              !isOwn && (!prev || prev.senderId !== item.senderId) && selectedChatType === 'group';
+            const showTime =
+              !next ||
+              next.senderId !== item.senderId ||
+              new Date(next.timestamp).getTime() - new Date(item.timestamp).getTime() > 300000;
+            return (
+              <MessageBubble
+                message={item}
+                isOwnMessage={isOwn}
+                showAvatar={showAvatar}
+                showName={showName}
+                showTime={showTime}
+              />
+            );
+          }}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.messagesList}
+          showsVerticalScrollIndicator={false}
+          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+          onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
+        />
+        <Composer text={text} onChangeText={setText} onSend={handleSend} onToggleRecord={() => {}}
+          isRecording={false}
+          onPickDocument={() => {}}
+          onShareLocation={() => {}}
+          onShareContact={() => {}}
+          onRemoveAttachment={() => {}}
+          showAttachmentMenu={false}
+          toggleAttachmentMenu={() => {}}
+        />
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.neutral[50],
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+  },
+  title: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[900],
+    marginLeft: SPACING.sm,
+  },
+  chatContainer: {
+    flex: 1,
+  },
+  messagesList: {
+    padding: SPACING.md,
+  },
+});
