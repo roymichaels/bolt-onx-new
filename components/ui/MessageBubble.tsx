@@ -8,7 +8,7 @@ import {
   Linking,
 } from 'react-native';
 import { Audio } from 'expo-av';
-import { Play, Pause, File as FileIcon } from 'lucide-react-native';
+import { Play, Pause, File as FileIcon, Pin, Star } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 
@@ -22,6 +22,8 @@ interface MessageBubbleProps {
     type?: 'text' | 'system' | 'voice';
     isDelivered?: boolean;
     isRead?: boolean;
+    pinned?: boolean;
+    starred?: boolean;
     reactions?: Record<string, string[]>;
   };
   isOwnMessage: boolean;
@@ -181,6 +183,21 @@ export default function MessageBubble({
             >
               {formatMessageTime(message.timestamp)}
             </Text>
+            {message.pinned && (
+              <Pin
+                size={12}
+                color={isOwnMessage ? COLORS.white : COLORS.neutral[500]}
+                style={styles.statusIcon}
+              />
+            )}
+            {message.starred && (
+              <Star
+                size={12}
+                color={COLORS.warning}
+                fill={COLORS.warning}
+                style={styles.statusIcon}
+              />
+            )}
             {isOwnMessage && (
               <View style={styles.messageStatus}>
                 <View
@@ -354,6 +371,9 @@ const styles = StyleSheet.create({
     borderColor: COLORS.success,
     opacity: 1,
   },
+  statusIcon: {
+    marginLeft: SPACING.xs,
+  },
   reactionsRow: {
     flexDirection: 'row',
     marginTop: SPACING.xs,
@@ -369,5 +389,7 @@ const styles = StyleSheet.create({
   reactionText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
+
+
   },
 });

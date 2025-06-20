@@ -22,6 +22,8 @@ import {
   Plus,
   Paperclip,
   MessageCircle as MessageIcon,
+  Pin,
+  Star,
 } from 'lucide-react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { Audio } from 'expo-av';
@@ -47,6 +49,7 @@ import { UserRole } from '@/types';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import { uploadAudioToPinata } from '@/services/pinata';
+import { MessageService } from '@/services/messages/MessageService';
 
 interface Message {
   id: string;
@@ -58,6 +61,9 @@ interface Message {
   isDelivered?: boolean;
   isRead?: boolean;
   type?: 'text' | 'system' | 'voice';
+  pinned?: boolean;
+  starred?: boolean;
+
   reactions?: Record<string, string[]>;
   replyTo?: string;
   threadId?: string;
@@ -130,6 +136,8 @@ export default function MessagesScreen() {
   const [chatUser, setChatUser] = useState<ChatUser | null>(null);
   const [groupChat, setGroupChat] = useState<GroupChat | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [showPinned, setShowPinned] = useState(false);
+  const [showStarred, setShowStarred] = useState(false);
   const [messageText, setMessageText] = useState('');
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -406,6 +414,10 @@ export default function MessagesScreen() {
               text = typeof decrypted === 'string' ? decrypted : text;
           }
 
+          const [pinned, starred] = await Promise.all([
+            MessageService.isMessagePinned(messageData.chatId, messageId),
+            MessageService.isMessageStarred(currentUser.username, messageId),
+          ]);
           setMessages((prev) => {
             const filtered = prev.filter((m) => m.id !== messageId);
             const newMessage: Message = {
@@ -418,6 +430,8 @@ export default function MessagesScreen() {
               isDelivered: true,
               isRead: messageData.sender === currentUser.username,
               type: messageData.type || 'text',
+              pinned,
+              starred,
             };
 
             return [...filtered, newMessage].sort(
@@ -478,6 +492,10 @@ export default function MessagesScreen() {
               text = typeof decrypted === 'string' ? decrypted : text;
           }
 
+          const [pinned, starred] = await Promise.all([
+            MessageService.isMessagePinned(selectedChat, messageId),
+            MessageService.isMessageStarred(currentUser.username, messageId),
+          ]);
           setMessages((prev) => {
             const filtered = prev.filter((m) => m.id !== messageId);
             const newMessage: Message = {
@@ -490,6 +508,8 @@ export default function MessagesScreen() {
               isDelivered: true,
               isRead: messageData.sender === currentUser.username,
               type: messageData.type || 'text',
+              pinned,
+              starred,
             };
 
             return [...filtered, newMessage].sort(
@@ -1389,6 +1409,33 @@ export default function MessagesScreen() {
         </View>
 
         <View style={styles.chatActions}>
+          <TouchableOpacity
+            style={styles.chatActionButton}
+            onPress={() => {
+              setShowPinned((p) => !p);
+              setShowStarred(false);
+            }}
+            activeOpacity={0.7}
+          >
+            <Pin
+              size={20}
+              color={showPinned ? COLORS.primary[500] : COLORS.neutral[600]}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.chatActionButton}
+            onPress={() => {
+              setShowStarred((s) => !s);
+              setShowPinned(false);
+            }}
+            activeOpacity={0.7}
+          >
+            <Star
+              size={20}
+              color={showStarred ? COLORS.warning : COLORS.neutral[600]}
+              fill={showStarred ? COLORS.warning : 'none'}
+            />
+          </TouchableOpacity>
           <TouchableOpacity style={styles.chatActionButton} activeOpacity={0.7}>
             <MoreVertical size={20} color={COLORS.neutral[600]} />
           </TouchableOpacity>
@@ -1402,7 +1449,7 @@ export default function MessagesScreen() {
       >
         <FlatList
           ref={flatListRef}
-          data={messages}
+          data={messages.filter(m => (showPinned ? m.pinned : true)).filter(m => (showStarred ? m.starred : true))}
           renderItem={({ item, index }) => {
             const isOwnMessage = item.sender === currentUser?.username;
             const isSystemMessage = item.type === 'system';

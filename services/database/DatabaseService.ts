@@ -27,6 +27,8 @@ export interface DatabaseMessage {
   type: 'text' | 'image' | 'file';
   isDelivered?: boolean;
   isRead?: boolean;
+  pinned?: boolean;
+  starred?: boolean;
 }
 
 export interface DatabaseRole {

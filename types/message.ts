@@ -9,6 +9,8 @@ export interface Message {
   isDelivered: boolean;
   chatId?: string;
   replyTo?: string;
+  pinned?: boolean;
+  starred?: boolean;
   /** Map of emoji to array of usernames who reacted */
   reactions?: Record<string, string[]>;
   /** Identifier linking all messages in the same thread */
