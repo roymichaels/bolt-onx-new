@@ -19,6 +19,7 @@ export { CryptoPaymentService } from './payments/CryptoPaymentService';
 export { OrdersService } from './orders/OrdersService';
 export { SystemSettingsService } from './SystemSettingsService';
 export { AnalyticsService } from './AnalyticsService';
+export { FeedbackService } from './FeedbackService';
 export { KYCService } from './kyc/KYCService';
 export { BusinessTokenService } from './kyc/BusinessTokenService';
 export { ReputationService } from './reputation/ReputationService';
