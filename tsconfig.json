@@ -4,6 +4,10 @@
     "strict": true,
     "baseUrl": ".",
     "types": ["node", "jest"],
+    "typeRoots": [
+      "./types",
+      "./node_modules/@types"
+    ],
     "jsx": "react-native",
     "paths": {
       "@/*": ["./*"],
