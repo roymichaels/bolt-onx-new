@@ -22,7 +22,7 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, SPACING, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { Text } from '@/components/atoms/Text/Text';
-import MessageBubble from '@/components/ui/MessageBubble';
+import MessageBubble from '@/components/messages/MessageBubble';
 import { useMessages } from '@/hooks/useMessages';
 import { AuthService } from '@/services/auth';
 import StickerPicker from '@/components/organisms/StickerPicker';
