@@ -16,4 +16,13 @@ describe('FeedbackService', () => {
     expect(entries[0].username).toBe('john');
     expect(entries[0].message).toBe('Great app');
   });
+
+  it('lists all feedback entries', async () => {
+    await FeedbackService.submitFeedback('john', 'Great app');
+    await FeedbackService.submitFeedback('jane', 'Needs improvement');
+    const list = await FeedbackService.listFeedback();
+    const usernames = list.map((f) => f.username).sort();
+    expect(usernames).toEqual(['jane', 'john']);
+    expect(list.length).toBe(2);
+  });
 });
