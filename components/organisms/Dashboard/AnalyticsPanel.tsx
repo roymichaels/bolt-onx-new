@@ -25,11 +25,15 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
 
   const [userGrowthData, setUserGrowthData] = useState<ActivityPoint[]>([]);
   const [postActivityData, setPostActivityData] = useState<ActivityPoint[]>([]);
+  const [activeUserData, setActiveUserData] = useState<ActivityPoint[]>([]);
+  const [messageData, setMessageData] = useState<ActivityPoint[]>([]);
 
   useEffect(() => {
     const days = timeRange === 'day' ? 1 : timeRange === 'week' ? 7 : timeRange === 'month' ? 30 : 90;
     AnalyticsService.getUserGrowth(days).then(setUserGrowthData);
     AnalyticsService.getPostActivity(days).then(setPostActivityData);
+    AnalyticsService.getActiveUsers(days).then(setActiveUserData);
+    AnalyticsService.getMessageCounts(days).then(setMessageData);
   }, [timeRange]);
 
   const renderBarChart = (data: { date: string; value: number }[], maxHeight: number = 150) => {
@@ -188,8 +192,30 @@ const AnalyticsPanel = ({ stats }: AnalyticsPanelProps) => {
             <Text style={styles.sectionAction}>Export</Text>
           </TouchableOpacity>
         </View>
-        
+
         {renderBarChart(postActivityData)}
+      </View>
+
+      <View style={styles.chartSection}>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Active Users</Text>
+          <TouchableOpacity>
+            <Text style={styles.sectionAction}>Export</Text>
+          </TouchableOpacity>
+        </View>
+
+        {renderBarChart(activeUserData)}
+      </View>
+
+      <View style={styles.chartSection}>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Message Activity</Text>
+          <TouchableOpacity>
+            <Text style={styles.sectionAction}>Export</Text>
+          </TouchableOpacity>
+        </View>
+
+        {renderBarChart(messageData)}
       </View>
 
       <View style={styles.metricsSection}>

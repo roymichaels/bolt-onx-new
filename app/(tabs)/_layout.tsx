@@ -5,6 +5,7 @@ import {
   MessageCircle,
   LayoutDashboard,
   Bell,
+  Settings as SettingsIcon,
 } from 'lucide-react-native';
 import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -113,6 +114,15 @@ export default function TabLayout() {
             title: i18n.t('tabs.dashboard'),
             tabBarIcon: ({ size, color }) => (
               <LayoutDashboard size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="settings"
+          options={{
+            title: i18n.t('tabs.settings'),
+            tabBarIcon: ({ size, color }) => (
+              <SettingsIcon size={size} color={color} />
             ),
           }}
         />
