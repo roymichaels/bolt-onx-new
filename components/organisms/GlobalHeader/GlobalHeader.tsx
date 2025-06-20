@@ -31,6 +31,8 @@ interface GlobalHeaderProps {
   searchPlaceholder?: string;
   autoShowSearchInput?: boolean;
   logoUri?: string;
+  onLogoPreview?: () => void;
+  onLogoUpload?: () => void;
   /**
    * Controls visibility of the dashboard button inside the profile dropdown.
    * Defaults to `true` to preserve existing behaviour.
@@ -56,6 +58,7 @@ export function GlobalHeader({
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showLogoMenu, setShowLogoMenu] = useState(false);
   // Re-render when language changes to update translated strings
   useLanguage();
 
@@ -124,7 +127,34 @@ export function GlobalHeader({
 
       <View style={styles.headerLeft}>
         {logoUri && (
-          <Avatar source={logoUri} size="sm" style={{ rounded: 'xl' }} />
+          <TouchableOpacity
+            onPress={() => setShowLogoMenu(!showLogoMenu)}
+            activeOpacity={0.7}
+          >
+            <Avatar source={logoUri} size="sm" style={styles.logoAvatar} />
+          </TouchableOpacity>
+        )}
+        {showLogoMenu && (
+          <View style={styles.logoDropdownMenu}>
+            <TouchableOpacity
+              style={styles.dropdownItem}
+              onPress={() => {
+                setShowLogoMenu(false);
+                onLogoPreview && onLogoPreview();
+              }}
+            >
+              <Text style={styles.dropdownItemText}>Preview Image</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.dropdownItem}
+              onPress={() => {
+                setShowLogoMenu(false);
+                onLogoUpload && onLogoUpload();
+              }}
+            >
+              <Text style={styles.dropdownItemText}>Upload New Image</Text>
+            </TouchableOpacity>
+          </View>
         )}
       </View>
 
@@ -250,6 +280,7 @@ interface GlobalHeaderStyles {
   logoutText: TextStyle;
   languageWrapper: ViewStyle;
   dropdownUsername: TextStyle;
+  logoDropdownMenu: ViewStyle;
 }
 
 const styles = StyleSheet.create<GlobalHeaderStyles>({
@@ -371,6 +402,23 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.sm,
     width: 180,
+    shadowColor: COLORS.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 5,
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
+    zIndex: 20,
+  },
+  logoDropdownMenu: {
+    position: 'absolute',
+    top: 50,
+    left: SPACING.sm,
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.sm,
+    width: 160,
     shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
