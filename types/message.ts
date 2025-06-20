@@ -7,6 +7,10 @@ export interface Message {
   timestamp: string;
   isRead: boolean;
   isDelivered: boolean;
+  /** Optional display name for sender */
+  senderName?: string;
+  /** Epoch millis after which the message should disappear */
+  selfDestructAt?: number;
   chatId?: string;
   replyTo?: string;
   pinned?: boolean;

@@ -12,20 +12,10 @@ import { Play, Pause, File as FileIcon, Pin, Star } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 
+import type { Message } from '@/types';
+
 interface MessageBubbleProps {
-  message: {
-    id: string;
-    text: string;
-    sender: string;
-    senderName: string;
-    timestamp: number;
-    type?: 'text' | 'system' | 'voice' | 'location' | 'contact';
-    isDelivered?: boolean;
-    isRead?: boolean;
-    pinned?: boolean;
-    starred?: boolean;
-    reactions?: Record<string, string[]>;
-  };
+  message: Message;
   isOwnMessage: boolean;
   showAvatar?: boolean;
   showName?: boolean;
@@ -68,7 +58,7 @@ export default function MessageBubble({
         return;
       }
       const { sound: newSound } = await Audio.Sound.createAsync({
-        uri: message.text,
+        uri: message.content,
       });
       setSound(newSound);
       setPlaying(true);
@@ -92,7 +82,7 @@ export default function MessageBubble({
   if (isSystemMessage) {
     return (
       <View style={styles.systemMessageContainer}>
-        <Text style={styles.systemMessageText}>{message.text}</Text>
+        <Text style={styles.systemMessageText}>{message.content}</Text>
         <Text style={styles.systemMessageTime}>
           {formatMessageTime(message.timestamp)}
         </Text>
@@ -146,10 +136,10 @@ export default function MessageBubble({
             )}
           </TouchableOpacity>
         ) : isImageMessage ? (
-          <Image source={{ uri: message.text }} style={styles.image} />
+          <Image source={{ uri: message.content }} style={styles.image} />
         ) : isFileMessage ? (
           <TouchableOpacity
-            onPress={() => Linking.openURL(message.text)}
+            onPress={() => Linking.openURL(message.content)}
             style={styles.fileButton}
           >
             <FileIcon
@@ -163,14 +153,14 @@ export default function MessageBubble({
               ]}
               numberOfLines={1}
             >
-              {message.text.split('/').pop()}
+              {message.content.split('/').pop()}
             </Text>
           </TouchableOpacity>
         ) : (
           <Text
             style={[styles.messageText, isOwnMessage && styles.ownMessageText]}
           >
-            {message.text}
+            {message.content}
           </Text>
         )}
         {showTime && (
@@ -181,7 +171,7 @@ export default function MessageBubble({
                 isOwnMessage && styles.ownMessageTime,
               ]}
             >
-              {formatMessageTime(message.timestamp)}
+          {formatMessageTime(message.timestamp)}
             </Text>
             {message.pinned && (
               <Pin
@@ -234,7 +224,7 @@ export default function MessageBubble({
 }
 
 // Helper function to format message time
-function formatMessageTime(timestamp: number): string {
+function formatMessageTime(timestamp: string | number): string {
   const date = new Date(timestamp);
   const now = new Date();
   const diffInHours = (now.getTime() - date.getTime()) / (1000 * 60 * 60);
