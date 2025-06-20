@@ -2,13 +2,17 @@ import { gun } from './gun';
 import { GroupChatService } from './groupChats/GroupChatService';
 
 export class messageService {
-  static listenForDirectMessages(chatId: string, cb: (data: any, id: string) => void) {
-    const listener = gun.get('onx_chats').get(chatId).map();
-    listener.on(cb);
-    return () => listener.off();
+  static listenForDirectMessages(
+    chatId: string,
+    cb: (data: any, id: string) => void,
+  ) {
+    return gun.get('onx_chats').get(chatId).map().on(cb);
   }
 
-  static listenForGroupMessages(groupId: string, cb: (data: any, id: string) => void) {
+  static listenForGroupMessages(
+    groupId: string,
+    cb: (data: any, id: string) => void,
+  ) {
     return GroupChatService.listenForMessages(groupId, cb);
   }
 
@@ -20,4 +24,3 @@ export class messageService {
     GroupChatService.sendMessage(groupId, messageId, message);
   }
 }
-
