@@ -92,7 +92,8 @@
     "react-test-renderer": "19.0.0",
     "service-worker-mock": "^2.0.5",
     "ts-jest": "^29.4.0",
-    "typescript": "~5.8.3"
+    "typescript": "~5.8.3",
+    "@types/expo__location": "*"
   },
   "resolutions": {
     "@react-native-async-storage/async-storage": "2.1.2",
