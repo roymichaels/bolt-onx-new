@@ -5,6 +5,7 @@ import {
   STORAGE_KEYS,
   __resetStorage,
 } from '../test-utils/mockStorage';
+import { __resetStore as __resetSecureStore } from '../test-utils/mockSecureStore';
 // eslint-disable-next-line import/no-unresolved
 import { jest } from '@jest/globals';
 
@@ -15,6 +16,7 @@ import { StorageService, STORAGE_KEYS } from '../storage';
 
 jest.mock('../gun', () => require('../test-utils/mockGun'));
 jest.mock('../storage', () => require('../test-utils/mockStorage'));
+jest.mock('expo-secure-store', () => require('../test-utils/mockSecureStore'));
 jest.mock('../database/DatabaseService', () => ({
   databaseService: { sanitizeLegacyPassword: jest.fn(() => Promise.resolve()) },
 }));
@@ -44,6 +46,7 @@ jest.mock('../../utils/helpers', () => ({
 beforeEach(() => {
   __resetStore();
   __resetStorage();
+  __resetSecureStore();
   jest.clearAllMocks();
 });
 
@@ -204,6 +207,7 @@ describe('AuthService', () => {
     resetGun();
     globalState.clear();
     Object.keys(mockStorage).forEach((k) => delete mockStorage[k]);
+    __resetSecureStore();
     jest.clearAllMocks();
     AuthService.__resetRateLimiters();
   });

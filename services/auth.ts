@@ -1,5 +1,6 @@
 import { AuthUser, ApiResponse } from '@/types';
 import { StorageService, STORAGE_KEYS } from './storage';
+import * as SecureStore from 'expo-secure-store';
 import { validateUsername, generateId, isAdminOrAbove } from '@/utils/helpers';
 import { hashPassword, verifyPassword } from '@/utils/security';
 import { gun } from './gun';
@@ -79,7 +80,7 @@ export class AuthService {
 
       if (user && token) {
         // Initialize SEA for the user
-        const password = await StorageService.get<string>(
+        const password = await SecureStore.getItemAsync(
           'user_password_' + user.username,
         );
         if (password) {
@@ -309,7 +310,10 @@ export class AuthService {
                 authUser,
               );
               await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
-              await StorageService.set('user_password_' + username, password); // Store for SEA
+              await SecureStore.setItemAsync(
+                'user_password_' + username,
+                password,
+              );
 
               const storedUser = await StorageService.get<AuthUser>(
                 this.key(STORAGE_KEYS.CURRENT_USER),
@@ -514,7 +518,10 @@ export class AuthService {
               authUser,
             );
             await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
-            await StorageService.set('user_password_' + username, password); // Store for SEA
+            await SecureStore.setItemAsync(
+              'user_password_' + username,
+              password,
+            );
 
             const storedUser = await StorageService.get<AuthUser>(
               this.key(STORAGE_KEYS.CURRENT_USER),
@@ -631,7 +638,7 @@ export class AuthService {
         seaService.clearSession();
 
         // Clear stored password
-        await StorageService.remove(
+        await SecureStore.deleteItemAsync(
           'user_password_' + this.currentUser.username,
         );
       }
