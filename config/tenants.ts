@@ -1,5 +1,3 @@
-import fs from 'fs';
-import path from 'path';
 
 export interface TenantConfig {
   id: string;
@@ -26,12 +24,10 @@ export function loadTenants(): TenantConfig[] {
   const fromEnv = loadFromEnv();
   if (fromEnv) return fromEnv;
 
-  const filePath = path.resolve(__dirname, 'tenants.json');
   try {
-    const data = fs.readFileSync(filePath, 'utf-8');
-    return JSON.parse(data) as TenantConfig[];
+    return require('./tenants.json') as TenantConfig[];
   } catch (err) {
-    console.warn('Failed to read tenants.json', err);
+    console.warn('Failed to load tenants.json', err);
     return [];
   }
 }
