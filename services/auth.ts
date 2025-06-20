@@ -10,6 +10,7 @@ import { databaseService } from './database/DatabaseService';
 import { seaService } from './sea';
 import { globalState } from './globalState';
 import { NotificationService } from './notifications/NotificationService';
+import { DeviceService } from './DeviceService';
 import { KYCService, KYCStatus } from './kyc/KYCService';
 import { ReputationService } from './reputation/ReputationService';
 import { RateLimitService } from './security/RateLimitService';
@@ -340,6 +341,7 @@ export class AuthService {
               globalState.setCurrentUser(authUser);
               this.startPresenceTracking();
               this.startTokenRefresh();
+              await DeviceService.registerDevice(username);
               eventEmitter.emit('userLoggedIn', authUser);
 
               loggingService.info(
@@ -556,6 +558,7 @@ export class AuthService {
             globalState.setCurrentUser(authUser);
             this.startPresenceTracking();
             this.startTokenRefresh();
+            await DeviceService.registerDevice(username);
 
             gun
               .get('onx_admin_roles')
@@ -646,6 +649,10 @@ export class AuthService {
           .get(this.currentUser.username)
           .get('lastSeen')
           .put(new Date().toISOString());
+
+        const deviceId = await DeviceService.getCurrentDeviceId();
+        await DeviceService.removeDevice(this.currentUser.username, deviceId);
+        await StorageService.remove(STORAGE_KEYS.DEVICE_ID);
 
         // Clear SEA session
         seaService.clearSession();

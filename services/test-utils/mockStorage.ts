@@ -18,6 +18,7 @@ export const STORAGE_KEYS = {
   TOKEN_EXPIRES_AT: 'auth_token_expires',
   CURRENT_USER: 'current_user',
   LAST_TENANT: 'last_tenant',
+  DEVICE_ID: 'device_id',
 };
 
 export function __resetStorage() {
