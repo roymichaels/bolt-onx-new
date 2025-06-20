@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import '@/utils/cryptoPolyfill';
 import 'gun/sea';
-import { useEffect, useRef, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -107,7 +106,7 @@ function AppContainer() {
 
     const unsubscribe = eventEmitter.on(
       'openProfileModal',
-      handleOpenProfileModal,
+      handleOpenProfileModal
     );
 
     return () => {
