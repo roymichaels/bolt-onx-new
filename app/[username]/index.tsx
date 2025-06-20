@@ -24,7 +24,9 @@ import SearchBar from '@/components/ui/SearchBar';
 import CategoryBuilderModal from '@/components/organisms/CategoryBuilderModal';
 import BusinessBottomTabs from '@/components/ui/BusinessBottomTabs';
 import CreateBusinessPostModal from '@/components/organisms/CreateBusinessPostModal';
-import FilterModal, { SortOrder } from '@/components/organisms/FilterModal/FilterModal';
+import FilterModal, {
+  SortOrder,
+} from '@/components/organisms/FilterModal/FilterModal';
 import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import ImagePreviewModal from '@/components/ui/ImagePreviewModal';
 
@@ -76,8 +78,11 @@ export default function BusinessScreen() {
   const { currentUser } = useGlobalState();
   const scrollRef = useRef<ScrollView>(null);
 
-  const numColumns = screenWidth >= BREAKPOINTS.lg ? 3 : 2;
+  // Force 2 columns for business feed
+  const numColumns = 2;
   const itemWidth = screenWidth / numColumns - SPACING.sm * 2;
+  // Offset for the staggered layout
+  const columnOffset = itemWidth / 2;
 
   const addToCart = (pid: string) => {
     setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + 1 }));
@@ -170,18 +175,36 @@ export default function BusinessScreen() {
               </TouchableOpacity>
             )}
             <TouchableOpacity
-              style={[styles.categoryItem, selectedCategory === 'All' && styles.categoryActive]}
+              style={[
+                styles.categoryItem,
+                selectedCategory === 'All' && styles.categoryActive,
+              ]}
               onPress={() => setSelectedCategory('All')}
             >
-              <Text style={[styles.categoryText, selectedCategory === 'All' && styles.categoryTextActive]}>All</Text>
+              <Text
+                style={[
+                  styles.categoryText,
+                  selectedCategory === 'All' && styles.categoryTextActive,
+                ]}
+              >
+                All
+              </Text>
             </TouchableOpacity>
             {categories.map((cat) => (
               <TouchableOpacity
                 key={cat.id}
-                style={[styles.categoryItem, selectedCategory === cat.id && styles.categoryActive]}
+                style={[
+                  styles.categoryItem,
+                  selectedCategory === cat.id && styles.categoryActive,
+                ]}
                 onPress={() => setSelectedCategory(cat.id)}
               >
-                <Text style={[styles.categoryText, selectedCategory === cat.id && styles.categoryTextActive]}>
+                <Text
+                  style={[
+                    styles.categoryText,
+                    selectedCategory === cat.id && styles.categoryTextActive,
+                  ]}
+                >
                   {cat.name}
                 </Text>
               </TouchableOpacity>
@@ -189,19 +212,45 @@ export default function BusinessScreen() {
           </ScrollView>
 
           <FrostedCard style={styles.productsCard}>
-            <View style={styles.grid}>
-              {filteredProducts.map((p) => (
-                <View key={p.id} style={[styles.gridItem, { width: itemWidth }]}>
-                  <ProductCard product={p} onPress={() => {}} />
-                  <Button
-                    title="Add to Cart"
-                    onPress={() => addToCart(p.id)}
-                    size="sm"
-                    style={styles.addButton}
-                    variant="ghost"
-                  />
-                </View>
-              ))}
+            <View style={styles.masonryGrid}>
+              <View style={styles.column}>
+                {filteredProducts
+                  .filter((_, idx) => idx % 2 === 0)
+                  .map((p) => (
+                    <View
+                      key={p.id}
+                      style={[styles.gridItem, { width: itemWidth }]}
+                    >
+                      <ProductCard product={p} onPress={() => {}} />
+                      <Button
+                        title="Add to Cart"
+                        onPress={() => addToCart(p.id)}
+                        size="sm"
+                        style={styles.addButton}
+                        variant="ghost"
+                      />
+                    </View>
+                  ))}
+              </View>
+              <View style={[styles.column, { marginTop: columnOffset }]}>
+                {filteredProducts
+                  .filter((_, idx) => idx % 2 !== 0)
+                  .map((p) => (
+                    <View
+                      key={p.id}
+                      style={[styles.gridItem, { width: itemWidth }]}
+                    >
+                      <ProductCard product={p} onPress={() => {}} />
+                      <Button
+                        title="Add to Cart"
+                        onPress={() => addToCart(p.id)}
+                        size="sm"
+                        style={styles.addButton}
+                        variant="ghost"
+                      />
+                    </View>
+                  ))}
+              </View>
             </View>
           </FrostedCard>
         </ScrollView>
@@ -328,11 +377,11 @@ const styles = StyleSheet.create({
   },
 
   productsCard: { marginBottom: SPACING.md },
-  grid: {
+  masonryGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'space-between',
   },
+  column: { flex: 1 },
   gridItem: { marginBottom: SPACING.lg },
   addButton: {
     marginTop: SPACING.xs,
