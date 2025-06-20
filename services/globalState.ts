@@ -12,7 +12,7 @@ interface OnlineUser {
   joinedAt: string;
 }
 
-interface ChatInfo {
+export interface ChatInfo {
   chatId: string;
   lastMessage?: {
     text: string;
