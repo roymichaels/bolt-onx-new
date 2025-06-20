@@ -11,7 +11,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useLocalSearchParams, router } from 'expo-router';
-import { ShoppingCart, Plus } from 'lucide-react-native';
+import {
+  MapPin,
+  Clock,
+  ShoppingCart,
+  Filter as FilterIcon,
+  Plus,
+  FolderPlus,
+} from 'lucide-react-native';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 import FrostedCard from '@/components/ui/FrostedCard';
@@ -20,6 +27,10 @@ import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
 import SearchBar from '@/components/ui/SearchBar';
+import FilterModal, {
+  SortOrder,
+} from '@/components/organisms/FilterModal/FilterModal';
+
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -28,7 +39,10 @@ import { BusinessService } from '@/services/business/BusinessService';
 import { COLORS, SPACING, FONT_SIZES, BREAKPOINTS } from '@/utils/constants';
 
 export default function BusinessScreen() {
-  const params = useLocalSearchParams<{ username?: string; businessSlug?: string }>();
+  const params = useLocalSearchParams<{
+    username?: string;
+    businessSlug?: string;
+  }>();
   const id = (params.username || params.businessSlug) as string | undefined;
   const { business } = useBusiness(id);
   const { products, refresh } = useBusinessProducts(id);
@@ -54,7 +68,12 @@ export default function BusinessScreen() {
       ? products.filter(
           (p) =>
             p.name.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q),
+            p.description.toLowerCase().includes(q) ||
+            (
+              categories
+                .find((c) => c.id === p.categoryId)
+                ?.name.toLowerCase() || ''
+            ).includes(q),
         )
       : products;
   }, [products, search]);
@@ -84,6 +103,58 @@ export default function BusinessScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
+          {/* Profile Card */}
+          <FrostedCard style={styles.profileCard}>
+            <View style={styles.profileTop}>
+              <Avatar source={business.logo} name={business.name} size="xl" />
+              <View style={styles.nameSection}>
+                <Text style={styles.name}>{business.name}</Text>
+                <Text style={styles.category}>{business.category}</Text>
+              </View>
+            </View>
+            {business.description ? (
+              <Text style={styles.bio}>{business.description}</Text>
+            ) : null}
+            <View style={styles.infoRow}>
+              {business.address?.city && (
+                <View style={styles.infoItem}>
+                  <MapPin size={16} color={COLORS.neutral[300]} />
+                  <Text style={styles.infoText}>{business.address.city}</Text>
+                </View>
+              )}
+              {business.operatingHours && (
+                <View style={styles.infoItem}>
+                  <Clock size={16} color={COLORS.neutral[300]} />
+                  <Text style={styles.infoText}>Hours</Text>
+                </View>
+              )}
+            </View>
+            <View style={styles.actionsRow}>
+              <Button
+                title={isFollowing ? 'Following' : 'Follow'}
+                onPress={followBusiness}
+                style={styles.cta}
+                variant="ghost"
+              />
+              <Button
+                title="Message"
+                onPress={() => {}}
+                style={styles.cta}
+                variant="ghost"
+              />
+              <Button
+                title="Catalog"
+                onPress={() =>
+                  scrollRef.current?.scrollTo({
+                    y: productsOffset,
+                    animated: true,
+                  })
+                }
+                style={styles.cta}
+                variant="ghost"
+              />
+            </View>
+          </FrostedCard>
 
           <SliderBanner images={business.banner ? [business.banner] : []} />
           <FrostedCard
@@ -95,6 +166,25 @@ export default function BusinessScreen() {
               value={search}
               onChangeText={setSearch}
             />
+            <View style={styles.grid}>
+              {filteredProducts.map((p) => (
+                <View
+                  key={p.id}
+                  style={[styles.gridItem, { width: itemWidth }]}
+                >
+                  <Text
+                    style={[
+                      styles.categoryText,
+                      selectedCategory === cat && styles.categoryTextActive,
+                    ]}
+                  >
+                    {cat === 'All'
+                      ? 'All'
+                      : categories.find((c) => c.id === cat)?.name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
             <View style={styles.grid}>
               {filteredProducts.map((p) => (
                 <View
@@ -114,12 +204,20 @@ export default function BusinessScreen() {
             </View>
           </FrostedCard>
           {currentUser?.username === business.ownerId && (
-            <TouchableOpacity
-              style={styles.floatingAddButton}
-              onPress={() => setShowCreateModal(true)}
-            >
-              <Plus size={24} color={COLORS.white} />
-            </TouchableOpacity>
+            <>
+              <TouchableOpacity
+                style={styles.floatingCategoryButton}
+                onPress={() => setShowCategoryModal(true)}
+              >
+                <FolderPlus size={24} color={COLORS.white} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.floatingAddButton}
+                onPress={() => setShowCreateModal(true)}
+              >
+                <Plus size={24} color={COLORS.white} />
+              </TouchableOpacity>
+            </>
           )}
 
           {/* Reviews Section */}
@@ -197,11 +295,31 @@ const styles = StyleSheet.create({
   },
   floatingAddButton: {
     position: 'absolute',
-    right: SPACING.lg,
+    left: SPACING.lg,
     bottom: SPACING.lg,
     backgroundColor: COLORS.primary[500],
     borderRadius: BORDER_RADIUS.full,
     padding: SPACING.md,
+  },
+  floatingCategoryButton: {
+    position: 'absolute',
+    left: SPACING.lg,
+    bottom: SPACING.lg * 4,
+    backgroundColor: COLORS.secondary[500],
+    borderRadius: BORDER_RADIUS.full,
+    padding: SPACING.md,
+  },
+  manageButton: {
+    marginLeft: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.neutral[200],
+  },
+  manageText: {
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.neutral[600],
+    fontFamily: 'Inter-Medium',
   },
 
   reviewsCard: { marginBottom: SPACING.md },

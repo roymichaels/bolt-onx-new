@@ -1,13 +1,13 @@
 import React, { useState, useRef } from 'react';
-import { 
-  View, 
-  StyleSheet, 
-  Image, 
-  TouchableOpacity, 
-  ScrollView, 
+import {
+  View,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+  ScrollView,
   Dimensions,
   Text,
-  Platform
+  Platform,
 } from 'react-native';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { COLORS, SPACING, BORDER_RADIUS } from '@/utils/constants';
@@ -15,12 +15,17 @@ import { COLORS, SPACING, BORDER_RADIUS } from '@/utils/constants';
 interface PostCarouselProps {
   images: string[];
   onImagePress?: (index: number) => void;
+  onIndexChange?: (index: number) => void;
 }
 
 const { width } = Dimensions.get('window');
 const MAX_WIDTH = Platform.OS === 'web' ? Math.min(1200, width * 0.6) : width;
 
-export default function PostCarousel({ images, onImagePress }: PostCarouselProps) {
+export default function PostCarousel({
+  images,
+  onImagePress,
+  onIndexChange,
+}: PostCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -33,6 +38,7 @@ export default function PostCarousel({ images, onImagePress }: PostCarouselProps
     const newIndex = Math.round(contentOffsetX / MAX_WIDTH);
     if (newIndex !== activeIndex) {
       setActiveIndex(newIndex);
+      onIndexChange?.(newIndex);
     }
   };
 
@@ -67,15 +73,15 @@ export default function PostCarousel({ images, onImagePress }: PostCarouselProps
         contentContainerStyle={styles.scrollContent}
       >
         {images.map((image, index) => (
-          <TouchableOpacity 
-            key={index} 
+          <TouchableOpacity
+            key={index}
             activeOpacity={0.9}
             onPress={() => onImagePress?.(index)}
             style={styles.imageContainer}
           >
-            <Image 
-              source={{ uri: image }} 
-              style={styles.image} 
+            <Image
+              source={{ uri: image }}
+              style={styles.image}
               resizeMode="cover"
             />
           </TouchableOpacity>
@@ -86,16 +92,16 @@ export default function PostCarousel({ images, onImagePress }: PostCarouselProps
         <>
           {/* Navigation arrows */}
           {activeIndex > 0 && (
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.navButton, styles.prevButton]}
               onPress={handlePrevious}
             >
               <ChevronLeft size={24} color={COLORS.white} />
             </TouchableOpacity>
           )}
-          
+
           {activeIndex < images.length - 1 && (
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.navButton, styles.nextButton]}
               onPress={handleNext}
             >
@@ -110,13 +116,13 @@ export default function PostCarousel({ images, onImagePress }: PostCarouselProps
                 key={index}
                 style={[
                   styles.paginationDot,
-                  index === activeIndex && styles.paginationDotActive
+                  index === activeIndex && styles.paginationDotActive,
                 ]}
                 onPress={() => scrollToIndex(index)}
               />
             ))}
           </View>
-          
+
           {/* Image counter */}
           <View style={styles.counter}>
             <Text style={styles.counterText}>
@@ -139,8 +145,8 @@ const styles = StyleSheet.create({
       web: {
         maxWidth: MAX_WIDTH,
         alignSelf: 'center',
-      }
-    })
+      },
+    }),
   },
   scrollView: {
     width: '100%',
