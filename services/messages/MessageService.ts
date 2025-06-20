@@ -3,25 +3,24 @@ import { StorageService, STORAGE_KEYS } from '@/services/storage';
 import { databaseService } from '@/services/database/DatabaseService';
 import { LocationCoordinates } from '@/types/delivery';
 import { ContactCard, Message } from '@/types';
-import type { DatabaseMessage } from '@/services/database/DatabaseService';
 
 export class MessageService {
   // --- Message Caching & Search ---
 
-  static async cacheMessages(chatId: string, messages: DatabaseMessage[]): Promise<void> {
+  static async cacheMessages(chatId: string, messages: Message[]): Promise<void> {
     const cache =
-      (await StorageService.get<Record<string, DatabaseMessage[]>>(STORAGE_KEYS.MESSAGES_CACHE)) || {};
+      (await StorageService.get<Record<string, Message[]>>(STORAGE_KEYS.MESSAGES_CACHE)) || {};
     cache[chatId] = messages;
     await StorageService.set(STORAGE_KEYS.MESSAGES_CACHE, cache);
   }
 
-  static async searchMessages(query: string): Promise<DatabaseMessage[]> {
+  static async searchMessages(query: string): Promise<Message[]> {
     const term = query.trim().toLowerCase();
     if (!term) return [];
     const cache =
-      (await StorageService.get<Record<string, DatabaseMessage[]>>(STORAGE_KEYS.MESSAGES_CACHE)) || {};
+      (await StorageService.get<Record<string, Message[]>>(STORAGE_KEYS.MESSAGES_CACHE)) || {};
     const all = Object.values(cache).flat();
-    return all.filter(m => m.text && m.text.toLowerCase().includes(term));
+    return all.filter((m) => m.content && m.content.toLowerCase().includes(term));
   }
 
   static async setArchivedStatus(

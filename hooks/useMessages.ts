@@ -1,14 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
-import {
-  databaseService,
-  DatabaseMessage,
-} from '@/services/database/DatabaseService';
+import { databaseService } from '@/services/database/DatabaseService';
 import { MessageService } from '@/services/messages/MessageService';
 import { useAuth } from './useAuth';
+import type { Message } from '@/types';
 
 export function useMessages(chatUsername?: string) {
   const { currentUser } = useAuth();
-  const [messages, setMessages] = useState<DatabaseMessage[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [chatId, setChatId] = useState<string | null>(null);
 
@@ -27,15 +25,55 @@ export function useMessages(chatUsername?: string) {
     setLoading(true);
     try {
       const chatMessages = await databaseService.getChatMessages(chatId);
-      setMessages(chatMessages);
-      await MessageService.cacheMessages(chatId, chatMessages);
+      const formatted = chatMessages.map((m) => ({
+        id: m.id,
+        content: m.text,
+        senderId: m.sender,
+        receiverId:
+          m.sender === currentUser?.username ? chatUsername! : currentUser!.username,
+        senderName: m.senderName,
+        timestamp: new Date(m.timestamp).toISOString(),
+        chatId: m.chatId,
+        type: m.type,
+        isRead: !!m.isRead,
+        isDelivered: !!m.isDelivered,
+        selfDestructAt: m.selfDestructAt,
+        pinned: m.pinned,
+        starred: m.starred,
+        replyTo: m.replyTo,
+        reactions: m.reactions,
+        threadId: m.threadId,
+      })) as Message[];
+      setMessages(formatted);
+      await MessageService.cacheMessages(chatId, formatted);
 
       // Set up real-time listener
       const unsubscribe = databaseService.onChatMessages(chatId, (message) => {
+        const formatted: Message = {
+          id: message.id,
+          content: message.text,
+          senderId: message.sender,
+          receiverId:
+            message.sender === currentUser?.username ? chatUsername! : currentUser!.username,
+          senderName: message.senderName,
+          timestamp: new Date(message.timestamp).toISOString(),
+          chatId: message.chatId,
+          type: message.type,
+          isRead: !!message.isRead,
+          isDelivered: !!message.isDelivered,
+          selfDestructAt: message.selfDestructAt,
+          pinned: message.pinned,
+          starred: message.starred,
+          replyTo: message.replyTo,
+          reactions: message.reactions,
+          threadId: message.threadId,
+        };
         setMessages((prev) => {
-          const filtered = prev.filter((m) => m.id !== message.id);
-          const updated = [...filtered, message].sort(
-            (a, b) => a.timestamp - b.timestamp,
+          const filtered = prev.filter((m) => m.id !== formatted.id);
+          const updated = [...filtered, formatted].sort(
+            (a, b) =>
+              new Date(a.timestamp).getTime() -
+              new Date(b.timestamp).getTime(),
           );
           MessageService.cacheMessages(chatId, updated);
           return updated;
