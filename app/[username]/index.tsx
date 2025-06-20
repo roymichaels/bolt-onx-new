@@ -22,7 +22,7 @@ import {
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 import FrostedCard from '@/components/ui/FrostedCard';
-import Avatar from '@/components/ui/Avatar';
+import SliderBanner from '@/components/organisms/SliderBanner';
 import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
@@ -33,10 +33,8 @@ import FilterModal, {
 
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
-import { useBusinessCategories } from '@/hooks/useBusinessCategories';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import CreateProductModal from '@/components/organisms/CreateProductModal';
-import CategoryBuilderModal from '@/components/organisms/CategoryBuilderModal';
 import { BusinessService } from '@/services/business/BusinessService';
 import { COLORS, SPACING, FONT_SIZES, BREAKPOINTS } from '@/utils/constants';
 
@@ -46,18 +44,13 @@ export default function BusinessScreen() {
     businessSlug?: string;
   }>();
   const id = (params.username || params.businessSlug) as string | undefined;
-  const { business, isFollowing, followBusiness } = useBusiness(id);
-  const { products, loading, refresh } = useBusinessProducts(id);
-  const { categories } = useBusinessCategories(id);
+  const { business } = useBusiness(id);
+  const { products, refresh } = useBusinessProducts(id);
   const { width: screenWidth } = useWindowDimensions();
   const [cart, setCart] = useState<Record<string, number>>({});
   const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
   const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('none');
-  const [showFilters, setShowFilters] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [showCategoryModal, setShowCategoryModal] = useState(false);
   const { currentUser } = useGlobalState();
   const [productsOffset, setProductsOffset] = useState(0);
   const scrollRef = useRef<ScrollView>(null);
@@ -70,13 +63,9 @@ export default function BusinessScreen() {
   };
 
   const filteredProducts = useMemo(() => {
-    const list =
-      selectedCategory === 'All'
-        ? products
-        : products.filter((p) => p.categoryId === selectedCategory);
     const q = search.toLowerCase();
-    const searched = q
-      ? list.filter(
+    return q
+      ? products.filter(
           (p) =>
             p.name.toLowerCase().includes(q) ||
             p.description.toLowerCase().includes(q) ||
@@ -86,15 +75,8 @@ export default function BusinessScreen() {
                 ?.name.toLowerCase() || ''
             ).includes(q),
         )
-      : list;
-    const sorted = [...searched];
-    if (sortOrder === 'priceAsc') {
-      sorted.sort((a, b) => a.price - b.price);
-    } else if (sortOrder === 'priceDesc') {
-      sorted.sort((a, b) => b.price - a.price);
-    }
-    return sorted;
-  }, [products, search, selectedCategory, sortOrder, categories]);
+      : products;
+  }, [products, search]);
 
   const chatUsernames = business?.chatRepresentatives?.length
     ? business.chatRepresentatives
@@ -112,6 +94,7 @@ export default function BusinessScreen() {
       <SafeAreaView style={{ flex: 1 }}>
         <GlobalHeader
           title={business.name}
+          logoUri={business.logo}
           showSearch={false}
           showDashboardButton={false}
         />
@@ -173,35 +156,21 @@ export default function BusinessScreen() {
             </View>
           </FrostedCard>
 
-          {/* Products */}
+          <SliderBanner images={business.banner ? [business.banner] : []} />
           <FrostedCard
             style={styles.productsCard}
             onLayout={(e) => setProductsOffset(e.nativeEvent.layout.y)}
           >
-            <View style={styles.productsHeader}>
-              <Text style={styles.sectionTitle}>Products</Text>
-              <TouchableOpacity onPress={() => setShowFilters(true)}>
-                <FilterIcon size={20} color={COLORS.neutral[300]} />
-              </TouchableOpacity>
-            </View>
             <SearchBar
               placeholder="Search products"
               value={search}
               onChangeText={setSearch}
             />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.categoryList}
-            >
-              {['All', ...categories.map((c) => c.id)].map((cat) => (
-                <TouchableOpacity
-                  key={cat}
-                  style={[
-                    styles.categoryItem,
-                    selectedCategory === cat && styles.categoryActive,
-                  ]}
-                  onPress={() => setSelectedCategory(cat)}
+            <View style={styles.grid}>
+              {filteredProducts.map((p) => (
+                <View
+                  key={p.id}
+                  style={[styles.gridItem, { width: itemWidth }]}
                 >
                   <Text
                     style={[
@@ -277,15 +246,6 @@ export default function BusinessScreen() {
             <Button title="Checkout" onPress={() => {}} />
           </BlurView>
         )}
-        <FilterModal
-          visible={showFilters}
-          categories={categories}
-          selectedCategory={selectedCategory}
-          sortOrder={sortOrder}
-          onSelectCategory={setSelectedCategory}
-          onSelectSort={setSortOrder}
-          onClose={() => setShowFilters(false)}
-        />
         <CreateProductModal
           visible={showCreateModal}
           businessId={business.id}
@@ -299,11 +259,6 @@ export default function BusinessScreen() {
             await refresh();
           }}
         />
-        <CategoryBuilderModal
-          visible={showCategoryModal}
-          businessId={business.id}
-          onClose={() => setShowCategoryModal(false)}
-        />
       </SafeAreaView>
     </LinearGradient>
   );
@@ -313,90 +268,11 @@ const styles = StyleSheet.create({
   bg: { flex: 1 },
   content: { padding: SPACING.md, paddingBottom: SPACING.xxl },
 
-  profileCard: { marginBottom: SPACING.md },
-  profileTop: { flexDirection: 'row', alignItems: 'center' },
-  nameSection: { marginLeft: SPACING.md },
-  name: {
-    fontSize: FONT_SIZES.xl,
-    fontFamily: 'Inter-Bold',
-    color: COLORS.neutral[50],
-  },
-  category: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-  },
-  bio: {
-    marginTop: SPACING.sm,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[300],
-  },
-
-  infoRow: { flexDirection: 'row', marginTop: SPACING.sm },
-  infoItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: SPACING.md,
-  },
-  infoText: {
-    marginLeft: SPACING.xs,
-    color: COLORS.neutral[300],
-    fontFamily: 'Inter-Regular',
-  },
-
-  actionsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginTop: SPACING.md,
-  },
-  cta: {
-    flex: 1,
-    marginHorizontal: SPACING.xs,
-    borderRadius: 100,
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
-    shadowColor: COLORS.neutral[800],
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-  },
-
   productsCard: { marginBottom: SPACING.md },
-  productsHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: SPACING.sm,
-  },
   sectionTitle: {
     fontFamily: 'Inter-Bold',
     fontSize: FONT_SIZES.lg,
     color: COLORS.neutral[50],
-  },
-  categoryList: {
-    flexDirection: 'row',
-    paddingVertical: SPACING.sm,
-  },
-  categoryItem: {
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
-    borderRadius: BORDER_RADIUS.full,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[700],
-    marginRight: SPACING.sm,
-  },
-  categoryActive: {
-    backgroundColor: COLORS.primary[500],
-    borderColor: COLORS.primary[500],
-  },
-  categoryText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    color: COLORS.neutral[500],
-  },
-  categoryTextActive: {
-    color: COLORS.white,
   },
   grid: {
     flexDirection: 'row',
