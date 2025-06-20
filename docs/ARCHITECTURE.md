@@ -520,7 +520,7 @@ describe('useAuth Hook', () => {
 
 ## Common Events
 
-Generic App uses a lightweight `eventEmitter` (`utils/eventEmitter.ts`) for cross-service communication. Services emit events so other parts of the app can react without tight coupling.
+Generic App uses a lightweight `eventEmitter` (`utils/eventEmitter.ts`) for cross-service communication. Services emit events so other parts of the app can react without tight coupling. The supported event names and their payload types live in `utils/events.ts`, allowing TypeScript to catch mis-typed event names.
 
 ### Event List
 
