@@ -14,6 +14,7 @@ export interface GroupChat {
   createdAt: string;
   secret?: string;
   isPrivate: boolean;
+  isBroadcast?: boolean;
   lastMessage?: {
     text: string;
     sender: string;
@@ -37,6 +38,7 @@ export class GroupChatService {
     members: string[];
     createdBy: string;
     isPrivate?: boolean;
+    isBroadcast?: boolean;
   }): Promise<GroupChat> {
     const id = generateId();
     const group: GroupChat = {
@@ -49,6 +51,7 @@ export class GroupChatService {
       createdAt: new Date().toISOString(),
       secret: generateId(),
       isPrivate: data.isPrivate ?? false,
+      isBroadcast: data.isBroadcast ?? false,
       unreadCount: 0,
     };
     gun.get('onx_group_chats').get(id).put(group);
