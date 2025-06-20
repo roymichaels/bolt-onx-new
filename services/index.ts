@@ -23,14 +23,18 @@ export { CryptoPaymentService } from './payments/CryptoPaymentService';
 export { OrdersService } from './orders/OrdersService';
 export { SystemSettingsService } from './SystemSettingsService';
 export { AnalyticsService } from './AnalyticsService';
+export { FeedbackService } from './FeedbackService';
 export { KYCService } from './kyc/KYCService';
 export { BusinessTokenService } from './kyc/BusinessTokenService';
 export { ReputationService } from './reputation/ReputationService';
 export { UserSettingsService } from './UserSettingsService';
+export { PrivacySettingsService } from './PrivacySettingsService';
 
 // Notifications
 export { NotificationService } from './notifications/NotificationService';
 export { PushNotificationService } from './notifications/PushNotificationService';
+export { stickerService } from './stickers/StickerService';
+export { themeService } from './theme/ThemeService';
 
 // Pinata
 export {
@@ -48,3 +52,10 @@ export { tenantDomainMiddleware } from './tenant/TenantMiddleware';
 export { loggingService, LogLevel } from './logging';
 export { DashboardService } from './dashboard/DashboardService';
 export { ChannelService } from './channels/ChannelService';
+export { LocationService } from './location/LocationService';
+
+
+export { MessageService } from "./messages/MessageService";
+
+
+export { GroupChatService } from './groupChats/GroupChatService';

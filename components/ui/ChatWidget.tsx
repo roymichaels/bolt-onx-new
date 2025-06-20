@@ -16,6 +16,7 @@ import {
   Trash2,
   Pencil,
   Paperclip,
+  Smile,
 } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -24,6 +25,7 @@ import { Text } from '@/components/atoms/Text/Text';
 import MessageBubble from '@/components/ui/MessageBubble';
 import { useMessages } from '@/hooks/useMessages';
 import { AuthService } from '@/services/auth';
+import StickerPicker from '@/components/organisms/StickerPicker';
 
 interface ChatWidgetProps {
   usernames: string[];
@@ -38,6 +40,7 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
     uri: string;
     type: 'image' | 'file';
   } | null>(null);
+  const [showStickers, setShowStickers] = useState(false);
   const [actionMessage, setActionMessage] = useState<{
     id: string;
     text: string;
@@ -65,7 +68,13 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
     if (ok) {
       setMessageText('');
       setAttachment(null);
+      setShowStickers(false);
     }
+  };
+
+  const handleSelectSticker = async (uri: string) => {
+    await sendMessage(uri, 'image');
+    setShowStickers(false);
   };
 
   const onMessageLongPress = (msg: { id: string; text: string }) => {
@@ -185,6 +194,12 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
             )}
             <TouchableOpacity
               style={styles.attachButton}
+              onPress={() => setShowStickers(!showStickers)}
+            >
+              <Smile size={16} color={COLORS.neutral[600]} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.attachButton}
               onPress={async () => {
                 const res = await ImagePicker.launchImageLibraryAsync({
                   mediaTypes: ImagePicker.MediaTypeOptions.Images,
@@ -228,6 +243,9 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
               />
             </TouchableOpacity>
           </View>
+          {showStickers && (
+            <StickerPicker onSelect={handleSelectSticker} />
+          )}
           {actionMessage && (
             <View style={styles.actionsMenu}>
               <TouchableOpacity
