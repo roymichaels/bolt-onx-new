@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useLocalSearchParams } from 'expo-router';
-import { ShoppingCart, Plus } from 'lucide-react-native';
+import { ShoppingCart, Plus, Filter } from 'lucide-react-native';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 import FrostedCard from '@/components/ui/FrostedCard';
@@ -24,6 +24,9 @@ import SearchBar from '@/components/ui/SearchBar';
 import CategoryBuilderModal from '@/components/organisms/CategoryBuilderModal';
 import BusinessBottomTabs from '@/components/ui/BusinessBottomTabs';
 import CreateBusinessPostModal from '@/components/organisms/CreateBusinessPostModal';
+import FilterModal, { SortOrder } from '@/components/organisms/FilterModal/FilterModal';
+import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
+import ImagePreviewModal from '@/components/ui/ImagePreviewModal';
 
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
@@ -66,6 +69,10 @@ export default function BusinessScreen() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [filterVisible, setFilterVisible] = useState(false);
+  const [sortOrder, setSortOrder] = useState<SortOrder>('none');
+  const [showEditImages, setShowEditImages] = useState(false);
+  const [previewLogo, setPreviewLogo] = useState(false);
   const { currentUser } = useGlobalState();
   const scrollRef = useRef<ScrollView>(null);
 
@@ -82,14 +89,22 @@ export default function BusinessScreen() {
       list = list.filter((p) => p.categoryId === selectedCategory);
     }
     const q = search.toLowerCase();
-    return q
+    list = q
       ? list.filter(
           (p) =>
             p.name.toLowerCase().includes(q) ||
             p.description.toLowerCase().includes(q),
         )
       : list;
-  }, [products, search, selectedCategory]);
+
+    if (sortOrder === 'priceAsc') {
+      list = [...list].sort((a, b) => a.price - b.price);
+    } else if (sortOrder === 'priceDesc') {
+      list = [...list].sort((a, b) => b.price - a.price);
+    }
+
+    return list;
+  }, [products, search, selectedCategory, sortOrder]);
 
   const chatUsernames = business?.chatRepresentatives?.length
     ? business.chatRepresentatives
@@ -115,6 +130,8 @@ export default function BusinessScreen() {
           logoUri={business.logo}
           showSearch={false}
           showDashboardButton={false}
+          onLogoPreview={() => setPreviewLogo(true)}
+          onLogoUpload={() => setShowEditImages(true)}
         />
         <ScrollView
           ref={scrollRef}
@@ -124,19 +141,19 @@ export default function BusinessScreen() {
           <SliderBanner images={business.banner ? [business.banner] : []} />
 
           <View style={styles.searchRow}>
-            <SearchBar
-              placeholder="Search products"
-              value={search}
-              onChangeText={setSearch}
-            />
-            {currentUser?.username === business.ownerId && (
-              <TouchableOpacity
-                style={styles.createProductButton}
-                onPress={() => setShowCreateModal(true)}
-              >
-                <Plus size={24} color={COLORS.white} />
-              </TouchableOpacity>
-            )}
+            <View style={styles.searchBarWrapper}>
+              <SearchBar
+                placeholder="Search products"
+                value={search}
+                onChangeText={setSearch}
+              />
+            </View>
+            <TouchableOpacity
+              style={styles.filterButton}
+              onPress={() => setFilterVisible(true)}
+            >
+              <Filter size={20} color={COLORS.white} />
+            </TouchableOpacity>
           </View>
 
           <ScrollView
@@ -227,6 +244,28 @@ export default function BusinessScreen() {
             await refresh();
           }}
         />
+        <FilterModal
+          visible={filterVisible}
+          categories={categories}
+          selectedCategory={selectedCategory}
+          sortOrder={sortOrder}
+          onSelectCategory={setSelectedCategory}
+          onSelectSort={setSortOrder}
+          onClose={() => setFilterVisible(false)}
+        />
+        <EditBusinessImagesModal
+          visible={showEditImages}
+          businessId={business.id}
+          currentLogo={business.logo}
+          currentBanner={business.banner}
+          onSaved={refresh}
+          onClose={() => setShowEditImages(false)}
+        />
+        <ImagePreviewModal
+          visible={previewLogo}
+          imageUri={business.logo}
+          onClose={() => setPreviewLogo(false)}
+        />
         {isVendorOrAbove && (
           <BusinessBottomTabs
             showCreate={isOwner}
@@ -252,9 +291,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: SPACING.md,
   },
-  createProductButton: {
+  searchBarWrapper: { flex: 1 },
+  filterButton: {
     marginLeft: SPACING.sm,
-    padding: SPACING.sm,
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
     borderRadius: BORDER_RADIUS.full,
     backgroundColor: COLORS.primary[500],
   },
