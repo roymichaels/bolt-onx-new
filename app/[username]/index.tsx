@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  FlatList,
   TouchableOpacity,
   useWindowDimensions,
   Alert,
@@ -36,12 +37,7 @@ import { useBusinessCategories } from '@/hooks/useBusinessCategories';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import CreateProductModal from '@/components/organisms/CreateProductModal';
 import { BusinessService } from '@/services/business/BusinessService';
-import {
-  COLORS,
-  SPACING,
-  FONT_SIZES,
-  BORDER_RADIUS,
-} from '@/utils/constants';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { UserRole } from '@/types';
 
 const getRoleLevel = (role?: UserRole): number => {
@@ -79,9 +75,6 @@ export default function BusinessScreen() {
   const scrollRef = useRef<ScrollView>(null);
 
   const numColumns = 2;
-  const itemWidth = screenWidth / numColumns - SPACING.sm * 2;
-  // Offset for the staggered layout
-  const columnOffset = itemWidth / 2;
 
   const addToCart = (pid: string) => {
     setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + 1 }));
@@ -211,46 +204,24 @@ export default function BusinessScreen() {
           </ScrollView>
 
           <FrostedCard style={styles.productsCard}>
-            <View style={styles.masonryGrid}>
-              <View style={styles.column}>
-                {filteredProducts
-                  .filter((_, idx) => idx % 2 === 0)
-                  .map((p) => (
-                    <View
-                      key={p.id}
-                      style={[styles.gridItem, { width: itemWidth }]}
-                    >
-                      <ProductCard product={p} onPress={() => {}} />
-                      <Button
-                        title="Add to Cart"
-                        onPress={() => addToCart(p.id)}
-                        size="sm"
-                        style={styles.addButton}
-                        variant="ghost"
-                      />
-                    </View>
-                  ))}
-              </View>
-              <View style={[styles.column, { marginTop: columnOffset }]}>
-                {filteredProducts
-                  .filter((_, idx) => idx % 2 !== 0)
-                  .map((p) => (
-                    <View
-                      key={p.id}
-                      style={[styles.gridItem, { width: itemWidth }]}
-                    >
-                      <ProductCard product={p} onPress={() => {}} />
-                      <Button
-                        title="Add to Cart"
-                        onPress={() => addToCart(p.id)}
-                        size="sm"
-                        style={styles.addButton}
-                        variant="ghost"
-                      />
-                    </View>
-                  ))}
-              </View>
-            </View>
+            <FlatList
+              data={filteredProducts}
+              keyExtractor={(item) => item.id}
+              numColumns={numColumns}
+              columnWrapperStyle={styles.row}
+              renderItem={({ item }) => (
+                <View style={styles.gridItem}>
+                  <ProductCard product={item} onPress={() => {}} />
+                  <Button
+                    title="Add to Cart"
+                    onPress={() => addToCart(item.id)}
+                    size="sm"
+                    style={styles.addButton}
+                    variant="ghost"
+                  />
+                </View>
+              )}
+            />
           </FrostedCard>
         </ScrollView>
         <ChatWidget usernames={chatUsernames} />
@@ -375,12 +346,15 @@ const styles = StyleSheet.create({
   },
 
   productsCard: { marginBottom: SPACING.md },
-  masonryGrid: {
-    flexDirection: 'row',
+  row: {
+    flex: 1,
     justifyContent: 'space-between',
   },
-  column: { flex: 1 },
-  gridItem: { marginBottom: SPACING.lg },
+  gridItem: {
+    flex: 1,
+    paddingHorizontal: SPACING.sm / 2,
+    marginBottom: SPACING.lg,
+  },
   addButton: {
     marginTop: SPACING.xs,
     borderRadius: 100,
