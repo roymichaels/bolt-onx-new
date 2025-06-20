@@ -23,7 +23,15 @@ export class StorageService {
     try {
       const jsonValue = JSON.stringify(value);
       if (SECURE_KEYS.has(key)) {
-        await SecureStore.setItemAsync(key, jsonValue);
+        try {
+          await SecureStore.setItemAsync(key, jsonValue);
+        } catch (error) {
+          loggingService.warn(
+            'SecureStore unavailable, falling back to AsyncStorage:',
+            error,
+          );
+          await AsyncStorage.setItem(key, jsonValue);
+        }
       } else {
         await AsyncStorage.setItem(key, jsonValue);
       }
@@ -35,9 +43,20 @@ export class StorageService {
 
   static async get<T>(key: string): Promise<T | null> {
     try {
-      const jsonValue = SECURE_KEYS.has(key)
-        ? await SecureStore.getItemAsync(key)
-        : await AsyncStorage.getItem(key);
+      let jsonValue: string | null = null;
+      if (SECURE_KEYS.has(key)) {
+        try {
+          jsonValue = await SecureStore.getItemAsync(key);
+        } catch (error) {
+          loggingService.warn(
+            'SecureStore unavailable, falling back to AsyncStorage:',
+            error,
+          );
+          jsonValue = await AsyncStorage.getItem(key);
+        }
+      } else {
+        jsonValue = await AsyncStorage.getItem(key);
+      }
       return jsonValue != null ? JSON.parse(jsonValue) : null;
     } catch (error) {
       loggingService.error('Error retrieving data:', error);
@@ -48,7 +67,15 @@ export class StorageService {
   static async remove(key: string): Promise<void> {
     try {
       if (SECURE_KEYS.has(key)) {
-        await SecureStore.deleteItemAsync(key);
+        try {
+          await SecureStore.deleteItemAsync(key);
+        } catch (error) {
+          loggingService.warn(
+            'SecureStore unavailable, falling back to AsyncStorage:',
+            error,
+          );
+          await AsyncStorage.removeItem(key);
+        }
       } else {
         await AsyncStorage.removeItem(key);
       }
@@ -62,7 +89,15 @@ export class StorageService {
     try {
       await AsyncStorage.clear();
       for (const key of SECURE_KEYS) {
-        await SecureStore.deleteItemAsync(key);
+        try {
+          await SecureStore.deleteItemAsync(key);
+        } catch (error) {
+          loggingService.warn(
+            'SecureStore unavailable, falling back to AsyncStorage:',
+            error,
+          );
+          await AsyncStorage.removeItem(key);
+        }
       }
     } catch (error) {
       loggingService.error('Error clearing storage:', error);
