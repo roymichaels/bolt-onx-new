@@ -4,6 +4,7 @@ import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import Gun from 'gun';
+import { createBotsRouter } from './services/bots/api';
 
 // Needed to resolve __dirname in ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -12,6 +13,9 @@ const __dirname = path.dirname(__filename);
 // Setup Express
 const app = express();
 const server = http.createServer(app);
+
+// Bots REST API
+app.use('/bots', createBotsRouter());
 
 // Start GUN
 Gun({
