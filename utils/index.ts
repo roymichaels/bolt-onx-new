@@ -7,3 +7,4 @@ export * from './performance';
 export * from './security';
 export { default as eventEmitter } from './eventEmitter';
 export * from './registerSW';
+export * from './gunHelpers';
