@@ -14,16 +14,17 @@ describe('MessageService', () => {
   it('searches cached messages', async () => {
     await StorageService.set(STORAGE_KEYS.MESSAGES_CACHE, {
       chat1: [
-        { id: '1', text: 'hello world', sender: 'a', senderName: 'A', timestamp: 1, chatId: 'chat1', type: 'text' },
+        { id: '1', content: 'hello world', senderId: 'a', senderName: 'A', receiverId: 'b', timestamp: '1', chatId: 'chat1', type: 'text', isDelivered: true, isRead: false },
       ],
       chat2: [
-        { id: '2', text: 'another message', sender: 'b', senderName: 'B', timestamp: 2, chatId: 'chat2', type: 'text' },
+        { id: '2', content: 'another message', senderId: 'b', senderName: 'B', receiverId: 'a', timestamp: '2', chatId: 'chat2', type: 'text', isDelivered: true, isRead: false },
       ],
     });
 
     const results = await MessageService.searchMessages('hello');
     expect(results.length).toBe(1);
     expect(results[0].id).toBe('1');
+    expect(results[0].content).toBe('hello world');
   });
 
   it('sets archived status in gun', async () => {

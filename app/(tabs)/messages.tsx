@@ -52,7 +52,6 @@ import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import { uploadAudioToPinata } from '@/services/pinata';
 import type { Message } from '@/types';
-import type { DatabaseMessage } from '@/services/database/DatabaseService';
 
 interface ChatUser {
   username: string;
@@ -150,7 +149,7 @@ export default function MessagesScreen() {
   );
   const [isTyping, setIsTyping] = useState(false);
   const [filteredUsers, setFilteredUsers] = useState<any[]>([]);
-  const [messageResults, setMessageResults] = useState<DatabaseMessage[]>([]);
+  const [messageResults, setMessageResults] = useState<Message[]>([]);
   const flatListRef = useRef<FlatList>(null);
   const messageListenerRef = useRef<any>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
