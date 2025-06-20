@@ -28,7 +28,7 @@ interface DiscoveryUser {
   fullName: string;
   avatar?: string;
   bio?: string;
-  interests: string[];
+  interests?: string[];
   location?: string;
   isOnline: boolean;
   lastSeen: string;
@@ -228,12 +228,12 @@ export default function DiscoveryScreen() {
         onPress={() => handleUserPress(item)}
         activeOpacity={0.7}
       >
-        {item.interests.slice(0, 3).map((interest, index) => (
+        {(item.interests || []).slice(0, 3).map((interest, index) => (
           <View key={index} style={styles.interestTag}>
             <Text style={styles.interestText}>{interest}</Text>
           </View>
         ))}
-        {item.interests.length > 3 && (
+        {item.interests && item.interests.length > 3 && (
           <Text style={styles.moreInterests}>+{item.interests.length - 3}</Text>
         )}
       </TouchableOpacity>
