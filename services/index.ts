@@ -44,4 +44,9 @@ export { tenantDomainMiddleware } from './tenant/TenantMiddleware';
 export { loggingService, LogLevel } from './logging';
 export { DashboardService } from './dashboard/DashboardService';
 
+
 export { MessageService } from "./messages/MessageService";
+
+
+export { GroupChatService } from './groupChats/GroupChatService';
+

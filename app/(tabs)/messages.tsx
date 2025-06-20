@@ -28,13 +28,15 @@ import {
 import * as DocumentPicker from 'expo-document-picker';
 import { Audio } from 'expo-av';
 import { AuthService } from '@/services/auth';
-import { gun } from '@/services/gun';
+
+import { GroupChatService } from '@/services/groupChats/GroupChatService';
 import { seaService } from '@/services/sea';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import MessageBubble from '@/components/ui/MessageBubble';
+import { MessageService } from '@/services/messages/MessageService';
 import {
   COLORS,
   SPACING,
@@ -61,6 +63,10 @@ interface Message {
   type?: 'text' | 'system' | 'voice';
   pinned?: boolean;
   starred?: boolean;
+
+  reactions?: Record<string, string[]>;
+  replyTo?: string;
+  threadId?: string;
 }
 
 interface ChatUser {
@@ -121,6 +127,8 @@ export default function MessagesScreen() {
     incrementUnreadCount,
     allUsers,
   } = useGlobalState();
+
+  const REACTIONS = ['👍', '❤️', '😂', '🔥', '🎉'];
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const [selectedChatType, setSelectedChatType] = useState<'direct' | 'group'>(
     'direct',
@@ -159,6 +167,11 @@ export default function MessagesScreen() {
     uri: string;
     name: string;
   } | null>(null);
+  const [reactionTarget, setReactionTarget] = useState<Message | null>(null);
+  const [showReactionPicker, setShowReactionPicker] = useState(false);
+  const [threadRoot, setThreadRoot] = useState<Message | null>(null);
+  const [threadMessages, setThreadMessages] = useState<Message[]>([]);
+  const [showThreadModal, setShowThreadModal] = useState(false);
   const chatListenerRef = useRef<any>(null);
 
   useEffect(() => {
@@ -302,10 +315,7 @@ export default function MessagesScreen() {
 
     console.log('Loading group chats for user:', currentUser.username);
 
-    gun
-      .get('onx_group_chats')
-      .map()
-      .on((groupData: any, groupId: string) => {
+    GroupChatService.listenForUserGroups(currentUser.username, (groupData: any, groupId: string) => {
         if (
           groupData &&
           groupData.members &&
@@ -447,13 +457,9 @@ export default function MessagesScreen() {
       setMessages([]);
     }
 
-    messageListenerRef.current = gun
-      .get('onx_group_messages')
-      .get(selectedChat)
-      .map();
-
-    messageListenerRef.current.on((messageData: any, messageId: string) => {
-      (async () => {
+    messageListenerRef.current = GroupChatService.listenForMessages(
+      selectedChat,
+      async (messageData: any, messageId: string) => {
         if (
           messageData &&
           messageData.text &&
@@ -511,8 +517,8 @@ export default function MessagesScreen() {
             );
           });
         }
-      })();
-    });
+      },
+    );
   };
 
   const getChatId = (user1: string, user2: string) => {
@@ -615,16 +621,7 @@ export default function MessagesScreen() {
         groupId: selectedChat,
         type: 'voice',
       };
-      gun
-        .get('onx_group_messages')
-        .get(selectedChat)
-        .get(messageId)
-        .put(message);
-      gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
-        text: '[Voice message]',
-        sender: message.sender,
-        timestamp: message.timestamp,
-      });
+      GroupChatService.sendMessage(selectedChat, messageId, message);
     }
 
     setTimeout(() => {
@@ -699,18 +696,7 @@ export default function MessagesScreen() {
       };
 
       console.log('Sending group message to chat:', selectedChat);
-      gun
-        .get('onx_group_messages')
-        .get(selectedChat)
-        .get(messageId)
-        .put(message);
-
-      // Update group chat last message
-      gun.get('onx_group_chats').get(selectedChat).get('lastMessage').put({
-        text: message.text,
-        sender: message.sender,
-        timestamp: message.timestamp,
-      });
+      GroupChatService.sendMessage(selectedChat, messageId, message);
     }
 
     setMessageText('');
@@ -721,47 +707,33 @@ export default function MessagesScreen() {
     }, 100);
   };
 
-  const createGroupChat = () => {
+  const createGroupChat = async () => {
     if (!currentUser) return;
 
-    const groupId = generateId();
-    const groupData = {
-      id: groupId,
+    const group = await GroupChatService.createGroupChat({
       name: newGroupName.trim() || 'New Group',
       description: '',
-      members: Array.from(new Set([currentUser.username, ...selectedMembers])),
-      admins: [currentUser.username],
+      members: selectedMembers,
       createdBy: currentUser.username,
-      createdAt: new Date().toISOString(),
-      secret: generateId(),
       isPrivate: createType === 'group',
-      unreadCount: 0,
-    };
+    });
 
-    gun.get('onx_group_chats').get(groupId).put(groupData);
-
-    const systemMessage = {
+    GroupChatService.sendMessage(group.id, generateId(), {
       text: `${currentUser.fullName} created the ${createType === 'channel' ? 'channel' : 'group'}`,
       sender: 'system',
       senderName: 'System',
       timestamp: Date.now(),
-      groupId,
+      groupId: group.id,
       type: 'system',
-    };
+    });
 
-    gun
-      .get('onx_group_messages')
-      .get(groupId)
-      .get(generateId())
-      .put(systemMessage);
-
-    setGroupChats((prev) => [...prev, groupData]);
+    setGroupChats((prev) => [...prev, group]);
     setShowCreateModal(false);
     setCreateType(null);
     setSelectedMembers([]);
     setNewGroupName('');
     setCreateStep('choose');
-    selectGroupChat(groupId);
+    selectGroupChat(group.id);
   };
 
   const selectDirectChat = (username: string) => {
@@ -822,6 +794,47 @@ export default function MessagesScreen() {
         setIsTyping(false);
       }
     }, 1000);
+  };
+
+  const handleMessageLongPress = (msg: Message) => {
+    setReactionTarget(msg);
+    setShowReactionPicker(true);
+  };
+
+  const handleMessagePress = async (msg: Message) => {
+    if (!currentUser || !selectedChat) return;
+    const chatKey =
+      selectedChatType === 'direct'
+        ? getChatId(currentUser.username, selectedChat)
+        : selectedChat;
+    const threadId = msg.threadId || msg.id;
+    const thread = await MessageService.getThread(
+      chatKey,
+      threadId,
+      selectedChatType === 'group',
+    );
+    setThreadRoot(msg);
+    setThreadMessages(thread);
+    setShowThreadModal(true);
+  };
+
+  const addReaction = async (emoji: string) => {
+    if (!reactionTarget || !currentUser) return;
+    await MessageService.addReaction(reactionTarget.id, currentUser.username, emoji);
+    setMessages(prev =>
+      prev.map(m => {
+        if (m.id === reactionTarget.id) {
+          const map = { ...(m.reactions || {}) };
+          const arr = map[emoji] || [];
+          if (!arr.includes(currentUser.username)) arr.push(currentUser.username);
+          map[emoji] = arr;
+          return { ...m, reactions: map };
+        }
+        return m;
+      }),
+    );
+    setShowReactionPicker(false);
+    setReactionTarget(null);
   };
 
   const handleUserPress = (user: any) => {
@@ -1465,6 +1478,8 @@ export default function MessagesScreen() {
                 showAvatar={showAvatar}
                 showName={showName}
                 showTime={showTime}
+                onLongPress={() => handleMessageLongPress(item)}
+                onPress={() => handleMessagePress(item)}
               />
             );
           }}
@@ -1575,6 +1590,49 @@ export default function MessagesScreen() {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
+      <Modal visible={showReactionPicker} transparent animationType="fade">
+        <TouchableOpacity
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowReactionPicker(false)}
+        >
+          <View style={styles.reactionPicker}>
+            {REACTIONS.map((r) => (
+              <TouchableOpacity
+                key={r}
+                onPress={() => addReaction(r)}
+                style={styles.reactionOption}
+              >
+                <Text style={styles.reactionOptionText}>{r}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      <Modal visible={showThreadModal} animationType="slide" onRequestClose={() => setShowThreadModal(false)}>
+        <SafeAreaView style={styles.threadContainer}>
+          <View style={styles.threadHeader}>
+            <TouchableOpacity onPress={() => setShowThreadModal(false)}>
+              <ArrowLeft size={20} color={COLORS.neutral[900]} />
+            </TouchableOpacity>
+            <Text style={styles.threadTitle}>{threadRoot?.senderName}</Text>
+          </View>
+          <FlatList
+            data={threadMessages}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <MessageBubble
+                message={item}
+                isOwnMessage={item.sender === currentUser?.username}
+                showAvatar
+                showName
+                showTime
+              />
+            )}
+          />
+        </SafeAreaView>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -1979,5 +2037,31 @@ const styles = StyleSheet.create({
   },
   userSelectTextSelected: {
     color: COLORS.black,
+  },
+  reactionPicker: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.white,
+    padding: SPACING.md,
+    borderRadius: BORDER_RADIUS.lg,
+  },
+  reactionOption: {
+    marginHorizontal: SPACING.xs,
+  },
+  reactionOptionText: {
+    fontSize: 24,
+  },
+  threadContainer: {
+    flex: 1,
+    backgroundColor: COLORS.neutral[50],
+  },
+  threadHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SPACING.md,
+  },
+  threadTitle: {
+    marginLeft: SPACING.sm,
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Medium',
   },
 });

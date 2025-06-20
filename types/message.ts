@@ -11,6 +11,10 @@ export interface Message {
   replyTo?: string;
   pinned?: boolean;
   starred?: boolean;
+  /** Map of emoji to array of usernames who reacted */
+  reactions?: Record<string, string[]>;
+  /** Identifier linking all messages in the same thread */
+  threadId?: string;
 }
 
 export interface Chat {
