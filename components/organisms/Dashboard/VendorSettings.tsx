@@ -1,31 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet, Switch } from 'react-native';
 import { Store } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
-import { useGlobalState } from '@/hooks/useGlobalState';
-import { VendorSettings as VendorSettingsType } from '@/types/settings';
-import { VendorSettingsService } from '@/services/VendorSettingsService';
+import { useSettings } from '@/contexts/SettingsContext';
 
 export default function VendorSettings() {
-  const { currentUser } = useGlobalState();
-  const [settings, setSettings] = useState<VendorSettingsType>({
-    acceptOrders: true,
-    enableChat: true,
-  });
-
-  useEffect(() => {
-    if (!currentUser) return;
-    VendorSettingsService.getSettings(currentUser.username).then(data => {
-      if (data) setSettings(data);
-    });
-  }, [currentUser]);
-
-  const update = (key: keyof VendorSettingsType, value: boolean) => {
-    setSettings(prev => ({ ...prev, [key]: value }));
-    if (currentUser) {
-      VendorSettingsService.saveSettings(currentUser.username, { ...settings, [key]: value });
-    }
-  };
+  const { vendorSettings, updateVendorSetting } = useSettings();
+  if (!vendorSettings) return null;
 
   return (
     <View style={styles.container}>
@@ -39,8 +20,8 @@ export default function VendorSettings() {
           <Text style={styles.settingLabel}>Accept Orders</Text>
         </View>
         <Switch
-          value={settings.acceptOrders}
-          onValueChange={v => update('acceptOrders', v)}
+          value={vendorSettings.acceptOrders}
+          onValueChange={v => updateVendorSetting('acceptOrders', v)}
           trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
           thumbColor={COLORS.white}
         />
@@ -51,8 +32,8 @@ export default function VendorSettings() {
           <Text style={styles.settingLabel}>Enable Customer Chat</Text>
         </View>
         <Switch
-          value={settings.enableChat}
-          onValueChange={v => update('enableChat', v)}
+          value={vendorSettings.enableChat}
+          onValueChange={v => updateVendorSetting('enableChat', v)}
           trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
           thumbColor={COLORS.white}
         />

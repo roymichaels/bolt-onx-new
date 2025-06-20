@@ -1,34 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet, Switch } from 'react-native';
 import { Bell } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
-import { useGlobalState } from '@/hooks/useGlobalState';
-import { UserSettingsService } from '@/services/UserSettingsService';
-import { NotificationSettings } from '@/types/settings';
+import { useSettings } from '@/contexts/SettingsContext';
 
 export default function NotificationPreferences() {
-  const { currentUser } = useGlobalState();
-  const [prefs, setPrefs] = useState<NotificationSettings>({
-    push: true,
-    email: true,
-    inApp: true,
-  });
-
-  useEffect(() => {
-    if (!currentUser) return;
-    const load = async () => {
-      const data = await UserSettingsService.getNotificationSettings(currentUser.username);
-      if (data) setPrefs(data);
-    };
-    load();
-  }, [currentUser]);
-
-  const update = (key: keyof NotificationSettings, value: boolean) => {
-    setPrefs(prev => ({ ...prev, [key]: value }));
-    if (currentUser) {
-      UserSettingsService.saveNotificationSettings(currentUser.username, { ...prefs, [key]: value });
-    }
-  };
+  const { notificationSettings, updateNotificationSetting } = useSettings();
+  if (!notificationSettings) return null;
 
   return (
     <View style={styles.container}>
@@ -42,8 +20,8 @@ export default function NotificationPreferences() {
           <Text style={styles.settingLabel}>Push Notifications</Text>
         </View>
         <Switch
-          value={prefs.push}
-          onValueChange={v => update('push', v)}
+          value={notificationSettings.push}
+          onValueChange={v => updateNotificationSetting('push', v)}
           trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
           thumbColor={COLORS.white}
         />
@@ -54,8 +32,8 @@ export default function NotificationPreferences() {
           <Text style={styles.settingLabel}>Email Notifications</Text>
         </View>
         <Switch
-          value={prefs.email}
-          onValueChange={v => update('email', v)}
+          value={notificationSettings.email}
+          onValueChange={v => updateNotificationSetting('email', v)}
           trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
           thumbColor={COLORS.white}
         />
@@ -66,8 +44,8 @@ export default function NotificationPreferences() {
           <Text style={styles.settingLabel}>In-App Notifications</Text>
         </View>
         <Switch
-          value={prefs.inApp}
-          onValueChange={v => update('inApp', v)}
+          value={notificationSettings.inApp}
+          onValueChange={v => updateNotificationSetting('inApp', v)}
           trackColor={{ false: COLORS.neutral[200], true: COLORS.primary[500] }}
           thumbColor={COLORS.white}
         />
