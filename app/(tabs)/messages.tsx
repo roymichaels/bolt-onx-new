@@ -26,11 +26,13 @@ import {
   Star,
 } from 'lucide-react-native';
 import * as DocumentPicker from 'expo-document-picker';
+import * as ExpoLocation from 'expo-location';
 import { Audio } from 'expo-av';
 import { AuthService } from '@/services/auth';
 
 import { GroupChatService } from '@/services/groupChats/GroupChatService';
 import { seaService } from '@/services/sea';
+import { LocationService, MessageService } from '@/services';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
@@ -61,7 +63,7 @@ interface Message {
   selfDestructAt?: number;
   isDelivered?: boolean;
   isRead?: boolean;
-  type?: 'text' | 'system' | 'voice';
+  type?: 'text' | 'system' | 'voice' | 'location' | 'contact';
   pinned?: boolean;
   starred?: boolean;
 
@@ -732,6 +734,35 @@ export default function MessagesScreen() {
     setTimeout(() => {
       flatListRef.current?.scrollToEnd({ animated: true });
     }, 100);
+  };
+
+  const shareCurrentLocation = async () => {
+    if (!currentUser || !selectedChat) return;
+    try {
+      const perm = await ExpoLocation.requestForegroundPermissionsAsync();
+      if (!perm.granted) return;
+      const pos = await ExpoLocation.getCurrentPositionAsync({});
+      const chatId = getChatId(currentUser.username, selectedChat);
+      await MessageService.sendLocationMessage(
+        chatId,
+        currentUser.username,
+        currentUser.fullName,
+        { latitude: pos.coords.latitude, longitude: pos.coords.longitude },
+      );
+    } catch (err) {
+      console.error('share location failed', err);
+    }
+    setShowAttachmentMenu(false);
+  };
+
+  const shareContactCard = async () => {
+    if (!currentUser || !selectedChat) return;
+    const chatId = getChatId(currentUser.username, selectedChat);
+    await MessageService.sendContactMessage(chatId, currentUser.username, currentUser.fullName, {
+      name: currentUser.fullName,
+      phone: currentUser.username,
+    });
+    setShowAttachmentMenu(false);
   };
 
   const createGroupChat = async () => {
@@ -1583,6 +1614,18 @@ export default function MessagesScreen() {
                   <Text style={styles.attachMenuItemText}>
                     {i18n.t('messagesScreen.pickDocument')}
                   </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.attachMenuItem}
+                  onPress={shareCurrentLocation}
+                >
+                  <Text style={styles.attachMenuItemText}>Share Location</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.attachMenuItem}
+                  onPress={shareContactCard}
+                >
+                  <Text style={styles.attachMenuItemText}>Share Contact</Text>
                 </TouchableOpacity>
               </View>
             )}
