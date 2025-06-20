@@ -10,10 +10,24 @@ import {
   Alert,
   Platform,
 } from 'react-native';
-import { X, Store, MapPin, Globe, Phone, Cannabis, Pill } from 'lucide-react-native';
+import {
+  X,
+  Store,
+  MapPin,
+  Globe,
+  Phone,
+  Cannabis,
+  Pill,
+} from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { Business } from '@/types/business';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import {
+  COLORS,
+  SPACING,
+  FONT_SIZES,
+  BORDER_RADIUS,
+  SHADOWS,
+} from '@/utils/constants';
 
 interface CreateBusinessModalProps {
   visible: boolean;
@@ -64,16 +78,16 @@ export default function CreateBusinessModal({
     },
     primaryColor: '',
     secondaryColor: '',
-      tags: '',
-      acceptsOrders: false,
-      hasDelivery: false,
+    tags: '',
+    acceptsOrders: false,
+    hasDelivery: false,
   });
   const [loading, setLoading] = useState(false);
 
   const handleInputChange = (field: string, value: any) => {
     if (field.startsWith('address.')) {
       const addressField = field.split('.')[1];
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         address: {
           ...prev.address,
@@ -81,7 +95,7 @@ export default function CreateBusinessModal({
         },
       }));
     } else {
-      setFormData(prev => ({ ...prev, [field]: value }));
+      setFormData((prev) => ({ ...prev, [field]: value }));
     }
   };
 
@@ -121,8 +135,8 @@ export default function CreateBusinessModal({
         address: formData.address.street.trim() ? formData.address : undefined,
         tags: formData.tags
           .split(',')
-          .map(tag => tag.trim())
-          .filter(tag => tag.length > 0),
+          .map((tag) => tag.trim())
+          .filter((tag) => tag.length > 0),
         primaryColor: formData.primaryColor.trim() || undefined,
         secondaryColor: formData.secondaryColor.trim() || undefined,
         acceptsOrders: formData.acceptsOrders,
@@ -132,7 +146,10 @@ export default function CreateBusinessModal({
       await onCreateBusiness(businessData);
       handleClose();
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to create business profile');
+      Alert.alert(
+        'Error',
+        error.message || 'Failed to create business profile',
+      );
     } finally {
       setLoading(false);
     }
@@ -195,7 +212,7 @@ export default function CreateBusinessModal({
           {/* Basic Information */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Basic Information</Text>
-            
+
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Business Name *</Text>
               <TextInput
@@ -226,7 +243,9 @@ export default function CreateBusinessModal({
               <TextInput
                 style={[styles.input, styles.textArea]}
                 value={formData.description}
-                onChangeText={(value) => handleInputChange('description', value)}
+                onChangeText={(value) =>
+                  handleInputChange('description', value)
+                }
                 placeholder="Describe your business profile..."
                 placeholderTextColor={COLORS.neutral[400]}
                 multiline
@@ -245,7 +264,8 @@ export default function CreateBusinessModal({
                       key={category}
                       style={[
                         styles.categoryChip,
-                        formData.category === category && styles.categoryChipSelected,
+                        formData.category === category &&
+                          styles.categoryChipSelected,
                       ]}
                       onPress={() => handleInputChange('category', category)}
                     >
@@ -253,7 +273,8 @@ export default function CreateBusinessModal({
                       <Text
                         style={[
                           styles.categoryChipText,
-                          formData.category === category && styles.categoryChipTextSelected,
+                          formData.category === category &&
+                            styles.categoryChipTextSelected,
                         ]}
                       >
                         {category}
@@ -273,14 +294,18 @@ export default function CreateBusinessModal({
                       key={type.value}
                       style={[
                         styles.categoryChip,
-                        formData.businessType === type.value && styles.categoryChipSelected,
+                        formData.businessType === type.value &&
+                          styles.categoryChipSelected,
                       ]}
-                      onPress={() => handleInputChange('businessType', type.value)}
+                      onPress={() =>
+                        handleInputChange('businessType', type.value)
+                      }
                     >
                       <Text
                         style={[
                           styles.categoryChipText,
-                          formData.businessType === type.value && styles.categoryChipTextSelected,
+                          formData.businessType === type.value &&
+                            styles.categoryChipTextSelected,
                         ]}
                       >
                         {type.label}
@@ -310,8 +335,10 @@ export default function CreateBusinessModal({
               <TextInput
                 style={styles.input}
                 value={formData.primaryColor}
-                onChangeText={(value) => handleInputChange('primaryColor', value)}
-                placeholder="#C88F00"
+                onChangeText={(value) =>
+                  handleInputChange('primaryColor', value)
+                }
+                placeholder="#B99C5A"
                 placeholderTextColor={COLORS.neutral[400]}
                 autoCapitalize="none"
               />
@@ -322,7 +349,9 @@ export default function CreateBusinessModal({
               <TextInput
                 style={styles.input}
                 value={formData.secondaryColor}
-                onChangeText={(value) => handleInputChange('secondaryColor', value)}
+                onChangeText={(value) =>
+                  handleInputChange('secondaryColor', value)
+                }
                 placeholder="#657786"
                 placeholderTextColor={COLORS.neutral[400]}
                 autoCapitalize="none"
@@ -333,7 +362,7 @@ export default function CreateBusinessModal({
           {/* Contact Information */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Contact Information</Text>
-            
+
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Website</Text>
               <View style={styles.inputWithIcon}>
@@ -349,7 +378,6 @@ export default function CreateBusinessModal({
                 />
               </View>
             </View>
-
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Phone</Text>
@@ -370,7 +398,7 @@ export default function CreateBusinessModal({
           {/* Address */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Address</Text>
-            
+
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Street Address</Text>
               <View style={styles.inputWithIcon}>
@@ -378,7 +406,9 @@ export default function CreateBusinessModal({
                 <TextInput
                   style={styles.inputWithIconText}
                   value={formData.address.street}
-                  onChangeText={(value) => handleInputChange('address.street', value)}
+                  onChangeText={(value) =>
+                    handleInputChange('address.street', value)
+                  }
                   placeholder="123 Main Street"
                   placeholderTextColor={COLORS.neutral[400]}
                 />
@@ -391,7 +421,9 @@ export default function CreateBusinessModal({
                 <TextInput
                   style={styles.input}
                   value={formData.address.city}
-                  onChangeText={(value) => handleInputChange('address.city', value)}
+                  onChangeText={(value) =>
+                    handleInputChange('address.city', value)
+                  }
                   placeholder="City"
                   placeholderTextColor={COLORS.neutral[400]}
                 />
@@ -402,7 +434,9 @@ export default function CreateBusinessModal({
                 <TextInput
                   style={styles.input}
                   value={formData.address.state}
-                  onChangeText={(value) => handleInputChange('address.state', value)}
+                  onChangeText={(value) =>
+                    handleInputChange('address.state', value)
+                  }
                   placeholder="State"
                   placeholderTextColor={COLORS.neutral[400]}
                 />
@@ -415,7 +449,9 @@ export default function CreateBusinessModal({
                 <TextInput
                   style={styles.input}
                   value={formData.address.zipCode}
-                  onChangeText={(value) => handleInputChange('address.zipCode', value)}
+                  onChangeText={(value) =>
+                    handleInputChange('address.zipCode', value)
+                  }
                   placeholder="12345"
                   placeholderTextColor={COLORS.neutral[400]}
                   keyboardType="numeric"
@@ -427,7 +463,9 @@ export default function CreateBusinessModal({
                 <TextInput
                   style={styles.input}
                   value={formData.address.country}
-                  onChangeText={(value) => handleInputChange('address.country', value)}
+                  onChangeText={(value) =>
+                    handleInputChange('address.country', value)
+                  }
                   placeholder="Country"
                   placeholderTextColor={COLORS.neutral[400]}
                 />
@@ -438,22 +476,38 @@ export default function CreateBusinessModal({
           {/* Business Features */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Business Features</Text>
-            
+
             <TouchableOpacity
               style={styles.checkboxRow}
-              onPress={() => handleInputChange('acceptsOrders', !formData.acceptsOrders)}
+              onPress={() =>
+                handleInputChange('acceptsOrders', !formData.acceptsOrders)
+              }
             >
-              <View style={[styles.checkbox, formData.acceptsOrders && styles.checkboxChecked]}>
-                {formData.acceptsOrders && <View style={styles.checkboxInner} />}
+              <View
+                style={[
+                  styles.checkbox,
+                  formData.acceptsOrders && styles.checkboxChecked,
+                ]}
+              >
+                {formData.acceptsOrders && (
+                  <View style={styles.checkboxInner} />
+                )}
               </View>
               <Text style={styles.checkboxLabel}>Accepts online orders</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.checkboxRow}
-              onPress={() => handleInputChange('hasDelivery', !formData.hasDelivery)}
+              onPress={() =>
+                handleInputChange('hasDelivery', !formData.hasDelivery)
+              }
             >
-              <View style={[styles.checkbox, formData.hasDelivery && styles.checkboxChecked]}>
+              <View
+                style={[
+                  styles.checkbox,
+                  formData.hasDelivery && styles.checkboxChecked,
+                ]}
+              >
                 {formData.hasDelivery && <View style={styles.checkboxInner} />}
               </View>
               <Text style={styles.checkboxLabel}>Offers delivery</Text>

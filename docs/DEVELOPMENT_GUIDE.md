@@ -212,7 +212,7 @@ export const COLORS = {
   primary: {
     50: '#FFF8E1',
     100: '#FFECB3',
-    500: '#C88F00', // Gold primary color
+    500: '#B99C5A', // Gold primary color
     600: '#B37F00',
     700: '#996A00',
     900: '#664600',
