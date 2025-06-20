@@ -40,7 +40,6 @@ import {
   COLORS,
   SPACING,
   FONT_SIZES,
-  BREAKPOINTS,
   BORDER_RADIUS,
 } from '@/utils/constants';
 import { UserRole } from '@/types';
@@ -79,7 +78,6 @@ export default function BusinessScreen() {
   const { currentUser } = useGlobalState();
   const scrollRef = useRef<ScrollView>(null);
 
-  // Force 2 columns for business feed
   const numColumns = 2;
   const itemWidth = screenWidth / numColumns - SPACING.sm * 2;
   // Offset for the staggered layout
