@@ -15,7 +15,7 @@ export interface EventPayloads {
     username: string;
     fullName: string;
     avatar?: string | null;
-    role?: string;
+    role?: import('../types').UserRole;
     isOnline?: boolean;
     lastSeen?: string;
     joinedAt: string;

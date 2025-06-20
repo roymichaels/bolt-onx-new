@@ -58,7 +58,7 @@ import i18n from '@/i18n';
 import { seaService } from '@/services/sea';
 import { Business } from '@/types/business';
 import { eventEmitter } from '@/utils';
-import { Post } from '@/types';
+import { Post, UserRole } from '@/types';
 
 const { width } = Dimensions.get('window');
 const MAX_POST_WIDTH =
@@ -82,7 +82,7 @@ export default function HomeScreen() {
     refresh: refreshPosts,
   } = usePosts();
 
-  const userRole = currentUser?.role || 'user';
+  const userRole = (currentUser?.role || UserRole.Client) as UserRole;
 
   const [searchQuery, setSearchQuery] = useState('');
   const [showSettings, setShowSettings] = useState(false);
@@ -114,7 +114,7 @@ export default function HomeScreen() {
   useEffect(() => {
     if (isMounted.current) {
       setCanCreateBusiness(
-        userRole === 'vendor_role' ||
+        userRole === UserRole.Vendor ||
           userRole.includes('vendor') ||
           isAdminOrAbove(userRole)
       );
@@ -227,7 +227,7 @@ export default function HomeScreen() {
 
     try {
       await AuthService.becomeVendor();
-      AuthService.updateUserRole('vendor_role');
+      AuthService.updateUserRole(UserRole.Vendor);
       setCanCreateBusiness(true);
       Alert.alert(
         i18n.t('general.success'),
@@ -277,7 +277,7 @@ export default function HomeScreen() {
 
   const handleUserPress = (username: string) => {
     if (
-      userRole !== 'vendor_role' &&
+      userRole !== UserRole.Vendor &&
       !userRole.includes('vendor') &&
       !isAdminOrAbove(userRole)
     ) {
