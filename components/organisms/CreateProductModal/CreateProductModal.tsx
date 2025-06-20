@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -6,14 +6,20 @@ import {
   Modal,
   TouchableOpacity,
   ScrollView,
+  ActivityIndicator,
+  Platform,
   TextInput,
   Alert,
 } from 'react-native';
-import { X } from 'lucide-react-native';
+import { X, Image as ImageIcon } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { BusinessProduct, BusinessCategory } from '@/types/business';
 import { BusinessService } from '@/services/business/BusinessService';
+import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
+import MediaPickerModal from '@/components/ui/MediaPickerModal';
+import * as ImagePicker from 'expo-image-picker';
+import { uploadImageToPinata, compressImage } from '@/services/pinata';
 
 interface CreateProductModalProps {
   visible: boolean;
@@ -36,6 +42,11 @@ export default function CreateProductModal({
   });
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<BusinessCategory[]>([]);
+  const [images, setImages] = useState<string[]>([]);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
+  const [showMediaPicker, setShowMediaPicker] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -51,6 +62,103 @@ export default function CreateProductModal({
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleImageUpload = () => {
+    if (Platform.OS === 'web') {
+      fileInputRef.current?.click();
+    } else {
+      setShowMediaPicker(true);
+    }
+  };
+
+  const pickFromLibrary = async () => {
+    if (isUploading) return;
+    const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (lib.status !== 'granted') {
+      Alert.alert(
+        'Permission Required',
+        'Allow access to your library to select media.',
+      );
+      return;
+    }
+    try {
+      setIsUploading(true);
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.All,
+        allowsMultipleSelection: true,
+        quality: 1,
+      });
+      if (!result.canceled && result.assets.length > 0) {
+        for (const asset of result.assets) {
+          const blob = await fetch(asset.uri).then((res) => res.blob());
+          const file = new File([blob], asset.fileName || 'upload', {
+            type: blob.type,
+          });
+          const url = await uploadImageToPinata(file);
+          if (url) setImages((prev) => [...prev, url]);
+        }
+      }
+    } catch (err: any) {
+      Alert.alert('Error', err.message || 'Failed to upload image');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const pickFromCamera = async () => {
+    if (isUploading) return;
+    const cam = await ImagePicker.requestCameraPermissionsAsync();
+    if (cam.status !== 'granted') {
+      Alert.alert('Permission Required', 'Camera permission is required.');
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.All,
+        quality: 1,
+      });
+      if (!result.canceled && result.assets.length > 0) {
+        const asset = result.assets[0];
+        const blob = await fetch(asset.uri).then((res) => res.blob());
+        const file = new File([blob], asset.fileName || 'photo', {
+          type: blob.type,
+        });
+        const url = await uploadImageToPinata(file);
+        if (url) setImages((prev) => [...prev, url]);
+      }
+    } catch (err: any) {
+      Alert.alert('Error', err.message || 'Failed to upload image');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleFileSelect = async (event: any) => {
+    const files = event.target.files;
+    if (!files || files.length === 0 || isUploading) return;
+    try {
+      setIsUploading(true);
+      for (let i = 0; i < files.length; i++) {
+        const file = await compressImage(files[i], 1024, 0.8);
+        const url = await uploadImageToPinata(file);
+        if (url) setImages((prev) => [...prev, url]);
+      }
+    } catch (err: any) {
+      Alert.alert('Error', err.message || 'Failed to upload image');
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const removeImage = (index: number) => {
+    setImages((prev) => prev.filter((_, i) => i !== index));
+    if (activeImageIndex >= index && activeImageIndex > 0) {
+      setActiveImageIndex(activeImageIndex - 1);
+    }
   };
 
   const handleSubmit = async () => {
@@ -70,6 +178,7 @@ export default function CreateProductModal({
         description: formData.description.trim(),
         price: parseFloat(formData.price) || 0,
         categoryId: formData.categoryId || undefined,
+        images: images.length > 0 ? images : undefined,
       });
       handleClose();
     } catch (err: any) {
@@ -81,6 +190,7 @@ export default function CreateProductModal({
 
   const handleClose = () => {
     setFormData({ name: '', description: '', price: '', categoryId: '' });
+    setImages([]);
     onClose();
   };
 
@@ -164,6 +274,48 @@ export default function CreateProductModal({
               </View>
             </ScrollView>
           </View>
+          {images.length > 0 && (
+            <View style={styles.carouselWrapper}>
+              <PostCarousel
+                images={images}
+                onIndexChange={setActiveImageIndex}
+              />
+              <TouchableOpacity
+                style={styles.removeImageButton}
+                onPress={() => removeImage(activeImageIndex)}
+              >
+                <X size={16} color={COLORS.white} />
+              </TouchableOpacity>
+            </View>
+          )}
+          <View style={styles.inputGroup}>
+            {images.length < 10 && (
+              <TouchableOpacity
+                style={styles.uploadButton}
+                onPress={handleImageUpload}
+                disabled={isUploading}
+              >
+                {isUploading ? (
+                  <ActivityIndicator size="small" color={COLORS.white} />
+                ) : (
+                  <>
+                    <ImageIcon size={20} color={COLORS.white} />
+                    <Text style={styles.uploadText}>Add Photos</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            )}
+            {Platform.OS === 'web' && (
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*,video/*"
+                multiple
+                style={{ display: 'none' }}
+                onChange={handleFileSelect}
+              />
+            )}
+          </View>
           <Button
             title="Create Product"
             onPress={handleSubmit}
@@ -172,6 +324,12 @@ export default function CreateProductModal({
           />
         </ScrollView>
       </View>
+      <MediaPickerModal
+        visible={showMediaPicker}
+        onClose={() => setShowMediaPicker(false)}
+        onCamera={pickFromCamera}
+        onLibrary={pickFromLibrary}
+      />
     </Modal>
   );
 }
@@ -234,6 +392,32 @@ const styles = StyleSheet.create({
   },
   categoryChipTextSelected: {
     color: COLORS.white,
+  },
+  carouselWrapper: {
+    marginBottom: SPACING.md,
+    position: 'relative',
+  },
+  removeImageButton: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: BORDER_RADIUS.full,
+    padding: SPACING.xs,
+    zIndex: 10,
+  },
+  uploadButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.primary[500],
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.md,
+  },
+  uploadText: {
+    color: COLORS.white,
+    marginLeft: SPACING.sm,
+    fontFamily: 'Inter-Medium',
   },
   submitButton: { marginTop: SPACING.lg },
 });

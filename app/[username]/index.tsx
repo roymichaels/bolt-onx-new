@@ -11,7 +11,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useLocalSearchParams, router } from 'expo-router';
-import { MapPin, Clock, ShoppingCart, Filter as FilterIcon, Plus } from 'lucide-react-native';
+import {
+  MapPin,
+  Clock,
+  ShoppingCart,
+  Filter as FilterIcon,
+  Plus,
+  FolderPlus,
+} from 'lucide-react-native';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 import FrostedCard from '@/components/ui/FrostedCard';
@@ -20,7 +27,9 @@ import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
 import SearchBar from '@/components/ui/SearchBar';
-import FilterModal, { SortOrder } from '@/components/organisms/FilterModal/FilterModal';
+import FilterModal, {
+  SortOrder,
+} from '@/components/organisms/FilterModal/FilterModal';
 
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
@@ -32,7 +41,11 @@ import { BusinessService } from '@/services/business/BusinessService';
 import { COLORS, SPACING, FONT_SIZES, BREAKPOINTS } from '@/utils/constants';
 
 export default function BusinessScreen() {
-  const { username: id } = useLocalSearchParams<{ username: string }>();
+  const params = useLocalSearchParams<{
+    username?: string;
+    businessSlug?: string;
+  }>();
+  const id = (params.username || params.businessSlug) as string | undefined;
   const { business, isFollowing, followBusiness } = useBusiness(id);
   const { products, loading, refresh } = useBusinessProducts(id);
   const { categories } = useBusinessCategories(id);
@@ -67,7 +80,11 @@ export default function BusinessScreen() {
           (p) =>
             p.name.toLowerCase().includes(q) ||
             p.description.toLowerCase().includes(q) ||
-            (categories.find((c) => c.id === p.categoryId)?.name.toLowerCase() || '').includes(q),
+            (
+              categories
+                .find((c) => c.id === p.categoryId)
+                ?.name.toLowerCase() || ''
+            ).includes(q),
         )
       : list;
     const sorted = [...searched];
@@ -144,7 +161,12 @@ export default function BusinessScreen() {
               />
               <Button
                 title="Catalog"
-                onPress={() => scrollRef.current?.scrollTo({ y: productsOffset, animated: true })}
+                onPress={() =>
+                  scrollRef.current?.scrollTo({
+                    y: productsOffset,
+                    animated: true,
+                  })
+                }
                 style={styles.cta}
                 variant="ghost"
               />
@@ -187,44 +209,46 @@ export default function BusinessScreen() {
                       selectedCategory === cat && styles.categoryTextActive,
                     ]}
                   >
-                    {cat === 'All' ? 'All' : categories.find((c) => c.id === cat)?.name}
+                    {cat === 'All'
+                      ? 'All'
+                      : categories.find((c) => c.id === cat)?.name}
                   </Text>
                 </TouchableOpacity>
               ))}
-              {currentUser?.username === business.ownerId && (
-                <TouchableOpacity
-                  style={styles.manageButton}
-                  onPress={() => setShowCategoryModal(true)}
-                >
-                  <Text style={styles.manageText}>Manage</Text>
-                </TouchableOpacity>
-              )}
             </ScrollView>
-          <View style={styles.grid}>
-            {filteredProducts.map((p) => (
-              <View
-                key={p.id}
-                style={[styles.gridItem, { width: itemWidth }]}
-              >
-                <ProductCard product={p} onPress={() => {}} />
-                <Button
-                  title="Add to Cart"
-                  onPress={() => addToCart(p.id)}
-                  size="sm"
-                  style={styles.addButton}
-                  variant="ghost"
-                />
-              </View>
-            ))}
-          </View>
+            <View style={styles.grid}>
+              {filteredProducts.map((p) => (
+                <View
+                  key={p.id}
+                  style={[styles.gridItem, { width: itemWidth }]}
+                >
+                  <ProductCard product={p} onPress={() => {}} />
+                  <Button
+                    title="Add to Cart"
+                    onPress={() => addToCart(p.id)}
+                    size="sm"
+                    style={styles.addButton}
+                    variant="ghost"
+                  />
+                </View>
+              ))}
+            </View>
           </FrostedCard>
           {currentUser?.username === business.ownerId && (
-            <TouchableOpacity
-              style={styles.floatingAddButton}
-              onPress={() => setShowCreateModal(true)}
-            >
-              <Plus size={24} color={COLORS.white} />
-            </TouchableOpacity>
+            <>
+              <TouchableOpacity
+                style={styles.floatingCategoryButton}
+                onPress={() => setShowCategoryModal(true)}
+              >
+                <FolderPlus size={24} color={COLORS.white} />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.floatingAddButton}
+                onPress={() => setShowCreateModal(true)}
+              >
+                <Plus size={24} color={COLORS.white} />
+              </TouchableOpacity>
+            </>
           )}
 
           {/* Reviews Section */}
@@ -395,9 +419,17 @@ const styles = StyleSheet.create({
   },
   floatingAddButton: {
     position: 'absolute',
-    right: SPACING.lg,
+    left: SPACING.lg,
     bottom: SPACING.lg,
     backgroundColor: COLORS.primary[500],
+    borderRadius: BORDER_RADIUS.full,
+    padding: SPACING.md,
+  },
+  floatingCategoryButton: {
+    position: 'absolute',
+    left: SPACING.lg,
+    bottom: SPACING.lg * 4,
+    backgroundColor: COLORS.secondary[500],
     borderRadius: BORDER_RADIUS.full,
     padding: SPACING.md,
   },
