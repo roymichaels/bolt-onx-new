@@ -6,9 +6,14 @@ export interface EventPayloads {
   businessProductCreated: import('../types/business').BusinessProduct;
   notificationCreated: import('../types').Notification;
   commentCreated: import('../types').Comment;
+  channelPostCreated: import('../types').ChannelPost;
   kycStatusUpdated: import('../types/kyc').KYCVerification;
   driver_location_changed: {
     driverId: string;
+    location: import('../types/delivery').LocationCoordinates;
+  };
+  user_location_updated: {
+    username: string;
     location: import('../types/delivery').LocationCoordinates;
   };
   openProfileModal: {

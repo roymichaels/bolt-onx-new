@@ -12,6 +12,8 @@ export const STORAGE_KEYS = {
   POSTS_CACHE: 'posts_cache',
   MESSAGES_CACHE: 'messages_cache',
   SETTINGS: 'user_settings',
+  THEME: 'theme_preference',
+  STICKER_PACKS: 'sticker_packs',
 };
 
 const SECURE_KEYS = new Set<string>([

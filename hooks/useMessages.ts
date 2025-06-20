@@ -3,6 +3,7 @@ import {
   databaseService,
   DatabaseMessage,
 } from '@/services/database/DatabaseService';
+import { MessageService } from '@/services/messages/MessageService';
 import { useAuth } from './useAuth';
 
 export function useMessages(chatUsername?: string) {
@@ -27,14 +28,17 @@ export function useMessages(chatUsername?: string) {
     try {
       const chatMessages = await databaseService.getChatMessages(chatId);
       setMessages(chatMessages);
+      await MessageService.cacheMessages(chatId, chatMessages);
 
       // Set up real-time listener
       const unsubscribe = databaseService.onChatMessages(chatId, (message) => {
         setMessages((prev) => {
           const filtered = prev.filter((m) => m.id !== message.id);
-          return [...filtered, message].sort(
+          const updated = [...filtered, message].sort(
             (a, b) => a.timestamp - b.timestamp,
           );
+          MessageService.cacheMessages(chatId, updated);
+          return updated;
         });
       });
 
@@ -49,7 +53,7 @@ export function useMessages(chatUsername?: string) {
   const sendMessage = useCallback(
     async (
       text: string,
-      type: 'text' | 'image' | 'file' = 'text',
+      type: 'text' | 'image' | 'file' | 'voice' | 'location' | 'contact' = 'text',
     ): Promise<boolean> => {
       if (!currentUser || !chatId || !text.trim()) return false;
 
@@ -90,7 +94,11 @@ export function useMessages(chatUsername?: string) {
       if (!currentUser || !chatId) return false;
       try {
         await databaseService.deleteMessage(chatId, messageId);
-        setMessages((prev) => prev.filter((m) => m.id !== messageId));
+        setMessages((prev) => {
+          const updated = prev.filter((m) => m.id !== messageId);
+          MessageService.cacheMessages(chatId, updated);
+          return updated;
+        });
         return true;
       } catch (error) {
         console.error('useMessages: Error deleting message:', error);

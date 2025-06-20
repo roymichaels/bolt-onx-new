@@ -1,15 +1,28 @@
 // Re-export all types
 export type { ApiResponse, PaginatedResponse, ApiError } from './api';
 export type { User, AuthUser, UserProfile } from './user';
-export type { Message, Chat, ChatParticipant } from './message';
+export type { Message, Chat, ChatParticipant, ContactCard } from './message';
 export { UserRole } from './roles';
 
-export type { Business, BusinessPost, BusinessReview, BusinessFollower } from './business';
+export type {
+  Business,
+  BusinessPost,
+  BusinessReview,
+  BusinessFollower,
+} from './business';
 
 export type { CryptoSettings } from './payment';
 export type { Order } from './order';
-export type { SystemSettings, VendorSettings, DriverSettings } from './settings';
-export type { KYCVerification, UserReputation, CrossBusinessActivity } from './kyc';
+export type {
+  SystemSettings,
+  VendorSettings,
+  DriverSettings,
+} from './settings';
+export type {
+  KYCVerification,
+  UserReputation,
+  CrossBusinessActivity,
+} from './kyc';
 
 // Post types
 export interface Post {
@@ -74,5 +87,10 @@ export interface Connection {
 }
 
 export type { Notification } from './notification';
-export type { Story } from "./story";
-export type { LocationCoordinates, DriverInfo, DeliveryAssignment } from './delivery';
+export type { Story } from './story';
+export type {
+  LocationCoordinates,
+  DriverInfo,
+  DeliveryAssignment,
+} from './delivery';
+export type { Channel, ChannelPost } from './channel';

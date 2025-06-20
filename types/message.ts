@@ -3,12 +3,24 @@ export interface Message {
   senderId: string;
   receiverId: string;
   content: string;
-  type: 'text' | 'image' | 'voice' | 'file';
+  type: 'text' | 'image' | 'voice' | 'file' | 'location' | 'contact';
   timestamp: string;
   isRead: boolean;
   isDelivered: boolean;
   chatId?: string;
   replyTo?: string;
+  pinned?: boolean;
+  starred?: boolean;
+  /** Map of emoji to array of usernames who reacted */
+  reactions?: Record<string, string[]>;
+  /** Identifier linking all messages in the same thread */
+  threadId?: string;
+}
+
+export interface ContactCard {
+  name: string;
+  phone: string;
+  email?: string;
 }
 
 export interface Chat {
