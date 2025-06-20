@@ -3,6 +3,8 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput,
 import { X, Plus, Tag } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, MOCK_INTERESTS } from '@/utils/constants';
 
+const GOLD = '#B99C5A';
+
 interface TagPickerProps {
   visible: boolean;
   onClose: () => void;
@@ -234,7 +236,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.neutral[600],
+    color: GOLD,
     marginBottom: SPACING.sm,
     paddingHorizontal: SPACING.md,
   },
@@ -245,8 +247,10 @@ const styles = StyleSheet.create({
   selectedTagChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.primary[50],
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.full,
+    borderWidth: 1,
+    borderColor: GOLD,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     marginRight: SPACING.sm,
@@ -256,7 +260,7 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Medium',
     fontWeight: '500',
-    color: COLORS.primary[600],
+    color: GOLD,
     marginRight: SPACING.xs,
   },
   noTagsText: {
@@ -301,8 +305,10 @@ const styles = StyleSheet.create({
   tag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.neutral[200],
+    backgroundColor: 'transparent',
     borderRadius: BORDER_RADIUS.full,
+    borderWidth: 1,
+    borderColor: GOLD,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
     margin: SPACING.xs,
@@ -310,16 +316,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   selectedTag: {
-    backgroundColor: COLORS.primary[500],
+    backgroundColor: COLORS.neutral[100],
+    borderColor: GOLD,
   },
   tagText: {
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
+    color: GOLD,
     textAlign: 'center',
   },
   selectedTagText: {
-    color: COLORS.white,
+    color: GOLD,
   },
   tagIcon: {
     marginLeft: SPACING.xs,

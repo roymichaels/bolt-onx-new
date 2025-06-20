@@ -40,6 +40,8 @@ import { BusinessService } from '@/services/business/BusinessService';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { UserRole } from '@/types';
 
+const GOLD = '#B99C5A';
+
 const getRoleLevel = (role?: UserRole): number => {
   if (!role) return 1;
   if (role === UserRole.SuperAdmin) return 5;
@@ -328,24 +330,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: GOLD,
     marginRight: SPACING.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
   categoryActive: {
-    backgroundColor: COLORS.primary[500],
-    borderColor: COLORS.primary[500],
+    backgroundColor: COLORS.neutral[100],
+    borderColor: GOLD,
   },
   categoryText: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.neutral[600],
+    color: GOLD,
   },
   categoryTextActive: {
-    color: COLORS.white,
+    color: GOLD,
   },
 
   productsCard: { marginBottom: SPACING.md },
