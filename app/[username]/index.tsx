@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, router } from 'expo-router';
 import { ShoppingCart, Plus, Filter } from 'lucide-react-native';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
@@ -44,6 +44,7 @@ const MAIN_CATEGORIES = [
   { id: 'flowers', label: 'Flowers' },
   { id: 'specials', label: 'Specials' },
 ];
+const GOLD = '#B99C5A';
 
 const getRoleLevel = (role?: UserRole): number => {
   if (!role) return 1;
@@ -263,7 +264,12 @@ export default function BusinessScreen() {
               columnWrapperStyle={styles.row}
               renderItem={({ item }) => (
                 <View style={styles.gridItem}>
-                  <ProductCard product={item} onPress={() => {}} />
+                  <ProductCard
+                    product={item}
+                    onPress={() =>
+                      router.push(`/${id}/product/${item.id}`)
+                    }
+                  />
                   <Button
                     title="Add to Cart"
                     onPress={() => addToCart(item.id)}
@@ -406,24 +412,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: GOLD,
     marginRight: SPACING.sm,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
   categoryActive: {
-    backgroundColor: COLORS.primary[500],
-    borderColor: COLORS.primary[500],
+    backgroundColor: COLORS.neutral[100],
+    borderColor: GOLD,
   },
   categoryText: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.neutral[600],
+    color: GOLD,
   },
   categoryTextActive: {
-    color: COLORS.white,
+    color: GOLD,
   },
 
   productsCard: { marginBottom: SPACING.md },

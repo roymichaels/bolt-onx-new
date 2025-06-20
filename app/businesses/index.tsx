@@ -10,6 +10,8 @@ import { useCrossPromotions } from '@/hooks/useCrossPromotions';
 import { COLORS, SPACING, BORDER_RADIUS, FONT_SIZES } from '@/utils/constants';
 import { Business } from '@/types/business';
 
+const GOLD = '#B99C5A';
+
 export default function BusinessDiscoveryScreen() {
   const { businesses, loading } = useBusinesses();
   const { promotions } = useCrossPromotions();
@@ -101,18 +103,19 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
     borderWidth: 1,
-    borderColor: COLORS.neutral[500],
+    borderColor: GOLD,
+    backgroundColor: 'transparent',
     marginRight: SPACING.sm,
   },
   categoryActive: {
-    backgroundColor: COLORS.primary[500],
-    borderColor: COLORS.primary[500],
+    backgroundColor: COLORS.neutral[100],
+    borderColor: GOLD,
   },
   categoryText: {
     fontSize: FONT_SIZES.sm,
-    color: COLORS.neutral[600],
+    color: GOLD,
   },
   categoryTextActive: {
-    color: COLORS.white,
+    color: GOLD,
   },
 });
