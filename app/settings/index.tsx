@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, FlatList, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  FlatList,
+  StyleSheet,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { themeService, ThemeName } from '@/services/theme/ThemeService';
@@ -12,9 +18,9 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     themeService.init().then(() => setTheme(themeService.getThemeName()));
-    stickerService.getPacks().then((p) =>
-      setPacks(p.map(({ id, name }) => ({ id, name })))
-    );
+    stickerService
+      .getPacks()
+      .then((p) => setPacks(p.map(({ id, name }) => ({ id, name }))));
   }, []);
 
   const changeTheme = (name: ThemeName) => {
@@ -61,39 +67,6 @@ export default function SettingsScreen() {
             </View>
           )}
         />
-      </View>
-    </SafeAreaView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.neutral[50] },
-  section: { padding: SPACING.md },
-  sectionTitle: {
-    fontSize: FONT_SIZES.lg,
-    marginBottom: SPACING.sm,
-    color: COLORS.neutral[600],
-    fontFamily: 'Inter-Medium',
-  },
-  row: { flexDirection: 'row' },
-  option: {
-    marginRight: SPACING.sm,
-    paddingVertical: SPACING.xs,
-    paddingHorizontal: SPACING.md,
-    borderWidth: 1,
-    borderColor: COLORS.neutral[300],
-    borderRadius: 4,
-  },
-  activeOption: { backgroundColor: COLORS.primary[500] },
-  optionText: { color: COLORS.neutral[900] },
-  packRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: SPACING.xs,
-  },
-  packName: { color: COLORS.neutral[800], fontSize: FONT_SIZES.md },
-  removeText: { color: COLORS.error },
-});
       </View>
     </SafeAreaView>
   );
