@@ -29,9 +29,10 @@ import StickerPicker from '@/components/organisms/StickerPicker';
 
 interface ChatWidgetProps {
   usernames: string[];
+  bottomOffset?: number;
 }
 
-export default function ChatWidget({ usernames }: ChatWidgetProps) {
+export default function ChatWidget({ usernames, bottomOffset = 0 }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [messageText, setMessageText] = useState('');
@@ -100,7 +101,7 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
   if (!open) {
     return (
       <TouchableOpacity
-        style={styles.fab}
+        style={[styles.fab, { bottom: SPACING.xl + bottomOffset }]}
         onPress={() => setOpen(true)}
         activeOpacity={0.7}
       >
@@ -115,7 +116,7 @@ export default function ChatWidget({ usernames }: ChatWidgetProps) {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { bottom: SPACING.xl + bottomOffset }]}>
       <View style={styles.header}>
         <Text variant="label" weight="medium" style={styles.headerTitle}>
           {selected ? `Chat with ${selected}` : 'Select representative'}
@@ -281,6 +282,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center',
     alignItems: 'center',
+    zIndex: 100,
     ...SHADOWS.md,
   },
   container: {
@@ -293,6 +295,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.lg,
     ...SHADOWS.md,
     overflow: 'hidden',
+    zIndex: 100,
   },
   header: {
     flexDirection: 'row',
