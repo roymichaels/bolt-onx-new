@@ -97,6 +97,17 @@ export default function EditBusinessImagesModal({
     }
   };
 
+  const handleRemoveBanner = async () => {
+    try {
+      await BusinessService.updateBusiness(businessId, { banner: '' });
+      if (isMounted.current) {
+        setBanner('');
+      }
+    } catch (err) {
+      console.error('Remove banner error:', err);
+    }
+  };
+
   const handleSave = async () => {
     setLoading(true);
     try {
@@ -154,9 +165,20 @@ export default function EditBusinessImagesModal({
               )}
               <Text style={styles.uploadButtonText}>Change Banner</Text>
             </TouchableOpacity>
+            <Button
+              title="Remove Banner"
+              onPress={handleRemoveBanner}
+              variant="outline"
+              size="sm"
+              style={styles.removeBannerButton}
+              disabled={uploadingBanner}
+            />
             {Platform.OS === 'web' && (
               <input ref={bannerInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleBannerFile} />
             )}
+            <Text style={styles.helperText}>
+              Upload new images or remove your banner using the button above.
+            </Text>
           </View>
         </View>
         <View style={styles.footer}>
@@ -190,6 +212,8 @@ const styles = StyleSheet.create({
   bannerPlaceholder: { width: '100%', height: 150, borderRadius: BORDER_RADIUS.md, backgroundColor: COLORS.neutral[200], marginBottom: SPACING.md },
   uploadButton: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACING.md, paddingVertical: SPACING.sm, backgroundColor: COLORS.primary[500] + '10', borderRadius: BORDER_RADIUS.full },
   uploadButtonText: { marginLeft: SPACING.xs, color: COLORS.primary[500], fontSize: FONT_SIZES.sm, fontFamily: 'Inter-Medium' },
+  removeBannerButton: { marginTop: SPACING.sm },
+  helperText: { fontSize: FONT_SIZES.xs, fontFamily: 'Inter-Regular', color: COLORS.neutral[300], marginTop: SPACING.xs, textAlign: 'center' },
   footer: { flexDirection: 'row', paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, borderTopWidth: 1, borderTopColor: COLORS.neutral[200], gap: SPACING.sm },
   cancelButton: { flex: 1 },
   saveButton: { flex: 1 },
