@@ -50,8 +50,9 @@ const getRoleLevel = (role?: UserRole): number => {
   if (!role) return 1;
   if (role === UserRole.SuperAdmin) return 5;
   if (role === UserRole.InternalAdmin) return 4;
-  if (role === UserRole.Vendor || role === UserRole.Client) return 3;
-  if (role.includes('team')) return 2;
+  if (role === UserRole.Vendor) return 3;
+  if ((role as string).includes('team')) return 2;
+  if (role === UserRole.Client) return 1;
   return 1;
 };
 
