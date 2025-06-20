@@ -51,7 +51,7 @@ export default function ChatWidget({
     text: string;
   } | null>(null);
   const { messages, sendMessage, updateMessage, deleteMessage } = useMessages(
-    selected || undefined,
+    selected || undefined
   );
 
   useEffect(() => {
@@ -117,7 +117,7 @@ export default function ChatWidget({
       >
         <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
         <LinearGradient
-          colors={["#B99C5A", "#B99C5A"]}
+          colors={['#B99C5A', '#B99C5A']}
           style={StyleSheet.absoluteFill}
         />
         <MessageCircle size={24} color="#B99C5A" />
@@ -168,9 +168,10 @@ export default function ChatWidget({
         <>
           <FlatList
             data={messages}
-            keyExtractor={(item) => item.id}
+            keyExtractor={(item, index) => `${item.id}-${index}`}
             renderItem={({ item }) => (
               <MessageBubble
+                key={item.id}
                 message={item}
                 isOwnMessage={
                   item.sender === AuthService.getCurrentUser()?.username
