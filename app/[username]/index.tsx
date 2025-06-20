@@ -224,7 +224,10 @@ export default function BusinessScreen() {
             />
           </FrostedCard>
         </ScrollView>
-        <ChatWidget usernames={chatUsernames} />
+        <ChatWidget
+          usernames={chatUsernames}
+          bottomOffset={isVendorOrAbove ? 60 : 0}
+        />
         {cartCount > 0 && (
           <BlurView intensity={50} tint="dark" style={styles.cartBar}>
             <View style={styles.cartInfo}>
