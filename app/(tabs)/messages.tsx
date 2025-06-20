@@ -51,26 +51,8 @@ import { UserRole } from '@/types';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import { uploadAudioToPinata } from '@/services/pinata';
+import type { Message } from '@/types';
 import type { DatabaseMessage } from '@/services/database/DatabaseService';
-
-interface Message {
-  id: string;
-  text: string;
-  sender: string;
-  senderName: string;
-  timestamp: number;
-  chatId: string;
-  selfDestructAt?: number;
-  isDelivered?: boolean;
-  isRead?: boolean;
-  type?: 'text' | 'system' | 'voice' | 'location' | 'contact';
-  pinned?: boolean;
-  starred?: boolean;
-
-  reactions?: Record<string, string[]>;
-  replyTo?: string;
-  threadId?: string;
-}
 
 interface ChatUser {
   username: string;
@@ -493,10 +475,14 @@ export default function MessagesScreen() {
             const filtered = prev.filter((m) => m.id !== messageId);
             const newMessage: Message = {
               id: messageId,
-              text,
-              sender: messageData.sender,
+              content: text,
+              senderId: messageData.sender,
               senderName: messageData.senderName,
-              timestamp: messageData.timestamp,
+              receiverId:
+                messageData.sender === currentUser.username
+                  ? selectedChat
+                  : currentUser.username,
+              timestamp: new Date(messageData.timestamp).toISOString(),
               chatId: messageData.chatId,
               selfDestructAt: messageData.selfDestructAt,
               isDelivered: true,
@@ -513,7 +499,11 @@ export default function MessagesScreen() {
             }
             return [...filtered, newMessage]
               .filter(filterExpired)
-              .sort((a, b) => a.timestamp - b.timestamp);
+              .sort(
+                (a, b) =>
+                  new Date(a.timestamp).getTime() -
+                  new Date(b.timestamp).getTime(),
+              );
           });
         }
       })();
@@ -577,10 +567,11 @@ export default function MessagesScreen() {
             const filtered = prev.filter((m) => m.id !== messageId);
             const newMessage: Message = {
               id: messageId,
-              text,
-              sender: messageData.sender,
+              content: text,
+              senderId: messageData.sender,
               senderName: messageData.senderName,
-              timestamp: messageData.timestamp,
+              receiverId: selectedChat,
+              timestamp: new Date(messageData.timestamp).toISOString(),
               chatId: messageData.groupId,
               selfDestructAt: messageData.selfDestructAt,
               isDelivered: true,
@@ -595,9 +586,13 @@ export default function MessagesScreen() {
             ) {
               return filtered;
             }
-            return [...filtered, newMessage]
-              .filter(filterExpired)
-              .sort((a, b) => a.timestamp - b.timestamp);
+          return [...filtered, newMessage]
+            .filter(filterExpired)
+            .sort(
+              (a, b) =>
+                new Date(a.timestamp).getTime() -
+                new Date(b.timestamp).getTime(),
+            );
           });
         }
       },
@@ -640,17 +635,20 @@ export default function MessagesScreen() {
           const filtered = prev.filter((m) => m.id !== messageId);
           const newMessage: Message = {
             id: messageId,
-            text: messageData.text,
-            sender: messageData.sender,
+            content: messageData.text,
+            senderId: messageData.sender,
             senderName: messageData.senderName,
-            timestamp: messageData.timestamp,
+            receiverId: selectedChat,
+            timestamp: new Date(messageData.timestamp).toISOString(),
             chatId: selectedChat,
             isDelivered: true,
             isRead: messageData.sender === currentUser?.username,
             type: messageData.type || 'text',
           };
           return [...filtered, newMessage].sort(
-            (a, b) => a.timestamp - b.timestamp,
+            (a, b) =>
+              new Date(a.timestamp).getTime() -
+              new Date(b.timestamp).getTime(),
           );
         });
       }
@@ -1720,7 +1718,7 @@ export default function MessagesScreen() {
             .filter((m) => (showPinned ? m.pinned : true))
             .filter((m) => (showStarred ? m.starred : true))}
           renderItem={({ item, index }) => {
-            const isOwnMessage = item.sender === currentUser?.username;
+            const isOwnMessage = item.senderId === currentUser?.username;
             const isSystemMessage = item.type === 'system';
             const prevMessage = index > 0 ? messages[index - 1] : null;
             const nextMessage =
@@ -1729,16 +1727,18 @@ export default function MessagesScreen() {
             const showAvatar =
               !isOwnMessage &&
               !isSystemMessage &&
-              (!nextMessage || nextMessage.sender !== item.sender);
+              (!nextMessage || nextMessage.senderId !== item.senderId);
             const showName =
               !isOwnMessage &&
               !isSystemMessage &&
-              (!prevMessage || prevMessage.sender !== item.sender) &&
+              (!prevMessage || prevMessage.senderId !== item.senderId) &&
               selectedChatType === 'group';
-            const showTime =
-              !nextMessage ||
-              nextMessage.sender !== item.sender ||
-              nextMessage.timestamp - item.timestamp > 300000;
+              const showTime =
+                !nextMessage ||
+                nextMessage.senderId !== item.senderId ||
+                new Date(nextMessage.timestamp).getTime() -
+                  new Date(item.timestamp).getTime() >
+                  300000;
 
             return (
               <MessageBubble
