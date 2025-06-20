@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   useWindowDimensions,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -21,6 +22,8 @@ import ChatWidget from '@/components/ui/ChatWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
 import SearchBar from '@/components/ui/SearchBar';
 import CategoryBuilderModal from '@/components/organisms/CategoryBuilderModal';
+import BusinessBottomTabs from '@/components/ui/BusinessBottomTabs';
+import CreateBusinessPostModal from '@/components/organisms/CreateBusinessPostModal';
 
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
@@ -35,6 +38,15 @@ import {
   BREAKPOINTS,
   BORDER_RADIUS,
 } from '@/utils/constants';
+
+const getRoleLevel = (role?: string): number => {
+  if (!role) return 1;
+  if (role === 'superadmin') return 5;
+  if (role === 'internal_admin') return 4;
+  if (role === 'vendor_role' || role === 'client_role') return 3;
+  if (role.includes('team')) return 2;
+  return 1;
+};
 
 export default function BusinessScreen() {
   const params = useLocalSearchParams<{
@@ -52,6 +64,7 @@ export default function BusinessScreen() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const { currentUser } = useGlobalState();
   const scrollRef = useRef<ScrollView>(null);
@@ -83,6 +96,11 @@ export default function BusinessScreen() {
     : business
       ? [business.ownerId]
       : [];
+
+  const isOwner = currentUser?.username === business?.ownerId;
+  const isVendorOrAbove = currentUser
+    ? getRoleLevel(currentUser.role) >= 3
+    : false;
 
   if (!business) return null;
 
@@ -198,6 +216,28 @@ export default function BusinessScreen() {
           businessId={business.id}
           onClose={() => setShowCategoryModal(false)}
         />
+        <CreateBusinessPostModal
+          visible={showCreatePostModal}
+          onClose={() => setShowCreatePostModal(false)}
+          onCreatePost={async (data) => {
+            await BusinessService.createBusinessPost({
+              ...data,
+              businessId: business.id,
+            });
+            await refresh();
+          }}
+        />
+        {isVendorOrAbove && (
+          <BusinessBottomTabs
+            showCreate={isOwner}
+            onCreate={(type) => {
+              if (type === 'category') setShowCategoryModal(true);
+              else if (type === 'product') setShowCreateModal(true);
+              else if (type === 'post') setShowCreatePostModal(true);
+              else Alert.alert('Not implemented');
+            }}
+          />
+        )}
       </SafeAreaView>
     </LinearGradient>
   );
@@ -205,7 +245,7 @@ export default function BusinessScreen() {
 
 const styles = StyleSheet.create({
   bg: { flex: 1 },
-  content: { padding: SPACING.md, paddingBottom: SPACING.xxl },
+  content: { padding: SPACING.md, paddingBottom: SPACING.xxl + 60 },
 
   searchRow: {
     flexDirection: 'row',
