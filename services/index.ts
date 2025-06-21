@@ -42,6 +42,8 @@ export {
   validateFileForPinata,
   uploadAudioToPinata,
   validateAudioFileForPinata,
+  uploadVideoToPinata,
+  validateVideoFileForPinata,
 } from './pinata';
 
 // Tenancy
@@ -56,8 +58,5 @@ export { DeviceService } from './DeviceService';
 export { MessageService } from './messages/MessageService';
 export { ChannelService } from './channels/ChannelService';
 export { LocationService } from './location/LocationService';
-
-
-
 
 export { GroupChatService } from './groupChats/GroupChatService';

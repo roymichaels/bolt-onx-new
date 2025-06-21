@@ -131,6 +131,67 @@ export const uploadAudioToPinata = async (
   }
 };
 
+export const uploadVideoToPinata = async (
+  file: File,
+): Promise<string | null> => {
+  try {
+    await validateVideoFileForPinata(file);
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const metadata = JSON.stringify({
+      name: `video-${Date.now()}`,
+      keyvalues: {
+        uploadedAt: new Date().toISOString(),
+        type: 'video',
+      },
+    });
+    formData.append('pinataMetadata', metadata);
+
+    const options = JSON.stringify({
+      cidVersion: 0,
+    });
+    formData.append('pinataOptions', options);
+
+    const response = await axios.post(
+      'https://api.pinata.cloud/pinning/pinFileToIPFS',
+      formData,
+      {
+        maxBodyLength: Infinity,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${PINATA_JWT}`,
+        },
+        timeout: 30000,
+      },
+    );
+
+    if (response.data && response.data.IpfsHash) {
+      const videoUrl = `https://gateway.pinata.cloud/ipfs/${response.data.IpfsHash}`;
+      loggingService.info('Pinata video upload successful:', videoUrl);
+      return videoUrl;
+    } else {
+      loggingService.error('Pinata video upload failed: No IPFS hash returned');
+      return null;
+    }
+  } catch (error: any) {
+    loggingService.error(
+      'Pinata video upload failed:',
+      error.response?.data || error.message,
+    );
+    if (error.response?.status === 401) {
+      throw new Error('Authentication failed. Please check API credentials.');
+    } else if (error.response?.status === 413) {
+      throw new Error('File too large. Maximum size is 50MB.');
+    } else if (error.code === 'ECONNABORTED') {
+      throw new Error('Upload timeout. Please try again.');
+    } else {
+      throw new Error(error.message || 'Upload failed. Please try again.');
+    }
+  }
+};
+
 export const validateFileForPinata = async (file: File): Promise<boolean> => {
   // Check if file exists
   if (!file) {
@@ -209,6 +270,35 @@ export const validateAudioFileForPinata = async (
 
   if (!allowedTypes.includes(file.type)) {
     throw new Error('Invalid audio type');
+  }
+
+  return true;
+};
+
+export const validateVideoFileForPinata = async (
+  file: File,
+): Promise<boolean> => {
+  if (!file) {
+    throw new Error('No file provided');
+  }
+
+  const MAX_SIZE = 50 * 1024 * 1024; // 50MB
+  if (file.size > MAX_SIZE) {
+    throw new Error('File size too large (max 50MB)');
+  }
+
+  const allowedTypes = [
+    'video/mp4',
+    'video/quicktime',
+    'video/x-matroska',
+    'video/webm',
+    'video/ogg',
+    'video/3gpp',
+    'video/3gpp2',
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error('Invalid video type');
   }
 
   return true;
