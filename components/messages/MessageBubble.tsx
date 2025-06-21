@@ -121,6 +121,11 @@ export default function MessageBubble({
         {showName && (
           <Text style={styles.senderName}>{message.senderName}</Text>
         )}
+        {message.isForwarded && message.forwardedFrom && (
+          <Text style={styles.forwardedLabel}>
+            Forwarded from {message.forwardedFrom}
+          </Text>
+        )}
         {isVoiceMessage ? (
           <TouchableOpacity onPress={handlePlay} style={styles.voiceButton}>
             {playing ? (
@@ -379,8 +384,13 @@ const styles = StyleSheet.create({
   reactionText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-
-
+  },
+  forwardedLabel: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    fontStyle: 'italic',
+    marginBottom: SPACING.xs,
   },
 });
 

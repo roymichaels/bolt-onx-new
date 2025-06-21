@@ -6,12 +6,15 @@ import {
   Platform,
   StyleSheet,
   Text,
+  Modal,
+  TouchableOpacity,
 } from 'react-native';
 import { ArrowLeft } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MessageBubble from '@/components/messages/MessageBubble';
 import Composer from '@/components/messages/Composer';
 import ReactionPicker from '@/components/messages/ReactionPicker';
+import ChatList, { ChatListItem } from '@/components/messages/ChatList';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import type { Message } from '@/types';
 
@@ -21,6 +24,8 @@ interface ChatViewProps {
   selectedChatType: 'direct' | 'group' | 'channel';
   onSendMessage: (text: string) => void;
   onAddReaction: (id: string, emoji: string) => void;
+  onForwardMessage: (chatId: string, message: Message) => void;
+  chats: ChatListItem[];
   onBack: () => void;
   title?: string;
 }
@@ -31,6 +36,8 @@ export default function ChatView({
   selectedChatType,
   onSendMessage,
   onAddReaction,
+  onForwardMessage,
+  chats,
   onBack,
   title,
 }: ChatViewProps) {
@@ -38,6 +45,8 @@ export default function ChatView({
   const listRef = useRef<FlatList>(null);
   const [pickerVisible, setPickerVisible] = useState(false);
   const [selectedMessage, setSelectedMessage] = useState<string | null>(null);
+  const [forwardModalVisible, setForwardModalVisible] = useState(false);
+  const [messageToForward, setMessageToForward] = useState<Message | null>(null);
 
   const handleLongPress = (id: string) => {
     setSelectedMessage(id);
@@ -50,6 +59,36 @@ export default function ChatView({
     }
     setPickerVisible(false);
     setSelectedMessage(null);
+  };
+
+  const handleForwardPress = () => {
+    if (selectedMessage) {
+      const msg = messages.find((m) => m.id === selectedMessage);
+      if (msg) {
+        setMessageToForward(msg);
+        setForwardModalVisible(true);
+      }
+    }
+    setPickerVisible(false);
+    setSelectedMessage(null);
+  };
+
+  const handleSelectChat = (chatId: string) => {
+    if (messageToForward) {
+      const forwarded: Message = {
+        ...messageToForward,
+        id: `${messageToForward.id}-fw-${Date.now()}`,
+        senderId: currentUser || '',
+        senderName: currentUser || '',
+        isForwarded: true,
+        forwardedFrom: messageToForward.senderName || messageToForward.senderId,
+        timestamp: new Date().toISOString(),
+        chatId,
+      };
+      onForwardMessage(chatId, forwarded);
+      setMessageToForward(null);
+      setForwardModalVisible(false);
+    }
   };
 
   const handleSend = () => {
@@ -114,7 +153,19 @@ export default function ChatView({
           reactions={['👍', '❤️', '😂', '😮', '🎉', '😢']}
           onSelect={handleSelectReaction}
           onClose={() => setPickerVisible(false)}
+          onForward={handleForwardPress}
         />
+        <Modal visible={forwardModalVisible} animationType="slide">
+          <SafeAreaView style={styles.forwardModal}>
+            <ChatList chats={chats} onSelect={(id) => handleSelectChat(id)} />
+            <TouchableOpacity
+              onPress={() => setForwardModalVisible(false)}
+              style={styles.cancelButton}
+            >
+              <Text style={styles.cancelText}>Cancel</Text>
+            </TouchableOpacity>
+          </SafeAreaView>
+        </Modal>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -144,5 +195,17 @@ const styles = StyleSheet.create({
   },
   messagesList: {
     padding: SPACING.md,
+  },
+  forwardModal: {
+    flex: 1,
+    backgroundColor: COLORS.neutral[50],
+  },
+  cancelButton: {
+    padding: SPACING.md,
+    alignItems: 'center',
+  },
+  cancelText: {
+    fontSize: FONT_SIZES.md,
+    color: COLORS.primary[500],
   },
 });
