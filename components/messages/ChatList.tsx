@@ -7,17 +7,11 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
-import {
-  Users,
-  Star,
-  Pin,
-  Mail,
-  Archive,
-  Trash2,
-} from 'lucide-react-native';
+import { Users, Star, Pin, Mail, Archive, Trash2 } from 'lucide-react-native';
 import Avatar from '@/components/ui/Avatar';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatChatTime } from '@/utils/messageUtils';
+import i18n from '@/i18n';
 
 export interface ChatListItem {
   id: string;
@@ -46,7 +40,7 @@ interface ChatListProps {
   onLongPress?: (item: ChatListItem) => void;
   onAction?: (
     id: string,
-    action: 'star' | 'pin' | 'unread' | 'archive' | 'delete',
+    action: 'star' | 'pin' | 'unread' | 'archive' | 'delete'
   ) => void;
 }
 
@@ -117,46 +111,51 @@ export default function ChatList({
               <View style={styles.groupAvatarContainer}>
                 <Users size={24} color={COLORS.primary[500]} />
               </View>
-          ) : (
-            <Avatar
-              source={item.avatar}
-              name={item.name}
-              size="md"
-              showOnlineStatus
-              isOnline={item.isOnline}
-            />
-          )}
-        </View>
-        <View style={styles.chatItemInfo}>
-          <View style={styles.chatItemHeader}>
-            <Text style={[styles.chatItemName, isUnread && styles.unreadChatName]}>
-              {item.name}
-            </Text>
-            {item.lastMessage && (
-              <Text style={styles.chatItemTime}>
-                {formatChatTime(item.lastMessage.timestamp)}
-              </Text>
+            ) : (
+              <Avatar
+                source={item.avatar}
+                name={item.name}
+                size="md"
+                showOnlineStatus
+                isOnline={item.isOnline}
+              />
             )}
           </View>
-          {item.lastMessage ? (
-            <Text
-              style={[styles.chatItemLastMessage, isUnread && styles.unreadLastMessage]}
-              numberOfLines={1}
-            >
-              {item.lastMessage.sender === currentUsername ? 'You: ' : ''}
-              {item.lastMessage.text}
-            </Text>
-          ) : (
-            <Text style={styles.chatItemNoMessage}>No messages yet</Text>
-          )}
-        </View>
-        {isUnread && (
-          <View style={styles.unreadBadge}>
-            <Text style={styles.unreadBadgeText}>
-              {item.unreadCount > 99 ? '99+' : item.unreadCount.toString()}
-            </Text>
+          <View style={styles.chatItemInfo}>
+            <View style={styles.chatItemHeader}>
+              <Text
+                style={[styles.chatItemName, isUnread && styles.unreadChatName]}
+              >
+                {item.name}
+              </Text>
+              {item.lastMessage && (
+                <Text style={styles.chatItemTime}>
+                  {formatChatTime(item.lastMessage.timestamp)}
+                </Text>
+              )}
+            </View>
+            {item.lastMessage ? (
+              <Text
+                style={[
+                  styles.chatItemLastMessage,
+                  isUnread && styles.unreadLastMessage,
+                ]}
+                numberOfLines={1}
+              >
+                {item.lastMessage.sender === currentUsername ? 'You: ' : ''}
+                {item.lastMessage.text}
+              </Text>
+            ) : (
+              <Text style={styles.chatItemNoMessage}>No messages yet</Text>
+            )}
           </View>
-        )}
+          {isUnread && (
+            <View style={styles.unreadBadge}>
+              <Text style={styles.unreadBadgeText}>
+                {item.unreadCount > 99 ? '99+' : item.unreadCount.toString()}
+              </Text>
+            </View>
+          )}
         </TouchableOpacity>
       </Swipeable>
     );
@@ -168,6 +167,11 @@ export default function ChatList({
       renderItem={renderItem}
       keyExtractor={(item) => item.id}
       contentContainerStyle={styles.list}
+      ListEmptyComponent={() => (
+        <Text style={styles.emptyText} testID="empty-text">
+          {i18n.t('messagesScreen.noConversations')}
+        </Text>
+      )}
       showsVerticalScrollIndicator={false}
     />
   );
@@ -274,5 +278,11 @@ const styles = StyleSheet.create({
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  emptyText: {
+    textAlign: 'center',
+    paddingVertical: SPACING.lg,
+    color: COLORS.neutral[400],
+    fontFamily: 'Inter-Regular',
   },
 });
