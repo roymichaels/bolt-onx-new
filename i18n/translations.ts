@@ -51,7 +51,7 @@ export const translations = {
     notFound: {
       title: 'Oops!',
       message: "This screen doesn't exist.",
-      home: 'Go to home screen!'
+      home: 'Go to home screen!',
     },
     general: {
       loading: 'Loading...',
@@ -64,7 +64,7 @@ export const translations = {
       ignore: 'Ignore',
       yesterday: 'Yesterday',
       en: 'EN',
-      he: 'HE'
+      he: 'HE',
     },
     homeScreen: {
       whatsOnMind: "What's on your mind?",
@@ -77,7 +77,7 @@ export const translations = {
       upgradeSuccess: 'Your account is now a business account',
       upgradeError: 'Could not upgrade account',
       signOutConfirm: 'Are you sure you want to sign out?',
-      signOut: 'Sign Out'
+      signOut: 'Sign Out',
     },
     dashboardScreen: {
       postNotFound: 'Post not found',
@@ -134,7 +134,11 @@ export const translations = {
       customRolesCount: 'Custom Roles: {{count}}',
       ban: 'Ban',
       reactivate: 'Reactivate',
-      viewProfile: 'View Profile'
+      viewProfile: 'View Profile',
+      overviewPosts: 'Recent Posts',
+      overviewNotifications: 'Recent Notifications',
+      overviewMessages: 'Recent Messages',
+      overviewDiscovery: 'Suggested Users',
     },
     messagesScreen: {
       title: 'Messages',
@@ -167,10 +171,10 @@ export const translations = {
       typing: 'typing...',
       online: 'Online',
       offline: 'Offline',
-      membersCount: '{{count}} members'
+      membersCount: '{{count}} members',
     },
     notificationsScreen: {
-      title: 'Notifications'
+      title: 'Notifications',
     },
     discoveryScreen: {
       subtitle: 'Find and connect with people',
@@ -182,7 +186,7 @@ export const translations = {
       defaultTitle: 'Discover People',
       defaultSubtitle:
         'Search for people by name, username, or bio.\nType at least 3 characters to start searching.',
-      viewProfile: 'View Profile'
+      viewProfile: 'View Profile',
     },
     businessScreen: {
       vendor: 'Vendor',
@@ -194,11 +198,11 @@ export const translations = {
       noUpdates: "This vendor hasn't posted any updates yet.",
       noReviews: 'No reviews yet',
       beFirstReview: 'Be the first to review this vendor!',
-      writeReview: 'Write a Review'
+      writeReview: 'Write a Review',
     },
     productScreen: {
       price: 'Price',
-      description: 'Description'
+      description: 'Description',
     },
     profileScreen: {
       followers: 'Followers',
@@ -208,14 +212,14 @@ export const translations = {
       joined: 'Joined',
       follow: 'Follow',
       followingBtn: 'Following',
-      noPosts: 'No posts found'
+      noPosts: 'No posts found',
     },
     ageVerification: {
       title: 'Age Verification Required',
       message:
         'You must be 18 years or older to use this app. By tapping confirm you verify that you are at least 18 and understand the potential risks of viewing sensitive content.',
-      confirm: 'I am 18 or older'
-    }
+      confirm: 'I am 18 or older',
+    },
   },
   he: {
     appName: 'אפליקציה כללית',
@@ -269,7 +273,7 @@ export const translations = {
     notFound: {
       title: 'אופס!',
       message: 'המסך הזה לא קיים.',
-      home: 'חזור למסך הבית'
+      home: 'חזור למסך הבית',
     },
     general: {
       loading: 'טוען...',
@@ -282,7 +286,7 @@ export const translations = {
       ignore: 'התעלם',
       yesterday: 'אתמול',
       en: 'EN',
-      he: 'HE'
+      he: 'HE',
     },
     homeScreen: {
       whatsOnMind: 'מה דעתך?',
@@ -295,7 +299,7 @@ export const translations = {
       upgradeSuccess: 'החשבון עודכן לעסק',
       upgradeError: 'לא ניתן לשדרג את החשבון',
       signOutConfirm: 'האם אתה בטוח שברצונך להתנתק?',
-      signOut: 'התנתק'
+      signOut: 'התנתק',
     },
     dashboardScreen: {
       postNotFound: 'הפוסט לא נמצא',
@@ -352,7 +356,11 @@ export const translations = {
       customRolesCount: 'תפקידים מותאמים: {{count}}',
       ban: 'חסום',
       reactivate: 'הפעל מחדש',
-      viewProfile: 'צפה בפרופיל'
+      viewProfile: 'צפה בפרופיל',
+      overviewPosts: 'פוסטים אחרונים',
+      overviewNotifications: 'התראות אחרונות',
+      overviewMessages: 'הודעות אחרונות',
+      overviewDiscovery: 'אנשים חדשים',
     },
     messagesScreen: {
       title: 'הודעות',
@@ -365,7 +373,7 @@ export const translations = {
       startTyping: 'התחל להקליד כדי לחפש משתמשים',
       noConversations: 'אין שיחות עדיין',
       startConversation: 'התחל שיחה או צור קבוצה!',
-      loadingConversations: 'היסטוריית הצ\'אט נטענת...',
+      loadingConversations: "היסטוריית הצ'אט נטענת...",
       tryDifferentSearch: 'נסה מונח חיפוש אחר',
       addMembers: 'הוסף חברים',
       namePlaceholder: 'שם',
@@ -375,7 +383,7 @@ export const translations = {
       privateMessage: 'הודעה פרטית',
       group: 'קבוצה',
       channel: 'ערוץ',
-      groupChat: 'צ\'אט קבוצתי',
+      groupChat: "צ'אט קבוצתי",
       startDirect: 'התחל את השיחה!',
       welcomeGroup: 'ברוך הבא לקבוצה!',
       sendPrompt: 'שלח הודעה ל{{name}}',
@@ -385,10 +393,10 @@ export const translations = {
       typing: 'מקליד...',
       online: 'מחובר',
       offline: 'לא מקוון',
-      membersCount: '{{count}} חברים'
+      membersCount: '{{count}} חברים',
     },
     notificationsScreen: {
-      title: 'התראות'
+      title: 'התראות',
     },
     discoveryScreen: {
       subtitle: 'מצא והתחבר לאנשים',
@@ -400,7 +408,7 @@ export const translations = {
       defaultTitle: 'גלה אנשים',
       defaultSubtitle:
         'חפש אנשים לפי שם, שם משתמש או ביוגרפיה.\nהקלד לפחות 3 תווים כדי להתחיל לחפש.',
-      viewProfile: 'צפה בפרופיל'
+      viewProfile: 'צפה בפרופיל',
     },
     businessScreen: {
       vendor: 'עסק',
@@ -412,11 +420,11 @@ export const translations = {
       noUpdates: 'העסק הזה עדיין לא פרסם עדכונים.',
       noReviews: 'אין ביקורות עדיין',
       beFirstReview: 'היה הראשון לכתוב ביקורת!',
-      writeReview: 'כתוב ביקורת'
+      writeReview: 'כתוב ביקורת',
     },
     productScreen: {
       price: 'מחיר',
-      description: 'תיאור'
+      description: 'תיאור',
     },
     profileScreen: {
       followers: 'עוקבים',
@@ -426,13 +434,13 @@ export const translations = {
       joined: 'הצטרף',
       follow: 'עקוב',
       followingBtn: 'עוקב',
-      noPosts: 'לא נמצאו פוסטים'
+      noPosts: 'לא נמצאו פוסטים',
     },
     ageVerification: {
       title: 'נדרש אימות גיל',
       message:
         'עליך להיות בן 18 או יותר כדי להשתמש באפליקציה זו. באישורך אתה מאשר שאתה לפחות בן 18 ומבין את הסיכונים האפשריים בצפייה בתוכן רגיש.',
-      confirm: 'אני בן 18 או יותר'
-    }
+      confirm: 'אני בן 18 או יותר',
+    },
   },
 };

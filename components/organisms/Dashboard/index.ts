@@ -11,3 +11,4 @@ export { default as CryptoSettings } from './CryptoSettings';
 export { default as BusinessPrompt } from './BusinessPrompt';
 export { default as ClientOrders } from './ClientOrders';
 export { default as VendorOrders } from './VendorOrders';
+export { default as DashboardOverview } from './DashboardOverview';
