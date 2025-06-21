@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { PostsService } from '@/services/posts/PostsService';
-import { Post } from '@/types';
+import { BusinessService } from '@/services/business/BusinessService';
+import { Post, UserRole } from '@/types';
 import { useGlobalState } from './useGlobalState';
 import { Alert, Platform } from 'react-native';
 import { isAdminOrAbove } from '@/utils/helpers';
-import { UserRole } from '@/types';
 
 export function usePosts() {
   const { currentUser } = useGlobalState();
@@ -27,37 +27,45 @@ export function usePosts() {
 
   const loadPosts = async () => {
     if (!currentUser) return;
-    
+
     setLoading(true);
     setError(null);
     try {
       console.log('usePosts: Loading feed posts...');
       const allPosts = await PostsService.getFeedPosts(currentUser.username);
-      
+
       // Initialize arrays to store liked and bookmarked post IDs
       const likedIds: string[] = [];
       const bookmarkedIds: string[] = [];
-      
+
       // Mark posts as liked/bookmarked
-      const updatedPosts = await Promise.all(allPosts.map(async (post) => {
-        const isLiked = await PostsService.isPostLiked(post.id, currentUser.username);
-        const isBookmarked = await PostsService.isPostBookmarked(post.id, currentUser.username);
-        
-        if (isLiked) {
-          likedIds.push(post.id);
-        }
-        
-        if (isBookmarked) {
-          bookmarkedIds.push(post.id);
-        }
-        
-        return {
-          ...post,
-          isLiked,
-          isBookmarked
-        };
-      }));
-      
+      const updatedPosts = await Promise.all(
+        allPosts.map(async (post) => {
+          const isLiked = await PostsService.isPostLiked(
+            post.id,
+            currentUser.username
+          );
+          const isBookmarked = await PostsService.isPostBookmarked(
+            post.id,
+            currentUser.username
+          );
+
+          if (isLiked) {
+            likedIds.push(post.id);
+          }
+
+          if (isBookmarked) {
+            bookmarkedIds.push(post.id);
+          }
+
+          return {
+            ...post,
+            isLiked,
+            isBookmarked,
+          };
+        })
+      );
+
       if (isMounted.current) {
         console.log(`usePosts: Loaded ${updatedPosts.length} posts`);
         setPosts(updatedPosts);
@@ -76,10 +84,15 @@ export function usePosts() {
     }
   };
 
-  const createPost = async (content: string, images?: string[], tags?: string[], location?: string) => {
+  const createPost = async (
+    content: string,
+    images?: string[],
+    tags?: string[],
+    location?: string
+  ) => {
     if (!currentUser) return null;
     if (!isAdminOrAbove(currentUser.role as UserRole)) return null;
-    
+
     setError(null);
     try {
       const post = await PostsService.createPost({
@@ -91,11 +104,11 @@ export function usePosts() {
         images,
         tags,
         location,
-        role: currentUser.role
+        role: currentUser.role,
       });
-      
+
       if (isMounted.current) {
-        setPosts(prev => [post, ...prev]);
+        setPosts((prev) => [post, ...prev]);
       }
       return post;
     } catch (err: any) {
@@ -107,24 +120,27 @@ export function usePosts() {
     }
   };
 
-  const updatePost = async (postId: string, updates: {
-    content?: string;
-    images?: string[] | null;
-    tags?: string[] | null;
-    location?: string | null;
-    visibility?: string;
-  }) => {
+  const updatePost = async (
+    postId: string,
+    updates: {
+      content?: string;
+      images?: string[] | null;
+      tags?: string[] | null;
+      location?: string | null;
+      visibility?: string;
+    }
+  ) => {
     if (!currentUser) return false;
-    
+
     setError(null);
     try {
       const success = await PostsService.updatePost(postId, updates);
-      
+
       if (success && isMounted.current) {
         // Refresh posts to get the updated data
         loadPosts();
       }
-      
+
       return success;
     } catch (err: any) {
       console.error('Error updating post:', err);
@@ -137,33 +153,37 @@ export function usePosts() {
 
   const likePost = async (postId: string) => {
     if (!currentUser) return;
-    
+
     try {
       const isLiked = likedPostIds.includes(postId);
-      
+
       if (isLiked) {
         await PostsService.unlikePost(postId, currentUser.username);
         if (isMounted.current) {
-          setLikedPostIds(prev => prev.filter(id => id !== postId));
+          setLikedPostIds((prev) => prev.filter((id) => id !== postId));
         }
       } else {
         await PostsService.likePost(postId, currentUser.username);
         if (isMounted.current) {
-          setLikedPostIds(prev => [...prev, postId]);
+          setLikedPostIds((prev) => [...prev, postId]);
         }
       }
-      
+
       if (isMounted.current) {
-        setPosts(prev => prev.map(post => 
-          post.id === postId 
-            ? { 
-                ...post, 
-                isLiked: !isLiked,
-                likesCount: isLiked ? Math.max(0, post.likesCount - 1) : post.likesCount + 1,
-                likes: isLiked ? Math.max(0, post.likes - 1) : post.likes + 1 
-              }
-            : post
-        ));
+        setPosts((prev) =>
+          prev.map((post) =>
+            post.id === postId
+              ? {
+                  ...post,
+                  isLiked: !isLiked,
+                  likesCount: isLiked
+                    ? Math.max(0, post.likesCount - 1)
+                    : post.likesCount + 1,
+                  likes: isLiked ? Math.max(0, post.likes - 1) : post.likes + 1,
+                }
+              : post
+          )
+        );
       }
     } catch (err: any) {
       console.error('Error toggling like:', err);
@@ -175,28 +195,28 @@ export function usePosts() {
 
   const bookmarkPost = async (postId: string) => {
     if (!currentUser) return;
-    
+
     try {
       const isBookmarked = bookmarkedPostIds.includes(postId);
-      
+
       if (isBookmarked) {
         await PostsService.unbookmarkPost(postId, currentUser.username);
         if (isMounted.current) {
-          setBookmarkedPostIds(prev => prev.filter(id => id !== postId));
+          setBookmarkedPostIds((prev) => prev.filter((id) => id !== postId));
         }
       } else {
         await PostsService.bookmarkPost(postId, currentUser.username);
         if (isMounted.current) {
-          setBookmarkedPostIds(prev => [...prev, postId]);
+          setBookmarkedPostIds((prev) => [...prev, postId]);
         }
       }
-      
+
       if (isMounted.current) {
-        setPosts(prev => prev.map(post => 
-          post.id === postId 
-            ? { ...post, isBookmarked: !isBookmarked }
-            : post
-        ));
+        setPosts((prev) =>
+          prev.map((post) =>
+            post.id === postId ? { ...post, isBookmarked: !isBookmarked } : post
+          )
+        );
       }
     } catch (err: any) {
       console.error('Error toggling bookmark:', err);
@@ -208,10 +228,16 @@ export function usePosts() {
 
   const deletePost = async (postId: string) => {
     if (!currentUser) return;
-    
+    const targetPost = posts.find((p) => p.id === postId);
+
     try {
       console.log('usePosts: Deleting post:', postId);
-      
+      const isBusinessPost = targetPost && targetPost.id.startsWith('bizpost-');
+      const bizPostId = isBusinessPost
+        ? targetPost!.id.replace('bizpost-', '')
+        : null;
+      const bizId = isBusinessPost ? targetPost!.userId : null;
+
       if (Platform.OS === 'web') {
         const confirmed = window.confirm(
           'Are you sure you want to delete this post? This action cannot be undone.'
@@ -219,11 +245,15 @@ export function usePosts() {
         if (!confirmed) return;
         setLoading(true);
         try {
-          await PostsService.deletePost(postId);
+          if (isBusinessPost && bizId && bizPostId) {
+            await BusinessService.deleteBusinessPost(bizId, bizPostId);
+          } else {
+            await PostsService.deletePost(postId);
+          }
           if (isMounted.current) {
-            setPosts(prev => prev.filter(post => post.id !== postId));
-            setLikedPostIds(prev => prev.filter(id => id !== postId));
-            setBookmarkedPostIds(prev => prev.filter(id => id !== postId));
+            setPosts((prev) => prev.filter((post) => post.id !== postId));
+            setLikedPostIds((prev) => prev.filter((id) => id !== postId));
+            setBookmarkedPostIds((prev) => prev.filter((id) => id !== postId));
           }
         } catch (err: any) {
           console.error('Error in delete confirmation:', err);
@@ -249,26 +279,39 @@ export function usePosts() {
               onPress: async () => {
                 setLoading(true);
                 try {
-                  await PostsService.deletePost(postId);
+                  if (isBusinessPost && bizId && bizPostId) {
+                    await BusinessService.deleteBusinessPost(bizId, bizPostId);
+                  } else {
+                    await PostsService.deletePost(postId);
+                  }
                   if (isMounted.current) {
                     console.log('usePosts: Post deleted, updating state');
-                    setPosts(prev => prev.filter(post => post.id !== postId));
-                    setLikedPostIds(prev => prev.filter(id => id !== postId));
-                    setBookmarkedPostIds(prev => prev.filter(id => id !== postId));
+                    setPosts((prev) =>
+                      prev.filter((post) => post.id !== postId)
+                    );
+                    setLikedPostIds((prev) =>
+                      prev.filter((id) => id !== postId)
+                    );
+                    setBookmarkedPostIds((prev) =>
+                      prev.filter((id) => id !== postId)
+                    );
                   }
                 } catch (err: any) {
                   console.error('Error in delete confirmation:', err);
                   if (isMounted.current) {
                     setError(err.message || 'Failed to delete post');
-                    Alert.alert('Error', 'Failed to delete post. Please try again.');
+                    Alert.alert(
+                      'Error',
+                      'Failed to delete post. Please try again.'
+                    );
                   }
                 } finally {
                   if (isMounted.current) {
                     setLoading(false);
                   }
                 }
-              }
-            }
+              },
+            },
           ]
         );
       }

@@ -26,15 +26,24 @@ export function useBusiness(businessId?: string) {
     const offBiz = BusinessService.onBusinessUpdate(realId, (b) => {
       setBusiness({ ...b, id: realId });
     });
-    const offPosts = BusinessService.onBusinessPosts(realId, (p) => {
+    const offPosts = BusinessService.onBusinessPosts(realId, (pid, p) => {
       setPosts((prev) => {
-        const index = prev.findIndex((po) => po.id === p.id);
+        if (!p) {
+          return prev.filter((po) => po.id !== pid);
+        }
+        const index = prev.findIndex((po) => po.id === pid);
         if (index !== -1) {
           const list = [...prev];
           list[index] = p;
-          return list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+          return list.sort(
+            (a, b) =>
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
         }
-        return [p, ...prev].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        return [p, ...prev].sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
       });
     });
 
@@ -49,9 +58,12 @@ export function useBusiness(businessId?: string) {
 
     setLoading(true);
     try {
-      console.log("useBusiness: Loading business data for ID:", businessId);
+      console.log('useBusiness: Loading business data for ID:', businessId);
       const businessData = await BusinessService.getBusiness(businessId);
-      console.log("useBusiness: Business data loaded:", businessData ? "success" : "not found");
+      console.log(
+        'useBusiness: Business data loaded:',
+        businessData ? 'success' : 'not found'
+      );
       if (businessData) {
         setRealId(businessData.id);
       }
@@ -65,7 +77,7 @@ export function useBusiness(businessId?: string) {
 
   const loadBusinessPosts = async () => {
     if (!realId) return;
-    
+
     try {
       const businessPosts = await BusinessService.getBusinessPosts(realId);
       setPosts(businessPosts);
@@ -76,7 +88,7 @@ export function useBusiness(businessId?: string) {
 
   const loadBusinessReviews = async () => {
     if (!realId) return;
-    
+
     try {
       const businessReviews = await BusinessService.getBusinessReviews(realId);
       setReviews(businessReviews);
@@ -87,9 +99,12 @@ export function useBusiness(businessId?: string) {
 
   const checkFollowStatus = async () => {
     if (!realId || !currentUser) return;
-    
+
     try {
-      const following = await BusinessService.isFollowingBusiness(realId, currentUser.username);
+      const following = await BusinessService.isFollowingBusiness(
+        realId,
+        currentUser.username
+      );
       setIsFollowing(following);
     } catch (error) {
       console.error('Error checking follow status:', error);
@@ -98,7 +113,7 @@ export function useBusiness(businessId?: string) {
 
   const followBusiness = async () => {
     if (!realId || !currentUser) return;
-    
+
     try {
       if (isFollowing) {
         await BusinessService.unfollowBusiness(realId, currentUser.username);
@@ -126,21 +141,21 @@ export function useBusiness(businessId?: string) {
 
   const createPost = async (postData: Partial<BusinessPost>) => {
     if (!realId) return;
-    
+
     try {
       const newPost = await BusinessService.createBusinessPost({
         ...postData,
         businessId: realId,
       });
-      setPosts(prev => [newPost, ...prev]);
-      
+      setPosts((prev) => [newPost, ...prev]);
+
       if (business) {
         setBusiness({
           ...business,
           postsCount: business.postsCount + 1,
         });
       }
-      
+
       return newPost;
     } catch (error) {
       console.error('Error creating post:', error);
@@ -150,7 +165,7 @@ export function useBusiness(businessId?: string) {
 
   const createReview = async (reviewData: Partial<BusinessReview>) => {
     if (!realId || !currentUser) return;
-    
+
     try {
       const newReview = await BusinessService.createBusinessReview({
         ...reviewData,
@@ -159,11 +174,11 @@ export function useBusiness(businessId?: string) {
         userName: currentUser.fullName,
         userAvatar: currentUser.avatar,
       });
-      setReviews(prev => [newReview, ...prev]);
-      
+      setReviews((prev) => [newReview, ...prev]);
+
       // Reload business to get updated review stats
       await loadBusiness();
-      
+
       return newReview;
     } catch (error) {
       console.error('Error creating review:', error);
@@ -208,11 +223,12 @@ export function useBusinesses() {
     if (!query.trim()) return businesses;
 
     const lowercaseQuery = query.toLowerCase();
-    return businesses.filter(business =>
-      business.name.toLowerCase().includes(lowercaseQuery) ||
-      business.description.toLowerCase().includes(lowercaseQuery) ||
-      business.category.toLowerCase().includes(lowercaseQuery) ||
-      business.tags.some(tag => tag.toLowerCase().includes(lowercaseQuery))
+    return businesses.filter(
+      (business) =>
+        business.name.toLowerCase().includes(lowercaseQuery) ||
+        business.description.toLowerCase().includes(lowercaseQuery) ||
+        business.category.toLowerCase().includes(lowercaseQuery) ||
+        business.tags.some((tag) => tag.toLowerCase().includes(lowercaseQuery))
     );
   };
 
@@ -234,49 +250,54 @@ export function useUserBusinesses() {
 
     loadUserBusinesses();
 
-      const off = BusinessService.onUserBusinesses(
-        currentUser.username,
-        (bizId, data) => {
-          setUserBusinesses(prev => {
-            const existingIndex = prev.findIndex(b => b.id === bizId);
+    const off = BusinessService.onUserBusinesses(
+      currentUser.username,
+      (bizId, data) => {
+        setUserBusinesses((prev) => {
+          const existingIndex = prev.findIndex((b) => b.id === bizId);
 
-            if (!data) {
-              if (existingIndex !== -1) {
-                const list = [...prev];
-                list.splice(existingIndex, 1);
-                return list;
-              }
-              return prev;
-            }
-
-            const updated = { ...data, id: bizId } as Business;
-
+          if (!data) {
             if (existingIndex !== -1) {
-              const existingBiz = prev[existingIndex];
-              if (JSON.stringify(existingBiz) === JSON.stringify(updated)) {
-                return prev;
-              }
               const list = [...prev];
-              list[existingIndex] = updated;
+              list.splice(existingIndex, 1);
               return list;
             }
+            return prev;
+          }
 
-            return [...prev, updated];
-          });
-        },
-      );
+          const updated = { ...data, id: bizId } as Business;
+
+          if (existingIndex !== -1) {
+            const existingBiz = prev[existingIndex];
+            if (JSON.stringify(existingBiz) === JSON.stringify(updated)) {
+              return prev;
+            }
+            const list = [...prev];
+            list[existingIndex] = updated;
+            return list;
+          }
+
+          return [...prev, updated];
+        });
+      }
+    );
 
     return off;
   }, [currentUser]);
 
   const loadUserBusinesses = async () => {
     if (!currentUser) return;
-    
+
     setLoading(true);
     try {
-      console.log("useUserBusinesses: Loading businesses for user:", currentUser.username);
-      const businesses = await BusinessService.getUserBusinesses(currentUser.username);
-      console.log("useUserBusinesses: Loaded businesses:", businesses.length);
+      console.log(
+        'useUserBusinesses: Loading businesses for user:',
+        currentUser.username
+      );
+      const businesses = await BusinessService.getUserBusinesses(
+        currentUser.username
+      );
+      console.log('useUserBusinesses: Loaded businesses:', businesses.length);
       setUserBusinesses(businesses);
     } catch (error) {
       console.error('Error loading user businesses:', error);
@@ -289,14 +310,14 @@ export function useUserBusinesses() {
     if (!currentUser) return;
 
     try {
-      console.log("useUserBusinesses: Creating new business");
+      console.log('useUserBusinesses: Creating new business');
       const newBusiness = await BusinessService.createBusiness({
         ...businessData,
         ownerId: currentUser.username,
         ownerName: currentUser.fullName,
       });
-      console.log("useUserBusinesses: Business created:", newBusiness.id);
-      setUserBusinesses(prev => [newBusiness, ...prev]);
+      console.log('useUserBusinesses: Business created:', newBusiness.id);
+      setUserBusinesses((prev) => [newBusiness, ...prev]);
       // Refresh from Gun to ensure new business shows up in all lists
       await loadUserBusinesses();
       return newBusiness;
