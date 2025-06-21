@@ -264,10 +264,10 @@ export class BusinessService {
     };
     const sanitizedUpdates: Partial<Business> = removeUndefined(updatedData);
 
-    gun
-      .get(TenantService.dbKey('businesses'))
-      .get(businessId)
-      .put(sanitizedUpdates);
+    await putWithAck(
+      gun.get(TenantService.dbKey('businesses')).get(businessId),
+      sanitizedUpdates,
+    );
   }
 
   static async getAllBusinesses(): Promise<Business[]> {
