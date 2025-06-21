@@ -13,6 +13,7 @@ export interface Notification {
   type: 'message' | 'like' | 'follow' | 'comment';
   title: string;
   content: string;
+  image?: string;
   isRead: boolean;
   createdAt: string;
   actionUrl?: string;

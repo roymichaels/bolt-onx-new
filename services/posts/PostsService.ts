@@ -473,6 +473,7 @@ export class PostsService {
                   type: 'like',
                   title: `${u?.fullName || userId} liked your post`,
                   content: '',
+                  image: postData.images ? postData.images[0] : null,
                   fromUser: {
                     username: userId,
                     fullName: u?.fullName,

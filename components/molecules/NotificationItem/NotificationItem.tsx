@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import Avatar from '@/components/ui/Avatar';
-import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { Notification } from '@/types';
 
 interface NotificationItemProps {
@@ -13,13 +13,19 @@ interface NotificationItemProps {
 export function NotificationItem({ notification, onPress, onMarkAsRead }: NotificationItemProps) {
   return (
     <TouchableOpacity onPress={onPress} style={styles.container}>
-      {notification.fromUser && (
-        <Avatar
-          source={notification.fromUser.avatar || undefined}
-          name={notification.fromUser.fullName || notification.fromUser.username}
-          size="sm"
-          style={styles.avatar}
-        />
+      {notification.image ? (
+        <Image source={{ uri: notification.image }} style={styles.image} />
+      ) : (
+        notification.fromUser && (
+          <Avatar
+            source={notification.fromUser.avatar || undefined}
+            name={
+              notification.fromUser.fullName || notification.fromUser.username
+            }
+            size="sm"
+            style={styles.avatar}
+          />
+        )
       )}
       <View style={styles.content}>
         <Text style={[styles.title, !notification.isRead && styles.unread]} numberOfLines={1}>
@@ -69,5 +75,11 @@ const styles = StyleSheet.create({
     height: 10,
     borderRadius: 5,
     backgroundColor: COLORS.primary[500],
+  },
+  image: {
+    width: 32,
+    height: 32,
+    borderRadius: BORDER_RADIUS.sm,
+    marginRight: SPACING.sm,
   },
 });
