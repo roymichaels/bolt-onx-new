@@ -10,6 +10,7 @@ import {
   Platform,
   Modal,
   ScrollView,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -548,10 +549,22 @@ export default function MessagesScreen() {
         type: blob.type || 'audio/m4a',
       });
       uploadedUrl = await uploadAudioToPinata(file);
+      if (!uploadedUrl) {
+        Alert.alert(
+          'Upload Failed',
+          'Unable to upload voice message. Please try again.',
+        );
+        return;
+      }
     } catch (err) {
       console.error('Failed to upload voice message', err);
+      Alert.alert(
+        'Upload Failed',
+        'Unable to upload voice message. Please try again.',
+      );
+      return;
     }
-    const voiceUrl = uploadedUrl || uri;
+    const voiceUrl = uploadedUrl;
 
     if (selectedChatType === 'direct') {
       const chatId = getChatId(currentUser.username, selectedChat);
