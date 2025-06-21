@@ -9,7 +9,12 @@ import { router } from 'expo-router';
 import { X, Image as ImageIcon, Zap } from 'lucide-react-native';
 import { BORDER_RADIUS, COLORS, SPACING } from '@/utils/constants';
 import { hexToRgba } from '@/styles/utils';
-import { uploadImageToPinata } from '@/services/pinata';
+import {
+  uploadImageToPinata,
+  uploadVideoToPinata,
+  uploadAudioToPinata,
+  compressImage,
+} from '@/services/pinata';
 import { useStories } from '@/hooks/useStories';
 import IconButton from '@/components/ui/IconButton';
 
@@ -68,7 +73,15 @@ export default function StoryCreationScreen() {
     try {
       const blob = await fetch(preview).then((res) => res.blob());
       const file = new File([blob], 'story', { type: blob.type });
-      url = await uploadImageToPinata(file);
+
+      if (blob.type.startsWith('video/')) {
+        url = await uploadVideoToPinata(file);
+      } else if (blob.type.startsWith('audio/')) {
+        url = await uploadAudioToPinata(file);
+      } else {
+        const compressed = await compressImage(file, 1024, 0.8);
+        url = await uploadImageToPinata(compressed);
+      }
     } catch (err) {
       console.error('Image upload failed', err);
     }
@@ -128,7 +141,9 @@ export default function StoryCreationScreen() {
             <IconButton
               icon={
                 <Zap
-                  color={flash === 'on' ? COLORS.primary[500] : COLORS.neutral[900]}
+                  color={
+                    flash === 'on' ? COLORS.primary[500] : COLORS.neutral[900]
+                  }
                   size={24}
                 />
               }

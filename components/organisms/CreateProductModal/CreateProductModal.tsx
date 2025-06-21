@@ -19,7 +19,12 @@ import { BusinessService } from '@/services/business/BusinessService';
 import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import MediaPickerModal from '@/components/ui/MediaPickerModal';
 import * as ImagePicker from 'expo-image-picker';
-import { uploadImageToPinata, compressImage } from '@/services/pinata';
+import {
+  uploadImageToPinata,
+  uploadVideoToPinata,
+  uploadAudioToPinata,
+  compressImage,
+} from '@/services/pinata';
 
 interface CreateProductModalProps {
   visible: boolean;
@@ -95,7 +100,17 @@ export default function CreateProductModal({
           const file = new File([blob], asset.fileName || 'upload', {
             type: blob.type,
           });
-          const url = await uploadImageToPinata(file);
+
+          let url: string | null = null;
+          if (blob.type.startsWith('video/')) {
+            url = await uploadVideoToPinata(file);
+          } else if (blob.type.startsWith('audio/')) {
+            url = await uploadAudioToPinata(file);
+          } else {
+            const compressed = await compressImage(file, 1024, 0.8);
+            url = await uploadImageToPinata(compressed);
+          }
+
           if (url) setImages((prev) => [...prev, url]);
         }
       }
@@ -126,7 +141,17 @@ export default function CreateProductModal({
         const file = new File([blob], asset.fileName || 'photo', {
           type: blob.type,
         });
-        const url = await uploadImageToPinata(file);
+
+        let url: string | null = null;
+        if (blob.type.startsWith('video/')) {
+          url = await uploadVideoToPinata(file);
+        } else if (blob.type.startsWith('audio/')) {
+          url = await uploadAudioToPinata(file);
+        } else {
+          const compressed = await compressImage(file, 1024, 0.8);
+          url = await uploadImageToPinata(compressed);
+        }
+
         if (url) setImages((prev) => [...prev, url]);
       }
     } catch (err: any) {
@@ -142,8 +167,18 @@ export default function CreateProductModal({
     try {
       setIsUploading(true);
       for (let i = 0; i < files.length; i++) {
-        const file = await compressImage(files[i], 1024, 0.8);
-        const url = await uploadImageToPinata(file);
+        const file = files[i];
+
+        let url: string | null = null;
+        if (file.type.startsWith('video/')) {
+          url = await uploadVideoToPinata(file);
+        } else if (file.type.startsWith('audio/')) {
+          url = await uploadAudioToPinata(file);
+        } else {
+          const compressed = await compressImage(file, 1024, 0.8);
+          url = await uploadImageToPinata(compressed);
+        }
+
         if (url) setImages((prev) => [...prev, url]);
       }
     } catch (err: any) {

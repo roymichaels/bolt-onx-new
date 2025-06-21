@@ -1,34 +1,39 @@
 import React, { useState, useRef } from 'react';
-import { 
-  View, 
-  Text, 
-  TextInput, 
-  StyleSheet, 
-  TouchableOpacity, 
-  Image, 
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
   ScrollView,
   Platform,
   Alert,
-  ActivityIndicator
+  ActivityIndicator,
 } from 'react-native';
-import { 
-  Image as ImageIcon, 
-  X, 
-  Camera, 
-  Send, 
-  Smile, 
-  MapPin, 
-  Hash, 
+import {
+  Image as ImageIcon,
+  X,
+  Camera,
+  Send,
+  Smile,
+  MapPin,
+  Hash,
   AtSign,
   Globe,
   Lock,
-  Users
+  Users,
 } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { PostsService } from '@/services/posts/PostsService';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
-import { uploadImageToPinata, compressImage } from '@/services/pinata';
+import {
+  uploadImageToPinata,
+  uploadVideoToPinata,
+  uploadAudioToPinata,
+  compressImage,
+} from '@/services/pinata';
 import MediaPickerModal from '@/components/ui/MediaPickerModal';
 
 interface CreatePostFormProps {
@@ -41,7 +46,9 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
   const [images, setImages] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [privacy, setPrivacy] = useState<'public' | 'friends' | 'private'>('public');
+  const [privacy, setPrivacy] = useState<'public' | 'friends' | 'private'>(
+    'public',
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isMounted = useRef(true);
   const [showMediaPicker, setShowMediaPicker] = useState(false);
@@ -99,7 +106,10 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
     if (isUploading) return;
     const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (lib.status !== 'granted') {
-      Alert.alert('Permission Required', 'Allow access to your library to select media.');
+      Alert.alert(
+        'Permission Required',
+        'Allow access to your library to select media.',
+      );
       return;
     }
 
@@ -112,11 +122,23 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
       });
       if (!result.canceled && result.assets.length > 0) {
         for (const asset of result.assets) {
-          const blob = await fetch(asset.uri).then(res => res.blob());
-          const file = new File([blob], asset.fileName || 'upload', { type: blob.type });
-          const url = await uploadImageToPinata(file);
+          const blob = await fetch(asset.uri).then((res) => res.blob());
+          const file = new File([blob], asset.fileName || 'upload', {
+            type: blob.type,
+          });
+
+          let url: string | null = null;
+          if (blob.type.startsWith('video/')) {
+            url = await uploadVideoToPinata(file);
+          } else if (blob.type.startsWith('audio/')) {
+            url = await uploadAudioToPinata(file);
+          } else {
+            const compressed = await compressImage(file, 1024, 0.8);
+            url = await uploadImageToPinata(compressed);
+          }
+
           if (url && isMounted.current) {
-            setImages(prev => [...prev, url]);
+            setImages((prev) => [...prev, url]);
           }
         }
       }
@@ -144,11 +166,23 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
       });
       if (!result.canceled && result.assets.length > 0) {
         const asset = result.assets[0];
-        const blob = await fetch(asset.uri).then(res => res.blob());
-        const file = new File([blob], asset.fileName || 'photo', { type: blob.type });
-        const url = await uploadImageToPinata(file);
+        const blob = await fetch(asset.uri).then((res) => res.blob());
+        const file = new File([blob], asset.fileName || 'photo', {
+          type: blob.type,
+        });
+
+        let url: string | null = null;
+        if (blob.type.startsWith('video/')) {
+          url = await uploadVideoToPinata(file);
+        } else if (blob.type.startsWith('audio/')) {
+          url = await uploadAudioToPinata(file);
+        } else {
+          const compressed = await compressImage(file, 1024, 0.8);
+          url = await uploadImageToPinata(compressed);
+        }
+
         if (url && isMounted.current) {
-          setImages(prev => [...prev, url]);
+          setImages((prev) => [...prev, url]);
         }
       }
     } catch (error: any) {
@@ -165,15 +199,19 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
 
     try {
       setIsUploading(true);
-      
-      // Compress image before upload
-      const compressedFile = await compressImage(file, 1024, 0.8);
-      
-      // Upload to Pinata
-      const imageUrl = await uploadImageToPinata(compressedFile);
-      
-      if (imageUrl && isMounted.current) {
-        setImages(prev => [...prev, imageUrl]);
+
+      let url: string | null = null;
+      if (file.type.startsWith('video/')) {
+        url = await uploadVideoToPinata(file);
+      } else if (file.type.startsWith('audio/')) {
+        url = await uploadAudioToPinata(file);
+      } else {
+        const compressedFile = await compressImage(file, 1024, 0.8);
+        url = await uploadImageToPinata(compressedFile);
+      }
+
+      if (url && isMounted.current) {
+        setImages((prev) => [...prev, url]);
       }
     } catch (error) {
       console.error('Image upload error:', error);
@@ -190,7 +228,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
 
   const removeImage = (index: number) => {
     if (isMounted.current) {
-      setImages(prev => prev.filter((_, i) => i !== index));
+      setImages((prev) => prev.filter((_, i) => i !== index));
     }
   };
 
@@ -218,7 +256,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
 
   const togglePrivacy = () => {
     if (isMounted.current) {
-      setPrivacy(prev => {
+      setPrivacy((prev) => {
         if (prev === 'public') return 'friends';
         if (prev === 'friends') return 'private';
         return 'public';
@@ -244,9 +282,9 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
             </View>
           )}
         </View>
-        
-        <TouchableOpacity 
-          style={styles.privacySelector} 
+
+        <TouchableOpacity
+          style={styles.privacySelector}
           onPress={togglePrivacy}
           activeOpacity={0.7}
         >
@@ -254,7 +292,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
           <Text style={styles.privacyText}>{getPrivacyText()}</Text>
         </TouchableOpacity>
       </View>
-      
+
       <TextInput
         style={styles.input}
         placeholder={`What's on your mind, ${firstName}?`}
@@ -264,17 +302,17 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
         onChangeText={setPostText}
         maxLength={500}
       />
-      
+
       {images.length > 0 && (
-        <ScrollView 
-          horizontal 
+        <ScrollView
+          horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.imagesContainer}
         >
           {images.map((image, index) => (
             <View key={index} style={styles.imageWrapper}>
               <Image source={{ uri: image }} style={styles.imagePreview} />
-              <TouchableOpacity 
+              <TouchableOpacity
                 style={styles.removeImageButton}
                 onPress={() => removeImage(index)}
               >
@@ -284,10 +322,10 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
           ))}
         </ScrollView>
       )}
-      
+
       <View style={styles.footer}>
         <View style={styles.actions}>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.actionButton}
             onPress={handleImageUpload}
             disabled={isUploading}
@@ -298,28 +336,28 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
               <ImageIcon size={20} color={COLORS.primary[500]} />
             )}
           </TouchableOpacity>
-          
+
           <TouchableOpacity style={styles.actionButton}>
             <Smile size={20} color={COLORS.primary[500]} />
           </TouchableOpacity>
-          
+
           <TouchableOpacity style={styles.actionButton}>
             <MapPin size={20} color={COLORS.primary[500]} />
           </TouchableOpacity>
-          
+
           <TouchableOpacity style={styles.actionButton}>
             <Hash size={20} color={COLORS.primary[500]} />
           </TouchableOpacity>
-          
+
           <TouchableOpacity style={styles.actionButton}>
             <AtSign size={20} color={COLORS.primary[500]} />
           </TouchableOpacity>
         </View>
-        
-        <TouchableOpacity 
+
+        <TouchableOpacity
           style={[
-            styles.postButton, 
-            (!postText.trim() || isSubmitting) && styles.postButtonDisabled
+            styles.postButton,
+            (!postText.trim() || isSubmitting) && styles.postButtonDisabled,
           ]}
           onPress={handlePostSubmit}
           disabled={!postText.trim() || isSubmitting}
@@ -334,7 +372,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
           )}
         </TouchableOpacity>
       </View>
-      
+
       {/* Hidden file input for web */}
       {Platform.OS === 'web' && (
         <input
@@ -347,9 +385,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
       )}
 
       {postText.length > 0 && (
-        <Text style={styles.charCount}>
-          {postText.length}/500
-        </Text>
+        <Text style={styles.charCount}>{postText.length}/500</Text>
       )}
 
       {/* Media Picker for mobile */}

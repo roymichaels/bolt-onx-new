@@ -1,38 +1,43 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  TextInput, 
-  StyleSheet, 
-  TouchableOpacity, 
-  Image, 
+import {
+  View,
+  Text,
+  TextInput,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
   ScrollView,
   Platform,
   ActivityIndicator,
   Modal,
   Alert,
   FlatList,
-  Dimensions
+  Dimensions,
 } from 'react-native';
 import {
   Image as ImageIcon,
   X,
   Send,
-  Smile, 
-  MapPin, 
-  Hash, 
+  Smile,
+  MapPin,
+  Hash,
   AtSign,
   Globe,
   Lock,
   Users,
   Plus,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
 } from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
-import { uploadImageToPinata, compressImage } from '@/services/pinata';
+import {
+  uploadImageToPinata,
+  uploadVideoToPinata,
+  uploadAudioToPinata,
+  compressImage,
+} from '@/services/pinata';
 import Avatar from '@/components/ui/Avatar';
 import { PostsService } from '@/services/posts/PostsService';
 import { isAdminOrAbove } from '@/utils/helpers';
@@ -54,12 +59,12 @@ interface CreatePostModalProps {
 const { width } = Dimensions.get('window');
 const MAX_WIDTH = Math.min(600, width * 0.9);
 
-export default function CreatePostModal({ 
-  visible, 
-  onClose, 
+export default function CreatePostModal({
+  visible,
+  onClose,
   onPostCreated,
   editMode = false,
-  postToEdit = null
+  postToEdit = null,
 }: CreatePostModalProps) {
   const { currentUser } = useGlobalState();
   const userRole = (currentUser?.role || UserRole.Client) as UserRole;
@@ -70,7 +75,9 @@ export default function CreatePostModal({
   const [tags, setTags] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [privacy, setPrivacy] = useState<'public' | 'friends' | 'private'>('public');
+  const [privacy, setPrivacy] = useState<'public' | 'friends' | 'private'>(
+    'public',
+  );
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [showTagPicker, setShowTagPicker] = useState(false);
@@ -90,7 +97,7 @@ export default function CreatePostModal({
       setPostText(postToEdit.content);
       setLocation(postToEdit.location || '');
       setTags(postToEdit.tags || []);
-      
+
       // Handle images
       if (postToEdit.images && postToEdit.images.length > 0) {
         setImages(postToEdit.images);
@@ -118,12 +125,12 @@ export default function CreatePostModal({
     if (!postText.trim() || !currentUser || isSubmitting) return;
 
     setIsSubmitting(true);
-    
+
     try {
       if (editMode && postToEdit) {
         // Update existing post
         console.log('Updating post:', postToEdit.id);
-        
+
         const success = await PostsService.updatePost(postToEdit.id, {
           content: postText.trim(),
           images: images.length > 0 ? images : null,
@@ -131,10 +138,10 @@ export default function CreatePostModal({
           tags: tags.length > 0 ? tags : null,
           visibility: privacy,
         });
-        
+
         if (success) {
           console.log('Post updated successfully');
-          
+
           // Clear form and close modal
           if (isMounted.current) {
             setPostText('');
@@ -151,7 +158,7 @@ export default function CreatePostModal({
       } else {
         // Create new post
         console.log('Creating new post');
-        
+
         const post = await PostsService.createPost({
           userId: currentUser.username,
           username: currentUser.username,
@@ -163,10 +170,10 @@ export default function CreatePostModal({
           location: location || undefined,
           role: currentUser.role,
         });
-        
+
         if (post) {
           console.log('Post created successfully');
-          
+
           // Clear form and close modal
           if (isMounted.current) {
             setPostText('');
@@ -182,10 +189,19 @@ export default function CreatePostModal({
         }
       }
     } catch (error: any) {
-      console.error(editMode ? 'Error updating post:' : 'Error creating post:', error);
+      console.error(
+        editMode ? 'Error updating post:' : 'Error creating post:',
+        error,
+      );
       if (isMounted.current) {
         setIsSubmitting(false);
-        Alert.alert('Error', error.message || (editMode ? 'Failed to update post. Please try again.' : 'Failed to create post. Please try again.'));
+        Alert.alert(
+          'Error',
+          error.message ||
+            (editMode
+              ? 'Failed to update post. Please try again.'
+              : 'Failed to create post. Please try again.'),
+        );
       }
     }
   };
@@ -205,7 +221,10 @@ export default function CreatePostModal({
     if (isUploading) return;
     const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (lib.status !== 'granted') {
-      Alert.alert('Permission Required', 'Allow access to your library to select media.');
+      Alert.alert(
+        'Permission Required',
+        'Allow access to your library to select media.',
+      );
       return;
     }
 
@@ -218,11 +237,23 @@ export default function CreatePostModal({
       });
       if (!result.canceled && result.assets.length > 0) {
         for (const asset of result.assets) {
-          const blob = await fetch(asset.uri).then(res => res.blob());
-          const file = new File([blob], asset.fileName || 'upload', { type: blob.type });
-          const url = await uploadImageToPinata(file);
+          const blob = await fetch(asset.uri).then((res) => res.blob());
+          const file = new File([blob], asset.fileName || 'upload', {
+            type: blob.type,
+          });
+
+          let url: string | null = null;
+          if (blob.type.startsWith('video/')) {
+            url = await uploadVideoToPinata(file);
+          } else if (blob.type.startsWith('audio/')) {
+            url = await uploadAudioToPinata(file);
+          } else {
+            const compressed = await compressImage(file, 1024, 0.8);
+            url = await uploadImageToPinata(compressed);
+          }
+
           if (url && isMounted.current) {
-            setImages(prev => [...prev, url]);
+            setImages((prev) => [...prev, url]);
           }
         }
       }
@@ -250,11 +281,23 @@ export default function CreatePostModal({
       });
       if (!result.canceled && result.assets.length > 0) {
         const asset = result.assets[0];
-        const blob = await fetch(asset.uri).then(res => res.blob());
-        const file = new File([blob], asset.fileName || 'photo', { type: blob.type });
-        const url = await uploadImageToPinata(file);
+        const blob = await fetch(asset.uri).then((res) => res.blob());
+        const file = new File([blob], asset.fileName || 'photo', {
+          type: blob.type,
+        });
+
+        let url: string | null = null;
+        if (blob.type.startsWith('video/')) {
+          url = await uploadVideoToPinata(file);
+        } else if (blob.type.startsWith('audio/')) {
+          url = await uploadAudioToPinata(file);
+        } else {
+          const compressed = await compressImage(file, 1024, 0.8);
+          url = await uploadImageToPinata(compressed);
+        }
+
         if (url && isMounted.current) {
-          setImages(prev => [...prev, url]);
+          setImages((prev) => [...prev, url]);
         }
       }
     } catch (error: any) {
@@ -267,28 +310,36 @@ export default function CreatePostModal({
 
   const handleFileSelect = async (event: any) => {
     const files = event.target.files;
-    if (!files || files.length === 0 || isUploading || !isMounted.current) return;
+    if (!files || files.length === 0 || isUploading || !isMounted.current)
+      return;
 
     setIsUploading(true);
-    
+
     try {
       // Process each file
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        
-        // Compress image before upload
-        const compressedFile = await compressImage(file, 1024, 0.8);
-        
-        // Upload to Pinata
-        const imageUrl = await uploadImageToPinata(compressedFile);
-        
-        if (imageUrl && isMounted.current) {
-          setImages(prev => [...prev, imageUrl]);
+
+        let url: string | null = null;
+        if (file.type.startsWith('video/')) {
+          url = await uploadVideoToPinata(file);
+        } else if (file.type.startsWith('audio/')) {
+          url = await uploadAudioToPinata(file);
+        } else {
+          const compressedFile = await compressImage(file, 1024, 0.8);
+          url = await uploadImageToPinata(compressedFile);
+        }
+
+        if (url && isMounted.current) {
+          setImages((prev) => [...prev, url]);
         }
       }
     } catch (error: any) {
       console.error('Image upload error:', error);
-      Alert.alert('Error', error.message || 'Failed to upload image. Please try again.');
+      Alert.alert(
+        'Error',
+        error.message || 'Failed to upload image. Please try again.',
+      );
     } finally {
       if (isMounted.current) {
         setIsUploading(false);
@@ -302,7 +353,7 @@ export default function CreatePostModal({
 
   const removeImage = (index: number) => {
     if (isMounted.current) {
-      setImages(prev => prev.filter((_, i) => i !== index));
+      setImages((prev) => prev.filter((_, i) => i !== index));
       if (activeImageIndex >= index && activeImageIndex > 0) {
         setActiveImageIndex(activeImageIndex - 1);
       }
@@ -333,7 +384,7 @@ export default function CreatePostModal({
 
   const togglePrivacy = () => {
     if (isMounted.current) {
-      setPrivacy(prev => {
+      setPrivacy((prev) => {
         if (prev === 'public') return 'friends';
         if (prev === 'friends') return 'private';
         return 'public';
@@ -343,15 +394,15 @@ export default function CreatePostModal({
 
   const handleEmojiSelected = (emoji: string) => {
     if (textInputRef.current) {
-      const newText = 
-        postText.substring(0, cursorPosition) + 
-        emoji + 
+      const newText =
+        postText.substring(0, cursorPosition) +
+        emoji +
         postText.substring(cursorPosition);
-      
+
       setPostText(newText);
       setCursorPosition(cursorPosition + emoji.length);
       setShowEmojiPicker(false);
-      
+
       // Focus back on the input after selecting emoji
       setTimeout(() => {
         if (textInputRef.current) {
@@ -391,8 +442,8 @@ export default function CreatePostModal({
         'Are you sure you want to discard your changes?',
         [
           { text: 'Keep Editing', style: 'cancel' },
-          { 
-            text: 'Discard', 
+          {
+            text: 'Discard',
             style: 'destructive',
             onPress: () => {
               setPostText('');
@@ -400,9 +451,9 @@ export default function CreatePostModal({
               setLocation('');
               setTags([]);
               onClose();
-            }
-          }
-        ]
+            },
+          },
+        ],
       );
     } else {
       onClose();
@@ -423,23 +474,25 @@ export default function CreatePostModal({
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>{editMode ? 'Edit Post' : 'Create Post'}</Text>
+            <Text style={styles.modalTitle}>
+              {editMode ? 'Edit Post' : 'Create Post'}
+            </Text>
             <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
               <X size={24} color={COLORS.neutral[300]} />
             </TouchableOpacity>
           </View>
-          
+
           <View style={styles.userInfo}>
             <Avatar
               source={currentUser.avatar}
               name={currentUser.fullName}
               size="md"
             />
-            
+
             <View style={styles.userDetails}>
               <Text style={styles.userName}>{currentUser.fullName}</Text>
-              <TouchableOpacity 
-                style={styles.privacySelector} 
+              <TouchableOpacity
+                style={styles.privacySelector}
                 onPress={togglePrivacy}
                 activeOpacity={0.7}
               >
@@ -448,41 +501,38 @@ export default function CreatePostModal({
               </TouchableOpacity>
             </View>
           </View>
-          
-          <ScrollView 
-            style={styles.scrollContent}
-            ref={scrollViewRef}
-          >
+
+          <ScrollView style={styles.scrollContent} ref={scrollViewRef}>
             {/* Image carousel - Instagram style: images first */}
             {images.length > 0 && (
               <View style={styles.imagesContainer}>
                 <View style={styles.imageWrapper}>
-                  <Image 
-                    source={{ uri: images[activeImageIndex] }} 
-                    style={styles.imagePreview} 
+                  <Image
+                    source={{ uri: images[activeImageIndex] }}
+                    style={styles.imagePreview}
                     resizeMode="cover"
                   />
-                  <TouchableOpacity 
+                  <TouchableOpacity
                     style={styles.removeImageButton}
                     onPress={() => removeImage(activeImageIndex)}
                   >
                     <X size={16} color={COLORS.white} />
                   </TouchableOpacity>
-                  
+
                   {/* Navigation arrows */}
                   {images.length > 1 && (
                     <>
                       {activeImageIndex > 0 && (
-                        <TouchableOpacity 
+                        <TouchableOpacity
                           style={[styles.navButton, styles.prevButton]}
                           onPress={handlePrevImage}
                         >
                           <ChevronLeft size={20} color={COLORS.white} />
                         </TouchableOpacity>
                       )}
-                      
+
                       {activeImageIndex < images.length - 1 && (
-                        <TouchableOpacity 
+                        <TouchableOpacity
                           style={[styles.navButton, styles.nextButton]}
                           onPress={handleNextImage}
                         >
@@ -492,7 +542,7 @@ export default function CreatePostModal({
                     </>
                   )}
                 </View>
-                
+
                 {/* Image thumbnails */}
                 {images.length > 1 && (
                   <FlatList
@@ -504,13 +554,13 @@ export default function CreatePostModal({
                       <TouchableOpacity
                         style={[
                           styles.thumbnail,
-                          index === activeImageIndex && styles.activeThumbnail
+                          index === activeImageIndex && styles.activeThumbnail,
                         ]}
                         onPress={() => setActiveImageIndex(index)}
                       >
-                        <Image 
-                          source={{ uri: item }} 
-                          style={styles.thumbnailImage} 
+                        <Image
+                          source={{ uri: item }}
+                          style={styles.thumbnailImage}
                         />
                       </TouchableOpacity>
                     )}
@@ -519,7 +569,7 @@ export default function CreatePostModal({
                 )}
               </View>
             )}
-            
+
             <TextInput
               ref={textInputRef}
               style={styles.input}
@@ -534,13 +584,13 @@ export default function CreatePostModal({
                 setCursorPosition(event.nativeEvent.selection.start);
               }}
             />
-            
+
             {/* Location display */}
             {location ? (
               <View style={styles.locationContainer}>
                 <MapPin size={16} color={COLORS.primary[500]} />
                 <Text style={styles.locationText}>{location}</Text>
-                <TouchableOpacity 
+                <TouchableOpacity
                   style={styles.removeButton}
                   onPress={() => setLocation('')}
                 >
@@ -548,16 +598,18 @@ export default function CreatePostModal({
                 </TouchableOpacity>
               </View>
             ) : null}
-            
+
             {/* Tags display */}
             {tags.length > 0 ? (
               <View style={styles.tagsContainer}>
                 {tags.map((tag, index) => (
                   <View key={index} style={styles.tagItem}>
                     <Text style={styles.tagText}>#{tag}</Text>
-                    <TouchableOpacity 
+                    <TouchableOpacity
                       style={styles.removeTagButton}
-                      onPress={() => setTags(tags.filter((_, i) => i !== index))}
+                      onPress={() =>
+                        setTags(tags.filter((_, i) => i !== index))
+                      }
                     >
                       <X size={12} color={COLORS.neutral[300]} />
                     </TouchableOpacity>
@@ -565,11 +617,11 @@ export default function CreatePostModal({
                 ))}
               </View>
             ) : null}
-            
+
             {/* Image upload section */}
             {images.length === 0 && (
               <View style={styles.uploadSection}>
-                <TouchableOpacity 
+                <TouchableOpacity
                   style={styles.uploadButton}
                   onPress={handleImageUpload}
                   disabled={isUploading}
@@ -590,57 +642,67 @@ export default function CreatePostModal({
                 </Text>
               </View>
             )}
-            
+
             {postText.length > 0 && (
-              <Text style={styles.charCount}>
-                {postText.length}/500
-              </Text>
+              <Text style={styles.charCount}>{postText.length}/500</Text>
             )}
           </ScrollView>
-          
+
           <View style={styles.footer}>
             <View style={styles.actions}>
-              <TouchableOpacity 
+              <TouchableOpacity
                 style={styles.actionButton}
                 onPress={handleImageUpload}
                 disabled={isUploading || images.length >= 10}
               >
-                <ImageIcon 
-                  size={20} 
-                  color={isUploading || images.length >= 10 ? COLORS.neutral[300] : COLORS.primary[500]} 
+                <ImageIcon
+                  size={20}
+                  color={
+                    isUploading || images.length >= 10
+                      ? COLORS.neutral[300]
+                      : COLORS.primary[500]
+                  }
                 />
               </TouchableOpacity>
-              
-              <TouchableOpacity 
+
+              <TouchableOpacity
                 style={styles.actionButton}
                 onPress={() => setShowEmojiPicker(true)}
               >
                 <Smile size={20} color={COLORS.primary[500]} />
               </TouchableOpacity>
-              
-              <TouchableOpacity 
+
+              <TouchableOpacity
                 style={styles.actionButton}
                 onPress={() => setShowLocationPicker(true)}
               >
-                <MapPin size={20} color={location ? COLORS.primary[600] : COLORS.primary[500]} />
+                <MapPin
+                  size={20}
+                  color={location ? COLORS.primary[600] : COLORS.primary[500]}
+                />
               </TouchableOpacity>
-              
-              <TouchableOpacity 
+
+              <TouchableOpacity
                 style={styles.actionButton}
                 onPress={() => setShowTagPicker(true)}
               >
-                <Hash size={20} color={tags.length > 0 ? COLORS.primary[600] : COLORS.primary[500]} />
+                <Hash
+                  size={20}
+                  color={
+                    tags.length > 0 ? COLORS.primary[600] : COLORS.primary[500]
+                  }
+                />
               </TouchableOpacity>
-              
+
               <TouchableOpacity style={styles.actionButton}>
                 <AtSign size={20} color={COLORS.primary[500]} />
               </TouchableOpacity>
             </View>
-            
-            <TouchableOpacity 
+
+            <TouchableOpacity
               style={[
-                styles.postButton, 
-                (!postText.trim() || isSubmitting) && styles.postButtonDisabled
+                styles.postButton,
+                (!postText.trim() || isSubmitting) && styles.postButtonDisabled,
               ]}
               onPress={handleSubmit}
               disabled={!postText.trim() || isSubmitting}
@@ -650,14 +712,16 @@ export default function CreatePostModal({
               ) : (
                 <>
                   <Send size={16} color={COLORS.white} />
-                  <Text style={styles.postButtonText}>{editMode ? 'Update' : 'Post'}</Text>
+                  <Text style={styles.postButtonText}>
+                    {editMode ? 'Update' : 'Post'}
+                  </Text>
                 </>
               )}
             </TouchableOpacity>
           </View>
         </View>
       </View>
-      
+
       {/* Hidden file input for web */}
       {Platform.OS === 'web' && (
         <input
@@ -669,14 +733,14 @@ export default function CreatePostModal({
           multiple
         />
       )}
-      
+
       {/* Emoji Picker Modal */}
       <EmojiPicker
         visible={showEmojiPicker}
         onClose={() => setShowEmojiPicker(false)}
         onEmojiSelected={handleEmojiSelected}
       />
-      
+
       {/* Location Picker Modal */}
       <LocationPicker
         visible={showLocationPicker}
@@ -684,7 +748,7 @@ export default function CreatePostModal({
         onLocationSelected={handleLocationSelected}
         currentLocation={location}
       />
-      
+
       {/* Tag Picker Modal */}
       <TagPicker
         visible={showTagPicker}
