@@ -311,7 +311,11 @@ export default function BusinessScreen() {
           bottomOffset={isVendorOrAbove ? 60 : 0}
         />
         {cartCount > 0 && (
-          <BlurView intensity={50} tint="dark" style={styles.cartBar}>
+          <BlurView
+            intensity={50}
+            tint="dark"
+            style={[styles.cartBar, { bottom: isVendorOrAbove ? 60 : 0 }]}
+          >
             <View style={styles.cartInfo}>
               <ShoppingCart size={20} color={COLORS.white} />
               <Text style={styles.cartText}>{cartCount} items</Text>
@@ -491,7 +495,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
+    bottom: 60,
     padding: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',
