@@ -8,7 +8,14 @@ import {
   Linking,
 } from 'react-native';
 import { Audio } from 'expo-av';
-import { Play, Pause, File as FileIcon, Pin, Star } from 'lucide-react-native';
+import {
+  Play,
+  Pause,
+  File as FileIcon,
+  Pin,
+  Star,
+  MessageCircle,
+} from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 
@@ -22,6 +29,10 @@ interface MessageBubbleProps {
   showTime?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
+  /** Number of replies for this message */
+  repliesCount?: number;
+  /** Called when the thread indicator is tapped */
+  onThreadPress?: () => void;
 }
 
 export default function MessageBubble({
@@ -32,6 +43,8 @@ export default function MessageBubble({
   showTime = true,
   onPress,
   onLongPress,
+  repliesCount,
+  onThreadPress,
 }: MessageBubbleProps) {
   const isSystemMessage = message.type === 'system';
   const isVoiceMessage = message.type === 'voice';
@@ -218,6 +231,28 @@ export default function MessageBubble({
             ))}
           </View>
         )}
+        {repliesCount && repliesCount > 0 && (
+          <TouchableOpacity
+            style={styles.threadIndicator}
+            onPress={onThreadPress}
+            disabled={!onThreadPress}
+            activeOpacity={onThreadPress ? 0.7 : 1}
+          >
+            <MessageCircle
+              size={12}
+              color={isOwnMessage ? COLORS.white : COLORS.neutral[600]}
+              style={styles.threadIcon}
+            />
+            <Text
+              style={[
+                styles.threadText,
+                isOwnMessage && styles.ownThreadText,
+              ]}
+            >
+              {repliesCount} {repliesCount === 1 ? 'reply' : 'replies'}
+            </Text>
+          </TouchableOpacity>
+        )}
       </TouchableOpacity>
     </View>
   );
@@ -379,8 +414,22 @@ const styles = StyleSheet.create({
   reactionText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-
-
+  },
+  threadIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: SPACING.xs,
+  },
+  threadIcon: {
+    marginRight: SPACING.xs,
+  },
+  threadText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+  },
+  ownThreadText: {
+    color: COLORS.white,
   },
 });
 

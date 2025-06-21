@@ -12,6 +12,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import MessageBubble from '@/components/messages/MessageBubble';
 import Composer from '@/components/messages/Composer';
 import ReactionPicker from '@/components/messages/ReactionPicker';
+import ThreadModal from '@/components/messages/ThreadModal';
+import { MessageService } from '@/services/messages/MessageService';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import type { Message } from '@/types';
 
@@ -38,6 +40,9 @@ export default function ChatView({
   const listRef = useRef<FlatList>(null);
   const [pickerVisible, setPickerVisible] = useState(false);
   const [selectedMessage, setSelectedMessage] = useState<string | null>(null);
+  const [threadVisible, setThreadVisible] = useState(false);
+  const [threadMessages, setThreadMessages] = useState<Message[]>([]);
+  const [threadRoot, setThreadRoot] = useState<Message | null>(null);
 
   const handleLongPress = (id: string) => {
     setSelectedMessage(id);
@@ -56,6 +61,17 @@ export default function ChatView({
     onSendMessage(text);
     setText('');
     setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 100);
+  };
+
+  const openThread = async (message: Message) => {
+    const thread = await MessageService.getThread(
+      message.chatId || '',
+      message.id,
+      selectedChatType === 'group',
+    );
+    setThreadMessages(thread);
+    setThreadRoot(message);
+    setThreadVisible(true);
   };
 
   return (
@@ -83,6 +99,7 @@ export default function ChatView({
               !next ||
               next.senderId !== item.senderId ||
               new Date(next.timestamp).getTime() - new Date(item.timestamp).getTime() > 300000;
+            const replies = messages.filter(m => m.threadId === item.id).length;
             return (
               <MessageBubble
                 message={item}
@@ -90,6 +107,8 @@ export default function ChatView({
                 showAvatar={showAvatar}
                 showName={showName}
                 showTime={showTime}
+                repliesCount={replies}
+                onThreadPress={() => openThread(item)}
                 onLongPress={() => handleLongPress(item.id)}
               />
             );
@@ -114,6 +133,13 @@ export default function ChatView({
           reactions={['👍', '❤️', '😂', '😮', '🎉', '😢']}
           onSelect={handleSelectReaction}
           onClose={() => setPickerVisible(false)}
+        />
+        <ThreadModal
+          visible={threadVisible}
+          messages={threadMessages}
+          threadRoot={threadRoot}
+          currentUser={currentUser}
+          onClose={() => setThreadVisible(false)}
         />
       </KeyboardAvoidingView>
     </SafeAreaView>
