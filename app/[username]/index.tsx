@@ -21,7 +21,6 @@ import SliderBanner from '@/components/organisms/SliderBanner';
 import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
-import SearchBar from '@/components/ui/SearchBar';
 import CategoryBuilderModal from '@/components/organisms/CategoryBuilderModal';
 import BusinessBottomTabs from '@/components/ui/BusinessBottomTabs';
 import CreateBusinessPostModal from '@/components/organisms/CreateBusinessPostModal';
@@ -170,7 +169,8 @@ export default function BusinessScreen() {
         <GlobalHeader
           title={business.name}
           logoUri={business.logo}
-          showSearch={false}
+          onSearch={setSearch}
+          searchPlaceholder="Search products"
           showDashboardButton={false}
           onLogoPreview={() => setPreviewLogo(true)}
           onLogoUpload={() => setShowEditImages(true)}
@@ -184,13 +184,6 @@ export default function BusinessScreen() {
           <SliderBanner images={business.banner ? [business.banner] : []} />
 
           <View style={styles.searchRow}>
-            <View style={styles.searchBarWrapper}>
-              <SearchBar
-                placeholder="Search products"
-                value={search}
-                onChangeText={setSearch}
-              />
-            </View>
             <TouchableOpacity
               style={[styles.filterButton, { backgroundColor: themeColor }]}
               onPress={() => setFilterVisible(true)}
@@ -432,7 +425,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: SPACING.md,
   },
-  searchBarWrapper: { flex: 1 },
   filterButton: {
     marginLeft: SPACING.sm,
     width: 40,
