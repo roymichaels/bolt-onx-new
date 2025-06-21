@@ -18,7 +18,7 @@ export default function ProductCard({ product, onPress }: ProductCardProps) {
       )}
       <View style={styles.info}>
         <Text style={styles.name}>{product.name}</Text>
-        <Text style={styles.price}>${product.price.toFixed(2)}</Text>
+        <Text style={styles.price}>${Number(product.price ?? 0).toFixed(2)}</Text>
       </View>
     </TouchableOpacity>
   );
