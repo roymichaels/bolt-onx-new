@@ -11,6 +11,8 @@ import { ArrowLeft, Copy, Trash2, Share, Pin, Star } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MessageBubble from '@/components/messages/MessageBubble';
 import Composer from '@/components/messages/Composer';
+import ReactionPicker from '@/components/messages/ReactionPicker';
+import { MessageService } from '@/services/messages/MessageService';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import type { Message } from '@/types';
 
@@ -68,6 +70,13 @@ export default function ChatView({
   const handleStar = () => {
     // TODO: implement star functionality
     clearSelection();
+  const handleSelectReaction = async (emoji: string) => {
+    if (selectedMessage && currentUser) {
+      await MessageService.addReaction(selectedMessage, currentUser, emoji);
+      onAddReaction?.(selectedMessage, emoji);
+    }
+    setPickerVisible(false);
+    setSelectedMessage(null);
   };
 
   const handleSend = () => {
