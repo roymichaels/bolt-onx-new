@@ -439,7 +439,6 @@ export default function DashboardScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <GlobalHeader title={i18n.t('tabs.dashboard')} showSearch={false} />
-      <DashboardOverview onNavigate={setActiveView} />
       <View>{renderTopTabs()}</View>
       {renderDashboardContent()}
     </SafeAreaView>

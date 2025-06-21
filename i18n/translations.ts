@@ -176,7 +176,7 @@ export const translations = {
       title: 'Notifications',
     },
     discoveryScreen: {
-      subtitle: 'Find and connect with people',
+      subtitle: 'Connect with people',
       searchPlaceholder: 'Search people... (min 3 characters)',
       recentSearches: 'Recent Searches',
       searching: 'Searching...',
