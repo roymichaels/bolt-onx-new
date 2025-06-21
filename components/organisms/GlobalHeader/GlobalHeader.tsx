@@ -33,6 +33,7 @@ interface GlobalHeaderProps {
   logoUri?: string;
   onLogoPreview?: () => void;
   onLogoUpload?: () => void;
+  onEditBranding?: () => void;
   /**
    * Controls visibility of the dashboard button inside the profile dropdown.
    * Defaults to `true` to preserve existing behaviour.
@@ -51,6 +52,9 @@ export function GlobalHeader({
   searchPlaceholder = i18n.t('header.searchPlaceholder'),
   autoShowSearchInput = false,
   logoUri,
+  onLogoPreview,
+  onLogoUpload,
+  onEditBranding,
   showDashboardButton = true,
 }: GlobalHeaderProps) {
   const isMounted = useRef(true);
@@ -153,6 +157,15 @@ export function GlobalHeader({
               }}
             >
               <Text style={styles.dropdownItemText}>Upload New Image</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.dropdownItem}
+              onPress={() => {
+                setShowLogoMenu(false);
+                onEditBranding && onEditBranding();
+              }}
+            >
+              <Text style={styles.dropdownItemText}>Edit Branding</Text>
             </TouchableOpacity>
           </View>
         )}

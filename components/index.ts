@@ -33,3 +33,4 @@ export { default as Input } from './ui/Input';
 export { default as BlurCard } from './ui/BlurCard';
 export { default as FrostedCard } from './ui/FrostedCard';
 export * from './ErrorBoundary';
+export { default as EditBusinessBrandingModal } from './ui/EditBusinessBrandingModal';
