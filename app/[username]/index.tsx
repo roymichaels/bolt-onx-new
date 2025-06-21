@@ -29,6 +29,7 @@ import FilterModal, {
   SortOrder,
 } from '@/components/organisms/FilterModal/FilterModal';
 import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
+import EditBusinessBrandingModal from '@/components/ui/EditBusinessBrandingModal';
 import ImagePreviewModal from '@/components/ui/ImagePreviewModal';
 
 import { useBusiness } from '@/hooks/useBusiness';
@@ -44,7 +45,7 @@ const MAIN_CATEGORIES = [
   { id: 'flowers', label: 'Flowers' },
   { id: 'specials', label: 'Specials' },
 ];
-const GOLD = '#B99C5A';
+const DEFAULT_GOLD = '#B99C5A';
 
 const getRoleLevel = (role?: UserRole): number => {
   if (!role) return 1;
@@ -80,6 +81,7 @@ export default function BusinessScreen() {
   const [filterVisible, setFilterVisible] = useState(false);
   const [sortOrder, setSortOrder] = useState<SortOrder>('none');
   const [showEditImages, setShowEditImages] = useState(false);
+  const [showEditBranding, setShowEditBranding] = useState(false);
   const [previewLogo, setPreviewLogo] = useState(false);
   const { currentUser } = useGlobalState();
   const scrollRef = useRef<ScrollView>(null);
@@ -136,6 +138,8 @@ export default function BusinessScreen() {
     ? getRoleLevel(currentUser.role as UserRole) >= 3
     : false;
 
+  const themeColor = business?.primaryColor || DEFAULT_GOLD;
+
   if (!business) return null;
 
   return (
@@ -151,6 +155,7 @@ export default function BusinessScreen() {
           showDashboardButton={false}
           onLogoPreview={() => setPreviewLogo(true)}
           onLogoUpload={() => setShowEditImages(true)}
+          onEditBranding={() => setShowEditBranding(true)}
         />
         <ScrollView
           ref={scrollRef}
@@ -168,7 +173,7 @@ export default function BusinessScreen() {
               />
             </View>
             <TouchableOpacity
-              style={styles.filterButton}
+              style={[styles.filterButton, { backgroundColor: themeColor }]}
               onPress={() => setFilterVisible(true)}
             >
               <Filter size={20} color={COLORS.white} />
@@ -189,8 +194,10 @@ export default function BusinessScreen() {
               <FrostedCard
                 style={[
                   styles.mainCategoryCard,
-                  selectedMainCategory === mc.id &&
+                  selectedMainCategory === mc.id && [
                     styles.mainCategoryCardActive,
+                    { backgroundColor: themeColor, borderColor: themeColor },
+                  ],
                 ]}
               >
                 <Text
@@ -213,24 +220,32 @@ export default function BusinessScreen() {
           contentContainerStyle={styles.categoryList}
         >
             {currentUser?.username === business.ownerId && (
-              <TouchableOpacity
-                style={styles.categoryItem}
-                onPress={() => setShowCategoryModal(true)}
-              >
+            <TouchableOpacity
+              style={[styles.categoryItem, { borderColor: themeColor }]}
+              onPress={() => setShowCategoryModal(true)}
+            >
                 <Plus size={16} color={COLORS.white} />
               </TouchableOpacity>
             )}
             <TouchableOpacity
               style={[
                 styles.categoryItem,
-                selectedCategory === 'All' && styles.categoryActive,
+                { borderColor: themeColor },
+                selectedCategory === 'All' && [
+                  styles.categoryActive,
+                  { borderColor: themeColor },
+                ],
               ]}
               onPress={() => setSelectedCategory('All')}
             >
               <Text
                 style={[
                   styles.categoryText,
-                  selectedCategory === 'All' && styles.categoryTextActive,
+                  { color: themeColor },
+                  selectedCategory === 'All' && [
+                    styles.categoryTextActive,
+                    { color: themeColor },
+                  ],
                 ]}
               >
                 All
@@ -241,14 +256,22 @@ export default function BusinessScreen() {
                 key={cat.id}
                 style={[
                   styles.categoryItem,
-                  selectedCategory === cat.id && styles.categoryActive,
+                  { borderColor: themeColor },
+                  selectedCategory === cat.id && [
+                    styles.categoryActive,
+                    { borderColor: themeColor },
+                  ],
                 ]}
                 onPress={() => setSelectedCategory(cat.id)}
               >
                 <Text
                   style={[
                     styles.categoryText,
-                    selectedCategory === cat.id && styles.categoryTextActive,
+                    { color: themeColor },
+                    selectedCategory === cat.id && [
+                      styles.categoryTextActive,
+                      { color: themeColor },
+                    ],
                   ]}
                 >
                   {cat.name}
@@ -341,6 +364,14 @@ export default function BusinessScreen() {
           onSaved={refresh}
           onClose={() => setShowEditImages(false)}
         />
+        <EditBusinessBrandingModal
+          visible={showEditBranding}
+          businessId={business.id}
+          currentPrimary={business.primaryColor}
+          currentSecondary={business.secondaryColor}
+          onSaved={refresh}
+          onClose={() => setShowEditBranding(false)}
+        />
         <ImagePreviewModal
           visible={previewLogo}
           imageUri={business.logo}
@@ -415,7 +446,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.full,
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: GOLD,
+    borderColor: DEFAULT_GOLD,
     marginRight: SPACING.sm,
     flexDirection: 'row',
     alignItems: 'center',
@@ -423,14 +454,14 @@ const styles = StyleSheet.create({
   },
   categoryActive: {
     backgroundColor: COLORS.neutral[100],
-    borderColor: GOLD,
+    borderColor: DEFAULT_GOLD,
   },
   categoryText: {
     fontSize: FONT_SIZES.sm,
-    color: GOLD,
+    color: DEFAULT_GOLD,
   },
   categoryTextActive: {
-    color: GOLD,
+    color: DEFAULT_GOLD,
   },
 
   productsCard: { marginBottom: SPACING.md },

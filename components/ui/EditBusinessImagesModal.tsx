@@ -97,6 +97,17 @@ export default function EditBusinessImagesModal({
     }
   };
 
+  const handleRemoveLogo = async () => {
+    try {
+      await BusinessService.updateBusiness(businessId, { logo: '' });
+      if (isMounted.current) {
+        setLogo('');
+      }
+    } catch (err) {
+      console.error('Remove logo error:', err);
+    }
+  };
+
   const handleRemoveBanner = async () => {
     try {
       await BusinessService.updateBusiness(businessId, { banner: '' });
@@ -150,6 +161,14 @@ export default function EditBusinessImagesModal({
               )}
               <Text style={styles.uploadButtonText}>Change Logo</Text>
             </TouchableOpacity>
+            <Button
+              title="Remove Logo"
+              onPress={handleRemoveLogo}
+              variant="outline"
+              size="sm"
+              style={styles.removeBannerButton}
+              disabled={uploadingLogo}
+            />
             {Platform.OS === 'web' && (
               <input ref={logoInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleLogoFile} />
             )}
