@@ -18,20 +18,23 @@ export function useBusinessProducts(identifier?: string) {
   useEffect(() => {
     if (!realId) return;
     loadProducts(realId);
-    const off = BusinessService.onBusinessProducts(realId, (p) => {
+    const off = BusinessService.onBusinessProducts(realId, (pid, p) => {
       setProducts((prev) => {
-        const index = prev.findIndex((pr) => pr.id === p.id);
+        if (!p) {
+          return prev.filter((pr) => pr.id !== pid);
+        }
+        const index = prev.findIndex((pr) => pr.id === pid);
         if (index !== -1) {
           const list = [...prev];
           list[index] = p;
           return list.sort(
             (a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
           );
         }
         return [p, ...prev].sort(
           (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
       });
     });
@@ -53,9 +56,20 @@ export function useBusinessProducts(identifier?: string) {
     }
   };
 
+  const deleteProduct = async (productId: string) => {
+    if (!realId) return;
+    try {
+      await BusinessService.deleteBusinessProduct(realId, productId);
+      setProducts((prev) => prev.filter((p) => p.id !== productId));
+    } catch (err) {
+      console.error('Error deleting product:', err);
+    }
+  };
+
   return {
     products,
     loading,
     refresh: () => loadProducts(realId || undefined),
+    deleteProduct,
   };
 }
