@@ -1485,8 +1485,12 @@ export default function MessagesScreen() {
                   style={styles.attachMenuItem}
                   onPress={async () => {
                     const res = await DocumentPicker.getDocumentAsync({});
-                    if (res.type === 'success') {
-                      setAttachment({ uri: res.uri, name: res.name || 'file' });
+                    if (!res.canceled && res.assets && res.assets.length > 0) {
+                      const asset = res.assets[0];
+                      setAttachment({
+                        uri: asset.uri,
+                        name: asset.name || 'file',
+                      });
                     }
                     setShowAttachmentMenu(false);
                   }}

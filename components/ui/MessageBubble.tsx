@@ -7,7 +7,7 @@ import {
   Image,
   Linking,
 } from 'react-native';
-import { Audio } from 'expo-av';
+import { Audio, AVPlaybackStatusSuccess } from 'expo-av';
 import { Play, Pause, File as FileIcon } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
@@ -19,7 +19,7 @@ interface MessageBubbleProps {
     sender: string;
     senderName: string;
     timestamp: number;
-    type?: 'text' | 'system' | 'voice';
+    type?: 'text' | 'system' | 'voice' | 'image' | 'file';
     isDelivered?: boolean;
     isRead?: boolean;
   };
@@ -71,10 +71,10 @@ export default function MessageBubble({
       setPlaying(true);
       newSound.setOnPlaybackStatusUpdate((status) => {
         // Only stop when the sound has finished playing
-        if (
-          status.isLoaded &&
-          (status as Audio.AVPlaybackStatusSuccess).didJustFinish
-        ) {
+          if (
+            status.isLoaded &&
+            (status as AVPlaybackStatusSuccess).didJustFinish
+          ) {
           setPlaying(false);
           newSound.unloadAsync();
           setSound(null);
