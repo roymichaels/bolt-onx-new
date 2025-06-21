@@ -416,7 +416,7 @@ export default function DashboardScreen() {
           <item.icon
             size={18}
             color={
-              activeView === item.id ? COLORS.primary[500] : COLORS.neutral[300]
+              activeView === item.id ? COLORS.primary[500] : COLORS.neutral[200]
             }
           />
           <Text
@@ -467,6 +467,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   activeTopTabItem: { borderBottomWidth: 2, borderColor: COLORS.primary[500] },
-  topTabText: { marginLeft: 4, color: COLORS.neutral[600] },
+  topTabText: { marginLeft: 4, color: COLORS.neutral[200] },
   activeTopTabText: { color: COLORS.primary[500] },
 });
