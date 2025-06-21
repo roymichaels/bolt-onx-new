@@ -1,10 +1,25 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, Image, ActivityIndicator, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Modal,
+  TouchableOpacity,
+  Image,
+  ActivityIndicator,
+  Platform,
+  Alert,
+} from 'react-native';
 import { X, Camera } from 'lucide-react-native';
 import Button from './Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
-import { uploadImageToPinata, validateFileForPinata, compressImage } from '@/services/pinata';
+import {
+  uploadImageToPinata,
+  validateFileForPinata,
+  compressImage,
+} from '@/services/pinata';
 import { BusinessService } from '@/services/business/BusinessService';
+import * as ImagePicker from 'expo-image-picker';
 
 interface EditBusinessImagesModalProps {
   visible: boolean;
@@ -45,22 +60,7 @@ export default function EditBusinessImagesModal({
     };
   }, []);
 
-  const handleSelectLogo = () => {
-    if (Platform.OS === 'web') {
-      logoInputRef.current?.click();
-    }
-  };
-
-  const handleSelectBanner = () => {
-    if (Platform.OS === 'web') {
-      bannerInputRef.current?.click();
-    }
-  };
-
-  const handleLogoFile = async (event: any) => {
-    const file = event.target.files[0];
-    if (!file) return;
-
+  const uploadLogo = async (file: File) => {
     try {
       setUploadingLogo(true);
       const compressed = await compressImage(file, 1024, 0.8);
@@ -68,19 +68,49 @@ export default function EditBusinessImagesModal({
       const url = await uploadImageToPinata(compressed);
       if (url && isMounted.current) {
         setLogo(url);
+        Alert.alert('Success', 'Logo uploaded successfully!');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Logo upload error:', err);
+      Alert.alert('Error', err.message || 'Failed to upload logo');
     } finally {
       if (isMounted.current) setUploadingLogo(false);
-      if (logoInputRef.current) logoInputRef.current.value = '';
     }
   };
 
-  const handleBannerFile = async (event: any) => {
-    const file = event.target.files[0];
-    if (!file) return;
+  const handleSelectLogo = async () => {
+    if (Platform.OS === 'web') {
+      logoInputRef.current?.click();
+    } else {
+      const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (lib.status !== 'granted') {
+        Alert.alert(
+          'Permission Required',
+          'Allow access to your library to select a logo.'
+        );
+        return;
+      }
+      try {
+        const result = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          quality: 1,
+        });
+        if (!result.canceled && result.assets.length > 0) {
+          const asset = result.assets[0];
+          const blob = await fetch(asset.uri).then((res) => res.blob());
+          const file = new File([blob], asset.fileName || 'logo', {
+            type: blob.type,
+          });
+          await uploadLogo(file);
+        }
+      } catch (err: any) {
+        console.error('Logo picker error:', err);
+        Alert.alert('Error', err.message || 'Failed to pick logo');
+      }
+    }
+  };
 
+  const uploadBanner = async (file: File) => {
     try {
       setUploadingBanner(true);
       const compressed = await compressImage(file, 1024, 0.8);
@@ -88,13 +118,64 @@ export default function EditBusinessImagesModal({
       const url = await uploadImageToPinata(compressed);
       if (url && isMounted.current) {
         setBanner(url);
+        Alert.alert('Success', 'Banner uploaded successfully!');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Banner upload error:', err);
+      Alert.alert('Error', err.message || 'Failed to upload banner');
     } finally {
       if (isMounted.current) setUploadingBanner(false);
-      if (bannerInputRef.current) bannerInputRef.current.value = '';
     }
+  };
+
+  const handleSelectBanner = async () => {
+    if (Platform.OS === 'web') {
+      bannerInputRef.current?.click();
+    } else {
+      const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (lib.status !== 'granted') {
+        Alert.alert(
+          'Permission Required',
+          'Allow access to your library to select a banner.'
+        );
+        return;
+      }
+      try {
+        const result = await ImagePicker.launchImageLibraryAsync({
+          mediaTypes: ImagePicker.MediaTypeOptions.Images,
+          quality: 1,
+        });
+        if (!result.canceled && result.assets.length > 0) {
+          const asset = result.assets[0];
+          const blob = await fetch(asset.uri).then((res) => res.blob());
+          const file = new File([blob], asset.fileName || 'banner', {
+            type: blob.type,
+          });
+          await uploadBanner(file);
+        }
+      } catch (err: any) {
+        console.error('Banner picker error:', err);
+        Alert.alert('Error', err.message || 'Failed to pick banner');
+      }
+    }
+  };
+
+  const handleLogoFile = async (event: any) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    await uploadLogo(file);
+
+    if (logoInputRef.current) logoInputRef.current.value = '';
+  };
+
+  const handleBannerFile = async (event: any) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    await uploadBanner(file);
+
+    if (bannerInputRef.current) bannerInputRef.current.value = '';
   };
 
   const handleRemoveLogo = async () => {
@@ -102,9 +183,11 @@ export default function EditBusinessImagesModal({
       await BusinessService.updateBusiness(businessId, { logo: '' });
       if (isMounted.current) {
         setLogo('');
+        Alert.alert('Success', 'Logo removed');
       }
     } catch (err) {
       console.error('Remove logo error:', err);
+      Alert.alert('Error', 'Failed to remove logo');
     }
   };
 
@@ -113,9 +196,11 @@ export default function EditBusinessImagesModal({
       await BusinessService.updateBusiness(businessId, { banner: '' });
       if (isMounted.current) {
         setBanner('');
+        Alert.alert('Success', 'Banner removed');
       }
     } catch (err) {
       console.error('Remove banner error:', err);
+      Alert.alert('Error', 'Failed to remove banner');
     }
   };
 
@@ -125,8 +210,10 @@ export default function EditBusinessImagesModal({
       await BusinessService.updateBusiness(businessId, { logo, banner });
       onSaved?.();
       onClose();
+      Alert.alert('Success', 'Business images saved');
     } catch (err) {
       console.error('Save business images error:', err);
+      Alert.alert('Error', 'Failed to save images');
     } finally {
       if (isMounted.current) setLoading(false);
     }
@@ -141,7 +228,12 @@ export default function EditBusinessImagesModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={handleClose} presentationStyle="pageSheet">
+    <Modal
+      visible={visible}
+      animationType="slide"
+      onRequestClose={handleClose}
+      presentationStyle="pageSheet"
+    >
       <View style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
@@ -152,8 +244,16 @@ export default function EditBusinessImagesModal({
         </View>
         <View style={styles.content}>
           <View style={styles.section}>
-            {logo ? <Image source={{ uri: logo }} style={styles.logo} /> : <View style={styles.logoPlaceholder} />}
-            <TouchableOpacity style={styles.uploadButton} onPress={handleSelectLogo} disabled={uploadingLogo}>
+            {logo ? (
+              <Image source={{ uri: logo }} style={styles.logo} />
+            ) : (
+              <View style={styles.logoPlaceholder} />
+            )}
+            <TouchableOpacity
+              style={styles.uploadButton}
+              onPress={handleSelectLogo}
+              disabled={uploadingLogo}
+            >
               {uploadingLogo ? (
                 <ActivityIndicator size="small" color={COLORS.primary[500]} />
               ) : (
@@ -170,13 +270,27 @@ export default function EditBusinessImagesModal({
               disabled={uploadingLogo}
             />
             {Platform.OS === 'web' && (
-              <input ref={logoInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleLogoFile} />
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={handleLogoFile}
+              />
             )}
           </View>
 
           <View style={styles.section}>
-            {banner ? <Image source={{ uri: banner }} style={styles.banner} /> : <View style={styles.bannerPlaceholder} />}
-            <TouchableOpacity style={styles.uploadButton} onPress={handleSelectBanner} disabled={uploadingBanner}>
+            {banner ? (
+              <Image source={{ uri: banner }} style={styles.banner} />
+            ) : (
+              <View style={styles.bannerPlaceholder} />
+            )}
+            <TouchableOpacity
+              style={styles.uploadButton}
+              onPress={handleSelectBanner}
+              disabled={uploadingBanner}
+            >
               {uploadingBanner ? (
                 <ActivityIndicator size="small" color={COLORS.primary[500]} />
               ) : (
@@ -193,7 +307,13 @@ export default function EditBusinessImagesModal({
               disabled={uploadingBanner}
             />
             {Platform.OS === 'web' && (
-              <input ref={bannerInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleBannerFile} />
+              <input
+                ref={bannerInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={handleBannerFile}
+              />
             )}
             <Text style={styles.helperText}>
               Upload new images or remove your banner using the button above.
@@ -201,8 +321,20 @@ export default function EditBusinessImagesModal({
           </View>
         </View>
         <View style={styles.footer}>
-          <Button title="Cancel" onPress={handleClose} variant="outline" style={styles.cancelButton} disabled={loading || uploadingLogo || uploadingBanner} />
-          <Button title="Save" onPress={handleSave} loading={loading} style={styles.saveButton} disabled={uploadingLogo || uploadingBanner} />
+          <Button
+            title="Cancel"
+            onPress={handleClose}
+            variant="outline"
+            style={styles.cancelButton}
+            disabled={loading || uploadingLogo || uploadingBanner}
+          />
+          <Button
+            title="Save"
+            onPress={handleSave}
+            loading={loading}
+            style={styles.saveButton}
+            disabled={uploadingLogo || uploadingBanner}
+          />
         </View>
       </View>
     </Modal>
@@ -221,19 +353,70 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.neutral[200],
   },
   closeButton: { padding: SPACING.sm },
-  headerTitle: { fontSize: FONT_SIZES.lg, fontFamily: 'Inter-Bold', color: COLORS.neutral[600] },
+  headerTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    color: COLORS.neutral[600],
+  },
   headerSpacer: { width: 40 },
   content: { flex: 1, padding: SPACING.lg },
   section: { alignItems: 'center', marginBottom: SPACING.xl },
-  logo: { width: 120, height: 120, borderRadius: BORDER_RADIUS.full, marginBottom: SPACING.md },
-  logoPlaceholder: { width: 120, height: 120, borderRadius: BORDER_RADIUS.full, backgroundColor: COLORS.neutral[200], marginBottom: SPACING.md },
-  banner: { width: '100%', height: 150, borderRadius: BORDER_RADIUS.md, marginBottom: SPACING.md },
-  bannerPlaceholder: { width: '100%', height: 150, borderRadius: BORDER_RADIUS.md, backgroundColor: COLORS.neutral[200], marginBottom: SPACING.md },
-  uploadButton: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: SPACING.md, paddingVertical: SPACING.sm, backgroundColor: COLORS.primary[500] + '10', borderRadius: BORDER_RADIUS.full },
-  uploadButtonText: { marginLeft: SPACING.xs, color: COLORS.primary[500], fontSize: FONT_SIZES.sm, fontFamily: 'Inter-Medium' },
+  logo: {
+    width: 120,
+    height: 120,
+    borderRadius: BORDER_RADIUS.full,
+    marginBottom: SPACING.md,
+  },
+  logoPlaceholder: {
+    width: 120,
+    height: 120,
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.neutral[200],
+    marginBottom: SPACING.md,
+  },
+  banner: {
+    width: '100%',
+    height: 150,
+    borderRadius: BORDER_RADIUS.md,
+    marginBottom: SPACING.md,
+  },
+  bannerPlaceholder: {
+    width: '100%',
+    height: 150,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.neutral[200],
+    marginBottom: SPACING.md,
+  },
+  uploadButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    backgroundColor: COLORS.primary[500] + '10',
+    borderRadius: BORDER_RADIUS.full,
+  },
+  uploadButtonText: {
+    marginLeft: SPACING.xs,
+    color: COLORS.primary[500],
+    fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
+  },
   removeBannerButton: { marginTop: SPACING.sm },
-  helperText: { fontSize: FONT_SIZES.xs, fontFamily: 'Inter-Regular', color: COLORS.neutral[300], marginTop: SPACING.xs, textAlign: 'center' },
-  footer: { flexDirection: 'row', paddingHorizontal: SPACING.lg, paddingVertical: SPACING.md, borderTopWidth: 1, borderTopColor: COLORS.neutral[200], gap: SPACING.sm },
+  helperText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[300],
+    marginTop: SPACING.xs,
+    textAlign: 'center',
+  },
+  footer: {
+    flexDirection: 'row',
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.neutral[200],
+    gap: SPACING.sm,
+  },
   cancelButton: { flex: 1 },
   saveButton: { flex: 1 },
 });
