@@ -26,8 +26,11 @@ import {
 import { router } from 'expo-router';
 import Avatar from './Avatar';
 import Button from './Button';
+import EditProfileModal from './EditProfileModal';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import { AuthService } from '@/services/auth';
+import { seaService } from '@/services/sea';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 import { UserRole } from '@/types';
@@ -69,7 +72,7 @@ interface UserStatus {
 }
 
 export default function UserProfileModal({ visible, onClose, user }: UserProfileModalProps) {
-  const { currentUser } = useGlobalState();
+  const { currentUser, setCurrentUser } = useGlobalState();
   const [userStats, setUserStats] = useState<UserStats>({
     followersCount: 0,
     followingCount: 0,
@@ -81,6 +84,8 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
   const [currentUserLevel, setCurrentUserLevel] = useState(1);
   const [isBlocked, setIsBlocked] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [userProfile, setUserProfile] = useState<any>(user);
   const isMounted = useRef(true);
 
   useEffect(() => {
@@ -89,6 +94,12 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
       isMounted.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (user && isMounted.current) {
+      setUserProfile(user);
+    }
+  }, [user]);
 
   useEffect(() => {
     if (visible && user && currentUser) {
@@ -400,7 +411,48 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     }
   };
 
+  const handleSaveProfile = async (profileData: any) => {
+    if (!currentUser || !userProfile || userProfile.username !== currentUser.username || !isMounted.current) return;
+
+    try {
+      const encryptedBio = profileData.bio ? await seaService.encryptData(profileData.bio) : null;
+      const encryptedLocation = profileData.location ? await seaService.encryptData(profileData.location) : null;
+      const encryptedInterests = profileData.interests ? await seaService.encryptData(JSON.stringify(profileData.interests)) : null;
+
+      const updatedData = {
+        ...userProfile,
+        ...profileData,
+        bio: encryptedBio || null,
+        location: encryptedLocation || null,
+        interests: encryptedInterests || null,
+        updatedAt: new Date().toISOString(),
+      };
+
+      gun.get('onx_users').get(currentUser.username).put(updatedData);
+
+      if (isMounted.current) {
+        setUserProfile(updatedData);
+      }
+
+      if (profileData.avatar !== currentUser.avatar) {
+        const updatedUser = {
+          ...currentUser,
+          avatar: profileData.avatar,
+          fullName: profileData.fullName,
+        };
+        setCurrentUser(updatedUser);
+        await AuthService.updateUserProfile(updatedUser);
+      }
+
+      Alert.alert('Success', 'Profile updated successfully!');
+    } catch (error) {
+      console.error('Error updating profile:', error);
+    }
+  };
+
   if (!user) return null;
+
+  const profile = userProfile || user;
 
   return (
     <Modal
@@ -422,15 +474,15 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
           {/* Profile Section */}
           <View style={styles.profileSection}>
             <Avatar
-              source={user.avatar}
-              name={user.fullName}
+              source={profile.avatar}
+              name={profile.fullName}
               size="xl"
               showOnlineStatus
-              isOnline={user.isOnline}
+              isOnline={profile.isOnline}
             />
-            
-            <Text style={styles.fullName}>{user.fullName}</Text>
-            <Text style={styles.username}>@{user.username}</Text>
+
+            <Text style={styles.fullName}>{profile.fullName}</Text>
+            <Text style={styles.username}>@{profile.username}</Text>
 
             {/* Status Badge */}
             <View style={[styles.statusBadge, { backgroundColor: getStatusColor(userStatus.status) + '20' }]}>
@@ -441,31 +493,31 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
             </View>
 
             {/* Role Information */}
-            {user.role && (
+            {profile.role && (
               <View style={styles.roleSection}>
                 <Crown size={16} color={COLORS.primary[500]} />
                 <Text style={styles.roleText}>
-                  {user.role} {user.roleLevel ? `(Level ${user.roleLevel})` : ''}
+                  {profile.role} {profile.roleLevel ? `(Level ${profile.roleLevel})` : ''}
                 </Text>
               </View>
             )}
 
-            {user.location && (
+            {profile.location && (
               <View style={styles.locationContainer}>
                 <MapPin size={16} color={COLORS.neutral[500]} />
-                <Text style={styles.location}>{user.location}</Text>
+                <Text style={styles.location}>{profile.location}</Text>
               </View>
             )}
 
             <View style={styles.joinedContainer}>
               <Calendar size={16} color={COLORS.neutral[500]} />
               <Text style={styles.joinedText}>
-                Joined {formatTimeAgo(user.joinedAt || user.grantedAt || new Date().toISOString())}
+                Joined {formatTimeAgo(profile.joinedAt || profile.grantedAt || new Date().toISOString())}
               </Text>
             </View>
 
-            {user.bio && (
-              <Text style={styles.bio}>{user.bio}</Text>
+            {profile.bio && (
+              <Text style={styles.bio}>{profile.bio}</Text>
             )}
 
             {/* Stats */}
@@ -484,16 +536,26 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
               </View>
               <View style={styles.stat}>
                 <Text style={styles.statNumber}>{formatNumber(userStats.communitiesCount)}</Text>
-                <Text style={styles.statLabel}>Communities</Text>
+                <Text style={styles.statLabel}>Businesses</Text>
               </View>
             </View>
 
+            {currentUser && userProfile?.username === currentUser.username && (
+              <Button
+                title="Edit Profile"
+                onPress={() => setShowEditModal(true)}
+                variant="outline"
+                size="sm"
+                style={styles.editButton}
+              />
+            )}
+
             {/* Interests */}
-            {user.interests && user.interests.length > 0 && (
+            {profile.interests && profile.interests.length > 0 && (
               <View style={styles.interestsSection}>
                 <Text style={styles.interestsTitle}>Interests</Text>
                 <View style={styles.interests}>
-                  {user.interests.map((interest, index) => (
+                  {profile.interests.map((interest, index) => (
                     <View key={index} style={styles.interestTag}>
                       <Text style={styles.interestText}>{interest}</Text>
                     </View>
@@ -510,18 +572,18 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
               
               <View style={styles.adminInfo}>
                 <Text style={styles.adminInfoLabel}>Role granted by:</Text>
-                <Text style={styles.adminInfoValue}>{user.grantedBy || 'System'}</Text>
+                <Text style={styles.adminInfoValue}>{profile.grantedBy || 'System'}</Text>
               </View>
               
               <View style={styles.adminInfo}>
                 <Text style={styles.adminInfoLabel}>Role granted on:</Text>
-                <Text style={styles.adminInfoValue}>{formatTimeAgo(user.grantedAt || new Date().toISOString())}</Text>
+                <Text style={styles.adminInfoValue}>{formatTimeAgo(profile.grantedAt || new Date().toISOString())}</Text>
               </View>
 
               <View style={styles.adminInfo}>
                 <Text style={styles.adminInfoLabel}>Last seen:</Text>
                 <Text style={styles.adminInfoValue}>
-                  {user.isOnline ? 'Online now' : formatTimeAgo(user.lastSeen || new Date().toISOString())}
+                  {profile.isOnline ? 'Online now' : formatTimeAgo(profile.lastSeen || new Date().toISOString())}
                 </Text>
               </View>
 
@@ -616,6 +678,21 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
             </View>
           )}
         </View>
+
+        {currentUser && userProfile?.username === currentUser.username && (
+          <EditProfileModal
+            visible={showEditModal}
+            onClose={() => setShowEditModal(false)}
+            onSave={handleSaveProfile}
+            currentData={{
+              fullName: userProfile.fullName || '',
+              bio: userProfile.bio || '',
+              location: userProfile.location || '',
+              avatar: userProfile.avatar,
+              interests: userProfile.interests || [],
+            }}
+          />
+        )}
       </View>
     </Modal>
   );
@@ -827,6 +904,10 @@ const styles = StyleSheet.create({
   actionButton: {
     flex: 1,
     marginRight: SPACING.sm,
+  },
+  editButton: {
+    alignSelf: 'stretch',
+    borderColor: COLORS.primary[500],
   },
   iconButton: {
     width: 44,
