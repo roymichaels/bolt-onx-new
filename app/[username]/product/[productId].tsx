@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  ActivityIndicator,
+} from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { ArrowLeft, Plus, Minus } from 'lucide-react-native';
 import { BusinessService } from '@/services/business/BusinessService';
@@ -20,6 +28,8 @@ export default function ProductDetailScreen() {
   const [realId, setRealId] = useState<string | null>(null);
   const [reviews, setReviews] = useState<BusinessReview[]>([]);
   const [quantity, setQuantity] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { products: allProducts } = useBusinessProducts(id);
 
   useEffect(() => {
@@ -31,12 +41,56 @@ export default function ProductDetailScreen() {
 
   useEffect(() => {
     if (!realId || !productId) return;
-    BusinessService.getBusinessProduct(realId, productId).then(setProduct);
+    setLoading(true);
+    setError(null);
+    BusinessService.getBusinessProduct(realId, productId)
+      .then((p) => {
+        setProduct(p);
+        if (!p) {
+          setError('Product not found');
+        }
+      })
+      .catch(() => {
+        setError('Failed to load product');
+        setProduct(null);
+      })
+      .finally(() => setLoading(false));
     BusinessService.getBusinessReviews(realId).then(setReviews);
   }, [realId, productId]);
 
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <ArrowLeft size={24} color={COLORS.neutral[600]} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator color={COLORS.primary[500]} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   if (!product) {
-    return null;
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+            <ArrowLeft size={24} color={COLORS.neutral[600]} />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{error || 'Product not found'}</Text>
+          <Button
+            title={i18n.t('general.back')}
+            onPress={() => router.back()}
+            variant="outline"
+          />
+        </View>
+      </SafeAreaView>
+    );
   }
 
   return (
@@ -212,5 +266,23 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Regular',
     fontSize: FONT_SIZES.sm,
     color: COLORS.neutral[500],
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: SPACING.lg,
+  },
+  errorText: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Medium',
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.lg,
   },
 });
