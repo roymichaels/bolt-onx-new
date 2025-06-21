@@ -58,6 +58,7 @@ import SystemSettings from '@/components/organisms/Dashboard/SystemSettings';
 import AnalyticsPanel from '@/components/organisms/Dashboard/AnalyticsPanel';
 import RoleSettings from '@/components/organisms/Dashboard/RoleSettings';
 import FeedbackTab from '@/components/organisms/Dashboard/FeedbackTab';
+import DashboardOverview from '@/components/organisms/Dashboard/DashboardOverview';
 
 export default function DashboardScreen() {
   const isMounted = useRef(true);
@@ -288,7 +289,10 @@ export default function DashboardScreen() {
       return <ClientOrders />;
     } else {
       // Default dashboard view based on role
-      if (userRole === UserRole.SuperAdmin || userRole === UserRole.InternalAdmin) {
+      if (
+        userRole === UserRole.SuperAdmin ||
+        userRole === UserRole.InternalAdmin
+      ) {
         return (
           <AdminDashboard
             stats={stats}
@@ -334,7 +338,10 @@ export default function DashboardScreen() {
     ];
 
     // Admin-specific menu items
-    if (userRole === UserRole.SuperAdmin || userRole === UserRole.InternalAdmin) {
+    if (
+      userRole === UserRole.SuperAdmin ||
+      userRole === UserRole.InternalAdmin
+    ) {
       return [
         ...baseItems,
         {
@@ -440,6 +447,7 @@ export default function DashboardScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <GlobalHeader title={i18n.t('tabs.dashboard')} showSearch={false} />
+      <DashboardOverview onNavigate={setActiveView} />
       <View>{renderTopTabs()}</View>
       {renderDashboardContent()}
     </SafeAreaView>
