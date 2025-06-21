@@ -31,6 +31,7 @@ import FilterModal, {
 import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import EditBusinessBrandingModal from '@/components/ui/EditBusinessBrandingModal';
 import ImagePreviewModal from '@/components/ui/ImagePreviewModal';
+import CartModal, { CartItem } from '@/components/organisms/CartModal';
 
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
@@ -80,6 +81,7 @@ export default function BusinessScreen() {
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [filterVisible, setFilterVisible] = useState(false);
   const [sortOrder, setSortOrder] = useState<SortOrder>('none');
+  const [showCartModal, setShowCartModal] = useState(false);
   const [showEditImages, setShowEditImages] = useState(false);
   const [showEditBranding, setShowEditBranding] = useState(false);
   const [previewLogo, setPreviewLogo] = useState(false);
@@ -125,7 +127,31 @@ export default function BusinessScreen() {
     }
 
     return list;
-  }, [products, search, selectedCategory, sortOrder, selectedMainCategory, categories]);
+  }, [
+    products,
+    search,
+    selectedCategory,
+    sortOrder,
+    selectedMainCategory,
+    categories,
+  ]);
+
+  const cartItems: CartItem[] = useMemo(
+    () =>
+      Object.entries(cart)
+        .map(([pid, qty]) => {
+          const product = products.find((p) => p.id === pid);
+          if (!product) return null;
+          return {
+            id: pid,
+            name: product.name,
+            price: product.price,
+            quantity: qty,
+          } as CartItem;
+        })
+        .filter(Boolean) as CartItem[],
+    [cart, products],
+  );
 
   const chatUsernames = business?.chatRepresentatives?.length
     ? business.chatRepresentatives
@@ -177,53 +203,53 @@ export default function BusinessScreen() {
               onPress={() => setFilterVisible(true)}
             >
               <Filter size={20} color={COLORS.white} />
-          </TouchableOpacity>
-        </View>
+            </TouchableOpacity>
+          </View>
 
-        <View style={styles.mainCategoryContainer}>
-          {MAIN_CATEGORIES.map((mc) => (
-            <TouchableOpacity
-              key={mc.id}
-              onPress={() => {
-                setSelectedMainCategory(mc.id);
-                setSelectedCategory('All');
-              }}
-              activeOpacity={0.9}
-              style={styles.mainCategoryWrapper}
-            >
-              <FrostedCard
-                style={[
-                  styles.mainCategoryCard,
-                  selectedMainCategory === mc.id && [
-                    styles.mainCategoryCardActive,
-                    { backgroundColor: themeColor, borderColor: themeColor },
-                  ],
-                ]}
+          <View style={styles.mainCategoryContainer}>
+            {MAIN_CATEGORIES.map((mc) => (
+              <TouchableOpacity
+                key={mc.id}
+                onPress={() => {
+                  setSelectedMainCategory(mc.id);
+                  setSelectedCategory('All');
+                }}
+                activeOpacity={0.9}
+                style={styles.mainCategoryWrapper}
               >
-                <Text
+                <FrostedCard
                   style={[
-                    styles.mainCategoryText,
-                    selectedMainCategory === mc.id &&
-                      styles.mainCategoryTextActive,
+                    styles.mainCategoryCard,
+                    selectedMainCategory === mc.id && [
+                      styles.mainCategoryCardActive,
+                      { backgroundColor: themeColor, borderColor: themeColor },
+                    ],
                   ]}
                 >
-                  {mc.label}
-                </Text>
-              </FrostedCard>
-            </TouchableOpacity>
-          ))}
-        </View>
+                  <Text
+                    style={[
+                      styles.mainCategoryText,
+                      selectedMainCategory === mc.id &&
+                        styles.mainCategoryTextActive,
+                    ]}
+                  >
+                    {mc.label}
+                  </Text>
+                </FrostedCard>
+              </TouchableOpacity>
+            ))}
+          </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoryList}
-        >
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoryList}
+          >
             {currentUser?.username === business.ownerId && (
-            <TouchableOpacity
-              style={[styles.categoryItem, { borderColor: themeColor }]}
-              onPress={() => setShowCategoryModal(true)}
-            >
+              <TouchableOpacity
+                style={[styles.categoryItem, { borderColor: themeColor }]}
+                onPress={() => setShowCategoryModal(true)}
+              >
                 <Plus size={16} color={COLORS.white} />
               </TouchableOpacity>
             )}
@@ -290,9 +316,7 @@ export default function BusinessScreen() {
                 <View style={styles.gridItem}>
                   <ProductCard
                     product={item}
-                    onPress={() =>
-                      router.push(`/${id}/product/${item.id}`)
-                    }
+                    onPress={() => router.push(`/${id}/product/${item.id}`)}
                   />
                   <Button
                     title="Add to Cart"
@@ -311,12 +335,16 @@ export default function BusinessScreen() {
           bottomOffset={isVendorOrAbove ? 60 : 0}
         />
         {cartCount > 0 && (
-          <BlurView intensity={50} tint="dark" style={styles.cartBar}>
+          <BlurView
+            intensity={50}
+            tint="dark"
+            style={[styles.cartBar, { bottom: isVendorOrAbove ? 60 : 0 }]}
+          >
             <View style={styles.cartInfo}>
               <ShoppingCart size={20} color={COLORS.white} />
               <Text style={styles.cartText}>{cartCount} items</Text>
             </View>
-            <Button title="Checkout" onPress={() => {}} />
+            <Button title="Checkout" onPress={() => setShowCartModal(true)} />
           </BlurView>
         )}
         <CreateProductModal
@@ -377,15 +405,21 @@ export default function BusinessScreen() {
           imageUri={business.logo}
           onClose={() => setPreviewLogo(false)}
         />
+        <CartModal
+          visible={showCartModal}
+          items={cartItems}
+          onClose={() => setShowCartModal(false)}
+        />
         {isVendorOrAbove && (
           <BusinessBottomTabs
             showCreate={isOwner}
             onCreate={(type) => {
-              if (type === 'category') setShowCategoryModal(true);
-              else if (type === 'product') setShowCreateModal(true);
-              else if (type === 'post') setShowCreatePostModal(true);
-              else Alert.alert('Not implemented');
-            }}
+                if (type === 'category') setShowCategoryModal(true);
+                else if (type === 'product') setShowCreateModal(true);
+                else if (type === 'post') setShowCreatePostModal(true);
+                else if (type === 'banner') setShowEditImages(true);
+                else Alert.alert('Not implemented');
+              }}
           />
         )}
       </SafeAreaView>
@@ -490,7 +524,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
+    bottom: 60,
     padding: SPACING.md,
     flexDirection: 'row',
     alignItems: 'center',
