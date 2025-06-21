@@ -35,6 +35,7 @@ import {
   compressImage,
 } from '@/services/pinata';
 import MediaPickerModal from '@/components/ui/MediaPickerModal';
+import i18n from '@/i18n';
 
 interface CreatePostFormProps {
   onPostCreated?: () => void;
@@ -107,8 +108,8 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
     const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (lib.status !== 'granted') {
       Alert.alert(
-        'Permission Required',
-        'Allow access to your library to select media.',
+        i18n.t('createPostModal.permission'),
+        i18n.t('createPostModal.libraryAccess'),
       );
       return;
     }
@@ -144,7 +145,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
       }
     } catch (error: any) {
       console.error('Image upload error:', error);
-      Alert.alert('Error', error.message || 'Failed to upload image.');
+      Alert.alert(i18n.t('general.error'), error.message || i18n.t('createPostModal.uploadFailed'));
     } finally {
       if (isMounted.current) setIsUploading(false);
     }
@@ -154,7 +155,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
     if (isUploading) return;
     const cam = await ImagePicker.requestCameraPermissionsAsync();
     if (cam.status !== 'granted') {
-      Alert.alert('Permission Required', 'Camera permission is required.');
+      Alert.alert(i18n.t('createPostModal.permission'), i18n.t('createPostModal.cameraRequired'));
       return;
     }
 
@@ -187,7 +188,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
       }
     } catch (error: any) {
       console.error('Image upload error:', error);
-      Alert.alert('Error', error.message || 'Failed to upload image.');
+      Alert.alert(i18n.t('general.error'), error.message || i18n.t('createPostModal.uploadFailed'));
     } finally {
       if (isMounted.current) setIsUploading(false);
     }
@@ -295,7 +296,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
 
       <TextInput
         style={styles.input}
-        placeholder={`What's on your mind, ${firstName}?`}
+        placeholder={i18n.t('createPostForm.placeholder', { name: firstName })}
         placeholderTextColor={COLORS.neutral[300]}
         multiline
         value={postText}
@@ -367,7 +368,7 @@ export default function CreatePostForm({ onPostCreated }: CreatePostFormProps) {
           ) : (
             <>
               <Send size={16} color={COLORS.white} />
-              <Text style={styles.postButtonText}>Post</Text>
+              <Text style={styles.postButtonText}>{i18n.t('createPostForm.post')}</Text>
             </>
           )}
         </TouchableOpacity>

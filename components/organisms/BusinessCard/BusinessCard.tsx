@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { MapPin, Star, Users, Clock, Phone, Globe, Cannabis, Pill } from 'lucide-react-native';
+import i18n from '@/i18n';
 import Button from '@/components/ui/Button';
 import { Business } from '@/types/business';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
@@ -102,7 +103,7 @@ export default function BusinessCard({
               </View>
               {business.isVerified && (
                 <View style={styles.verifiedBadge}>
-                  <Text style={styles.verifiedText}>Verified</Text>
+                  <Text style={styles.verifiedText}>{i18n.t('businessCard.verified')}</Text>
                 </View>
               )}
             </View>
@@ -124,14 +125,14 @@ export default function BusinessCard({
           <View style={styles.statItem}>
             <Users size={16} color={COLORS.neutral[500]} />
             <Text style={styles.statText}>
-              {formatNumber(business.followersCount)} followers
+              {formatNumber(business.followersCount)} {i18n.t('profileScreen.followers')}
             </Text>
           </View>
 
           <View style={styles.statItem}>
             <View style={[styles.statusDot, { backgroundColor: getStatusColor() }]} />
             <Text style={styles.statText}>
-              {business.isOnline ? 'Open Now' : 'Closed'}
+              {business.isOnline ? i18n.t('businessCard.openNow') : i18n.t('businessCard.closed')}
             </Text>
           </View>
         </View>
@@ -161,7 +162,7 @@ export default function BusinessCard({
         {showActions && (
           <View style={styles.actions}>
             <Button
-              title={isFollowing ? 'Following' : 'Follow'}
+              title={isFollowing ? i18n.t('profileScreen.followingBtn') : i18n.t('profileScreen.follow')}
               onPress={() => onFollow?.()}
               variant={isFollowing ? 'outline' : 'primary'}
               size="sm"
