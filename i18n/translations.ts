@@ -138,8 +138,14 @@ export const translations = {
       overviewNotifications: 'Recent Notifications',
       overviewMessages: 'Recent Messages',
       overviewDiscovery: 'Suggested Users',
-    },
-    messagesScreen: {
+      kycVerified: 'Account verified',
+      kycPending: 'Verification pending',
+      kycUnverified: 'Account not verified',
+      kycStart: 'Start KYC Process',
+      kycStarted: 'Verification started',
+      kycFailed: 'Failed to start verification',
+      },
+      messagesScreen: {
       title: 'Messages',
       subtitle: 'Your conversations',
       searchPlaceholder: 'Search users...',
@@ -297,6 +303,12 @@ export const translations = {
       updateSuccess: 'Profile updated successfully!',
       businesses: 'Businesses',
     },
+    kycModal: {
+      title: 'Verify Your Identity',
+      message:
+        'To access all features we need to verify your account. Submit your information to begin verification.',
+      submit: 'Submit',
+    },
   },
   he: {
     appName: 'אפליקציה כללית',
@@ -437,8 +449,14 @@ export const translations = {
       overviewNotifications: 'התראות אחרונות',
       overviewMessages: 'הודעות אחרונות',
       overviewDiscovery: 'אנשים חדשים',
-    },
-    messagesScreen: {
+      kycVerified: 'החשבון מאומת',
+      kycPending: 'האימות ממתין לאישור',
+      kycUnverified: 'החשבון לא מאומת',
+      kycStart: 'התחל תהליך אימות',
+      kycStarted: 'תהליך האימות התחיל',
+      kycFailed: 'נכשל להתחיל אימות',
+      },
+      messagesScreen: {
       title: 'הודעות',
       subtitle: 'השיחות שלך',
       searchPlaceholder: 'חפש משתמשים...',
@@ -595,6 +613,11 @@ export const translations = {
       selectOption: 'בחר אפשרות',
       updateSuccess: 'הפרופיל עודכן בהצלחה!',
       businesses: 'עסקים',
+    },
+    kycModal: {
+      title: 'אמת את הזהות שלך',
+      message: 'כדי לגשת לכל התכונות עליך לאמת את החשבון שלך.',
+      submit: 'שלח',
     },
   },
 };
