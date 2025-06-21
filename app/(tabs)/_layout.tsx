@@ -76,6 +76,15 @@ export default function TabLayout() {
           }}
         />
         <Tabs.Screen
+          name="dashboard"
+          options={{
+            title: i18n.t('tabs.dashboard'),
+            tabBarIcon: ({ size, color }) => (
+              <LayoutDashboard size={size} color={color} />
+            ),
+          }}
+        />
+        <Tabs.Screen
           name="discovery"
           options={{
             title: i18n.t('tabs.discover'),
@@ -105,15 +114,6 @@ export default function TabLayout() {
                 <Bell size={size} color={color} />
                 <TabBarBadge count={unreadCount} />
               </View>
-            ),
-          }}
-        />
-        <Tabs.Screen
-          name="dashboard"
-          options={{
-            title: i18n.t('tabs.dashboard'),
-            tabBarIcon: ({ size, color }) => (
-              <LayoutDashboard size={size} color={color} />
             ),
           }}
         />
