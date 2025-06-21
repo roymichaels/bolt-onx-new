@@ -3,6 +3,7 @@ import { useGlobalState } from './useGlobalState';
 import { gun } from '@/services/gun';
 import { seaService } from '@/services/sea';
 import { AuthService } from '@/services/auth';
+import { globalState } from '@/services/globalState';
 
 export function useGlobalUserData() {
   const { currentUser, addUser } = useGlobalState();
@@ -42,6 +43,10 @@ export function useGlobalUserData() {
         };
 
         addUser(userInfo as any);
+        console.log(
+          'useGlobalUserData: allUsers after addUser',
+          globalState.getAllUsers().length
+        );
       }
     });
   };
