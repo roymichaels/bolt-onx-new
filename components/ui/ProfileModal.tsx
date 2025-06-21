@@ -419,7 +419,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
                   <Text style={styles.statNumber}>
                     {formatNumber(userStats.communitiesCount)}
                   </Text>
-                  <Text style={styles.statLabel}>Groups</Text>
+                <Text style={styles.statLabel}>Businesses</Text>
                 </View>
               </View>
 
