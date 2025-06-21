@@ -30,9 +30,7 @@ import { useMessages } from '@/hooks/useMessages';
 import { useAuth } from '@/hooks/useAuth';
 import { BusinessService } from '@/services/business/BusinessService';
 import StickerPicker from '@/components/organisms/StickerPicker';
-import { BusinessService } from '@/services/business/BusinessService';
 import type { Message as MessageType } from '@/types';
-
 
 interface ChatWidgetProps {
   businessId: string;
@@ -66,14 +64,14 @@ export default function ChatWidget({
   const sendMessage = (hookResult as any)?.sendMessage as (
     content: string,
     type: string,
-    replyTo?: string,
+    replyTo?: string
   ) => Promise<boolean>;
   const updateMessage = (hookResult as any)?.updateMessage as (
     id: string,
-    text: string,
+    text: string
   ) => Promise<boolean>;
   const deleteMessage = (hookResult as any)?.deleteMessage as (
-    id: string,
+    id: string
   ) => Promise<void>;
 
   const listRef = useRef<FlatList<MessageType>>(null);
@@ -82,33 +80,22 @@ export default function ChatWidget({
     if (!open) return;
     let alive = true;
     (async () => {
-
-      const reps = await BusinessService.getChatRepresentatives(businessId);
-      if (alive) {
-        const list = reps.length > 0 ? reps : [ownerId];
-        setUsernames(list);
-        if (list.length === 1) {
-          setSelected(list[0]);
-        }
-
       try {
-        const reps = await (BusinessService as any).getChatRepresentatives?.(
-          businessId,
-        );
-        if (alive && reps) {
+        const reps = await BusinessService.getChatRepresentatives(businessId);
+        if (alive) {
           const list = reps.length > 0 ? reps : [ownerId];
           setUsernames(list);
-          if (list.length === 1) setSelected(list[0]);
+          if (list.length === 1) {
+            setSelected(list[0]);
+          }
         }
       } catch (err) {
         console.warn('getChatRepresentatives error:', err);
-
       }
     })();
     return () => {
       alive = false;
     };
-
   }, [open, businessId, ownerId]);
 
   useEffect(() => {
@@ -116,9 +103,6 @@ export default function ChatWidget({
       setSelected(usernames[0]);
     }
   }, [open, usernames]);
-
-  }, [open]);
-
 
   const handleSend = async () => {
     if (editingId) {
