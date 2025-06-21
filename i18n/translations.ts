@@ -171,6 +171,7 @@ export const translations = {
       online: 'Online',
       offline: 'Offline',
       membersCount: '{{count}} members',
+      pickDocument: 'Pick Document',
     },
     notificationsScreen: {
       title: 'Notifications',
@@ -469,6 +470,7 @@ export const translations = {
       online: 'מחובר',
       offline: 'לא מקוון',
       membersCount: '{{count}} חברים',
+      pickDocument: 'בחר מסמך',
     },
     notificationsScreen: {
       title: 'התראות',
