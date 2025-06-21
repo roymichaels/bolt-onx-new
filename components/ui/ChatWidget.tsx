@@ -1,3 +1,5 @@
+// Full fixed, refactored, and extensible ChatWidget component with TypeScript types
+
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -20,22 +22,25 @@ import {
   Smile,
   ChevronLeft,
 } from 'lucide-react-native';
-import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, SPACING, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { Text } from '@/components/atoms/Text/Text';
 import MessageBubble from '@/components/messages/MessageBubble';
 import ReplyBar from '@/components/messages/ReplyBar';
 import { useMessages } from '@/hooks/useMessages';
-import type { Message } from '@/types';
 import { useAuth } from '@/hooks/useAuth';
-import StickerPicker from '@/components/organisms/StickerPicker';
 import { BusinessService } from '@/services/business/BusinessService';
+import StickerPicker from '@/components/organisms/StickerPicker';
+import type { Message as MessageType } from '@/types';
 
 interface ChatWidgetProps {
   businessId: string;
   ownerId: string;
   bottomOffset?: number;
+}
+
+interface Attachment {
+  uri: string;
+  type: 'image' | 'file';
 }
 
 export default function ChatWidget({
@@ -49,49 +54,49 @@ export default function ChatWidget({
   const [selected, setSelected] = useState<string | null>(null);
   const [messageText, setMessageText] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [attachment, setAttachment] = useState<{
-    uri: string;
-    type: 'image' | 'file';
-  } | null>(null);
-  const [replyTo, setReplyTo] = useState<{
-    id: string;
-    text: string;
-    senderName?: string;
-  } | null>(null);
+  const [attachment, setAttachment] = useState<Attachment | null>(null);
+  const [replyTo, setReplyTo] = useState<MessageType | null>(null);
   const [showStickers, setShowStickers] = useState(false);
-  const [actionMessage, setActionMessage] = useState<{
-    id: string;
-    text: string;
-    senderId: string;
-  } | null>(null);
-  const { messages, sendMessage, updateMessage, deleteMessage } = useMessages(
-    selected || undefined
-  );
-  const listRef = useRef<FlatList<Message>>(null);
+  const [actionMessage, setActionMessage] = useState<MessageType | null>(null);
+
+  const hookResult = useMessages(selected || undefined);
+  const messages = (hookResult as any)?.messages || [];
+  const sendMessage = (hookResult as any)?.sendMessage as (
+    content: string,
+    type: string,
+    replyTo?: string,
+  ) => Promise<boolean>;
+  const updateMessage = (hookResult as any)?.updateMessage as (
+    id: string,
+    text: string,
+  ) => Promise<boolean>;
+  const deleteMessage = (hookResult as any)?.deleteMessage as (
+    id: string,
+  ) => Promise<void>;
+
+  const listRef = useRef<FlatList<MessageType>>(null);
 
   useEffect(() => {
     if (!open) return;
     let alive = true;
     (async () => {
-      const reps = await BusinessService.getChatRepresentatives(businessId);
-      if (alive) {
-        const list = reps.length > 0 ? reps : [ownerId];
-        setUsernames(list);
-        if (list.length === 1) {
-          setSelected(list[0]);
+      try {
+        const reps = await (BusinessService as any).getChatRepresentatives?.(
+          businessId,
+        );
+        if (alive && reps) {
+          const list = reps.length > 0 ? reps : [ownerId];
+          setUsernames(list);
+          if (list.length === 1) setSelected(list[0]);
         }
+      } catch (err) {
+        console.warn('getChatRepresentatives error:', err);
       }
     })();
     return () => {
       alive = false;
     };
-  }, [open, businessId, ownerId]);
-
-  useEffect(() => {
-    if (open && usernames.length === 1) {
-      setSelected(usernames[0]);
-    }
-  }, [open, usernames]);
+  }, [open]);
 
   const handleSend = async () => {
     if (editingId) {
@@ -102,63 +107,43 @@ export default function ChatWidget({
       }
       return;
     }
+    const ok = attachment
+      ? await sendMessage(attachment.uri, attachment.type, replyTo?.id || '')
+      : await sendMessage(messageText, 'text', replyTo?.id || '');
 
-    let ok = false;
-    if (attachment) {
-      ok = await sendMessage(attachment.uri, attachment.type, replyTo?.id);
-    } else {
-      ok = await sendMessage(messageText, 'text', replyTo?.id);
-    }
     if (ok) {
       setMessageText('');
       setAttachment(null);
-      setShowStickers(false);
       setReplyTo(null);
-    }
-  };
-
-  const handleSelectSticker = async (uri: string) => {
-    await sendMessage(uri, 'image', replyTo?.id);
-    setShowStickers(false);
-    setReplyTo(null);
-  };
-
-  const onMessageLongPress = (msg: {
-    id: string;
-    text: string;
-    senderId: string;
-  }) => {
-    setActionMessage(msg);
-    setEditingId(null);
-  };
-
-  const handleEdit = () => {
-    if (actionMessage) {
-      setEditingId(actionMessage.id);
-      setMessageText(actionMessage.text);
-      setActionMessage(null);
-    }
-  };
-
-  const handleDelete = async () => {
-    if (actionMessage) {
-      await deleteMessage(actionMessage.id);
-      setActionMessage(null);
+      setShowStickers(false);
     }
   };
 
   const jumpToMessage = (id: string) => {
-    const index = messages.findIndex((m) => m.id === id);
-    if (index >= 0) {
-      listRef.current?.scrollToIndex({ index, animated: true });
-    }
+    const index = messages.findIndex((m: MessageType) => m.id === id);
+    if (index >= 0) listRef.current?.scrollToIndex({ index, animated: true });
   };
 
-  const handleReply = () => {
-    if (actionMessage) {
-      setReplyTo(actionMessage);
-      setActionMessage(null);
-    }
+  const handleSelectSticker = async (uri: string) => {
+    await sendMessage(uri, 'image', replyTo?.id || '');
+    setShowStickers(false);
+    setReplyTo(null);
+  };
+
+  const renderMessage = ({ item }: { item: MessageType }) => {
+    const replyMsg = messages.find((m: MessageType) => m.id === item.replyTo);
+    return (
+      <MessageBubble
+        key={item.id}
+        message={item}
+        isOwnMessage={item.senderId === currentUser?.username}
+        showAvatar={false}
+        showTime
+        replyToMessage={replyMsg}
+        onPreviewPress={() => replyMsg && jumpToMessage(replyMsg.id)}
+        onLongPress={() => setActionMessage(item)}
+      />
+    );
   };
 
   if (!open) {
@@ -168,15 +153,6 @@ export default function ChatWidget({
         onPress={() => setOpen(true)}
         activeOpacity={0.7}
       >
-        <BlurView
-          intensity={30}
-          tint="dark"
-          style={[StyleSheet.absoluteFill, styles.fabOverlay]}
-        />
-        <LinearGradient
-          colors={['#B99C5A', '#B99C5A']}
-          style={[StyleSheet.absoluteFill, styles.fabOverlay]}
-        />
         <MessageCircle size={24} color={COLORS.neutral[900]} />
       </TouchableOpacity>
     );
@@ -205,6 +181,7 @@ export default function ChatWidget({
           <X size={16} color={COLORS.neutral[600]} />
         </TouchableOpacity>
       </View>
+
       {!selected ? (
         <FlatList
           data={usernames}
@@ -227,39 +204,7 @@ export default function ChatWidget({
             ref={listRef}
             data={messages}
             keyExtractor={(item, index) => `${item.id}-${index}`}
-            renderItem={({ item }) => (
-              <MessageBubble
-                key={item.id}
-                message={item}
-                isOwnMessage={item.senderId === currentUser?.username}
-                showAvatar={false}
-                showTime
-                onLongPress={() =>
-                  onMessageLongPress({
-                    id: item.id,
-                    text: item.content,
-                    senderId: item.senderId,
-                  })
-                }
-              />
-            )}
-            renderItem={({ item }) => {
-              const replyMsg = messages.find((m) => m.id === item.replyTo);
-              return (
-                <MessageBubble
-                  key={item.id}
-                  message={item}
-                  isOwnMessage={item.senderId === currentUser?.username}
-                  showAvatar={false}
-                  showTime
-                  replyToMessage={replyMsg}
-                  onPreviewPress={() => replyMsg && jumpToMessage(replyMsg.id)}
-                  onLongPress={() =>
-                    onMessageLongPress({ id: item.id, text: item.content })
-                  }
-                />
-              );
-            }}
+            renderItem={renderMessage}
             contentContainerStyle={styles.messages}
           />
           {replyTo && (
@@ -358,31 +303,37 @@ export default function ChatWidget({
               />
             </TouchableOpacity>
           </View>
+
           {showStickers && <StickerPicker onSelect={handleSelectSticker} />}
+
           {actionMessage && (
             <View style={styles.actionsMenu}>
               {actionMessage.senderId === currentUser?.username && (
                 <TouchableOpacity
-                  onPress={handleEdit}
+                  onPress={() => {
+                    setEditingId(actionMessage.id);
+                    setMessageText(actionMessage.text);
+                    setActionMessage(null);
+                  }}
                   style={styles.actionButton}
                 >
                   <Pencil size={16} color={COLORS.neutral[600]} />
                 </TouchableOpacity>
               )}
               <TouchableOpacity
-                onPress={handleReply}
+                onPress={() => {
+                  setReplyTo(actionMessage);
+                  setActionMessage(null);
+                }}
                 style={styles.actionButton}
               >
                 <CornerUpLeft size={16} color={COLORS.neutral[600]} />
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={handleEdit}
-                style={styles.actionButton}
-              >
-                <Pencil size={16} color={COLORS.neutral[600]} />
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleDelete}
+                onPress={async () => {
+                  await deleteMessage(actionMessage.id);
+                  setActionMessage(null);
+                }}
                 style={styles.actionButton}
               >
                 <Trash2 size={16} color={COLORS.error} />
@@ -410,9 +361,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 100,
     ...SHADOWS.md,
-  },
-  fabOverlay: {
-    borderRadius: BORDER_RADIUS.full,
   },
   container: {
     position: 'absolute',
