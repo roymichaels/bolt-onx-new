@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { BusinessProduct } from '@/types/business';
 import { BusinessService } from '@/services/business/BusinessService';
+import { useGlobalState } from './useGlobalState';
 
 export function useBusinessProducts(identifier?: string) {
   const [products, setProducts] = useState<BusinessProduct[]>([]);
   const [loading, setLoading] = useState(false);
   const [realId, setRealId] = useState<string | null>(null);
+  const { currentUser } = useGlobalState();
 
   // Resolve slug to actual business ID
   useEffect(() => {

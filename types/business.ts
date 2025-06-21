@@ -126,6 +126,8 @@ export interface BusinessProduct {
   images: string[];
   categoryId?: string;
   tags?: string[];
+  /** If true, only verified users can view this product */
+  verifiedOnly?: boolean;
   isAvailable: boolean;
   createdAt: string;
   updatedAt: string;

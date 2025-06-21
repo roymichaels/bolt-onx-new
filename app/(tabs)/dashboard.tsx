@@ -34,6 +34,8 @@ import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
+import KYCModal from '@/components/ui/KYCModal';
+import { KYCService } from '@/services/kyc/KYCService';
 import {
   COLORS,
   SPACING,
@@ -61,7 +63,7 @@ import DashboardOverview from '@/components/organisms/Dashboard/DashboardOvervie
 
 export default function DashboardScreen() {
   const isMounted = useRef(true);
-  const { currentUser } = useGlobalState();
+  const { currentUser, setCurrentUser } = useGlobalState();
   const [userRole, setUserRole] = useState<UserRole>(UserRole.Client);
   const [activeView, setActiveView] = useState<string>('dashboard');
   const [loading, setLoading] = useState(true);
@@ -75,6 +77,8 @@ export default function DashboardScreen() {
   });
   const [flaggedItems, setFlaggedItems] = useState<any[]>([]);
   const [recentUsers, setRecentUsers] = useState<any[]>([]);
+  const [showKycModal, setShowKycModal] = useState(false);
+  const [kycLoading, setKycLoading] = useState(false);
 
   useEffect(() => {
     checkAuthAndLoadData();
@@ -251,6 +255,24 @@ export default function DashboardScreen() {
         i18n.t('general.error'),
         error.message || i18n.t('homeScreen.upgradeError'),
       );
+    }
+  };
+
+  const handleStartKyc = async () => {
+    if (!currentUser) return;
+    setKycLoading(true);
+    try {
+      await KYCService.startVerification(currentUser.username);
+      setCurrentUser({ ...currentUser, kycStatus: 'pending' });
+      Alert.alert(i18n.t('general.success'), i18n.t('dashboardScreen.kycStarted'));
+      setShowKycModal(false);
+    } catch (error: any) {
+      Alert.alert(
+        i18n.t('general.error'),
+        error.message || i18n.t('dashboardScreen.kycFailed'),
+      );
+    } finally {
+      setKycLoading(false);
     }
   };
 
@@ -439,8 +461,26 @@ export default function DashboardScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <GlobalHeader title={i18n.t('tabs.dashboard')} showSearch={false} />
+      <View style={styles.kycContainer}>
+        {currentUser.kycStatus === 'verified' || currentUser.kycStatus === 'premium' ? (
+          <Text style={styles.kycText}>{i18n.t('dashboardScreen.kycVerified')}</Text>
+        ) : currentUser.kycStatus === 'pending' ? (
+          <Text style={styles.kycText}>{i18n.t('dashboardScreen.kycPending')}</Text>
+        ) : (
+          <View style={styles.kycPrompt}>
+            <Text style={styles.kycText}>{i18n.t('dashboardScreen.kycUnverified')}</Text>
+            <Button title={i18n.t('dashboardScreen.kycStart')} onPress={() => setShowKycModal(true)} size="sm" />
+          </View>
+        )}
+      </View>
       <View>{renderTopTabs()}</View>
       {renderDashboardContent()}
+      <KYCModal
+        visible={showKycModal}
+        onClose={() => setShowKycModal(false)}
+        onSubmit={handleStartKyc}
+        loading={kycLoading}
+      />
     </SafeAreaView>
   );
 }
@@ -469,4 +509,15 @@ const styles = StyleSheet.create({
   activeTopTabItem: { borderBottomWidth: 2, borderColor: COLORS.primary[500] },
   topTabText: { marginLeft: 4, color: COLORS.neutral[200] },
   activeTopTabText: { color: COLORS.primary[500] },
+  kycContainer: {
+    padding: SPACING.md,
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  kycPrompt: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  kycText: { color: COLORS.neutral[700] },
 });

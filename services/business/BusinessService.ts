@@ -13,6 +13,7 @@ import {
   BusinessProduct,
 } from '@/types/business';
 import { KYCService } from '@/services/kyc/KYCService';
+import { AuthService } from '@/services/auth';
 import { TenantService } from '@/services/tenant/TenantService';
 import { seaService } from '@/services/sea';
 
@@ -823,6 +824,10 @@ export class BusinessService {
   static async createBusinessProduct(
     productData: Partial<BusinessProduct> & { businessSlug?: string }
   ): Promise<BusinessProduct> {
+    const currentUser = await AuthService.getCurrentUser();
+    if (!currentUser || !['verified', 'premium'].includes(currentUser.kycStatus || '')) {
+      throw new Error('User must be verified to create products');
+    }
     const product: BusinessProduct = {
       id: generateId(),
       businessId: productData.businessId!,
@@ -833,6 +838,7 @@ export class BusinessService {
       images: productData.images || [],
       categoryId: productData.categoryId || '',
       tags: productData.tags || [],
+      verifiedOnly: productData.verifiedOnly,
       isAvailable: productData.isAvailable ?? true,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -889,6 +895,10 @@ export class BusinessService {
     businessId: string
   ): Promise<BusinessProduct[]> {
     return new Promise(async (resolve) => {
+      const currentUser = await AuthService.getCurrentUser();
+      const isVerified = ['verified', 'premium'].includes(
+        currentUser?.kycStatus || ''
+      );
       const products: BusinessProduct[] = [];
       gun
         .get('onx_business_products')
@@ -927,7 +937,9 @@ export class BusinessService {
                 }
               });
 
-            products.push(prod);
+            if (!prod.verifiedOnly || isVerified) {
+              products.push(prod);
+            }
           }
         });
 
@@ -947,6 +959,10 @@ export class BusinessService {
     productId: string
   ): Promise<BusinessProduct | null> {
     return new Promise(async (resolve) => {
+      const currentUser = await AuthService.getCurrentUser();
+      const isVerified = ['verified', 'premium'].includes(
+        currentUser?.kycStatus || ''
+      );
       gun
         .get('onx_business_products')
         .get(businessId)
@@ -987,6 +1003,11 @@ export class BusinessService {
                 product.tags!.push(tag);
               }
             });
+
+          if (product.verifiedOnly && !isVerified) {
+            resolve(null);
+            return;
+          }
 
           setTimeout(() => resolve(product), 200);
         });
@@ -1390,6 +1411,9 @@ export class BusinessService {
     callback: (productId: string, product: BusinessProduct | null) => void
   ): () => void {
     let off: () => void = () => {};
+    const isVerifiedPromise = AuthService.getCurrentUser().then((u) =>
+      ['verified', 'premium'].includes(u?.kycStatus || '')
+    );
     const listener = gun
       .get('onx_business_products')
       .get(businessId)
@@ -1427,7 +1451,13 @@ export class BusinessService {
               }
             });
 
-          callback(prodId, prod);
+          isVerifiedPromise.then((isVerified) => {
+            if (!prod.verifiedOnly || isVerified) {
+              callback(prodId, prod);
+            } else {
+              callback(prodId, null);
+            }
+          });
         } else {
           callback(prodId, null);
         }

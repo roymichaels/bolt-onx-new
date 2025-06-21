@@ -47,6 +47,8 @@ export interface Post {
   location?: string;
   tags?: string[];
   visibility?: 'public' | 'friends' | 'private';
+  /** If true, only verified users can view this post */
+  verifiedOnly?: boolean;
 }
 
 export interface Comment {

@@ -324,7 +324,7 @@ const styles = StyleSheet.create<AnalyticsPanelStyles>({
   timeRangeSelector: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.md,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
@@ -341,7 +341,7 @@ const styles = StyleSheet.create<AnalyticsPanelStyles>({
     position: 'absolute',
     top: 40,
     left: 100,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.sm,
     ...SHADOWS.md,
@@ -363,7 +363,7 @@ const styles = StyleSheet.create<AnalyticsPanelStyles>({
     marginBottom: SPACING.lg,
   },
   statCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.md,
@@ -401,7 +401,7 @@ const styles = StyleSheet.create<AnalyticsPanelStyles>({
     marginLeft: SPACING.xs,
   },
   chartSection: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.lg,
@@ -463,7 +463,7 @@ const styles = StyleSheet.create<AnalyticsPanelStyles>({
     color: COLORS.neutral[300],
   },
   metricsSection: {
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
     marginBottom: SPACING.lg,
