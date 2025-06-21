@@ -8,6 +8,7 @@ import { TenantService } from '@/services/tenant/TenantService';
 import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 import { isFeatureEnabled } from '@/config/features';
+import { AuthService } from '@/services/auth';
 
 export class PostsService {
   static async createPost(data: {
@@ -19,11 +20,16 @@ export class PostsService {
     images?: string[];
     tags?: string[];
     location?: string;
+    verifiedOnly?: boolean;
     role?: UserRole;
   }): Promise<Post> {
     try {
       if (!isAdminOrAbove(data.role as UserRole)) {
         throw new Error('Unauthorized');
+      }
+      const currentUser = await AuthService.getCurrentUser();
+      if (!currentUser || !['verified', 'premium'].includes(currentUser.kycStatus || '')) {
+        throw new Error('User must be verified to create posts');
       }
       loggingService.info('PostsService: Creating post for user:', data.userId);
       
@@ -38,6 +44,7 @@ export class PostsService {
         username: data.username,
         fullName: data.fullName,
         content: data.content,
+        verifiedOnly: data.verifiedOnly,
         timestamp: timestamp, // Use timestamp for consistency
         createdAt: timestamp,
         updatedAt: timestamp,
@@ -169,7 +176,11 @@ export class PostsService {
   }
 
   static async getPosts(): Promise<Post[]> {
-    return new Promise((resolve) => {
+    return new Promise(async (resolve) => {
+      const currentUser = await AuthService.getCurrentUser();
+      const isVerified = ['verified', 'premium'].includes(
+        currentUser?.kycStatus || ''
+      );
       const posts: Post[] = [];
       const processedPosts = new Set<string>();
       
@@ -187,7 +198,9 @@ export class PostsService {
             isBookmarked: false
           };
           
-          posts.push(post);
+          if (!post.verifiedOnly || isVerified) {
+            posts.push(post);
+          }
           
           // Get images
           gun.get(TenantService.dbKey('posts')).get(postId).get('images').map().once((imageUrl, imageIndex) => {
@@ -232,6 +245,10 @@ export class PostsService {
 
   static async getFeedPosts(userId: string): Promise<Post[]> {
     const feedPosts: Post[] = [];
+    const currentUser = await AuthService.getCurrentUser();
+    const isVerified = ['verified', 'premium'].includes(
+      currentUser?.kycStatus || ''
+    );
 
     const following: string[] = await new Promise((resolve) => {
       const ids = new Set<string>();
@@ -257,7 +274,9 @@ export class PostsService {
             isBookmarked: false,
           };
 
-          feedPosts.push(post);
+          if (!post.verifiedOnly || isVerified) {
+            feedPosts.push(post);
+          }
 
           gun
             .get(TenantService.dbKey('posts'))
@@ -408,7 +427,11 @@ export class PostsService {
   }
 
   static async getUserPosts(userId: string): Promise<Post[]> {
-    return new Promise((resolve) => {
+    return new Promise(async (resolve) => {
+      const currentUser = await AuthService.getCurrentUser();
+      const isVerified = ['verified', 'premium'].includes(
+        currentUser?.kycStatus || ''
+      );
       const posts: Post[] = [];
       gun.get(TenantService.dbKey('posts')).map().once((postData, postId) => {
         if (postData && postData.userId === userId) {
@@ -432,7 +455,9 @@ export class PostsService {
             }
           });
 
-          posts.push(post);
+          if (!post.verifiedOnly || isVerified) {
+            posts.push(post);
+          }
         }
       });
 

@@ -161,11 +161,6 @@ export default function BusinessScreen() {
     [cart, products],
   );
 
-  const chatUsernames = business?.chatRepresentatives?.length
-    ? business.chatRepresentatives
-    : business
-      ? [business.ownerId]
-      : [];
 
   const isOwner = currentUser?.username === business?.ownerId;
   const isVendorOrAbove = currentUser
@@ -339,7 +334,8 @@ export default function BusinessScreen() {
           </FrostedCard>
         </ScrollView>
         <ChatWidget
-          usernames={chatUsernames}
+          businessId={business.id}
+          ownerId={business.ownerId}
           bottomOffset={isVendorOrAbove ? 60 : 0}
         />
         {cartCount > 0 && (
