@@ -7,7 +7,7 @@ import {
   Image,
   Linking,
 } from 'react-native';
-import { Audio, Video } from 'expo-av';
+import { Audio, Video, ResizeMode, AVPlaybackStatus } from 'expo-av';
 import {
   Play,
   Pause,
@@ -81,12 +81,9 @@ export default function MessageBubble({
       });
       setSound(newSound);
       setPlaying(true);
-      newSound.setOnPlaybackStatusUpdate((status) => {
+      newSound.setOnPlaybackStatusUpdate((status: AVPlaybackStatus) => {
         // Only stop when the sound has finished playing
-        if (
-          status.isLoaded &&
-          (status as Audio.AVPlaybackStatusSuccess).didJustFinish
-        ) {
+        if (status.isLoaded && status.didJustFinish) {
           setPlaying(false);
           newSound.unloadAsync();
           setSound(null);
@@ -152,6 +149,7 @@ export default function MessageBubble({
           <Text style={styles.forwardedLabel}>
             Forwarded from {message.forwardedFrom}
           </Text>
+        )}
         {replyToMessage && (
           <TouchableOpacity
             style={styles.replyPreview}
@@ -183,7 +181,7 @@ export default function MessageBubble({
             source={{ uri: message.content }}
             style={styles.video}
             useNativeControls
-            resizeMode="contain"
+            resizeMode={ResizeMode.CONTAIN}
           />
         ) : isImageMessage ? (
           <Image source={{ uri: message.content }} style={styles.image} />
@@ -449,12 +447,12 @@ const styles = StyleSheet.create({
   statusIcon: {
     marginLeft: SPACING.xs,
   },
-  replyPreview: {
-    borderLeftWidth: 2,
-    borderLeftColor: COLORS.primary[300],
-    paddingLeft: SPACING.xs,
-    marginBottom: SPACING.xs,
-  },
+    replyPreview: {
+      borderLeftWidth: 2,
+      borderLeftColor: COLORS.primary[100],
+      paddingLeft: SPACING.xs,
+      marginBottom: SPACING.xs,
+    },
   replySender: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
@@ -486,6 +484,7 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[500],
     fontStyle: 'italic',
     marginBottom: SPACING.xs,
+  },
   threadIndicator: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -501,6 +500,7 @@ const styles = StyleSheet.create({
   },
   ownThreadText: {
     color: COLORS.white,
+  },
   selectedBubble: {
     borderWidth: 2,
     borderColor: COLORS.primary[500],
