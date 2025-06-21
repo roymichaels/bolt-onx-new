@@ -59,20 +59,9 @@ export default function ChatWidget({
   const [showStickers, setShowStickers] = useState(false);
   const [actionMessage, setActionMessage] = useState<MessageType | null>(null);
 
-  const hookResult = useMessages(selected || undefined);
-  const messages = (hookResult as any)?.messages || [];
-  const sendMessage = (hookResult as any)?.sendMessage as (
-    content: string,
-    type: string,
-    replyTo?: string
-  ) => Promise<boolean>;
-  const updateMessage = (hookResult as any)?.updateMessage as (
-    id: string,
-    text: string
-  ) => Promise<boolean>;
-  const deleteMessage = (hookResult as any)?.deleteMessage as (
-    id: string
-  ) => Promise<void>;
+  const { messages, sendMessage, updateMessage, deleteMessage } = useMessages(
+    selected || undefined,
+  );
 
   const listRef = useRef<FlatList<MessageType>>(null);
 
