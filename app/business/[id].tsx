@@ -23,7 +23,6 @@ import Button from '@/components/ui/Button';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
-import SearchBar from '@/components/ui/SearchBar';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import {
@@ -38,7 +37,14 @@ export default function BusinessProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { business } = useBusiness(id);
   const { products } = useBusinessProducts(id);
-  const featured = products.slice(0, 4);
+  const [search, setSearch] = useState('');
+  const featured = search
+    ? products.filter(
+        (p) =>
+          p.name.toLowerCase().includes(search.toLowerCase()) ||
+          p.description.toLowerCase().includes(search.toLowerCase()),
+      )
+    : products.slice(0, 4);
   const [modal, setModal] = useState<string | null>(null);
 
   const categories = [
@@ -56,11 +62,12 @@ export default function BusinessProfileScreen() {
         title={business?.name}
         logoUri={business?.logo}
         onInfoPress={() => setModal('info')}
+        onSearch={setSearch}
+        searchPlaceholder="Search products"
       />
       <View style={styles.header}>
         {business?.logo && <Avatar source={business.logo} size="sm" style={styles.logo} />}
         <View style={styles.headerRight}>
-          <SearchBar value="" onChangeText={() => {}} placeholder="Search" />
           <TouchableOpacity style={styles.infoButton} onPress={() => setModal('info')}>
             <Avatar source={business?.ownerId} size="sm" />
           </TouchableOpacity>
