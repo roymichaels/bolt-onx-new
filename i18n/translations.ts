@@ -144,8 +144,8 @@ export const translations = {
       kycStart: 'Start KYC Process',
       kycStarted: 'Verification started',
       kycFailed: 'Failed to start verification',
-      },
-      messagesScreen: {
+    },
+    messagesScreen: {
       title: 'Messages',
       subtitle: 'Your conversations',
       searchPlaceholder: 'Search users...',
@@ -218,6 +218,7 @@ export const translations = {
       joined: 'Joined',
       follow: 'Follow',
       followingBtn: 'Following',
+      businesses: 'Businesses',
       noPosts: 'No posts found',
     },
     ageVerification: {
@@ -455,8 +456,8 @@ export const translations = {
       kycStart: 'התחל תהליך אימות',
       kycStarted: 'תהליך האימות התחיל',
       kycFailed: 'נכשל להתחיל אימות',
-      },
-      messagesScreen: {
+    },
+    messagesScreen: {
       title: 'הודעות',
       subtitle: 'השיחות שלך',
       searchPlaceholder: 'חפש משתמשים...',
@@ -529,6 +530,7 @@ export const translations = {
       joined: 'הצטרף',
       follow: 'עקוב',
       followingBtn: 'עוקב',
+      businesses: 'עסקים',
       noPosts: 'לא נמצאו פוסטים',
     },
     ageVerification: {
