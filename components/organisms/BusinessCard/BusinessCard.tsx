@@ -66,11 +66,14 @@ export default function BusinessCard({
   };
 
   return (
-    <TouchableOpacity
-      style={styles.container}
-      onPress={onPress}
-      activeOpacity={0.9}
-    >
+    <View style={styles.container}>
+      {onPress && (
+        <TouchableOpacity
+          style={StyleSheet.absoluteFill}
+          onPress={onPress}
+          activeOpacity={0.9}
+        />
+      )}
       {business.banner ? (
         <Image source={{ uri: business.banner }} style={styles.banner} />
       ) : (
@@ -183,7 +186,7 @@ export default function BusinessCard({
           </View>
         )}
       </View>
-    </TouchableOpacity>
+    </View>
   );
 }
 

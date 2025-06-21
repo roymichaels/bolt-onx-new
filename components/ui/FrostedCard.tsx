@@ -1,7 +1,5 @@
 import React from 'react';
 import { View, ViewStyle, StyleSheet } from 'react-native';
-import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
 import { BORDER_RADIUS, SPACING, COLORS } from '@/utils/constants';
 
 interface FrostedCardProps {
@@ -10,23 +8,15 @@ interface FrostedCardProps {
 }
 
 export default function FrostedCard({ children, style }: FrostedCardProps) {
-  return (
-    <BlurView intensity={30} tint="dark" style={[styles.container, style]}>
-      <LinearGradient
-        colors={[COLORS.neutral[800] + 'AA', COLORS.neutral[700] + '55']}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={styles.content}>{children}</View>
-    </BlurView>
-  );
+  return <View style={[styles.container, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
-    overflow: 'hidden',
-  },
-  content: {
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
     padding: SPACING.md,
   },
 });
