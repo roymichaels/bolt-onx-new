@@ -15,9 +15,10 @@ interface ReactionPickerProps {
   reactions: string[];
   onSelect: (emoji: string) => void;
   onClose: () => void;
+  onForward?: () => void;
 }
 
-export default function ReactionPicker({ visible, reactions, onSelect, onClose }: ReactionPickerProps) {
+export default function ReactionPicker({ visible, reactions, onSelect, onClose, onForward }: ReactionPickerProps) {
   const inputRef = useRef<TextInput>(null);
   const [value, setValue] = useState('');
 
@@ -42,6 +43,11 @@ export default function ReactionPicker({ visible, reactions, onSelect, onClose }
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <TouchableOpacity style={styles.overlay} activeOpacity={1} onPress={onClose}>
         <View style={styles.picker}>
+          {reactions.map((r) => (
+            <TouchableOpacity key={r} onPress={() => onSelect(r)} style={styles.option}>
+              <Text style={styles.optionText}>{r}</Text>
+            </TouchableOpacity>
+          ))}
           <View style={styles.optionsRow}>
             {reactions.map(r => (
               <TouchableOpacity key={r} onPress={() => onSelect(r)} style={styles.option}>
@@ -58,6 +64,11 @@ export default function ReactionPicker({ visible, reactions, onSelect, onClose }
             autoFocus
           />
         </View>
+        {onForward && (
+          <TouchableOpacity onPress={onForward} style={styles.forwardButton}>
+            <Text style={styles.forwardText}>Forward</Text>
+          </TouchableOpacity>
+        )}
       </TouchableOpacity>
     </Modal>
   );
@@ -87,6 +98,16 @@ const styles = StyleSheet.create({
   optionText: {
     fontSize: 24,
   },
+  forwardButton: {
+    marginTop: SPACING.sm,
+    backgroundColor: COLORS.primary[500],
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderRadius: BORDER_RADIUS.lg,
+  },
+  forwardText: {
+    color: COLORS.white,
+    fontSize: 14,
   input: {
     fontSize: 24,
     paddingVertical: SPACING.xs,
