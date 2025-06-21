@@ -178,14 +178,14 @@ export const translations = {
     },
     discoveryScreen: {
       subtitle: 'Connect with people',
-      searchPlaceholder: 'Search people... (min 3 characters)',
+      searchPlaceholder: 'Search people or businesses... (min 3 characters)',
       recentSearches: 'Recent Searches',
       searching: 'Searching...',
       noUsersFound: 'No users found',
       tryDifferentSearch: 'Try a different search term',
       defaultTitle: 'Discover People',
       defaultSubtitle:
-        'Search for people by name, username, or bio.\nType at least 3 characters to start searching.',
+        'Search for people or businesses by name, username, or category.\nType at least 3 characters to start searching.',
       viewProfile: 'View Profile',
     },
     businessScreen: {
@@ -477,14 +477,14 @@ export const translations = {
     },
     discoveryScreen: {
       subtitle: 'מצא והתחבר לאנשים',
-      searchPlaceholder: 'חפש אנשים... (מינימום 3 תווים)',
+      searchPlaceholder: 'חפש אנשים או עסקים... (מינימום 3 תווים)',
       recentSearches: 'חיפושים אחרונים',
       searching: 'מחפש...',
       noUsersFound: 'לא נמצאו משתמשים',
       tryDifferentSearch: 'נסה מונח חיפוש אחר',
       defaultTitle: 'גלה אנשים',
       defaultSubtitle:
-        'חפש אנשים לפי שם, שם משתמש או ביוגרפיה.\nהקלד לפחות 3 תווים כדי להתחיל לחפש.',
+        'חפש אנשים או עסקים לפי שם, שם משתמש או קטגוריה.\nהקלד לפחות 3 תווים כדי להתחיל לחפש.',
       viewProfile: 'צפה בפרופיל',
     },
     businessScreen: {
