@@ -46,6 +46,14 @@ export default function Composer({
 }: ComposerProps) {
   return (
     <View style={styles.container}>
+      {isRecording && (
+        <View style={styles.recordingOverlay}>
+          <Text style={styles.recordingText}>Recording...</Text>
+          <TouchableOpacity onPress={onToggleRecord} style={styles.stopButton}>
+            <Text style={styles.stopButtonText}>Stop</Text>
+          </TouchableOpacity>
+        </View>
+      )}
       <TextInput
         style={styles.input}
         value={text}
@@ -180,6 +188,34 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.sm,
     fontFamily: 'Inter-Regular',
     color: COLORS.neutral[600],
+  },
+  recordingOverlay: {
+    position: 'absolute',
+    left: SPACING.md,
+    right: SPACING.md,
+    top: SPACING.md,
+    bottom: SPACING.md,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.neutral[900],
+    opacity: 0.9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SPACING.md,
+  },
+  recordingText: {
+    color: COLORS.white,
+    fontFamily: 'Inter-Regular',
+  },
+  stopButton: {
+    padding: SPACING.sm,
+    backgroundColor: COLORS.error,
+    borderRadius: BORDER_RADIUS.md,
+  },
+  stopButtonText: {
+    color: COLORS.white,
+    fontFamily: 'Inter-Regular',
+    fontSize: FONT_SIZES.sm,
   },
 });
 

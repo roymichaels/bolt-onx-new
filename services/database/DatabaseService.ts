@@ -24,7 +24,7 @@ export interface DatabaseMessage {
   senderName: string;
   timestamp: number;
   chatId: string;
-  type: 'text' | 'image' | 'file' | 'voice' | 'location' | 'contact';
+  type: 'text' | 'image' | 'file' | 'voice' | 'video' | 'location' | 'contact';
   location?: import('../../types/delivery').LocationCoordinates;
   contact?: import('../../types/message').ContactCard;
   selfDestructAt?: number;

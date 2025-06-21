@@ -3,7 +3,7 @@ export interface Message {
   senderId: string;
   receiverId: string;
   content: string;
-  type: 'text' | 'image' | 'voice' | 'file' | 'location' | 'contact';
+  type: 'text' | 'image' | 'voice' | 'video' | 'file' | 'location' | 'contact';
   timestamp: string;
   isRead: boolean;
   isDelivered: boolean;
