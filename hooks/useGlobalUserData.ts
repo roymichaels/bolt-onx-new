@@ -7,6 +7,7 @@ import { AuthService } from '@/services/auth';
 export function useGlobalUserData() {
   const { currentUser, addUser } = useGlobalState();
   const roleListenerRef = useRef<any>(null);
+  const usersListenerRef = useRef<any>(null);
   const lastRoleRef = useRef<string>('user');
   const isMounted = useRef(true);
 
@@ -16,6 +17,10 @@ export function useGlobalUserData() {
       if (roleListenerRef.current) {
         roleListenerRef.current.off();
         roleListenerRef.current = null;
+      }
+      if (usersListenerRef.current) {
+        usersListenerRef.current.off();
+        usersListenerRef.current = null;
       }
     };
   }, []);
@@ -29,7 +34,10 @@ export function useGlobalUserData() {
   const loadUsers = () => {
     if (!currentUser) return;
 
-    gun.get('onx_users').map().on((userData, username) => {
+    usersListenerRef.current = gun
+      .get('onx_users')
+      .map()
+      .on((userData, username) => {
       if (userData && username !== currentUser.username && isMounted.current) {
         const userInfo = {
           username,
