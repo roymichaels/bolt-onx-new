@@ -41,6 +41,7 @@ import CreateProductModal from '@/components/organisms/CreateProductModal';
 import { BusinessService } from '@/services/business/BusinessService';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { UserRole } from '@/types';
+import { isVendorOrAbove } from '@/utils/roles';
 
 const MAIN_CATEGORIES = [
   { id: 'flowers', label: 'Flowers' },
@@ -48,15 +49,6 @@ const MAIN_CATEGORIES = [
 ];
 const DEFAULT_GOLD = '#B99C5A';
 
-const getRoleLevel = (role?: UserRole): number => {
-  if (!role) return 1;
-  if (role === UserRole.SuperAdmin) return 5;
-  if (role === UserRole.InternalAdmin) return 4;
-  if (role === UserRole.Vendor) return 3;
-  if ((role as string).includes('team')) return 2;
-  if (role === UserRole.Client) return 1;
-  return 1;
-};
 
 export default function BusinessScreen() {
   const params = useLocalSearchParams<{
@@ -163,9 +155,7 @@ export default function BusinessScreen() {
 
 
   const isOwner = currentUser?.username === business?.ownerId;
-  const isVendorOrAbove = currentUser
-    ? getRoleLevel(currentUser.role as UserRole) >= 3
-    : false;
+  const isVendorOrAboveFlag = isVendorOrAbove(currentUser?.role);
 
   const themeColor = business?.primaryColor || DEFAULT_GOLD;
 
@@ -336,13 +326,13 @@ export default function BusinessScreen() {
         <ChatWidget
           businessId={business.id}
           ownerId={business.ownerId}
-          bottomOffset={isVendorOrAbove ? 60 : 0}
+          bottomOffset={isVendorOrAboveFlag ? 60 : 0}
         />
         {cartCount > 0 && (
           <BlurView
             intensity={50}
             tint="dark"
-            style={[styles.cartBar, { bottom: isVendorOrAbove ? 60 : 0 }]}
+            style={[styles.cartBar, { bottom: isVendorOrAboveFlag ? 60 : 0 }]}
           >
             <View style={styles.cartInfo}>
               <ShoppingCart size={20} color={COLORS.white} />
@@ -416,7 +406,7 @@ export default function BusinessScreen() {
           items={cartItems}
           onClose={() => setShowCartModal(false)}
         />
-        {isVendorOrAbove && (
+        {isVendorOrAboveFlag && (
           <BusinessBottomTabs
             showCreate={isOwner}
             onCreate={(type) => {
