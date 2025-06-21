@@ -68,6 +68,7 @@ export class CommentsService {
                 type: 'comment',
                 title: `${comment.userName} commented on your post`,
                 content: comment.content,
+                image: postData.images ? postData.images[0] : null,
                 fromUser: {
                   username: comment.userId,
                   fullName: comment.userName,

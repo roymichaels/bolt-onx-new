@@ -1097,15 +1097,16 @@ export class BusinessService {
           biz.ownerId !== review.userId &&
           isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')
         ) {
-          NotificationService.create(biz.ownerId, {
-            type: 'business_review',
-            title: `${review.userName} reviewed your business`,
-            content: review.content,
-            fromUser: {
-              username: review.userId,
-              fullName: review.userName,
-              avatar: review.userAvatar || null,
-            },
+        NotificationService.create(biz.ownerId, {
+          type: 'business_review',
+          title: `${review.userName} reviewed your business`,
+          content: review.content,
+          image: biz.logo || null,
+          fromUser: {
+            username: review.userId,
+            fullName: review.userName,
+            avatar: review.userAvatar || null,
+          },
             relatedId: review.id,
           });
         }
@@ -1204,6 +1205,7 @@ export class BusinessService {
                   type: 'business_follow',
                   title: `${u?.fullName || userId} followed your business`,
                   content: '',
+                  image: biz.logo || null,
                   fromUser: {
                     username: userId,
                     fullName: u?.fullName,

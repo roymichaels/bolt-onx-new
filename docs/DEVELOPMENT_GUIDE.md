@@ -65,6 +65,7 @@ export interface Notification {
   type: 'message' | 'like' | 'follow';
   title: string;
   content: string;
+  image?: string;
   isRead: boolean;
   createdAt: string;
 }
