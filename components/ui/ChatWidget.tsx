@@ -64,14 +64,14 @@ export default function ChatWidget({
   const sendMessage = (hookResult as any)?.sendMessage as (
     content: string,
     type: string,
-    replyTo?: string,
+    replyTo?: string
   ) => Promise<boolean>;
   const updateMessage = (hookResult as any)?.updateMessage as (
     id: string,
-    text: string,
+    text: string
   ) => Promise<boolean>;
   const deleteMessage = (hookResult as any)?.deleteMessage as (
-    id: string,
+    id: string
   ) => Promise<void>;
 
   const listRef = useRef<FlatList<MessageType>>(null);
@@ -81,13 +81,13 @@ export default function ChatWidget({
     let alive = true;
     (async () => {
       try {
-        const reps = await (BusinessService as any).getChatRepresentatives?.(
-          businessId,
-        );
-        if (alive && reps) {
+        const reps = await BusinessService.getChatRepresentatives(businessId);
+        if (alive) {
           const list = reps.length > 0 ? reps : [ownerId];
           setUsernames(list);
-          if (list.length === 1) setSelected(list[0]);
+          if (list.length === 1) {
+            setSelected(list[0]);
+          }
         }
       } catch (err) {
         console.warn('getChatRepresentatives error:', err);
@@ -96,7 +96,13 @@ export default function ChatWidget({
     return () => {
       alive = false;
     };
-  }, [open]);
+  }, [open, businessId, ownerId]);
+
+  useEffect(() => {
+    if (open && usernames.length === 1) {
+      setSelected(usernames[0]);
+    }
+  }, [open, usernames]);
 
   const handleSend = async () => {
     if (editingId) {

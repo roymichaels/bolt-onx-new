@@ -333,7 +333,7 @@ export default function DashboardScreen() {
 
   // Determine which menu items to show based on user role
   const getMenuItems = () => {
-    const baseItems = [
+    const startItems = [
       {
         id: 'dashboard',
         label: i18n.t('dashboardScreen.menuDashboard'),
@@ -344,25 +344,28 @@ export default function DashboardScreen() {
         label: i18n.t('dashboardScreen.menuBusiness'),
         icon: Building,
       },
-      {
-        id: 'settings',
-        label: i18n.t('dashboardScreen.menuSettings'),
-        icon: Settings,
-      },
-      {
-        id: 'feedback',
-        label: i18n.t('dashboardScreen.menuFeedback'),
-        icon: Megaphone,
-      },
     ];
+
+    const settingsItem = {
+      id: 'settings',
+      label: i18n.t('dashboardScreen.menuSettings'),
+      icon: Settings,
+    };
+
+    const feedbackItem = {
+      id: 'feedback',
+      label: i18n.t('dashboardScreen.menuFeedback'),
+      icon: Megaphone,
+    };
+
+    let items = [...startItems];
 
     // Admin-specific menu items
     if (
       userRole === UserRole.SuperAdmin ||
       userRole === UserRole.InternalAdmin
     ) {
-      return [
-        ...baseItems,
+      items = items.concat([
         {
           id: 'admin_panel',
           label: i18n.t('dashboardScreen.menuAdminPanel'),
@@ -378,17 +381,13 @@ export default function DashboardScreen() {
           label: i18n.t('dashboardScreen.menuAnalytics'),
           icon: BarChart3,
         },
-      ];
-    }
-
-    // Vendor-specific menu items
-    if (
+      ]);
+    } else if (
       userRole === UserRole.Vendor ||
       userRole.includes('vendor') ||
       isAdminOrAbove(userRole)
     ) {
-      return [
-        ...baseItems,
+      items = items.concat([
         {
           id: 'products',
           label: i18n.t('dashboardScreen.menuProducts'),
@@ -404,18 +403,19 @@ export default function DashboardScreen() {
           label: i18n.t('dashboardScreen.menuAnalytics'),
           icon: BarChart3,
         },
-      ];
+      ]);
+    } else {
+      // Client/user menu items
+      items = items.concat([
+        {
+          id: 'orders',
+          label: i18n.t('dashboardScreen.menuMyOrders'),
+          icon: Briefcase,
+        },
+      ]);
     }
-
-    // Client/user menu items
-    return [
-      ...baseItems,
-      {
-        id: 'orders',
-        label: i18n.t('dashboardScreen.menuMyOrders'),
-        icon: Briefcase,
-      },
-    ];
+    items.push(settingsItem, feedbackItem);
+    return items;
   };
 
   // Render top tabs for mobile screens

@@ -21,6 +21,9 @@ import {
 
 import Button from '@/components/ui/Button';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
+import Avatar from '@/components/ui/Avatar';
+import Button from '@/components/ui/Button';
+import SearchBar from '@/components/ui/SearchBar';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import {
@@ -54,6 +57,15 @@ export default function BusinessProfileScreen() {
         logoUri={business?.logo}
         onInfoPress={() => setModal('info')}
       />
+      <View style={styles.header}>
+        {business?.logo && <Avatar source={business.logo} size="sm" style={styles.logo} />}
+        <View style={styles.headerRight}>
+          <SearchBar value="" onChangeText={() => {}} placeholder="Search" />
+          <TouchableOpacity style={styles.infoButton} onPress={() => setModal('info')}>
+            <Avatar source={business?.ownerId} size="sm" />
+          </TouchableOpacity>
+        </View>
+      </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionTitle}>Featured Products</Text>
@@ -130,6 +142,22 @@ export default function BusinessProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: SPACING.md,
+  },
+  logo: {
+    marginRight: SPACING.sm,
+  },
+  headerRight: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  infoButton: {
+    marginLeft: SPACING.sm,
+  },
   content: {
     padding: SPACING.md,
   },
