@@ -428,10 +428,16 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
         updatedAt: new Date().toISOString(),
       };
 
+      // Save encrypted data to Gun.js
       gun.get('onx_users').get(currentUser.username).put(updatedData);
 
+      // Update local state with decrypted data to avoid type errors
       if (isMounted.current) {
-        setUserProfile(updatedData);
+        setUserProfile({
+          ...userProfile,
+          ...profileData,
+          updatedAt: updatedData.updatedAt,
+        });
       }
 
       if (profileData.avatar !== currentUser.avatar) {
