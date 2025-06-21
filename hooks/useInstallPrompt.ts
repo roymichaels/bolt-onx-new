@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -18,7 +19,9 @@ export function useInstallPrompt() {
   const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.localStorage) {
+      return;
+    }
 
     const flag = window.localStorage.getItem(FLAG_KEY) === 'true';
     setInstalled(flag);
@@ -46,7 +49,7 @@ export function useInstallPrompt() {
   }, []);
 
   const promptInstall = useCallback(async () => {
-    if (!deferred) return;
+    if (!deferred || Platform.OS !== 'web' || !window.localStorage) return;
     deferred.prompt();
     const choice = await deferred.userChoice;
     if (choice.outcome === 'accepted') {
