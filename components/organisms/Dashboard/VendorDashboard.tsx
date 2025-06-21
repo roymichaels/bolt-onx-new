@@ -35,6 +35,7 @@ import { useUserBusinesses } from '@/hooks/useBusiness';
 import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/CreateBusinessModal';
 import CreateProductModal from '@/components/organisms/CreateProductModal';
 import CreateBusinessPostModal from '@/components/organisms/CreateBusinessPostModal';
+import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import { Business, BusinessProduct, BusinessPost } from '@/types/business';
 import { formatTimeAgo } from '@/utils/helpers';
 import Button from '@/components/ui/Button';
@@ -51,6 +52,7 @@ const VendorDashboard = () => {
   const [showCreateBusinessModal, setShowCreateBusinessModal] = useState(false);
   const [showCreateProductModal, setShowCreateProductModal] = useState(false);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
+  const [showEditImages, setShowEditImages] = useState(false);
   const [showBusinessDropdown, setShowBusinessDropdown] = useState(false);
   const [stats, setStats] = useState({
     totalProducts: 0,
@@ -133,6 +135,12 @@ const VendorDashboard = () => {
       pathname: '/[username]',
       params: { username: selectedBusiness.id },
     });
+  };
+
+  const handleImagesSaved = async () => {
+    if (!selectedBusiness) return;
+    await refresh();
+    await loadBusinessStats(selectedBusiness.id);
   };
 
   useEffect(() => {
@@ -328,6 +336,12 @@ const VendorDashboard = () => {
             style={styles.actionButton}
           />
           <Button
+            title="Edit Images"
+            onPress={() => setShowEditImages(true)}
+            variant="outline"
+            style={styles.actionButton}
+          />
+          <Button
             title="Preview Page"
             onPress={handlePreviewBusiness}
             variant="outline"
@@ -356,6 +370,14 @@ const VendorDashboard = () => {
         visible={showCreatePostModal}
         onClose={() => setShowCreatePostModal(false)}
         onCreatePost={handleCreatePost}
+      />
+      <EditBusinessImagesModal
+        visible={showEditImages}
+        onClose={() => setShowEditImages(false)}
+        businessId={selectedBusiness?.id}
+        currentLogo={selectedBusiness?.logo}
+        currentBanner={selectedBusiness?.banner}
+        onSaved={handleImagesSaved}
       />
     </SafeAreaView>
   );
