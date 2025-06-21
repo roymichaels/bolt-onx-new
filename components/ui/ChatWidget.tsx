@@ -30,18 +30,22 @@ import { useMessages } from '@/hooks/useMessages';
 import type { Message } from '@/types';
 import { useAuth } from '@/hooks/useAuth';
 import StickerPicker from '@/components/organisms/StickerPicker';
+import { BusinessService } from '@/services/business/BusinessService';
 
 interface ChatWidgetProps {
-  usernames: string[];
+  businessId: string;
+  ownerId: string;
   bottomOffset?: number;
 }
 
 export default function ChatWidget({
-  usernames,
+  businessId,
+  ownerId,
   bottomOffset = 0,
 }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
   const { currentUser } = useAuth();
+  const [usernames, setUsernames] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [messageText, setMessageText] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -64,6 +68,24 @@ export default function ChatWidget({
     selected || undefined
   );
   const listRef = useRef<FlatList<Message>>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    (async () => {
+      const reps = await BusinessService.getChatRepresentatives(businessId);
+      if (alive) {
+        const list = reps.length > 0 ? reps : [ownerId];
+        setUsernames(list);
+        if (list.length === 1) {
+          setSelected(list[0]);
+        }
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [open, businessId, ownerId]);
 
   useEffect(() => {
     if (open && usernames.length === 1) {

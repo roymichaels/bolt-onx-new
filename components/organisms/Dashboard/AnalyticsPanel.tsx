@@ -359,13 +359,13 @@ const styles = StyleSheet.create<AnalyticsPanelStyles>({
   statsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    justifyContent: 'space-between',
     marginBottom: SPACING.lg,
   },
   statCard: {
     backgroundColor: COLORS.white,
     borderRadius: BORDER_RADIUS.lg,
     padding: SPACING.md,
-    marginRight: SPACING.md,
     marginBottom: SPACING.md,
     width: Platform.OS === 'web' ? '23%' : '100%',
     ...SHADOWS.sm,
