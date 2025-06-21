@@ -171,8 +171,9 @@ export default function MessageBubble({
                 isOwnMessage && styles.ownMessageTime,
               ]}
             >
-          {formatMessageTime(message.timestamp)}
+              {formatMessageTime(message.timestamp)}
             </Text>
+            {message.isEdited && <Text style={styles.editedLabel}>edited</Text>}
             {message.pinned && (
               <Pin
                 size={12}
@@ -337,6 +338,12 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     opacity: 0.8,
   },
+  editedLabel: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[400],
+    marginLeft: SPACING.xs,
+  },
   messageStatus: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -379,8 +386,5 @@ const styles = StyleSheet.create({
   reactionText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-
-
   },
 });
-

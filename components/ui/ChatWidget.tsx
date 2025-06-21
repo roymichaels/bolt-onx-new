@@ -50,9 +50,10 @@ export default function ChatWidget({
   const [actionMessage, setActionMessage] = useState<{
     id: string;
     text: string;
+    senderId: string;
   } | null>(null);
   const { messages, sendMessage, updateMessage, deleteMessage } = useMessages(
-    selected || undefined,
+    selected || undefined
   );
 
   useEffect(() => {
@@ -89,7 +90,11 @@ export default function ChatWidget({
     setShowStickers(false);
   };
 
-  const onMessageLongPress = (msg: { id: string; text: string }) => {
+  const onMessageLongPress = (msg: {
+    id: string;
+    text: string;
+    senderId: string;
+  }) => {
     setActionMessage(msg);
     setEditingId(null);
   };
@@ -182,7 +187,11 @@ export default function ChatWidget({
                 showAvatar={false}
                 showTime
                 onLongPress={() =>
-                  onMessageLongPress({ id: item.id, text: item.content })
+                  onMessageLongPress({
+                    id: item.id,
+                    text: item.content,
+                    senderId: item.senderId,
+                  })
                 }
               />
             )}
@@ -271,12 +280,14 @@ export default function ChatWidget({
           {showStickers && <StickerPicker onSelect={handleSelectSticker} />}
           {actionMessage && (
             <View style={styles.actionsMenu}>
-              <TouchableOpacity
-                onPress={handleEdit}
-                style={styles.actionButton}
-              >
-                <Pencil size={16} color={COLORS.neutral[600]} />
-              </TouchableOpacity>
+              {actionMessage.senderId === currentUser?.username && (
+                <TouchableOpacity
+                  onPress={handleEdit}
+                  style={styles.actionButton}
+                >
+                  <Pencil size={16} color={COLORS.neutral[600]} />
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
                 onPress={handleDelete}
                 style={styles.actionButton}

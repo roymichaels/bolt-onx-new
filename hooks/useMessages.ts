@@ -14,7 +14,7 @@ export function useMessages(chatUsername?: string) {
     if (currentUser && chatUsername) {
       const newChatId = databaseService.getChatId(
         currentUser.username,
-        chatUsername,
+        chatUsername
       );
       setChatId(newChatId);
       loadMessages(newChatId);
@@ -30,9 +30,13 @@ export function useMessages(chatUsername?: string) {
         content: m.text,
         senderId: m.sender,
         receiverId:
-          m.sender === currentUser?.username ? chatUsername! : currentUser!.username,
+          m.sender === currentUser?.username
+            ? chatUsername!
+            : currentUser!.username,
         senderName: m.senderName,
         timestamp: new Date(m.timestamp).toISOString(),
+        isEdited: !!m.isEdited,
+        editedAt: m.editedAt ? new Date(m.editedAt).toISOString() : null,
         chatId: m.chatId,
         type: m.type,
         isRead: !!m.isRead,
@@ -54,9 +58,15 @@ export function useMessages(chatUsername?: string) {
           content: message.text,
           senderId: message.sender,
           receiverId:
-            message.sender === currentUser?.username ? chatUsername! : currentUser!.username,
+            message.sender === currentUser?.username
+              ? chatUsername!
+              : currentUser!.username,
           senderName: message.senderName,
           timestamp: new Date(message.timestamp).toISOString(),
+          isEdited: !!message.isEdited,
+          editedAt: message.editedAt
+            ? new Date(message.editedAt).toISOString()
+            : null,
           chatId: message.chatId,
           type: message.type,
           isRead: !!message.isRead,
@@ -72,8 +82,7 @@ export function useMessages(chatUsername?: string) {
           const filtered = prev.filter((m) => m.id !== formatted.id);
           const updated = [...filtered, formatted].sort(
             (a, b) =>
-              new Date(a.timestamp).getTime() -
-              new Date(b.timestamp).getTime(),
+              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
           );
           MessageService.cacheMessages(chatId, updated);
           return updated;
@@ -91,7 +100,13 @@ export function useMessages(chatUsername?: string) {
   const sendMessage = useCallback(
     async (
       text: string,
-      type: 'text' | 'image' | 'file' | 'voice' | 'location' | 'contact' = 'text',
+      type:
+        | 'text'
+        | 'image'
+        | 'file'
+        | 'voice'
+        | 'location'
+        | 'contact' = 'text'
     ): Promise<boolean> => {
       if (!currentUser || !chatId || !text.trim()) return false;
 
@@ -110,7 +125,7 @@ export function useMessages(chatUsername?: string) {
         return false;
       }
     },
-    [currentUser, chatId],
+    [currentUser, chatId]
   );
 
   const updateMessage = useCallback(
@@ -118,13 +133,23 @@ export function useMessages(chatUsername?: string) {
       if (!currentUser || !chatId || !text.trim()) return false;
       try {
         await databaseService.updateMessage(chatId, messageId, { text });
+        const editedAt = new Date().toISOString();
+        setMessages((prev) => {
+          const updated = prev.map((m) =>
+            m.id === messageId
+              ? { ...m, content: text, isEdited: true, editedAt }
+              : m
+          );
+          MessageService.cacheMessages(chatId, updated);
+          return updated;
+        });
         return true;
       } catch (error) {
         console.error('useMessages: Error updating message:', error);
         return false;
       }
     },
-    [currentUser, chatId],
+    [currentUser, chatId]
   );
 
   const deleteMessage = useCallback(
@@ -143,7 +168,7 @@ export function useMessages(chatUsername?: string) {
         return false;
       }
     },
-    [currentUser, chatId],
+    [currentUser, chatId]
   );
 
   return {
