@@ -54,7 +54,6 @@ import VendorOrders from '@/components/organisms/Dashboard/VendorOrders';
 import ClientOrders from '@/components/organisms/Dashboard/ClientOrders';
 import BusinessPrompt from '@/components/organisms/Dashboard/BusinessPrompt';
 import ContentModeration from '@/components/organisms/Dashboard/ContentModeration';
-import SystemSettings from '@/components/organisms/Dashboard/SystemSettings';
 import AnalyticsPanel from '@/components/organisms/Dashboard/AnalyticsPanel';
 import RoleSettings from '@/components/organisms/Dashboard/RoleSettings';
 import FeedbackTab from '@/components/organisms/Dashboard/FeedbackTab';
@@ -261,8 +260,6 @@ export default function DashboardScreen() {
       return <AdminPanel />;
     } else if (activeView === 'content') {
       return <ContentModeration onRefresh={loadDashboardData} />;
-    } else if (activeView === 'system_settings') {
-      return <SystemSettings />;
     } else if (activeView === 'settings') {
       return <RoleSettings />;
     } else if (activeView === 'feedback') {
@@ -358,11 +355,6 @@ export default function DashboardScreen() {
           id: 'analytics',
           label: i18n.t('dashboardScreen.menuAnalytics'),
           icon: BarChart3,
-        },
-        {
-          id: 'system_settings',
-          label: i18n.t('dashboardScreen.menuSystemSettings'),
-          icon: Settings,
         },
       ];
     }
