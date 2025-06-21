@@ -14,18 +14,26 @@ import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import i18n from '@/i18n';
 
 export default function ProductDetailScreen() {
-  const { username: id, productId } = useLocalSearchParams<{ username: string; productId: string }>();
+  const { username: id, productId } =
+    useLocalSearchParams<{ username: string; productId: string }>();
   const [product, setProduct] = useState<BusinessProduct | null>(null);
+  const [realId, setRealId] = useState<string | null>(null);
   const [reviews, setReviews] = useState<BusinessReview[]>([]);
   const [quantity, setQuantity] = useState(1);
   const { products: allProducts } = useBusinessProducts(id);
 
   useEffect(() => {
-    if (id && productId) {
-      BusinessService.getBusinessProduct(id, productId).then(setProduct);
-      BusinessService.getBusinessReviews(id).then(setReviews);
-    }
-  }, [id, productId]);
+    if (!id) return;
+    BusinessService.getBusiness(id).then((b) => {
+      setRealId(b ? b.id : null);
+    });
+  }, [id]);
+
+  useEffect(() => {
+    if (!realId || !productId) return;
+    BusinessService.getBusinessProduct(realId, productId).then(setProduct);
+    BusinessService.getBusinessReviews(realId).then(setReviews);
+  }, [realId, productId]);
 
   if (!product) {
     return null;
