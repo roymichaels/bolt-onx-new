@@ -10,7 +10,7 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
-import { Search, X, Settings, LogOut, User } from 'lucide-react-native';
+import { Search, Info, X, Settings, LogOut, User } from 'lucide-react-native';
 import { router } from 'expo-router';
 import Avatar from '@/components/ui/Avatar';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
@@ -39,6 +39,8 @@ interface GlobalHeaderProps {
    * Defaults to `true` to preserve existing behaviour.
    */
   showDashboardButton?: boolean;
+  /** Show an information button next to the search icon */
+  onInfoPress?: () => void;
 }
 
 const { width } = Dimensions.get('window');
@@ -56,6 +58,7 @@ export function GlobalHeader({
   onLogoUpload,
   onEditBranding,
   showDashboardButton = true,
+  onInfoPress,
 }: GlobalHeaderProps) {
   const isMounted = useRef(true);
   const { currentUser } = useGlobalState();
@@ -204,6 +207,15 @@ export function GlobalHeader({
                 activeOpacity={0.7}
               >
                 <Search size={24} color={COLORS.neutral[300]} />
+              </TouchableOpacity>
+            )}
+            {onInfoPress && (
+              <TouchableOpacity
+                style={styles.actionButton}
+                onPress={onInfoPress}
+                activeOpacity={0.7}
+              >
+                <Info size={24} color={COLORS.neutral[300]} />
               </TouchableOpacity>
             )}
             <TouchableOpacity

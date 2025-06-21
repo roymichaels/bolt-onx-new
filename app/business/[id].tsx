@@ -19,6 +19,8 @@ import {
   Info,
 } from 'lucide-react-native';
 
+import Button from '@/components/ui/Button';
+import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
 import SearchBar from '@/components/ui/SearchBar';
@@ -50,6 +52,11 @@ export default function BusinessProfileScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
+      <GlobalHeader
+        title={business?.name}
+        logoUri={business?.logo}
+        onInfoPress={() => setModal('info')}
+      />
       <View style={styles.header}>
         {business?.logo && <Avatar source={business.logo} size="sm" style={styles.logo} />}
         <View style={styles.headerRight}>
