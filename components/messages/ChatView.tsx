@@ -11,6 +11,7 @@ import { ArrowLeft } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MessageBubble from '@/components/messages/MessageBubble';
 import Composer from '@/components/messages/Composer';
+import ReactionPicker from '@/components/messages/ReactionPicker';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import type { Message } from '@/types';
 
@@ -29,11 +30,27 @@ export default function ChatView({
   currentUser,
   selectedChatType,
   onSendMessage,
+  onAddReaction,
   onBack,
   title,
 }: ChatViewProps) {
   const [text, setText] = useState('');
   const listRef = useRef<FlatList>(null);
+  const [pickerVisible, setPickerVisible] = useState(false);
+  const [selectedMessage, setSelectedMessage] = useState<string | null>(null);
+
+  const handleLongPress = (id: string) => {
+    setSelectedMessage(id);
+    setPickerVisible(true);
+  };
+
+  const handleSelectReaction = (emoji: string) => {
+    if (selectedMessage) {
+      onAddReaction(selectedMessage, emoji);
+    }
+    setPickerVisible(false);
+    setSelectedMessage(null);
+  };
 
   const handleSend = () => {
     onSendMessage(text);
@@ -73,6 +90,7 @@ export default function ChatView({
                 showAvatar={showAvatar}
                 showName={showName}
                 showTime={showTime}
+                onLongPress={() => handleLongPress(item.id)}
               />
             );
           }}
@@ -90,6 +108,12 @@ export default function ChatView({
           onRemoveAttachment={() => {}}
           showAttachmentMenu={false}
           toggleAttachmentMenu={() => {}}
+        />
+        <ReactionPicker
+          visible={pickerVisible}
+          reactions={['👍', '❤️', '😂', '😮', '🎉', '😢']}
+          onSelect={handleSelectReaction}
+          onClose={() => setPickerVisible(false)}
         />
       </KeyboardAvoidingView>
     </SafeAreaView>
