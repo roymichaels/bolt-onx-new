@@ -12,6 +12,7 @@ import {
 import { X } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import i18n from '@/i18n';
 import { BusinessPost } from '@/types/business';
 
 interface CreateBusinessPostModalProps {
@@ -39,7 +40,7 @@ export default function CreateBusinessPostModal({
 
   const handleSubmit = async () => {
     if (!formData.title.trim() || !formData.content.trim()) {
-      Alert.alert('Error', 'Title and content are required');
+      Alert.alert(i18n.t('general.error'), i18n.t('createPostModal.titleRequired'));
       return;
     }
 
@@ -57,7 +58,7 @@ export default function CreateBusinessPostModal({
       });
       handleClose();
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to create post');
+      Alert.alert(i18n.t('general.error'), err.message || i18n.t('createPostModal.createFailed'));
     } finally {
       setLoading(false);
     }
@@ -80,33 +81,33 @@ export default function CreateBusinessPostModal({
           <TouchableOpacity onPress={handleClose}>
             <X size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Create Post</Text>
+          <Text style={styles.headerTitle}>{i18n.t('createPostModal.createPost')}</Text>
           <View style={{ width: 24 }} />
         </View>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Title *</Text>
+            <Text style={styles.label}>{i18n.t('createPostModal.titleLabel')}</Text>
             <TextInput
               style={styles.input}
               value={formData.title}
               onChangeText={v => handleChange('title', v)}
-              placeholder="Post title"
+              placeholder={i18n.t('businessScreen.postTitlePlaceholder')}
               placeholderTextColor={COLORS.neutral[400]}
             />
           </View>
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Content *</Text>
+            <Text style={styles.label}>{i18n.t('createPostModal.contentLabel')}</Text>
             <TextInput
               style={[styles.input, { height: 120 }]}
               value={formData.content}
               onChangeText={v => handleChange('content', v)}
               multiline
-              placeholder="Write something..."
+              placeholder={i18n.t('businessScreen.postContentPlaceholder')}
               placeholderTextColor={COLORS.neutral[400]}
             />
           </View>
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Price</Text>
+            <Text style={styles.label}>{i18n.t('createPostModal.priceLabel')}</Text>
             <TextInput
               style={styles.input}
               value={formData.price}
@@ -117,16 +118,16 @@ export default function CreateBusinessPostModal({
             />
           </View>
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Tags</Text>
+            <Text style={styles.label}>{i18n.t('createPostModal.tagsLabel')}</Text>
             <TextInput
               style={styles.input}
               value={formData.tags}
               onChangeText={v => handleChange('tags', v)}
-              placeholder="tag1, tag2"
+              placeholder={i18n.t('createPostModal.tagsPlaceholder')}
               placeholderTextColor={COLORS.neutral[400]}
             />
           </View>
-          <Button title="Create Post" onPress={handleSubmit} loading={loading} style={styles.submitButton} />
+          <Button title={i18n.t('createPostModal.createPost')} onPress={handleSubmit} loading={loading} style={styles.submitButton} />
         </ScrollView>
       </View>
     </Modal>
