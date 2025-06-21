@@ -10,6 +10,7 @@ import {
   Platform,
   Alert,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { X, Camera } from 'lucide-react-native';
 import Button from './Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
@@ -59,6 +60,78 @@ export default function EditBusinessImagesModal({
       isMounted.current = false;
     };
   }, []);
+
+  const handleSelectLogo = async () => {
+    if (Platform.OS === 'web') {
+      logoInputRef.current?.click();
+    } else {
+      const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (lib.status !== 'granted') {
+        Alert.alert('Permission Required', 'Allow access to your photos to upload.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        quality: 1,
+      });
+      if (!result.canceled && result.assets.length > 0) {
+        const asset = result.assets[0];
+        const blob = await fetch(asset.uri).then((res) => res.blob());
+        const file = new File([blob], asset.fileName || 'logo', { type: blob.type });
+        try {
+          setUploadingLogo(true);
+          const compressed = await compressImage(file, 1024, 0.8);
+          await validateFileForPinata(compressed);
+          const url = await uploadImageToPinata(compressed);
+          if (url && isMounted.current) {
+            setLogo(url);
+          }
+        } catch (err) {
+          console.error('Logo upload error:', err);
+        } finally {
+          if (isMounted.current) setUploadingLogo(false);
+        }
+      }
+    }
+  };
+
+  const handleSelectBanner = async () => {
+    if (Platform.OS === 'web') {
+      bannerInputRef.current?.click();
+    } else {
+      const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (lib.status !== 'granted') {
+        Alert.alert('Permission Required', 'Allow access to your photos to upload.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        quality: 1,
+      });
+      if (!result.canceled && result.assets.length > 0) {
+        const asset = result.assets[0];
+        const blob = await fetch(asset.uri).then((res) => res.blob());
+        const file = new File([blob], asset.fileName || 'banner', { type: blob.type });
+        try {
+          setUploadingBanner(true);
+          const compressed = await compressImage(file, 1024, 0.8);
+          await validateFileForPinata(compressed);
+          const url = await uploadImageToPinata(compressed);
+          if (url && isMounted.current) {
+            setBanner(url);
+          }
+        } catch (err) {
+          console.error('Banner upload error:', err);
+        } finally {
+          if (isMounted.current) setUploadingBanner(false);
+        }
+      }
+    }
+  };
+
+  const handleLogoFile = async (event: any) => {
+    const file = event.target.files[0];
+    if (!file) return;
 
   const uploadLogo = async (file: File) => {
     try {
