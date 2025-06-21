@@ -70,6 +70,14 @@ export default function BusinessScreen() {
 
   const [cart, setCart] = useState<Record<string, number>>({});
   const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
+  const cartTotal = useMemo(
+    () =>
+      Object.entries(cart).reduce((total, [pid, qty]) => {
+        const product = products.find((p) => p.id === pid);
+        return total + ((product?.price || 0) * qty);
+      }, 0),
+    [cart, products],
+  );
   const [search, setSearch] = useState('');
   const [selectedMainCategory, setSelectedMainCategory] = useState(
     MAIN_CATEGORIES[0].id,
@@ -314,7 +322,9 @@ export default function BusinessScreen() {
           <BlurView intensity={50} tint="dark" style={styles.cartBar}>
             <View style={styles.cartInfo}>
               <ShoppingCart size={20} color={COLORS.white} />
-              <Text style={styles.cartText}>{cartCount} items</Text>
+              <Text style={styles.cartText}>
+                {cartCount} items - ${cartTotal.toFixed(2)}
+              </Text>
             </View>
             <Button title="Checkout" onPress={() => {}} />
           </BlurView>
