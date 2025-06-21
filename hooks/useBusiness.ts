@@ -313,3 +313,30 @@ export function useUserBusinesses() {
     refresh: loadUserBusinesses,
   };
 }
+
+export function useAdminBusinesses() {
+  const [adminBusinesses, setAdminBusinesses] = useState<Business[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const loadAdminBusinesses = useCallback(async () => {
+    setLoading(true);
+    try {
+      const businesses = await BusinessService.getAdminBusinesses();
+      setAdminBusinesses(businesses);
+    } catch (error) {
+      console.error('Error loading admin businesses:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAdminBusinesses();
+  }, [loadAdminBusinesses]);
+
+  return {
+    adminBusinesses,
+    loading,
+    refresh: loadAdminBusinesses,
+  };
+}

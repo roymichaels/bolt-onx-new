@@ -304,6 +304,11 @@ export class PostsService {
       bizMap[b.id] = b;
     });
 
+    const adminBusinesses = await BusinessService.getAdminBusinesses();
+    adminBusinesses.forEach((b) => {
+      if (!bizMap[b.id]) bizMap[b.id] = b;
+    });
+
     bizPosts.forEach((bp) => {
       const biz = bizMap[bp.businessId];
       feedPosts.push({
@@ -343,6 +348,57 @@ export class PostsService {
         isBookmarked: false,
       });
     });
+
+    const existingIds = new Set(feedPosts.map((p) => p.id));
+    for (const b of adminBusinesses) {
+      const posts = await BusinessService.getBusinessPosts(b.id);
+      posts.forEach((bp) => {
+        const id = `bizpost-${bp.id}`;
+        if (!existingIds.has(id)) {
+          feedPosts.push({
+            id,
+            userId: bp.businessId,
+            username: b.name,
+            fullName: b.name,
+            avatar: b.logo,
+            content: `${bp.title}\n${bp.content}`,
+            images: bp.images || [],
+            timestamp: bp.createdAt,
+            createdAt: bp.createdAt,
+            likesCount: bp.likesCount,
+            commentsCount: bp.commentsCount,
+            sharesCount: bp.sharesCount,
+            isLiked: false,
+            isBookmarked: false,
+          });
+          existingIds.add(id);
+        }
+      });
+
+      const products = await BusinessService.getBusinessProducts(b.id);
+      products.forEach((prod) => {
+        const id = `product-${prod.id}`;
+        if (!existingIds.has(id)) {
+          feedPosts.push({
+            id,
+            userId: prod.businessId,
+            username: b.name,
+            fullName: b.name,
+            avatar: b.logo,
+            content: `${prod.name} - $${prod.price.toFixed(2)}\n${prod.description}`,
+            images: prod.images || [],
+            timestamp: prod.createdAt,
+            createdAt: prod.createdAt,
+            likesCount: 0,
+            commentsCount: 0,
+            sharesCount: 0,
+            isLiked: false,
+            isBookmarked: false,
+          });
+          existingIds.add(id);
+        }
+      });
+    }
 
     return feedPosts.sort((a, b) => {
       const aTime = a.timestamp ? new Date(a.timestamp).getTime() : new Date(a.createdAt).getTime();

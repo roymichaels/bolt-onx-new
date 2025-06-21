@@ -32,7 +32,7 @@ import {
 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
-import { useUserBusinesses } from '@/hooks/useBusiness';
+import { useUserBusinesses, useAdminBusinesses } from '@/hooks/useBusiness';
 import { usePosts } from '@/hooks/usePosts';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
@@ -70,6 +70,7 @@ export default function HomeScreen() {
   const isMounted = useRef(true);
   const { currentUser, allUsers } = useGlobalState();
   const { userBusinesses, createBusiness } = useUserBusinesses();
+  const { adminBusinesses } = useAdminBusinesses();
   const {
     posts,
     loading: postsLoading,
@@ -96,6 +97,13 @@ export default function HomeScreen() {
   const [showEditPostModal, setShowEditPostModal] = useState(false);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   const [showPostDetail, setShowPostDetail] = useState(false);
+
+  const businessesToDisplay: Business[] = [
+    ...adminBusinesses,
+    ...userBusinesses.filter(
+      (b) => !adminBusinesses.some((ab) => ab.id === b.id),
+    ),
+  ];
 
   useEffect(() => {
     checkAuthAndLoadData();
@@ -377,7 +385,7 @@ export default function HomeScreen() {
               <StoriesList userRole={userRole} />
 
               {/* My Businesses Section */}
-              {userBusinesses.length > 0 && (
+              {businessesToDisplay.length > 0 && (
                 <View style={styles.myBusinessesSection}>
                   <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle}>
@@ -402,7 +410,7 @@ export default function HomeScreen() {
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.businessesScrollContent}
                   >
-                    {userBusinesses.map((business) => (
+                    {businessesToDisplay.map((business) => (
                       <TouchableOpacity
                         key={business.id}
                         style={styles.businessCard}
