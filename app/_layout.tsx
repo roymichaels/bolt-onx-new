@@ -21,6 +21,7 @@ import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AuthService } from '@/services/auth';
 import { OfflineIndicator } from '@/components/organisms/OfflineIndicator/OfflineIndicator';
 import { View, Platform, I18nManager } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { registerSW } from '@/utils/registerSW';
 import { TenantService } from '@/services/tenant/TenantService';
@@ -146,8 +147,9 @@ function AppContainer() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
-      <OfflineIndicator />
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
+        <OfflineIndicator />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
@@ -177,6 +179,7 @@ function AppContainer() {
       {currentUser && (
         <InstallPrompt visible={shouldShowInstall} onInstall={promptInstall} />
       )}
-    </SafeAreaView>
+      </SafeAreaView>
+    </GestureHandlerRootView>
   );
 }

@@ -4,12 +4,11 @@ import {
   FlatList,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { MessageCircle, User, Clock } from 'lucide-react-native';
+import { MessageCircle, User } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
@@ -37,46 +36,25 @@ interface DiscoveryUser {
 
 export default function DiscoveryScreen() {
   const isMounted = useRef(true);
-  const searchTimeout = useRef<NodeJS.Timeout | null>(null);
   const { currentUser, allUsers, searchUsers } = useGlobalState();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<DiscoveryUser[]>([]);
-  const [searchHistory, setSearchHistory] = useState<string[]>([]);
-  const [showSearchHistory, setShowSearchHistory] = useState(false);
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     checkAuthAndLoadData();
-    loadSearchHistory();
 
     return () => {
       isMounted.current = false;
-      if (searchTimeout.current) {
-        clearTimeout(searchTimeout.current);
-        searchTimeout.current = null;
-      }
     };
   }, []);
 
   useEffect(() => {
     if (!isMounted.current) return;
 
-    if (searchTimeout.current) {
-      clearTimeout(searchTimeout.current);
-      searchTimeout.current = null;
-    }
-
-    if (searchQuery.length >= 3) {
-      setLoading(true);
-      searchTimeout.current = setTimeout(() => {
-        if (isMounted.current) {
-          performSearch();
-        }
-      }, 300);
+    if (searchQuery.trim()) {
+      performSearch();
     } else {
       setSearchResults([]);
-      setLoading(false);
     }
   }, [searchQuery]);
 
@@ -88,72 +66,17 @@ export default function DiscoveryScreen() {
     }
   };
 
-  const loadSearchHistory = async () => {
-    if (!currentUser) return;
-
-    gun
-      .get('onx_search_history')
-      .get(currentUser.username)
-      .once((historyData) => {
-        if (historyData && historyData.searches && isMounted.current) {
-          setSearchHistory(historyData.searches.slice(0, 10)); // Keep last 10 searches
-        }
-      });
-  };
-
-  const saveSearchToHistory = (query: string) => {
-    if (!currentUser || query.length < 3 || !isMounted.current) return;
-
-    const updatedHistory = [
-      query,
-      ...searchHistory.filter((h) => h !== query),
-    ].slice(0, 10);
-    setSearchHistory(updatedHistory);
-
-    gun.get('onx_search_history').get(currentUser.username).put({
-      searches: updatedHistory,
-      updatedAt: new Date().toISOString(),
-    });
-  };
-
   const performSearch = () => {
-    if (searchQuery.length < 3 || !isMounted.current) return;
+    if (!searchQuery.trim() || !isMounted.current) return;
 
     const results = searchUsers(searchQuery);
     if (isMounted.current) {
       setSearchResults(results);
-      setLoading(false);
     }
   };
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
-  };
-
-  const handleSearchSubmit = () => {
-    if (searchQuery.length >= 3 && isMounted.current) {
-      saveSearchToHistory(searchQuery);
-      setShowSearchHistory(false);
-    }
-  };
-
-  const selectHistoryItem = (query: string) => {
-    if (!isMounted.current) return;
-
-    setSearchQuery(query);
-    setShowSearchHistory(false);
-  };
-
-  const clearSearchHistory = () => {
-    if (!isMounted.current) return;
-
-    setSearchHistory([]);
-    if (currentUser) {
-      gun.get('onx_search_history').get(currentUser.username).put({
-        searches: [],
-        updatedAt: new Date().toISOString(),
-      });
-    }
   };
 
   const handleUserPress = (user: DiscoveryUser) => {
@@ -228,12 +151,9 @@ export default function DiscoveryScreen() {
         onPress={() => handleUserPress(item)}
         activeOpacity={0.7}
       >
-        {(item.interests || []).slice(0, 3).map((interest, index) => (
-          <View key={index} style={styles.interestTag}>
-            <Text style={styles.interestText}>{interest}</Text>
-          </View>
-        ))}
         {item.interests && item.interests.length > 3 && (
+        {Array.isArray(item.interests) && item.interests.length > 3 && (
+
           <Text style={styles.moreInterests}>+{item.interests.length - 3}</Text>
         )}
       </TouchableOpacity>
@@ -256,17 +176,6 @@ export default function DiscoveryScreen() {
     </View>
   );
 
-  const renderSearchHistoryItem = ({ item }: { item: string }) => (
-    <TouchableOpacity
-      style={styles.historyItem}
-      onPress={() => selectHistoryItem(item)}
-      activeOpacity={0.7}
-    >
-      <Clock size={16} color={COLORS.neutral[400]} />
-      <Text style={styles.historyText}>{item}</Text>
-    </TouchableOpacity>
-  );
-
   return (
     <SafeAreaView style={styles.container}>
       <GlobalHeader
@@ -276,31 +185,8 @@ export default function DiscoveryScreen() {
         searchPlaceholder={i18n.t('discoveryScreen.searchPlaceholder')}
       />
 
-      {/* Search History */}
-      {showSearchHistory && searchHistory.length > 0 && (
-        <View style={styles.searchHistoryContainer}>
-          <View style={styles.searchHistoryHeader}>
-            <Text style={styles.searchHistoryTitle}>
-              {i18n.t('discoveryScreen.recentSearches')}
-            </Text>
-            <TouchableOpacity onPress={clearSearchHistory} activeOpacity={0.7}>
-              <Text style={styles.clearHistoryText}>
-                {i18n.t('general.clear')}
-              </Text>
-            </TouchableOpacity>
-          </View>
-          <FlatList
-            data={searchHistory}
-            renderItem={renderSearchHistoryItem}
-            keyExtractor={(item, index) => `${item}-${index}`}
-            showsVerticalScrollIndicator={false}
-            style={styles.historyList}
-          />
-        </View>
-      )}
-
       {/* Search Results */}
-      {searchQuery.length >= 3 && (
+      {searchQuery.trim().length > 0 && (
         <FlatList
           data={searchResults}
           renderItem={renderUser}
@@ -310,28 +196,22 @@ export default function DiscoveryScreen() {
           numColumns={1}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              {loading ? (
-                <Text style={styles.loadingText}>
-                  {i18n.t('discoveryScreen.searching')}
+              <>
+                <User size={48} color={COLORS.neutral[400]} />
+                <Text style={styles.emptyText}>
+                  {i18n.t('discoveryScreen.noUsersFound')}
                 </Text>
-              ) : (
-                <>
-                  <User size={48} color={COLORS.neutral[400]} />
-                  <Text style={styles.emptyText}>
-                    {i18n.t('discoveryScreen.noUsersFound')}
-                  </Text>
-                  <Text style={styles.emptySubtext}>
-                    {i18n.t('discoveryScreen.tryDifferentSearch')}
-                  </Text>
-                </>
-              )}
+                <Text style={styles.emptySubtext}>
+                  {i18n.t('discoveryScreen.tryDifferentSearch')}
+                </Text>
+              </>
             </View>
           }
         />
       )}
 
       {/* Default State */}
-      {searchQuery.length < 3 && !showSearchHistory && (
+      {searchQuery.trim().length === 0 && (
         <View style={styles.defaultContainer}>
           <User size={64} color={COLORS.neutral[300]} />
           <Text style={styles.defaultTitle}>
@@ -350,48 +230,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.neutral[50],
-  },
-  searchHistoryContainer: {
-    backgroundColor: COLORS.white,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[200],
-    maxHeight: 200,
-  },
-  searchHistoryHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.neutral[100],
-  },
-  searchHistoryTitle: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.neutral[700],
-  },
-  clearHistoryText: {
-    fontSize: FONT_SIZES.sm,
-    fontFamily: 'Inter-Medium',
-    fontWeight: '500',
-    color: COLORS.primary[500],
-  },
-  historyList: {
-    maxHeight: 150,
-  },
-  historyItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-  },
-  historyText: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[700],
-    marginLeft: SPACING.sm,
   },
   defaultContainer: {
     flex: 1,
@@ -413,11 +251,6 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[500],
     textAlign: 'center',
     lineHeight: 22,
-  },
-  loadingText: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[600],
   },
   usersContainer: {
     padding: SPACING.md,
