@@ -110,3 +110,25 @@ describe('MessageService threads', () => {
 
   });
 });
+
+describe('MessageService voice and video', () => {
+  it('stores voice message', async () => {
+    await MessageService.sendVoiceMessage('chat1', 'alice', 'Alice', 'audio.mp3');
+    const store = __getStore();
+    const msgs = Object.values(store['onx_chats']['chat1']);
+    expect(msgs.length).toBe(1);
+    const msg: any = msgs[0];
+    expect(msg.type).toBe('voice');
+    expect(msg.text).toBe('audio.mp3');
+  });
+
+  it('stores video message', async () => {
+    await MessageService.sendVideoMessage('chat2', 'bob', 'Bob', 'video.mp4');
+    const store = __getStore();
+    const msgs = Object.values(store['onx_chats']['chat2']);
+    expect(msgs.length).toBe(1);
+    const msg: any = msgs[0];
+    expect(msg.type).toBe('video');
+    expect(msg.text).toBe('video.mp4');
+  });
+});

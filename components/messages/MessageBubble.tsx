@@ -7,7 +7,7 @@ import {
   Image,
   Linking,
 } from 'react-native';
-import { Audio } from 'expo-av';
+import { Audio, Video } from 'expo-av';
 import {
   Play,
   Pause,
@@ -53,6 +53,7 @@ export default function MessageBubble({
 }: MessageBubbleProps) {
   const isSystemMessage = message.type === 'system';
   const isVoiceMessage = message.type === 'voice';
+  const isVideoMessage = message.type === 'video';
   const isImageMessage = message.type === 'image';
   const isFileMessage = message.type === 'file';
   const [sound, setSound] = useState<Audio.Sound | null>(null);
@@ -177,6 +178,13 @@ export default function MessageBubble({
               />
             )}
           </TouchableOpacity>
+        ) : isVideoMessage ? (
+          <Video
+            source={{ uri: message.content }}
+            style={styles.video}
+            useNativeControls
+            resizeMode="contain"
+          />
         ) : isImageMessage ? (
           <Image source={{ uri: message.content }} style={styles.image} />
         ) : isFileMessage ? (
@@ -376,6 +384,11 @@ const styles = StyleSheet.create({
   image: {
     width: 160,
     height: 120,
+    borderRadius: BORDER_RADIUS.md,
+  },
+  video: {
+    width: 160,
+    height: 160,
     borderRadius: BORDER_RADIUS.md,
   },
   fileButton: {

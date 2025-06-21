@@ -7,7 +7,7 @@ import {
   Image,
   Linking,
 } from 'react-native';
-import { Audio, AVPlaybackStatusSuccess } from 'expo-av';
+import { Audio, AVPlaybackStatusSuccess, Video } from 'expo-av';
 import { Play, Pause, File as FileIcon } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
@@ -19,7 +19,7 @@ interface MessageBubbleProps {
     sender: string;
     senderName: string;
     timestamp: number;
-    type?: 'text' | 'system' | 'voice' | 'image' | 'file';
+    type?: 'text' | 'system' | 'voice' | 'video' | 'image' | 'file';
     isDelivered?: boolean;
     isRead?: boolean;
   };
@@ -42,6 +42,7 @@ export default function MessageBubble({
 }: MessageBubbleProps) {
   const isSystemMessage = message.type === 'system';
   const isVoiceMessage = message.type === 'voice';
+  const isVideoMessage = message.type === 'video';
   const isImageMessage = message.type === 'image';
   const isFileMessage = message.type === 'file';
   const [sound, setSound] = useState<Audio.Sound | null>(null);
@@ -147,6 +148,13 @@ export default function MessageBubble({
               />
             )}
           </TouchableOpacity>
+        ) : isVideoMessage ? (
+          <Video
+            source={{ uri: message.text }}
+            style={styles.video}
+            useNativeControls
+            resizeMode="contain"
+          />
         ) : isImageMessage ? (
           <Image source={{ uri: message.text }} style={styles.image} />
         ) : isFileMessage ? (
@@ -297,6 +305,11 @@ const styles = StyleSheet.create({
   image: {
     width: 160,
     height: 120,
+    borderRadius: BORDER_RADIUS.md,
+  },
+  video: {
+    width: 160,
+    height: 160,
     borderRadius: BORDER_RADIUS.md,
   },
   fileButton: {
