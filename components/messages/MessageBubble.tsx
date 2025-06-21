@@ -8,7 +8,15 @@ import {
   Linking,
 } from 'react-native';
 import { Audio } from 'expo-av';
-import { Play, Pause, File as FileIcon, Pin, Star, CheckCircle } from 'lucide-react-native';
+import {
+  Play,
+  Pause,
+  File as FileIcon,
+  Pin,
+  Star,
+  MessageCircle,
+  CheckCircle
+} from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 
@@ -24,6 +32,8 @@ interface MessageBubbleProps {
   onLongPress?: () => void;
   replyToMessage?: Message;
   onPreviewPress?: () => void;
+  repliesCount?: number;
+  onThreadPress?: () => void;
   selected?: boolean;
 }
 
@@ -37,6 +47,8 @@ export default function MessageBubble({
   onLongPress,
   replyToMessage,
   onPreviewPress,
+  repliesCount,
+  onThreadPress,
   selected = false,
 }: MessageBubbleProps) {
   const isSystemMessage = message.type === 'system';
@@ -244,6 +256,28 @@ export default function MessageBubble({
             ))}
           </View>
         )}
+        {repliesCount && repliesCount > 0 && (
+          <TouchableOpacity
+            style={styles.threadIndicator}
+            onPress={onThreadPress}
+            disabled={!onThreadPress}
+            activeOpacity={onThreadPress ? 0.7 : 1}
+          >
+            <MessageCircle
+              size={12}
+              color={isOwnMessage ? COLORS.white : COLORS.neutral[600]}
+              style={styles.threadIcon}
+            />
+            <Text
+              style={[
+                styles.threadText,
+                isOwnMessage && styles.ownThreadText,
+              ]}
+            >
+              {repliesCount} {repliesCount === 1 ? 'reply' : 'replies'}
+            </Text>
+          </TouchableOpacity>
+        )}
       </TouchableOpacity>
     </View>
   );
@@ -422,6 +456,21 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
   },
+  threadIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: SPACING.xs,
+  },
+  threadIcon: {
+    marginRight: SPACING.xs,
+  },
+  threadText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+  },
+  ownThreadText: {
+    color: COLORS.white,
   selectedBubble: {
     borderWidth: 2,
     borderColor: COLORS.primary[500],
