@@ -223,6 +223,7 @@ export default function MessageBubble({
             >
               {formatMessageTime(message.timestamp)}
             </Text>
+            {message.isEdited && <Text style={styles.editedLabel}>edited</Text>}
             {message.pinned && (
               <Pin
                 size={12}
@@ -414,6 +415,12 @@ const styles = StyleSheet.create({
   ownMessageTime: {
     color: COLORS.white,
     opacity: 0.8,
+  },
+  editedLabel: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[400],
+    marginLeft: SPACING.xs,
   },
   messageStatus: {
     flexDirection: 'row',

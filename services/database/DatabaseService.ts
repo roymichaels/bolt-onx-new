@@ -30,6 +30,8 @@ export interface DatabaseMessage {
   selfDestructAt?: number;
   isDelivered?: boolean;
   isRead?: boolean;
+  isEdited?: boolean;
+  editedAt?: string | null;
   pinned?: boolean;
   starred?: boolean;
 }
@@ -92,7 +94,7 @@ class DatabaseService {
             gun.get('onx_users').get(username).get('password').put(null);
             loggingService.info(
               'DatabaseService: Removed legacy password for',
-              username,
+              username
             );
           }
           resolve();
@@ -102,7 +104,7 @@ class DatabaseService {
 
   async updateUser(
     username: string,
-    updates: Partial<DatabaseUser>,
+    updates: Partial<DatabaseUser>
   ): Promise<void> {
     if (updates.password) {
       const hashed = await hashPassword(updates.password);
@@ -137,7 +139,7 @@ class DatabaseService {
 
   // Message operations
   async sendMessage(
-    messageData: Partial<DatabaseMessage>,
+    messageData: Partial<DatabaseMessage>
   ): Promise<DatabaseMessage> {
     const message: DatabaseMessage = {
       id: generateId(),
@@ -149,6 +151,8 @@ class DatabaseService {
       type: messageData.type || 'text',
       isDelivered: true,
       isRead: false,
+      isEdited: false,
+      editedAt: null,
       ...messageData,
     };
 
@@ -159,10 +163,12 @@ class DatabaseService {
   async updateMessage(
     chatId: string,
     messageId: string,
-    updates: Partial<DatabaseMessage>,
+    updates: Partial<DatabaseMessage>
   ): Promise<void> {
     const updatedData = {
       ...updates,
+      isEdited: true,
+      editedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     } as Partial<DatabaseMessage>;
     gun.get('onx_chats').get(chatId).get(messageId).put(updatedData);
@@ -216,7 +222,7 @@ class DatabaseService {
   // Real-time listeners
   onUserUpdate(
     username: string,
-    callback: (user: DatabaseUser | null) => void,
+    callback: (user: DatabaseUser | null) => void
   ): () => void {
     const listener = gun.get('onx_users').get(username).on(callback);
     return () => listener.off();
@@ -224,7 +230,7 @@ class DatabaseService {
 
   onChatMessages(
     chatId: string,
-    callback: (message: DatabaseMessage) => void,
+    callback: (message: DatabaseMessage) => void
   ): () => void {
     const listener = gun
       .get('onx_chats')
@@ -244,7 +250,7 @@ class DatabaseService {
   }
 
   onAllUsers(
-    callback: (user: DatabaseUser, username: string) => void,
+    callback: (user: DatabaseUser, username: string) => void
   ): () => void {
     const listener = gun.get('onx_users').map().on(callback);
     return () => listener.off();

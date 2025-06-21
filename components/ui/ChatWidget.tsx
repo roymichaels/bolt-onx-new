@@ -58,9 +58,10 @@ export default function ChatWidget({
   const [actionMessage, setActionMessage] = useState<{
     id: string;
     text: string;
+    senderId: string;
   } | null>(null);
   const { messages, sendMessage, updateMessage, deleteMessage } = useMessages(
-    selected || undefined,
+    selected || undefined
   );
   const listRef = useRef<FlatList<Message>>(null);
 
@@ -100,7 +101,11 @@ export default function ChatWidget({
     setReplyTo(null);
   };
 
-  const onMessageLongPress = (msg: { id: string; text: string }) => {
+  const onMessageLongPress = (msg: {
+    id: string;
+    text: string;
+    senderId: string;
+  }) => {
     setActionMessage(msg);
     setEditingId(null);
   };
@@ -200,6 +205,22 @@ export default function ChatWidget({
             ref={listRef}
             data={messages}
             keyExtractor={(item, index) => `${item.id}-${index}`}
+            renderItem={({ item }) => (
+              <MessageBubble
+                key={item.id}
+                message={item}
+                isOwnMessage={item.senderId === currentUser?.username}
+                showAvatar={false}
+                showTime
+                onLongPress={() =>
+                  onMessageLongPress({
+                    id: item.id,
+                    text: item.content,
+                    senderId: item.senderId,
+                  })
+                }
+              />
+            )}
             renderItem={({ item }) => {
               const replyMsg = messages.find((m) => m.id === item.replyTo);
               return (
@@ -318,6 +339,14 @@ export default function ChatWidget({
           {showStickers && <StickerPicker onSelect={handleSelectSticker} />}
           {actionMessage && (
             <View style={styles.actionsMenu}>
+              {actionMessage.senderId === currentUser?.username && (
+                <TouchableOpacity
+                  onPress={handleEdit}
+                  style={styles.actionButton}
+                >
+                  <Pencil size={16} color={COLORS.neutral[600]} />
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
                 onPress={handleReply}
                 style={styles.actionButton}

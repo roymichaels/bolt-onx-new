@@ -5,6 +5,10 @@ export interface Message {
   content: string;
   type: 'text' | 'image' | 'voice' | 'video' | 'file' | 'location' | 'contact';
   timestamp: string;
+  /** Indicates if the message content was edited */
+  isEdited?: boolean;
+  /** ISO timestamp of last edit */
+  editedAt?: string | null;
   isRead: boolean;
   isDelivered: boolean;
   /** Optional display name for sender */
