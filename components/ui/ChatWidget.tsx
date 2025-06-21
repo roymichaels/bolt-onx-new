@@ -177,7 +177,7 @@ export default function ChatWidget({
           colors={['#B99C5A', '#B99C5A']}
           style={[StyleSheet.absoluteFill, styles.fabOverlay]}
         />
-        <MessageCircle size={24} color="#B99C5A" />
+        <MessageCircle size={24} color={COLORS.neutral[900]} />
       </TouchableOpacity>
     );
   }
