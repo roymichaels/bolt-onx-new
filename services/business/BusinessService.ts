@@ -21,6 +21,7 @@ import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 import { isFeatureEnabled } from '@/config/features';
 import { putWithAck } from '@/utils/gunHelpers';
+import { NotificationService } from '@/services/notifications/NotificationService';
 
 // Remove keys with undefined values using helper if available
 const removeUndefined = <T extends Record<string, any>>(obj: T): T => {
@@ -30,9 +31,9 @@ const removeUndefined = <T extends Record<string, any>>(obj: T): T => {
   return Object.entries(obj).reduce((acc, [key, value]) => {
     if (value !== undefined) {
       if (value && typeof value === 'object' && !Array.isArray(value)) {
-        acc[key] = removeUndefined(value as Record<string, any>);
+        (acc as any)[key] = removeUndefined(value as Record<string, any>);
       } else {
-        acc[key] = value;
+        (acc as any)[key] = value;
       }
     }
     return acc as T;
@@ -128,7 +129,7 @@ export class BusinessService {
 
     // Store tags individually
     if (tags && tags.length > 0) {
-      tags.forEach((tag, index) => {
+      tags.forEach((tag: string, index: number) => {
         gun
           .get(TenantService.dbKey('businesses'))
           .get(business.id)
@@ -140,7 +141,7 @@ export class BusinessService {
 
     // Store chat representatives individually
     if (chatRepresentatives && chatRepresentatives.length > 0) {
-      chatRepresentatives.forEach((rep, index) => {
+      chatRepresentatives.forEach((rep: string, index: number) => {
         gun
           .get(TenantService.dbKey('businesses'))
           .get(business.id)
@@ -585,6 +586,7 @@ export class BusinessService {
     const post: BusinessPost = {
       id: generateId(),
       businessId: postData.businessId!,
+      tenantId: TenantService.getCurrentTenantId(),
       type: postData.type || 'announcement',
       title: postData.title!,
       content: postData.content!,
@@ -606,7 +608,7 @@ export class BusinessService {
       tags: postData.tags || [],
     };
 
-    const { images, tags, ...postRecord } = post;
+    const { images = [], tags = [], ...postRecord } = post;
 
     await putWithAck(
       gun.get('onx_business_posts').get(post.businessId).get(post.id),
@@ -623,7 +625,7 @@ export class BusinessService {
         .put(img);
     });
 
-    tags.forEach((tag, index) => {
+    tags.forEach((tag: string, index: number) => {
       gun
         .get('onx_business_posts')
         .get(post.businessId)
@@ -844,7 +846,7 @@ export class BusinessService {
       updatedAt: new Date().toISOString(),
     };
 
-    const { images, tags, ...productRecord } = removeUndefined(product);
+    const { images = [], tags = [], ...productRecord } = removeUndefined(product);
 
     // Store products under a consistent businessId key similar to posts
     const businessId = product.businessId;
@@ -854,7 +856,7 @@ export class BusinessService {
       productRecord
     );
 
-    images.forEach((img, index) => {
+    images.forEach((img: string, index: number) => {
       gun
         .get('onx_business_products')
         .get(businessId)
@@ -864,7 +866,7 @@ export class BusinessService {
         .put(img);
     });
 
-    tags.forEach((tag, index) => {
+    tags.forEach((tag: string, index: number) => {
       gun
         .get('onx_business_products')
         .get(businessId)

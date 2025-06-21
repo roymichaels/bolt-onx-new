@@ -176,4 +176,26 @@ export class KYCService {
       await this.updateVerificationStatus(current.id, 'verified', 'system');
     }
   }
+
+  /**
+   * Legacy shim used by BusinessService to record user actions within a
+   * business context. In the current codebase this functionality lives in the
+   * ReputationService so we delegate to it here for backwards compatibility.
+   */
+  static async logBusinessActivity(
+    userId: string,
+    businessId: string,
+    activityType: string
+  ): Promise<void> {
+    const { ReputationService } = await import('@/services/reputation/ReputationService');
+    await ReputationService.addCrossBusinessActivity(userId, businessId, {
+      userId,
+      businessId,
+      activityType: activityType as any,
+      activityData: {},
+      timestamp: new Date().toISOString(),
+      reputationImpact: 0,
+      id: ''
+    });
+  }
 }
