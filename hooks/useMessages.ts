@@ -30,7 +30,9 @@ export function useMessages(chatUsername?: string) {
         content: m.text,
         senderId: m.sender,
         receiverId:
-          m.sender === currentUser?.username ? chatUsername! : currentUser!.username,
+          m.sender === currentUser?.username
+            ? chatUsername!
+            : currentUser!.username,
         senderName: m.senderName,
         timestamp: new Date(m.timestamp).toISOString(),
         chatId: m.chatId,
@@ -54,7 +56,9 @@ export function useMessages(chatUsername?: string) {
           content: message.text,
           senderId: message.sender,
           receiverId:
-            message.sender === currentUser?.username ? chatUsername! : currentUser!.username,
+            message.sender === currentUser?.username
+              ? chatUsername!
+              : currentUser!.username,
           senderName: message.senderName,
           timestamp: new Date(message.timestamp).toISOString(),
           chatId: message.chatId,
@@ -72,8 +76,7 @@ export function useMessages(chatUsername?: string) {
           const filtered = prev.filter((m) => m.id !== formatted.id);
           const updated = [...filtered, formatted].sort(
             (a, b) =>
-              new Date(a.timestamp).getTime() -
-              new Date(b.timestamp).getTime(),
+              new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
           );
           MessageService.cacheMessages(chatId, updated);
           return updated;
@@ -91,7 +94,14 @@ export function useMessages(chatUsername?: string) {
   const sendMessage = useCallback(
     async (
       text: string,
-      type: 'text' | 'image' | 'file' | 'voice' | 'location' | 'contact' = 'text',
+      type:
+        | 'text'
+        | 'image'
+        | 'file'
+        | 'voice'
+        | 'location'
+        | 'contact' = 'text',
+      replyTo?: string,
     ): Promise<boolean> => {
       if (!currentUser || !chatId || !text.trim()) return false;
 
@@ -102,6 +112,7 @@ export function useMessages(chatUsername?: string) {
           senderName: currentUser.fullName,
           chatId,
           type,
+          replyTo,
         });
 
         return true;

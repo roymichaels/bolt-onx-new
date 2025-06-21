@@ -22,6 +22,8 @@ interface MessageBubbleProps {
   showTime?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
+  replyToMessage?: Message;
+  onPreviewPress?: () => void;
 }
 
 export default function MessageBubble({
@@ -32,6 +34,8 @@ export default function MessageBubble({
   showTime = true,
   onPress,
   onLongPress,
+  replyToMessage,
+  onPreviewPress,
 }: MessageBubbleProps) {
   const isSystemMessage = message.type === 'system';
   const isVoiceMessage = message.type === 'voice';
@@ -121,6 +125,18 @@ export default function MessageBubble({
         {showName && (
           <Text style={styles.senderName}>{message.senderName}</Text>
         )}
+        {replyToMessage && (
+          <TouchableOpacity
+            style={styles.replyPreview}
+            onPress={onPreviewPress}
+            activeOpacity={onPreviewPress ? 0.7 : 1}
+          >
+            <Text style={styles.replySender}>{replyToMessage.senderName}</Text>
+            <Text style={styles.replyText} numberOfLines={1}>
+              {replyToMessage.content}
+            </Text>
+          </TouchableOpacity>
+        )}
         {isVoiceMessage ? (
           <TouchableOpacity onPress={handlePlay} style={styles.voiceButton}>
             {playing ? (
@@ -171,7 +187,7 @@ export default function MessageBubble({
                 isOwnMessage && styles.ownMessageTime,
               ]}
             >
-          {formatMessageTime(message.timestamp)}
+              {formatMessageTime(message.timestamp)}
             </Text>
             {message.pinned && (
               <Pin
@@ -364,6 +380,21 @@ const styles = StyleSheet.create({
   statusIcon: {
     marginLeft: SPACING.xs,
   },
+  replyPreview: {
+    borderLeftWidth: 2,
+    borderLeftColor: COLORS.primary[300],
+    paddingLeft: SPACING.xs,
+    marginBottom: SPACING.xs,
+  },
+  replySender: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.primary[600],
+  },
+  replyText: {
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.neutral[700],
+  },
   reactionsRow: {
     flexDirection: 'row',
     marginTop: SPACING.xs,
@@ -379,8 +410,5 @@ const styles = StyleSheet.create({
   reactionText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-
-
   },
 });
-
