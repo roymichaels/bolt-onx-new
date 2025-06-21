@@ -114,7 +114,7 @@ export default function ProductDetailScreen() {
         <View style={styles.info}>
           <Text style={styles.name}>{product.name}</Text>
           <Text style={styles.price}>
-            {i18n.t('productScreen.price')}: ${product.price.toFixed(2)}
+            {i18n.t('productScreen.price')}: ${Number(product.price ?? 0).toFixed(2)}
           </Text>
           <Text style={styles.description}>
             {i18n.t('productScreen.description')}: {product.description}
