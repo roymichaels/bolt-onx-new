@@ -315,6 +315,9 @@ const businesses = await BusinessService.getAllBusinesses();
 // Get user businesses
 const userBusinesses = await BusinessService.getUserBusinesses(userId);
 
+// Get admin-owned businesses
+const adminBusinesses = await BusinessService.getAdminBusinesses();
+
 // Follow business
 await BusinessService.followBusiness(businessId, userId);
 
@@ -419,6 +422,12 @@ const {
   createReview,         // Create business review function
   refresh               // Refresh business data
 } = useBusiness(businessId);
+```
+
+### useAdminBusinesses
+
+```typescript
+const { adminBusinesses, loading, refresh } = useAdminBusinesses();
 ```
 
 ## Component Reference

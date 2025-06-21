@@ -3,6 +3,7 @@ import { generateId, generateSlug, removeUndefinedFields as importedRemoveUndefi
 import { Business, BusinessPost, BusinessReview, BusinessFollower, BusinessCategory, BusinessProduct } from '@/types/business';
 import { KYCService } from '@/services/kyc/KYCService';
 import { TenantService } from '@/services/tenant/TenantService';
+import { seaService } from '@/services/sea';
 
 import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
@@ -448,6 +449,32 @@ export class BusinessService {
       businesses.map((b) => this.getBusinessProducts(b.id))
     );
     return prodArrays.flat();
+  }
+
+  static async getAdminBusinesses(): Promise<Business[]> {
+    const all = await this.getAllBusinesses();
+    const admins: Business[] = [];
+
+    for (const biz of all) {
+      if (!biz.ownerId) continue;
+      const roleData = await new Promise<any>((resolve) => {
+        gun.get('onx_admin_roles').get(biz.ownerId!).once(resolve);
+      });
+      if (!roleData || !roleData.role) continue;
+
+      let role: string | null = null;
+      try {
+        role = await seaService.decryptSensitiveUserData(roleData.role, biz.ownerId!);
+      } catch (err) {
+        role = roleData.role;
+      }
+
+      if (role && (role === 'internal_admin' || role.includes('admin'))) {
+        admins.push(biz);
+      }
+    }
+
+    return admins;
   }
 
   // Business Posts

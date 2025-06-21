@@ -209,6 +209,9 @@ static async getAllBusinesses(): Promise<Business[]>
 // Get businesses owned by a user
 static async getUserBusinesses(userId: string): Promise<Business[]>
 
+// Get businesses owned by admins
+static async getAdminBusinesses(): Promise<Business[]>
+
 // Create a business post
 static async createBusinessPost(postData: Partial<BusinessPost>): Promise<BusinessPost>
 
@@ -471,6 +474,12 @@ function LoginScreen() {
     </View>
   );
 }
+```
+
+### useAdminBusinesses
+
+```typescript
+const { adminBusinesses, loading, refresh } = useAdminBusinesses();
 ```
 
 ### usePosts

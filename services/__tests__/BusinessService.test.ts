@@ -2,6 +2,9 @@ import { BusinessService } from '../business/BusinessService';
 import { __resetStore } from '../test-utils/mockGun';
 
 jest.mock('../gun', () => require('../test-utils/mockGun'));
+jest.mock('../sea', () => ({
+  seaService: { decryptSensitiveUserData: jest.fn(async (d: any) => d) },
+}));
 
 beforeEach(() => {
   __resetStore();
@@ -31,5 +34,31 @@ describe('BusinessService', () => {
     await BusinessService.deleteBusiness(biz.id);
     const deleted = await BusinessService.getBusiness(biz.id);
     expect(deleted).toBeNull();
+  });
+
+  it('retrieves businesses owned by admins', async () => {
+    await BusinessService.createBusiness({
+      name: 'AdminBiz',
+      slug: 'adminbiz',
+      description: 'Desc',
+      category: 'tech',
+      ownerId: 'admin1',
+      ownerName: 'Admin',
+    });
+    await BusinessService.createBusiness({
+      name: 'UserBiz',
+      slug: 'userbiz',
+      description: 'Desc',
+      category: 'tech',
+      ownerId: 'user1',
+      ownerName: 'User',
+    });
+
+    const { gun } = require('../test-utils/mockGun');
+    gun.get('onx_admin_roles').get('admin1').put({ role: 'internal_admin' });
+
+    const admins = await BusinessService.getAdminBusinesses();
+    expect(admins.length).toBe(1);
+    expect(admins[0].ownerId).toBe('admin1');
   });
 });
