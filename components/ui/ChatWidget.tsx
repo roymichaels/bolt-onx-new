@@ -30,7 +30,9 @@ import { useMessages } from '@/hooks/useMessages';
 import { useAuth } from '@/hooks/useAuth';
 import { BusinessService } from '@/services/business/BusinessService';
 import StickerPicker from '@/components/organisms/StickerPicker';
+import { BusinessService } from '@/services/business/BusinessService';
 import type { Message as MessageType } from '@/types';
+
 
 interface ChatWidgetProps {
   businessId: string;
@@ -80,6 +82,15 @@ export default function ChatWidget({
     if (!open) return;
     let alive = true;
     (async () => {
+
+      const reps = await BusinessService.getChatRepresentatives(businessId);
+      if (alive) {
+        const list = reps.length > 0 ? reps : [ownerId];
+        setUsernames(list);
+        if (list.length === 1) {
+          setSelected(list[0]);
+        }
+
       try {
         const reps = await (BusinessService as any).getChatRepresentatives?.(
           businessId,
@@ -91,12 +102,23 @@ export default function ChatWidget({
         }
       } catch (err) {
         console.warn('getChatRepresentatives error:', err);
+
       }
     })();
     return () => {
       alive = false;
     };
+
+  }, [open, businessId, ownerId]);
+
+  useEffect(() => {
+    if (open && usernames.length === 1) {
+      setSelected(usernames[0]);
+    }
+  }, [open, usernames]);
+
   }, [open]);
+
 
   const handleSend = async () => {
     if (editingId) {
