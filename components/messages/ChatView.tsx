@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Text,
 } from 'react-native';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft, Copy, Trash2, Share, Pin, Star } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MessageBubble from '@/components/messages/MessageBubble';
 import Composer from '@/components/messages/Composer';
@@ -43,15 +43,43 @@ export default function ChatView({
   const [threadVisible, setThreadVisible] = useState(false);
   const [threadMessages, setThreadMessages] = useState<Message[]>([]);
   const [threadRoot, setThreadRoot] = useState<Message | null>(null);
+  const [selectedMessages, setSelectedMessages] = useState<string[]>([]);
 
   const handleLongPress = (id: string) => {
-    setSelectedMessage(id);
-    setPickerVisible(true);
+    setSelectedMessages((prev) =>
+      prev.includes(id) ? prev.filter((mid) => mid !== id) : [...prev, id]
+    );
   };
 
-  const handleSelectReaction = (emoji: string) => {
-    if (selectedMessage) {
-      onAddReaction(selectedMessage, emoji);
+  const clearSelection = () => setSelectedMessages([]);
+
+  const handleCopy = () => {
+    // TODO: implement copy functionality
+    clearSelection();
+  };
+
+  const handleDelete = () => {
+    // TODO: implement delete functionality
+    clearSelection();
+  };
+
+  const handleForward = () => {
+    // TODO: implement forward functionality
+    clearSelection();
+  };
+
+  const handlePin = () => {
+    // TODO: implement pin functionality
+    clearSelection();
+  };
+
+  const handleStar = () => {
+    // TODO: implement star functionality
+    clearSelection();
+  const handleSelectReaction = async (emoji: string) => {
+    if (selectedMessage && currentUser) {
+      await MessageService.addReaction(selectedMessage, currentUser, emoji);
+      onAddReaction?.(selectedMessage, emoji);
     }
     setPickerVisible(false);
     setSelectedMessage(null);
@@ -80,6 +108,15 @@ export default function ChatView({
         <ArrowLeft size={24} color={COLORS.neutral[600]} onPress={onBack} />
         <Text style={styles.title}>{title}</Text>
       </View>
+      {selectedMessages.length > 0 && (
+        <View style={styles.actionBar}>
+          <Copy size={20} color={COLORS.neutral[600]} onPress={handleCopy} />
+          <Trash2 size={20} color={COLORS.neutral[600]} onPress={handleDelete} />
+          <Share size={20} color={COLORS.neutral[600]} onPress={handleForward} />
+          <Pin size={20} color={COLORS.neutral[600]} onPress={handlePin} />
+          <Star size={20} color={COLORS.neutral[600]} onPress={handleStar} />
+        </View>
+      )}
       <KeyboardAvoidingView
         style={styles.chatContainer}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -109,6 +146,7 @@ export default function ChatView({
                 showTime={showTime}
                 repliesCount={replies}
                 onThreadPress={() => openThread(item)}
+                selected={selectedMessages.includes(item.id)}
                 onLongPress={() => handleLongPress(item.id)}
               />
             );
@@ -170,5 +208,14 @@ const styles = StyleSheet.create({
   },
   messagesList: {
     padding: SPACING.md,
+  },
+  actionBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    paddingVertical: SPACING.sm,
+    backgroundColor: COLORS.neutral[100],
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: COLORS.neutral[200],
   },
 });

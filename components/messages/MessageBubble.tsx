@@ -15,6 +15,7 @@ import {
   Pin,
   Star,
   MessageCircle,
+  CheckCircle
 } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
@@ -29,10 +30,9 @@ interface MessageBubbleProps {
   showTime?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
-  /** Number of replies for this message */
   repliesCount?: number;
-  /** Called when the thread indicator is tapped */
   onThreadPress?: () => void;
+  selected?: boolean;
 }
 
 export default function MessageBubble({
@@ -45,6 +45,7 @@ export default function MessageBubble({
   onLongPress,
   repliesCount,
   onThreadPress,
+  selected = false,
 }: MessageBubbleProps) {
   const isSystemMessage = message.type === 'system';
   const isVoiceMessage = message.type === 'voice';
@@ -126,11 +127,19 @@ export default function MessageBubble({
           styles.messageBubble,
           isOwnMessage && styles.ownMessageBubble,
           !showTime && styles.groupedBubble,
+          selected && styles.selectedBubble,
         ]}
         onPress={onPress}
         onLongPress={onLongPress}
         activeOpacity={onPress ? 0.7 : 1}
       >
+        {selected && (
+          <CheckCircle
+            size={16}
+            color={isOwnMessage ? COLORS.white : COLORS.primary[500]}
+            style={styles.selectedIcon}
+          />
+        )}
         {showName && (
           <Text style={styles.senderName}>{message.senderName}</Text>
         )}
@@ -312,6 +321,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.lg,
     maxWidth: '75%',
     borderBottomLeftRadius: 4,
+    position: 'relative',
     shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
@@ -430,6 +440,14 @@ const styles = StyleSheet.create({
   },
   ownThreadText: {
     color: COLORS.white,
+  selectedBubble: {
+    borderWidth: 2,
+    borderColor: COLORS.primary[500],
+  },
+  selectedIcon: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
   },
 });
 
