@@ -1,6 +1,20 @@
 import React from 'react';
-import { FlatList, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Users } from 'lucide-react-native';
+import {
+  FlatList,
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
+import { Swipeable } from 'react-native-gesture-handler';
+import {
+  Users,
+  Star,
+  Pin,
+  Mail,
+  Archive,
+  Trash2,
+} from 'lucide-react-native';
 import Avatar from '@/components/ui/Avatar';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatChatTime } from '@/utils/messageUtils';
@@ -20,6 +34,8 @@ export interface ChatListItem {
   unreadCount: number;
   updatedAt: string;
   archived?: boolean;
+  starred?: boolean;
+  pinned?: boolean;
 }
 
 interface ChatListProps {
@@ -28,6 +44,10 @@ interface ChatListProps {
   currentUsername?: string;
   onSelect: (id: string, type: ChatListItem['type']) => void;
   onLongPress?: (item: ChatListItem) => void;
+  onAction?: (
+    id: string,
+    action: 'star' | 'pin' | 'unread' | 'archive' | 'delete',
+  ) => void;
 }
 
 export default function ChatList({
@@ -36,23 +56,67 @@ export default function ChatList({
   currentUsername,
   onSelect,
   onLongPress,
+  onAction,
 }: ChatListProps) {
+  const renderLeftActions = (item: ChatListItem) => (
+    <View style={styles.leftActions}>
+      <TouchableOpacity
+        style={[styles.actionButton, { backgroundColor: COLORS.warning }]}
+        onPress={() => onAction?.(item.id, 'star')}
+      >
+        <Star size={18} color={COLORS.white} />
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={[styles.actionButton, { backgroundColor: COLORS.primary[500] }]}
+        onPress={() => onAction?.(item.id, 'pin')}
+      >
+        <Pin size={18} color={COLORS.white} />
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={[styles.actionButton, { backgroundColor: COLORS.neutral[500] }]}
+        onPress={() => onAction?.(item.id, 'unread')}
+      >
+        <Mail size={18} color={COLORS.white} />
+      </TouchableOpacity>
+    </View>
+  );
+
+  const renderRightActions = (item: ChatListItem) => (
+    <View style={styles.rightActions}>
+      <TouchableOpacity
+        style={[styles.actionButton, { backgroundColor: COLORS.neutral[500] }]}
+        onPress={() => onAction?.(item.id, 'archive')}
+      >
+        <Archive size={18} color={COLORS.white} />
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={[styles.actionButton, { backgroundColor: COLORS.error }]}
+        onPress={() => onAction?.(item.id, 'delete')}
+      >
+        <Trash2 size={18} color={COLORS.white} />
+      </TouchableOpacity>
+    </View>
+  );
   const renderItem = ({ item }: { item: ChatListItem }) => {
     const isSelected = selectedId === item.id;
     const isUnread = item.unreadCount > 0;
 
     return (
-      <TouchableOpacity
-        style={[styles.chatItem, isSelected && styles.selectedChatItem]}
-        onPress={() => onSelect(item.id, item.type)}
-        onLongPress={() => onLongPress?.(item)}
-        activeOpacity={0.7}
+      <Swipeable
+        renderLeftActions={() => renderLeftActions(item)}
+        renderRightActions={() => renderRightActions(item)}
       >
-        <View style={styles.chatItemLeft}>
-          {item.type === 'group' || item.type === 'channel' ? (
-            <View style={styles.groupAvatarContainer}>
-              <Users size={24} color={COLORS.primary[500]} />
-            </View>
+        <TouchableOpacity
+          style={[styles.chatItem, isSelected && styles.selectedChatItem]}
+          onPress={() => onSelect(item.id, item.type)}
+          onLongPress={() => onLongPress?.(item)}
+          activeOpacity={0.7}
+        >
+          <View style={styles.chatItemLeft}>
+            {item.type === 'group' || item.type === 'channel' ? (
+              <View style={styles.groupAvatarContainer}>
+                <Users size={24} color={COLORS.primary[500]} />
+              </View>
           ) : (
             <Avatar
               source={item.avatar}
@@ -93,7 +157,8 @@ export default function ChatList({
             </Text>
           </View>
         )}
-      </TouchableOpacity>
+        </TouchableOpacity>
+      </Swipeable>
     );
   };
 
@@ -196,5 +261,18 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
+  },
+  leftActions: {
+    flexDirection: 'row',
+  },
+  rightActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  actionButton: {
+    width: 48,
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
