@@ -12,7 +12,9 @@ export default function ReplyBar({ message, onCancel }: ReplyBarProps) {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>Replying to {message.senderName}</Text>
-      <Text style={styles.preview} numberOfLines={1}>{message.text}</Text>
+      <Text style={styles.preview} numberOfLines={1}>
+        {message.content}
+      </Text>
       <TouchableOpacity onPress={onCancel} style={styles.cancel}>
         <Text style={styles.cancelText}>×</Text>
       </TouchableOpacity>
@@ -49,4 +51,3 @@ const styles = StyleSheet.create({
     color: COLORS.neutral[700],
   },
 });
-

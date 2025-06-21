@@ -35,6 +35,7 @@ import {
   SHADOWS,
 } from '@/utils/constants';
 import { formatNumber, formatTimeAgo } from '@/utils/helpers';
+import i18n from '@/i18n';
 
 const HEADER_GRADIENT = [
   COLORS.profile[500],
@@ -246,7 +247,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
         await AuthService.updateUserProfile(updatedUser);
       }
 
-      Alert.alert('Success', 'Profile updated successfully!');
+      Alert.alert(i18n.t('general.success'), i18n.t('profileModal.updateSuccess'));
     } catch (error) {
       console.error('Error updating profile:', error);
     }
@@ -266,13 +267,13 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
   };
 
   const handleLogout = async () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
+    Alert.alert(i18n.t('profileModal.signOut'), i18n.t('profileModal.signOutConfirm'), [
       {
-        text: 'Cancel',
+        text: i18n.t('general.cancel'),
         style: 'cancel',
       },
       {
-        text: 'Sign Out',
+        text: i18n.t('profileModal.signOut'),
         style: 'destructive',
         onPress: async () => {
           try {
@@ -287,9 +288,9 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
   };
 
   const handleSettingsPress = () => {
-    Alert.alert('Account', 'Select an option', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign Out', style: 'destructive', onPress: handleLogout },
+    Alert.alert(i18n.t('profileModal.account'), i18n.t('profileModal.selectOption'), [
+      { text: i18n.t('general.cancel'), style: 'cancel' },
+      { text: i18n.t('profileModal.signOut'), style: 'destructive', onPress: handleLogout },
     ]);
   };
 
@@ -314,7 +315,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
             <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
               <X size={24} color={COLORS.neutral[900]} />
             </TouchableOpacity>
-            <Text style={styles.headerTitle}>Profile</Text>
+            <Text style={styles.headerTitle}>{i18n.t('profileModal.profile')}</Text>
             <TouchableOpacity
               onPress={handleSettingsPress}
               style={styles.settingsButton}
@@ -323,7 +324,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
             </TouchableOpacity>
           </LinearGradient>
           <View style={styles.loadingContainer}>
-            <Text style={styles.loadingText}>Loading profile...</Text>
+            <Text style={styles.loadingText}>{i18n.t('profileModal.loadingProfile')}</Text>
           </View>
         </SafeAreaView>
       </Modal>
@@ -342,7 +343,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <X size={24} color={COLORS.neutral[900]} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Profile</Text>
+          <Text style={styles.headerTitle}>{i18n.t('profileModal.profile')}</Text>
           <TouchableOpacity
             onPress={handleSettingsPress}
             style={styles.settingsButton}
@@ -394,7 +395,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
               <View style={styles.joinedContainer}>
                 <Calendar size={16} color={COLORS.neutral[300]} />
                 <Text style={styles.joinedText}>
-                  Joined {formatTimeAgo(userProfile.joinedAt)}
+                  {i18n.t('profileScreen.joined')} {formatTimeAgo(userProfile.joinedAt)}
                 </Text>
               </View>
 
@@ -407,30 +408,30 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
                   <Text style={styles.statNumber}>
                     {formatNumber(userStats.followersCount)}
                   </Text>
-                  <Text style={styles.statLabel}>Followers</Text>
+                  <Text style={styles.statLabel}>{i18n.t('profileScreen.followers')}</Text>
                 </View>
                 <View style={styles.stat}>
                   <Text style={styles.statNumber}>
                     {formatNumber(userStats.followingCount)}
                   </Text>
-                  <Text style={styles.statLabel}>Following</Text>
+                  <Text style={styles.statLabel}>{i18n.t('profileScreen.following')}</Text>
                 </View>
                 <View style={styles.stat}>
                   <Text style={styles.statNumber}>
                     {formatNumber(userStats.postsCount)}
                   </Text>
-                  <Text style={styles.statLabel}>Posts</Text>
+                  <Text style={styles.statLabel}>{i18n.t('profileScreen.posts')}</Text>
                 </View>
                 <View style={styles.stat}>
                   <Text style={styles.statNumber}>
                     {formatNumber(userStats.communitiesCount)}
                   </Text>
-                <Text style={styles.statLabel}>Businesses</Text>
+                <Text style={styles.statLabel}>{i18n.t('profileModal.businesses')}</Text>
                 </View>
               </View>
 
               <Button
-                title="Edit Profile"
+                title={i18n.t('profileModal.editProfile')}
                 onPress={() => {
                   if (isMounted.current) {
                     setShowEditModal(true);
@@ -445,7 +446,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
 
           {userProfile.interests && userProfile.interests.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Interests</Text>
+              <Text style={styles.sectionTitle}>{i18n.t('profileModal.interests')}</Text>
               <View style={styles.interests}>
                 {userProfile.interests.map(
                   (interest: string, index: number) => (
@@ -459,12 +460,12 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
           )}
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Settings</Text>
+            <Text style={styles.sectionTitle}>{i18n.t('profileModal.settings')}</Text>
 
             <PushNotificationSettings />
 
             <View style={styles.settingItem}>
-              <Text style={styles.settingLabel}>Private Profile</Text>
+              <Text style={styles.settingLabel}>{i18n.t('profileModal.privateProfile')}</Text>
               <Switch
                 value={privateProfile}
                 onValueChange={handlePrivacyToggle}
@@ -482,7 +483,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
               activeOpacity={0.7}
             >
               <LogOut size={20} color={COLORS.error} />
-              <Text style={styles.logoutText}>Sign Out</Text>
+              <Text style={styles.logoutText}>{i18n.t('profileModal.signOut')}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

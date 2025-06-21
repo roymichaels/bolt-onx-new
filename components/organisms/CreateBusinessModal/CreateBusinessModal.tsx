@@ -28,6 +28,7 @@ import {
   BORDER_RADIUS,
   SHADOWS,
 } from '@/utils/constants';
+import i18n from '@/i18n';
 
 interface CreateBusinessModalProps {
   visible: boolean;
@@ -101,19 +102,19 @@ export default function CreateBusinessModal({
 
   const validateForm = () => {
     if (!formData.name.trim()) {
-      Alert.alert('Error', 'Business name is required');
+      Alert.alert(i18n.t('general.error'), i18n.t('createBusinessModal.nameRequired'));
       return false;
     }
     if (!formData.slug.trim()) {
-      Alert.alert('Error', 'Business username is required');
+      Alert.alert(i18n.t('general.error'), i18n.t('createBusinessModal.usernameRequired'));
       return false;
     }
     if (!formData.description.trim()) {
-      Alert.alert('Error', 'Business description is required');
+      Alert.alert(i18n.t('general.error'), i18n.t('createBusinessModal.descriptionRequired'));
       return false;
     }
     if (!formData.category) {
-      Alert.alert('Error', 'Please select a business category');
+      Alert.alert(i18n.t('general.error'), i18n.t('createBusinessModal.categoryRequired'));
       return false;
     }
     return true;
@@ -147,8 +148,8 @@ export default function CreateBusinessModal({
       handleClose();
     } catch (error: any) {
       Alert.alert(
-        'Error',
-        error.message || 'Failed to create business profile',
+        i18n.t('general.error'),
+        error.message || i18n.t('createBusinessModal.createFailed'),
       );
     } finally {
       setLoading(false);
@@ -204,14 +205,14 @@ export default function CreateBusinessModal({
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <X size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Create Business Profile</Text>
+          <Text style={styles.headerTitle}>{i18n.t('createBusinessModal.title')}</Text>
           <View style={styles.headerSpacer} />
         </View>
 
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
           {/* Basic Information */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Basic Information</Text>
+            <Text style={styles.sectionTitle}>{i18n.t('createBusinessModal.basicInfo')}</Text>
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Business Name *</Text>
@@ -328,7 +329,7 @@ export default function CreateBusinessModal({
               />
             </View>
 
-            <Text style={styles.sectionTitle}>Branding</Text>
+            <Text style={styles.sectionTitle}>{i18n.t('createBusinessModal.branding')}</Text>
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Primary Color</Text>
@@ -361,7 +362,7 @@ export default function CreateBusinessModal({
 
           {/* Contact Information */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Contact Information</Text>
+            <Text style={styles.sectionTitle}>{i18n.t('createBusinessModal.contactInfo')}</Text>
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Website</Text>
@@ -397,7 +398,7 @@ export default function CreateBusinessModal({
 
           {/* Address */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Address</Text>
+            <Text style={styles.sectionTitle}>{i18n.t('createBusinessModal.address')}</Text>
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Street Address</Text>
@@ -475,7 +476,7 @@ export default function CreateBusinessModal({
 
           {/* Business Features */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Business Features</Text>
+            <Text style={styles.sectionTitle}>{i18n.t('createBusinessModal.features')}</Text>
 
             <TouchableOpacity
               style={styles.checkboxRow}
@@ -493,7 +494,7 @@ export default function CreateBusinessModal({
                   <View style={styles.checkboxInner} />
                 )}
               </View>
-              <Text style={styles.checkboxLabel}>Accepts online orders</Text>
+              <Text style={styles.checkboxLabel}>{i18n.t('createBusinessModal.acceptsOrders')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -510,21 +511,21 @@ export default function CreateBusinessModal({
               >
                 {formData.hasDelivery && <View style={styles.checkboxInner} />}
               </View>
-              <Text style={styles.checkboxLabel}>Offers delivery</Text>
+              <Text style={styles.checkboxLabel}>{i18n.t('createBusinessModal.offersDelivery')}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
 
         <View style={styles.footer}>
           <Button
-            title="Cancel"
+            title={i18n.t('general.cancel')}
             onPress={handleClose}
             variant="outline"
             style={styles.cancelButton}
             disabled={loading}
           />
           <Button
-            title="Create Profile"
+            title={i18n.t('createBusinessModal.createProfile')}
             onPress={handleSubmit}
             loading={loading}
             style={styles.createButton}
