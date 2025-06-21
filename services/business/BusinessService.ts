@@ -323,6 +323,24 @@ export class BusinessService {
     });
   }
 
+  static async getChatRepresentatives(businessId: string): Promise<string[]> {
+    return new Promise((resolve) => {
+      const reps: string[] = [];
+      gun
+        .get(TenantService.dbKey('businesses'))
+        .get(businessId)
+        .get('chatRepresentatives')
+        .map()
+        .once((rep) => {
+          if (rep && typeof rep === 'string') {
+            reps.push(rep);
+          }
+        });
+
+      setTimeout(() => resolve(reps), 300);
+    });
+  }
+
   static async getUserBusinesses(userId: string): Promise<Business[]> {
     loggingService.info(
       'BusinessService: Getting businesses for user:',
