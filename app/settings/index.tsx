@@ -73,7 +73,7 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.neutral[50] },
+  container: { flex: 1, backgroundColor: COLORS.neutral[100] },
   section: { padding: SPACING.md },
   sectionTitle: {
     fontSize: FONT_SIZES.lg,
