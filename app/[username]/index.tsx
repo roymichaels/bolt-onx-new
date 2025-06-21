@@ -381,11 +381,12 @@ export default function BusinessScreen() {
           <BusinessBottomTabs
             showCreate={isOwner}
             onCreate={(type) => {
-              if (type === 'category') setShowCategoryModal(true);
-              else if (type === 'product') setShowCreateModal(true);
-              else if (type === 'post') setShowCreatePostModal(true);
-              else Alert.alert('Not implemented');
-            }}
+                if (type === 'category') setShowCategoryModal(true);
+                else if (type === 'product') setShowCreateModal(true);
+                else if (type === 'post') setShowCreatePostModal(true);
+                else if (type === 'banner') setShowEditImages(true);
+                else Alert.alert('Not implemented');
+              }}
           />
         )}
       </SafeAreaView>
