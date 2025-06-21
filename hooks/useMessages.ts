@@ -65,7 +65,7 @@ export function useMessages(chatUsername?: string) {
           timestamp: new Date(message.timestamp).toISOString(),
           isEdited: !!message.isEdited,
           editedAt: message.editedAt
-            ? new Date(message.editedAt).toISOString()
+            ? new Date(message.editedAt).toISOString(),
             : null,
           chatId: message.chatId,
           type: message.type,
@@ -106,7 +106,8 @@ export function useMessages(chatUsername?: string) {
         | 'file'
         | 'voice'
         | 'location'
-        | 'contact' = 'text'
+        | 'contact' = 'text',
+      replyTo?: string,
     ): Promise<boolean> => {
       if (!currentUser || !chatId || !text.trim()) return false;
 
@@ -117,6 +118,7 @@ export function useMessages(chatUsername?: string) {
           senderName: currentUser.fullName,
           chatId,
           type,
+          replyTo,
         });
 
         return true;

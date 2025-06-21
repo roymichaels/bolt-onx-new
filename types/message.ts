@@ -23,6 +23,10 @@ export interface Message {
   reactions?: Record<string, string[]>;
   /** Identifier linking all messages in the same thread */
   threadId?: string;
+  /** Indicates the message was forwarded */
+  isForwarded?: boolean;
+  /** Original sender when forwarded */
+  forwardedFrom?: string;
 }
 
 export interface ContactCard {

@@ -47,6 +47,7 @@ import LocationPicker from '@/components/ui/LocationPicker';
 import TagPicker from '@/components/ui/TagPicker';
 import MediaPickerModal from '@/components/ui/MediaPickerModal';
 import { Post } from '@/types';
+import i18n from '@/i18n';
 
 interface CreatePostModalProps {
   visible: boolean;
@@ -222,8 +223,8 @@ export default function CreatePostModal({
     const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (lib.status !== 'granted') {
       Alert.alert(
-        'Permission Required',
-        'Allow access to your library to select media.',
+        i18n.t('createPostModal.permission'),
+        i18n.t('createPostModal.libraryAccess'),
       );
       return;
     }
@@ -259,7 +260,7 @@ export default function CreatePostModal({
       }
     } catch (error: any) {
       console.error('Image upload error:', error);
-      Alert.alert('Error', error.message || 'Failed to upload image.');
+      Alert.alert(i18n.t('general.error'), error.message || i18n.t('createPostModal.uploadFailed'));
     } finally {
       if (isMounted.current) setIsUploading(false);
     }
@@ -269,7 +270,7 @@ export default function CreatePostModal({
     if (isUploading) return;
     const cam = await ImagePicker.requestCameraPermissionsAsync();
     if (cam.status !== 'granted') {
-      Alert.alert('Permission Required', 'Camera permission is required.');
+      Alert.alert(i18n.t('createPostModal.permission'), i18n.t('createPostModal.cameraRequired'));
       return;
     }
 
@@ -302,7 +303,7 @@ export default function CreatePostModal({
       }
     } catch (error: any) {
       console.error('Image upload error:', error);
-      Alert.alert('Error', error.message || 'Failed to upload image.');
+      Alert.alert(i18n.t('general.error'), error.message || i18n.t('createPostModal.uploadFailed'));
     } finally {
       if (isMounted.current) setIsUploading(false);
     }
@@ -337,8 +338,8 @@ export default function CreatePostModal({
     } catch (error: any) {
       console.error('Image upload error:', error);
       Alert.alert(
-        'Error',
-        error.message || 'Failed to upload image. Please try again.',
+        i18n.t('general.error'),
+        error.message || i18n.t('createPostModal.uploadFailed'),
       );
     } finally {
       if (isMounted.current) {
@@ -374,11 +375,11 @@ export default function CreatePostModal({
   const getPrivacyText = () => {
     switch (privacy) {
       case 'public':
-        return 'Public';
+        return i18n.t('createPostModal.public');
       case 'friends':
-        return 'Friends';
+        return i18n.t('createPostModal.friends');
       case 'private':
-        return 'Only me';
+        return i18n.t('createPostModal.onlyMe');
     }
   };
 
@@ -438,12 +439,12 @@ export default function CreatePostModal({
     if (postText.trim() || images.length > 0 || location || tags.length > 0) {
       // Ask for confirmation if there's unsaved content
       Alert.alert(
-        'Discard Changes',
-        'Are you sure you want to discard your changes?',
+        i18n.t('createPostModal.discardTitle'),
+        i18n.t('createPostModal.discardMessage'),
         [
-          { text: 'Keep Editing', style: 'cancel' },
+          { text: i18n.t('createPostModal.keepEditing'), style: 'cancel' },
           {
-            text: 'Discard',
+            text: i18n.t('createPostModal.discard'),
             style: 'destructive',
             onPress: () => {
               setPostText('');
@@ -475,7 +476,7 @@ export default function CreatePostModal({
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>
-              {editMode ? 'Edit Post' : 'Create Post'}
+              {editMode ? i18n.t('createPostModal.editPost') : i18n.t('createPostModal.createPost')}
             </Text>
             <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
               <X size={24} color={COLORS.neutral[300]} />
@@ -713,7 +714,7 @@ export default function CreatePostModal({
                 <>
                   <Send size={16} color={COLORS.white} />
                   <Text style={styles.postButtonText}>
-                    {editMode ? 'Update' : 'Post'}
+                    {editMode ? i18n.t('createPostModal.update') : i18n.t('createPostModal.post')}
                   </Text>
                 </>
               )}
