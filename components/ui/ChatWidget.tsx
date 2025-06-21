@@ -52,7 +52,7 @@ export default function ChatWidget({
     text: string;
   } | null>(null);
   const { messages, sendMessage, updateMessage, deleteMessage } = useMessages(
-    selected || undefined
+    selected || undefined,
   );
 
   useEffect(() => {
@@ -116,10 +116,14 @@ export default function ChatWidget({
         onPress={() => setOpen(true)}
         activeOpacity={0.7}
       >
-        <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
+        <BlurView
+          intensity={30}
+          tint="dark"
+          style={[StyleSheet.absoluteFill, styles.fabOverlay]}
+        />
         <LinearGradient
           colors={['#B99C5A', '#B99C5A']}
-          style={StyleSheet.absoluteFill}
+          style={[StyleSheet.absoluteFill, styles.fabOverlay]}
         />
         <MessageCircle size={24} color="#B99C5A" />
       </TouchableOpacity>
@@ -302,6 +306,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 100,
     ...SHADOWS.md,
+  },
+  fabOverlay: {
+    borderRadius: BORDER_RADIUS.full,
   },
   container: {
     position: 'absolute',
