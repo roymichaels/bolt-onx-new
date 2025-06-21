@@ -39,6 +39,13 @@ export default function MessagesScreen() {
     setChatType(type);
   };
 
+  const handleChatAction = (
+    id: string,
+    action: 'star' | 'pin' | 'unread' | 'archive' | 'delete',
+  ) => {
+    console.log('chat action', action, id);
+  };
+
   const title = useMemo(() => {
     if (!selectedChat || !currentUser) return '';
     if (chatType === 'direct') {
@@ -63,6 +70,7 @@ export default function MessagesScreen() {
             onSelect={handleSelect}
             selectedId={selectedChat}
             currentUsername={currentUser?.username}
+            onAction={handleChatAction}
           />
         </>
       ) : (
