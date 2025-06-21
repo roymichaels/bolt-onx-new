@@ -11,6 +11,9 @@ import { router } from 'expo-router';
 import { MessageCircle, User } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import { useBusinesses } from '@/hooks/useBusiness';
+import BusinessList from '@/components/organisms/BusinessList/BusinessList';
+import { Business } from '@/types/business';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
@@ -37,8 +40,10 @@ interface DiscoveryUser {
 export default function DiscoveryScreen() {
   const isMounted = useRef(true);
   const { currentUser, allUsers, searchUsers } = useGlobalState();
+  const { businesses, searchBusinesses } = useBusinesses();
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<DiscoveryUser[]>([]);
+  const [businessResults, setBusinessResults] = useState<Business[]>([]);
 
   useEffect(() => {
     checkAuthAndLoadData();
@@ -55,8 +60,9 @@ export default function DiscoveryScreen() {
       performSearch();
     } else {
       setSearchResults([]);
+      setBusinessResults([]);
     }
-  }, [searchQuery]);
+  }, [searchQuery, businesses]);
 
   const checkAuthAndLoadData = async () => {
     const isAuthenticated = await AuthService.isAuthenticated();
@@ -70,8 +76,10 @@ export default function DiscoveryScreen() {
     if (!searchQuery.trim() || !isMounted.current) return;
 
     const results = searchUsers(searchQuery);
+    const bizResults = searchBusinesses(searchQuery);
     if (isMounted.current) {
       setSearchResults(results);
+      setBusinessResults(bizResults);
     }
   };
 
@@ -98,6 +106,10 @@ export default function DiscoveryScreen() {
       lastSeen: user.lastSeen,
       joinedAt: user.joinedAt,
     });
+  };
+
+  const handleBusinessPress = (business: Business) => {
+    router.push(`/${business.slug}`);
   };
 
   const startDirectChat = (username: string) => {
@@ -191,27 +203,36 @@ export default function DiscoveryScreen() {
 
       {/* Search Results */}
       {searchQuery.trim().length > 0 && (
-        <FlatList
-          data={searchResults}
-          renderItem={renderUser}
-          keyExtractor={(item) => item.username}
-          contentContainerStyle={styles.usersContainer}
-          showsVerticalScrollIndicator={false}
-          numColumns={1}
-          ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <>
-                <User size={48} color={COLORS.neutral[400]} />
-                <Text style={styles.emptyText}>
-                  {i18n.t('discoveryScreen.noUsersFound')}
-                </Text>
-                <Text style={styles.emptySubtext}>
-                  {i18n.t('discoveryScreen.tryDifferentSearch')}
-                </Text>
-              </>
-            </View>
-          }
-        />
+        <>
+          <FlatList
+            data={searchResults}
+            renderItem={renderUser}
+            keyExtractor={(item) => item.username}
+            contentContainerStyle={styles.usersContainer}
+            showsVerticalScrollIndicator={false}
+            numColumns={1}
+            ListEmptyComponent={
+              <View style={styles.emptyContainer}>
+                <>
+                  <User size={48} color={COLORS.neutral[400]} />
+                  <Text style={styles.emptyText}>
+                    {i18n.t('discoveryScreen.noUsersFound')}
+                  </Text>
+                  <Text style={styles.emptySubtext}>
+                    {i18n.t('discoveryScreen.tryDifferentSearch')}
+                  </Text>
+                </>
+              </View>
+            }
+          />
+          <BusinessList
+            businesses={businessResults}
+            loading={false}
+            onBusinessPress={handleBusinessPress}
+            onFollowPress={() => {}}
+            title={i18n.t('profileScreen.businesses')}
+          />
+        </>
       )}
 
       {/* Default State */}
