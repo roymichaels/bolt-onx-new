@@ -71,6 +71,36 @@ export class MessageService {
     });
   }
 
+  static async sendVoiceMessage(
+    chatId: string,
+    sender: string,
+    senderName: string,
+    audioUrl: string,
+  ) {
+    return databaseService.sendMessage({
+      text: audioUrl,
+      sender,
+      senderName,
+      chatId,
+      type: 'voice',
+    });
+  }
+
+  static async sendVideoMessage(
+    chatId: string,
+    sender: string,
+    senderName: string,
+    videoUrl: string,
+  ) {
+    return databaseService.sendMessage({
+      text: videoUrl,
+      sender,
+      senderName,
+      chatId,
+      type: 'video',
+    });
+  }
+
   // --- Pin / Star Messages ---
 
   static async pinMessage(chatId: string, messageId: string): Promise<void> {

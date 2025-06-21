@@ -3,8 +3,12 @@ export interface Message {
   senderId: string;
   receiverId: string;
   content: string;
-  type: 'text' | 'image' | 'voice' | 'file' | 'location' | 'contact';
+  type: 'text' | 'image' | 'voice' | 'video' | 'file' | 'location' | 'contact';
   timestamp: string;
+  /** Indicates if the message content was edited */
+  isEdited?: boolean;
+  /** ISO timestamp of last edit */
+  editedAt?: string | null;
   isRead: boolean;
   isDelivered: boolean;
   /** Optional display name for sender */
@@ -19,6 +23,10 @@ export interface Message {
   reactions?: Record<string, string[]>;
   /** Identifier linking all messages in the same thread */
   threadId?: string;
+  /** Indicates the message was forwarded */
+  isForwarded?: boolean;
+  /** Original sender when forwarded */
+  forwardedFrom?: string;
 }
 
 export interface ContactCard {

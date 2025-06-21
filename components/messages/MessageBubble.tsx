@@ -7,8 +7,16 @@ import {
   Image,
   Linking,
 } from 'react-native';
-import { Audio } from 'expo-av';
-import { Play, Pause, File as FileIcon, Pin, Star } from 'lucide-react-native';
+import { Audio, Video } from 'expo-av';
+import {
+  Play,
+  Pause,
+  File as FileIcon,
+  Pin,
+  Star,
+  MessageCircle,
+  CheckCircle
+} from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 
@@ -22,6 +30,11 @@ interface MessageBubbleProps {
   showTime?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
+  replyToMessage?: Message;
+  onPreviewPress?: () => void;
+  repliesCount?: number;
+  onThreadPress?: () => void;
+  selected?: boolean;
 }
 
 export default function MessageBubble({
@@ -32,9 +45,15 @@ export default function MessageBubble({
   showTime = true,
   onPress,
   onLongPress,
+  replyToMessage,
+  onPreviewPress,
+  repliesCount,
+  onThreadPress,
+  selected = false,
 }: MessageBubbleProps) {
   const isSystemMessage = message.type === 'system';
   const isVoiceMessage = message.type === 'voice';
+  const isVideoMessage = message.type === 'video';
   const isImageMessage = message.type === 'image';
   const isFileMessage = message.type === 'file';
   const [sound, setSound] = useState<Audio.Sound | null>(null);
@@ -113,13 +132,37 @@ export default function MessageBubble({
           styles.messageBubble,
           isOwnMessage && styles.ownMessageBubble,
           !showTime && styles.groupedBubble,
+          selected && styles.selectedBubble,
         ]}
         onPress={onPress}
         onLongPress={onLongPress}
         activeOpacity={onPress ? 0.7 : 1}
       >
+        {selected && (
+          <CheckCircle
+            size={16}
+            color={isOwnMessage ? COLORS.white : COLORS.primary[500]}
+            style={styles.selectedIcon}
+          />
+        )}
         {showName && (
           <Text style={styles.senderName}>{message.senderName}</Text>
+        )}
+        {message.isForwarded && message.forwardedFrom && (
+          <Text style={styles.forwardedLabel}>
+            Forwarded from {message.forwardedFrom}
+          </Text>
+        {replyToMessage && (
+          <TouchableOpacity
+            style={styles.replyPreview}
+            onPress={onPreviewPress}
+            activeOpacity={onPreviewPress ? 0.7 : 1}
+          >
+            <Text style={styles.replySender}>{replyToMessage.senderName}</Text>
+            <Text style={styles.replyText} numberOfLines={1}>
+              {replyToMessage.content}
+            </Text>
+          </TouchableOpacity>
         )}
         {isVoiceMessage ? (
           <TouchableOpacity onPress={handlePlay} style={styles.voiceButton}>
@@ -135,6 +178,13 @@ export default function MessageBubble({
               />
             )}
           </TouchableOpacity>
+        ) : isVideoMessage ? (
+          <Video
+            source={{ uri: message.content }}
+            style={styles.video}
+            useNativeControls
+            resizeMode="contain"
+          />
         ) : isImageMessage ? (
           <Image source={{ uri: message.content }} style={styles.image} />
         ) : isFileMessage ? (
@@ -171,8 +221,9 @@ export default function MessageBubble({
                 isOwnMessage && styles.ownMessageTime,
               ]}
             >
-          {formatMessageTime(message.timestamp)}
+              {formatMessageTime(message.timestamp)}
             </Text>
+            {message.isEdited && <Text style={styles.editedLabel}>edited</Text>}
             {message.pinned && (
               <Pin
                 size={12}
@@ -217,6 +268,28 @@ export default function MessageBubble({
               </View>
             ))}
           </View>
+        )}
+        {repliesCount && repliesCount > 0 && (
+          <TouchableOpacity
+            style={styles.threadIndicator}
+            onPress={onThreadPress}
+            disabled={!onThreadPress}
+            activeOpacity={onThreadPress ? 0.7 : 1}
+          >
+            <MessageCircle
+              size={12}
+              color={isOwnMessage ? COLORS.white : COLORS.neutral[600]}
+              style={styles.threadIcon}
+            />
+            <Text
+              style={[
+                styles.threadText,
+                isOwnMessage && styles.ownThreadText,
+              ]}
+            >
+              {repliesCount} {repliesCount === 1 ? 'reply' : 'replies'}
+            </Text>
+          </TouchableOpacity>
         )}
       </TouchableOpacity>
     </View>
@@ -277,6 +350,7 @@ const styles = StyleSheet.create({
     borderRadius: BORDER_RADIUS.lg,
     maxWidth: '75%',
     borderBottomLeftRadius: 4,
+    position: 'relative',
     shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
@@ -313,6 +387,11 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: BORDER_RADIUS.md,
   },
+  video: {
+    width: 160,
+    height: 160,
+    borderRadius: BORDER_RADIUS.md,
+  },
   fileButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -336,6 +415,12 @@ const styles = StyleSheet.create({
   ownMessageTime: {
     color: COLORS.white,
     opacity: 0.8,
+  },
+  editedLabel: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[400],
+    marginLeft: SPACING.xs,
   },
   messageStatus: {
     flexDirection: 'row',
@@ -364,6 +449,21 @@ const styles = StyleSheet.create({
   statusIcon: {
     marginLeft: SPACING.xs,
   },
+  replyPreview: {
+    borderLeftWidth: 2,
+    borderLeftColor: COLORS.primary[300],
+    paddingLeft: SPACING.xs,
+    marginBottom: SPACING.xs,
+  },
+  replySender: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.primary[600],
+  },
+  replyText: {
+    fontSize: FONT_SIZES.xs,
+    color: COLORS.neutral[700],
+  },
   reactionsRow: {
     flexDirection: 'row',
     marginTop: SPACING.xs,
@@ -379,8 +479,35 @@ const styles = StyleSheet.create({
   reactionText: {
     fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Regular',
-
-
+  },
+  forwardedLabel: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500],
+    fontStyle: 'italic',
+    marginBottom: SPACING.xs,
+  threadIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: SPACING.xs,
+  },
+  threadIcon: {
+    marginRight: SPACING.xs,
+  },
+  threadText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[600],
+  },
+  ownThreadText: {
+    color: COLORS.white,
+  selectedBubble: {
+    borderWidth: 2,
+    borderColor: COLORS.primary[500],
+  },
+  selectedIcon: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
   },
 });
-

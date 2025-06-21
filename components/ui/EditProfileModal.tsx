@@ -18,6 +18,7 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/con
 import { uploadImageToPinata, validateFileForPinata, compressImage } from '@/services/pinata';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import i18n from '@/i18n';
 
 interface EditProfileModalProps {
   visible: boolean;
@@ -71,7 +72,7 @@ export default function EditProfileModal({
       }
     } else {
       // Mobile implementation would use expo-image-picker
-      Alert.alert('Camera', 'Camera functionality not available in web preview');
+      Alert.alert('Camera', i18n.t('editProfileModal.cameraUnsupported'));
     }
   };
 
@@ -99,13 +100,13 @@ export default function EditProfileModal({
           gun.get('onx_users').get(currentUser.username).get('avatar').put(imageUrl);
         }
         
-        Alert.alert('Success', 'Avatar uploaded successfully!');
+        Alert.alert(i18n.t('general.success'), i18n.t('editProfileModal.uploadSuccess'));
       } else {
-        Alert.alert('Error', 'Failed to upload image. Please try again.');
+        Alert.alert(i18n.t('general.error'), i18n.t('editProfileModal.uploadError'));
       }
     } catch (error: any) {
       console.error('Avatar upload error:', error);
-      Alert.alert('Error', error.message || 'Failed to upload image');
+      Alert.alert(i18n.t('general.error'), error.message || i18n.t('editProfileModal.uploadError'));
     } finally {
       if (isMounted.current) {
         setUploadingAvatar(false);
@@ -119,7 +120,7 @@ export default function EditProfileModal({
 
   const handleSave = async () => {
     if (!formData.fullName.trim() || !isMounted.current) {
-      Alert.alert('Error', 'Full name is required');
+      Alert.alert(i18n.t('general.error'), i18n.t('editProfileModal.fullNameRequired'));
       return;
     }
 
@@ -207,7 +208,7 @@ export default function EditProfileModal({
                 <Camera size={20} color={COLORS.primary[500]} />
               )}
               <Text style={styles.avatarButtonText}>
-                {uploadingAvatar ? 'Uploading...' : 'Change Photo'}
+                {uploadingAvatar ? i18n.t('editProfileModal.uploading') : i18n.t('editProfileModal.changePhoto')}
               </Text>
             </TouchableOpacity>
             
@@ -231,7 +232,7 @@ export default function EditProfileModal({
                 style={styles.input}
                 value={formData.fullName}
                 onChangeText={(value) => handleInputChange('fullName', value)}
-                placeholder="Enter your full name"
+                placeholder={i18n.t('editProfileModal.fullNamePlaceholder')}
                 placeholderTextColor={COLORS.neutral[300]}
                 maxLength={50}
               />
@@ -243,7 +244,7 @@ export default function EditProfileModal({
                 style={[styles.input, styles.textArea]}
                 value={formData.bio}
                 onChangeText={(value) => handleInputChange('bio', value)}
-                placeholder="Tell us about yourself..."
+                placeholder={i18n.t('editProfileModal.bioPlaceholder')}
                 placeholderTextColor={COLORS.neutral[300]}
                 multiline
                 numberOfLines={4}
@@ -261,7 +262,7 @@ export default function EditProfileModal({
                 style={styles.input}
                 value={formData.location}
                 onChangeText={(value) => handleInputChange('location', value)}
-                placeholder="Where are you located?"
+                placeholder={i18n.t('editProfileModal.locationPlaceholder')}
                 placeholderTextColor={COLORS.neutral[300]}
                 maxLength={100}
               />
@@ -273,12 +274,12 @@ export default function EditProfileModal({
                 style={styles.input}
                 value={formData.interests}
                 onChangeText={(value) => handleInputChange('interests', value)}
-                placeholder="Technology, Design, Photography (comma separated)"
+                placeholder={i18n.t('editProfileModal.interestsPlaceholder')}
                 placeholderTextColor={COLORS.neutral[300]}
                 maxLength={200}
               />
               <Text style={styles.helperText}>
-                Separate interests with commas (max 10 interests)
+                {i18n.t('editProfileModal.interestsHelper')}
               </Text>
             </View>
           </View>
@@ -286,14 +287,14 @@ export default function EditProfileModal({
 
         <View style={styles.footer}>
           <Button
-            title="Cancel"
+            title={i18n.t('general.cancel')}
             onPress={handleClose}
             variant="outline"
             style={styles.cancelButton}
             disabled={loading || uploadingAvatar}
           />
           <Button
-            title="Save Changes"
+            title={i18n.t('editProfileModal.saveChanges')}
             onPress={handleSave}
             loading={loading}
             style={styles.saveButton}
