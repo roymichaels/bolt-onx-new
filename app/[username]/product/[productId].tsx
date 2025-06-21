@@ -28,14 +28,22 @@ export default function ProductDetailScreen() {
   const [realId, setRealId] = useState<string | null>(null);
   const [reviews, setReviews] = useState<BusinessReview[]>([]);
   const [quantity, setQuantity] = useState(1);
-  const [loading, setLoading] = useState(false);
+  // Start in loading state to avoid showing the "Product not found" message
+  // before the product data has been fetched
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { products: allProducts } = useBusinessProducts(id);
 
   useEffect(() => {
     if (!id) return;
+    setLoading(true);
     BusinessService.getBusiness(id).then((b) => {
-      setRealId(b ? b.id : null);
+      if (b) {
+        setRealId(b.id);
+      } else {
+        setError('Product not found');
+        setLoading(false);
+      }
     });
   }, [id]);
 
@@ -73,7 +81,7 @@ export default function ProductDetailScreen() {
     );
   }
 
-  if (!product) {
+  if (!product && !loading) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
