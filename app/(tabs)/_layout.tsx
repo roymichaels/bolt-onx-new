@@ -39,8 +39,8 @@ export default function TabLayout() {
         screenOptions={{
           sceneStyle: { paddingBottom: 60 },
           headerShown: false,
-          tabBarActiveTintColor: COLORS.neutral[500],
-          tabBarInactiveTintColor: COLORS.neutral[400],
+          tabBarActiveTintColor: COLORS.primary[500],
+          tabBarInactiveTintColor: COLORS.neutral[200],
           tabBarLabelStyle: {
             fontSize: 12,
             fontFamily: 'Inter-Medium',
@@ -51,7 +51,7 @@ export default function TabLayout() {
 
             borderTopWidth: 0,
             height: 60,
-            backgroundColor: 'white',
+            backgroundColor: COLORS.neutral[50],
             elevation: 0,
           },
           tabBarBackground: () => (
@@ -61,7 +61,7 @@ export default function TabLayout() {
               style={StyleSheet.absoluteFill}
             >
               <LinearGradient
-                colors={[COLORS.neutral[300], COLORS.neutral[100]]}
+                colors={[COLORS.neutral[100], COLORS.neutral[50]]}
                 style={StyleSheet.absoluteFill}
               />
             </BlurView>
