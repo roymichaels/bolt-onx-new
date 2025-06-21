@@ -7,6 +7,9 @@ import { MessageService } from '@/services/messages/MessageService';
 import { useGlobalState } from './useGlobalState';
 import { getChatId } from '@/utils/messageUtils';
 import { generateId } from '@/utils/helpers';
+import { NotificationService } from '@/services/notifications/NotificationService';
+import { isFeatureEnabled } from '@/config/features';
+import { filterExpired } from '@/utils/messageUtils';
 import type { Message } from '@/types';
 
 export function useChatMessages(
@@ -16,6 +19,14 @@ export function useChatMessages(
   const { currentUser, updateChat } = useGlobalState();
   const [messages, setMessages] = useState<Message[]>([]);
   const listenerRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!selectedChat) return;
+    const interval = setInterval(() => {
+      setMessages(prev => prev.filter(filterExpired));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [selectedChat]);
 
   useEffect(() => {
     if (!selectedChat || !currentUser) {
@@ -32,13 +43,16 @@ export function useChatMessages(
       listenerRef.current = messageService.listenForDirectMessages(
         chatId,
         (data: any, id: string) => {
+          if (data.selfDestructAt && data.selfDestructAt <= Date.now()) return;
           setMessages((prev) => {
-            const filtered = prev.filter((m) => m.id !== id);
-            return [...filtered, { id, ...data }].sort(
-              (a, b) =>
-                new Date(a.timestamp).getTime() -
-                new Date(b.timestamp).getTime(),
-            );
+            const filtered = prev.filter((m) => m.id !== id && filterExpired(m));
+            return [...filtered, { id, ...data }]
+              .filter(filterExpired)
+              .sort(
+                (a, b) =>
+                  new Date(a.timestamp).getTime() -
+                  new Date(b.timestamp).getTime(),
+              );
           });
         },
       );
@@ -46,13 +60,16 @@ export function useChatMessages(
       listenerRef.current = messageService.listenForGroupMessages(
         selectedChat,
         (data: any, id: string) => {
+          if (data.selfDestructAt && data.selfDestructAt <= Date.now()) return;
           setMessages((prev) => {
-            const filtered = prev.filter((m) => m.id !== id);
-            return [...filtered, { id, ...data }].sort(
-              (a, b) =>
-                new Date(a.timestamp).getTime() -
-                new Date(b.timestamp).getTime(),
-            );
+            const filtered = prev.filter((m) => m.id !== id && filterExpired(m));
+            return [...filtered, { id, ...data }]
+              .filter(filterExpired)
+              .sort(
+                (a, b) =>
+                  new Date(a.timestamp).getTime() -
+                  new Date(b.timestamp).getTime(),
+              );
           });
         },
       );
@@ -63,7 +80,10 @@ export function useChatMessages(
     };
   }, [selectedChat, selectedChatType, currentUser]);
 
-  const sendMessage = async (text: string) => {
+  const sendMessage = async (
+    text: string,
+    options?: { selfDestructAt?: number }
+  ) => {
     if (!text.trim() || !selectedChat || !currentUser) return;
     const messageId = generateId();
     const timestamp = Date.now();
@@ -83,6 +103,7 @@ export function useChatMessages(
         timestamp,
         chatId,
         type: 'text',
+        selfDestructAt: options?.selfDestructAt,
       };
       messageService.sendDirectMessage(chatId, messageId, message);
       updateChat(chatId, {
@@ -101,6 +122,7 @@ export function useChatMessages(
         timestamp,
         groupId: selectedChat,
         type: 'text',
+        selfDestructAt: options?.selfDestructAt,
       };
       messageService.sendGroupMessage(selectedChat, messageId, message);
     } else {
@@ -118,9 +140,27 @@ export function useChatMessages(
         timestamp,
         groupId: selectedChat,
         type: 'text',
+        selfDestructAt: options?.selfDestructAt,
       };
       GroupChatService.sendMessage(selectedChat, messageId, channelMessage);
       messageService.sendGroupMessage(selectedChat, messageId, channelMessage);
+    }
+
+    if (
+      options?.selfDestructAt &&
+      isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')
+    ) {
+      NotificationService.create(currentUser.username, {
+        type: 'selfDestruct',
+        title: 'Self-destruct timer set',
+        content: text.trim(),
+        relatedId: messageId,
+        fromUser: {
+          username: currentUser.username,
+          fullName: currentUser.fullName,
+          avatar: currentUser.avatar || null,
+        },
+      });
     }
   };
 

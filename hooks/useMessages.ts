@@ -1,7 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { databaseService } from '@/services/database/DatabaseService';
 import { MessageService } from '@/services/messages/MessageService';
 import { useAuth } from './useAuth';
+import { NotificationService } from '@/services/notifications/NotificationService';
+import { isFeatureEnabled } from '@/config/features';
+import { filterExpired } from '@/utils/messageUtils';
 import type { Message } from '@/types';
 
 export function useMessages(chatUsername?: string) {
@@ -20,6 +23,20 @@ export function useMessages(chatUsername?: string) {
       loadMessages(newChatId);
     }
   }, [currentUser, chatUsername]);
+
+  useEffect(() => {
+    if (!chatId) return;
+    const interval = setInterval(() => {
+      setMessages(prev => {
+        const filtered = prev.filter(filterExpired);
+        if (filtered.length !== prev.length) {
+          MessageService.cacheMessages(chatId, filtered);
+        }
+        return filtered;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [chatId]);
 
   const loadMessages = async (chatId: string) => {
     setLoading(true);
@@ -53,6 +70,9 @@ export function useMessages(chatUsername?: string) {
 
       // Set up real-time listener
       const unsubscribe = databaseService.onChatMessages(chatId, (message) => {
+        if (message.selfDestructAt && message.selfDestructAt <= Date.now()) {
+          return;
+        }
         const formatted: Message = {
           id: message.id,
           content: message.text,
@@ -79,8 +99,8 @@ export function useMessages(chatUsername?: string) {
           threadId: message.threadId,
         };
         setMessages((prev) => {
-          const filtered = prev.filter((m) => m.id !== formatted.id);
-          const updated = [...filtered, formatted].sort(
+          const filtered = prev.filter((m) => m.id !== formatted.id && filterExpired(m));
+          const updated = [...filtered, formatted].filter(filterExpired).sort(
             (a, b) =>
               new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
           );
@@ -100,6 +120,7 @@ export function useMessages(chatUsername?: string) {
   const sendMessage = useCallback(
     async (
       text: string,
+      options?: { selfDestructAt?: number },
       type:
         | 'text'
         | 'image'
@@ -112,14 +133,32 @@ export function useMessages(chatUsername?: string) {
       if (!currentUser || !chatId || !text.trim()) return false;
 
       try {
-        await databaseService.sendMessage({
+        const sent = await databaseService.sendMessage({
           text: text.trim(),
           sender: currentUser.username,
           senderName: currentUser.fullName,
           chatId,
           type,
+          selfDestructAt: options?.selfDestructAt,
           replyTo,
         });
+
+        if (
+          options?.selfDestructAt &&
+          isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')
+        ) {
+          NotificationService.create(currentUser.username, {
+            type: 'selfDestruct',
+            title: 'Self-destruct timer set',
+            content: text.trim(),
+            relatedId: sent.id,
+            fromUser: {
+              username: currentUser.username,
+              fullName: currentUser.fullName,
+              avatar: currentUser.avatar || null,
+            },
+          });
+        }
 
         return true;
       } catch (error) {
