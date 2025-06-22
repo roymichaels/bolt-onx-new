@@ -326,6 +326,12 @@ export default function BusinessScreen() {
           onClose={() => setShowCreateProductModal(false)}
           onCreateProduct={handleCreateProduct}
         />
+        <BusinessInfoModal
+          visible={showInfoModal}
+          business={business}
+          onClose={() => setShowInfoModal(false)}
+          onEdit={() => Alert.alert('Edit info pressed')}
+        />
         {isVendorOrAboveFlag && (
           <BusinessBottomTabs showCreate={isOwner} />
         )}

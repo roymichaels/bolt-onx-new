@@ -190,6 +190,7 @@ export default function ProductDetailScreen() {
         visible={showInfoModal}
         business={business}
         onClose={() => setShowInfoModal(false)}
+        onEdit={() => Alert.alert('Edit info pressed')}
       />
     </SafeAreaView>
   );
