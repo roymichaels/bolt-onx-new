@@ -22,7 +22,6 @@ import {
 import Button from '@/components/ui/Button';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
-import Button from '@/components/ui/Button';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import {
