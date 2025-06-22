@@ -112,6 +112,11 @@ export default function BusinessScreen() {
   const isVendorOrAboveFlag = isVendorOrAbove(currentUser?.role);
   const themeColor = business?.primaryColor || DEFAULT_GOLD;
 
+  const CHECKOUT_BAR_HEIGHT = 44 + SPACING.md * 2; // Button height + padding
+  const checkoutBottom = isVendorOrAboveFlag ? 60 : 0;
+  const chatBottomOffset =
+    checkoutBottom + (cartCount > 0 ? CHECKOUT_BAR_HEIGHT : 0);
+
   // Keep selectedMainCategory in sync if categories change
   useEffect(() => {
     if (!selectedMainCategory && parentCategories.length) {
@@ -241,14 +246,14 @@ export default function BusinessScreen() {
         <ChatWidget
           businessId={business.id}
           ownerId={business.ownerId}
-          bottomOffset={isVendorOrAboveFlag ? 60 : 0}
+          bottomOffset={chatBottomOffset}
         />
 
         {cartCount > 0 && (
           <BlurView
             intensity={50}
             tint="dark"
-            style={[styles.cartBar, { bottom: isVendorOrAboveFlag ? 60 : 0 }]}
+            style={[styles.cartBar, { bottom: checkoutBottom }]}
           >
             <View style={styles.cartInfo}>
               <ShoppingCart size={20} color={COLORS.white} />
@@ -279,9 +284,7 @@ export default function BusinessScreen() {
           items={cartItems}
           onClose={() => setShowCartModal(false)}
         />
-        {isVendorOrAboveFlag && (
-          <BusinessBottomTabs showCreate={isOwner} />
-        )}
+        {isVendorOrAboveFlag && <BusinessBottomTabs showCreate={isOwner} />}
       </SafeAreaView>
     </LinearGradient>
   );
