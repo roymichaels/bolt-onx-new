@@ -42,7 +42,11 @@ export default function CategoryList({
 
   return (
     <View style={styles.wrapper}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryList}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.categoryList}
+      >
         {canAdd && (
           <TouchableOpacity
             style={[styles.categoryItem, { borderColor: themeColor }]}
@@ -55,7 +59,10 @@ export default function CategoryList({
           style={[
             styles.categoryItem,
             { borderColor: themeColor },
-            selectedCategory === 'All' && [styles.categoryActive, { borderColor: themeColor }],
+            selectedCategory === 'All' && [
+              styles.categoryActive,
+              { borderColor: themeColor },
+            ],
           ]}
           onPress={() => onSelectCategory('All')}
         >
@@ -63,7 +70,10 @@ export default function CategoryList({
             style={[
               styles.categoryText,
               { color: themeColor },
-              selectedCategory === 'All' && [styles.categoryTextActive, { color: themeColor }],
+              selectedCategory === 'All' && [
+                styles.categoryTextActive,
+                { color: themeColor },
+              ],
             ]}
           >
             All
@@ -75,7 +85,10 @@ export default function CategoryList({
             style={[
               styles.categoryItem,
               { borderColor: themeColor },
-              selectedCategory === cat.id && [styles.categoryActive, { borderColor: themeColor }],
+              selectedCategory === cat.id && [
+                styles.categoryActive,
+                { borderColor: themeColor },
+              ],
             ]}
             onPress={() => onSelectCategory(cat.id)}
           >
@@ -83,7 +96,10 @@ export default function CategoryList({
               style={[
                 styles.categoryText,
                 { color: themeColor },
-                selectedCategory === cat.id && [styles.categoryTextActive, { color: themeColor }],
+                selectedCategory === cat.id && [
+                  styles.categoryTextActive,
+                  { color: themeColor },
+                ],
               ]}
             >
               {cat.name}
@@ -97,7 +113,7 @@ export default function CategoryList({
 
 const styles = StyleSheet.create({
   wrapper: { paddingBottom: SPACING.md },
-  categoryList: { paddingHorizontal: SPACING.md },
+  categoryList: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.md },
   categoryItem: {
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,

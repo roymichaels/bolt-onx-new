@@ -199,64 +199,6 @@ export default function BusinessScreen() {
         >
           <BannerList userId={business.ownerId} />
           <StoriesList userId={business.ownerId} />
-          <PostCarousel
-            images={[business.banner].filter(Boolean) as string[]}
-            aspectRatio={16 / 9}
-          />
-
-          <View style={styles.searchRow}>
-            <TouchableOpacity
-              style={[styles.filterButton, { backgroundColor: themeColor }]}
-              onPress={() => setFilterVisible(true)}
-            >
-              <Filter size={20} color={COLORS.white} />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.mainCategoryContainer}>
-            {isOwner && (
-              <TouchableOpacity
-                onPress={() => setShowParentCategoryModal(true)}
-                style={styles.mainCategoryWrapper}
-                activeOpacity={0.8}
-              >
-                <FrostedCard style={styles.mainCategoryCard}>
-                  <Plus size={16} color={COLORS.neutral[200]} />
-                </FrostedCard>
-              </TouchableOpacity>
-            )}
-            {parentCategories.map((mc) => (
-              <TouchableOpacity
-                key={mc.id}
-                onPress={() => {
-                  setSelectedMainCategory(mc.id);
-                  setSelectedCategory('All');
-                }}
-                style={styles.mainCategoryWrapper}
-                activeOpacity={0.8}
-              >
-                <FrostedCard
-                  style={[
-                    styles.mainCategoryCard,
-                    selectedMainCategory === mc.id && {
-                      backgroundColor: themeColor,
-                      borderColor: themeColor,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.mainCategoryText,
-                      selectedMainCategory === mc.id &&
-                        styles.mainCategoryTextActive,
-                    ]}
-                  >
-                    {mc.name}
-                  </Text>
-                </FrostedCard>
-              </TouchableOpacity>
-            ))}
-          </View>
 
           <CategoryList
             businessId={business.id}
