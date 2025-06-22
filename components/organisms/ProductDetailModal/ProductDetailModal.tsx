@@ -5,7 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Modal,
-  ScrollView
+  ScrollView,
 } from 'react-native';
 import { X, Plus, Minus } from 'lucide-react-native';
 import { BusinessProduct } from '@/types/business';
@@ -18,12 +18,14 @@ interface ProductDetailModalProps {
   product: BusinessProduct | null;
   visible: boolean;
   onClose: () => void;
+  onAddToCart: (productId: string, quantity: number) => void;
 }
 
 export default function ProductDetailModal({
   product,
   visible,
-  onClose
+  onClose,
+  onAddToCart,
 }: ProductDetailModalProps) {
   const [quantity, setQuantity] = useState(1);
 
@@ -53,7 +55,8 @@ export default function ProductDetailModal({
 
             <View style={styles.info}>
               <Text style={styles.price}>
-                {i18n.t('productScreen.price')}: ${Number(product.price ?? 0).toFixed(2)}
+                {i18n.t('productScreen.price')}: $
+                {Number(product.price ?? 0).toFixed(2)}
               </Text>
               <Text style={styles.description}>
                 {i18n.t('productScreen.description')}: {product.description}
@@ -74,7 +77,13 @@ export default function ProductDetailModal({
                 </TouchableOpacity>
                 <Button
                   title={i18n.t('businessScreen.addToCart')}
-                  onPress={() => {}}
+                  onPress={() => {
+                    if (product) {
+                      onAddToCart(product.id, quantity);
+                    }
+                    setQuantity(1);
+                    onClose();
+                  }}
                   size="sm"
                   style={styles.cartButton}
                 />
@@ -92,7 +101,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.8)',
     justifyContent: 'center',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   modalContent: {
     width: '95%',
@@ -100,7 +109,7 @@ const styles = StyleSheet.create({
     maxHeight: '90%',
     backgroundColor: COLORS.neutral[50],
     borderRadius: BORDER_RADIUS.lg,
-    overflow: 'hidden'
+    overflow: 'hidden',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -109,39 +118,39 @@ const styles = StyleSheet.create({
     padding: SPACING.md,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
-    backgroundColor: COLORS.white
+    backgroundColor: COLORS.white,
   },
   closeButton: {
-    padding: SPACING.xs
+    padding: SPACING.xs,
   },
   modalTitle: {
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Bold',
     fontWeight: '700',
-    color: COLORS.neutral[600]
+    color: COLORS.neutral[600],
   },
   headerSpacer: {
     width: 24,
-    height: 24
+    height: 24,
   },
   info: {
-    padding: SPACING.lg
+    padding: SPACING.lg,
   },
   price: {
     fontSize: FONT_SIZES.lg,
     fontFamily: 'Inter-Medium',
     color: COLORS.neutral[500],
-    marginBottom: SPACING.md
+    marginBottom: SPACING.md,
   },
   description: {
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500]
+    color: COLORS.neutral[500],
   },
   qtyRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: SPACING.md
+    marginTop: SPACING.md,
   },
   qtyButton: {
     width: 32,
@@ -150,13 +159,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.neutral[200],
-    marginHorizontal: SPACING.xs
+    marginHorizontal: SPACING.xs,
   },
   qtyText: {
     fontSize: FONT_SIZES.md,
     color: COLORS.neutral[600],
     minWidth: 24,
-    textAlign: 'center'
+    textAlign: 'center',
   },
-  cartButton: { marginLeft: SPACING.md }
+  cartButton: { marginLeft: SPACING.md },
 });
