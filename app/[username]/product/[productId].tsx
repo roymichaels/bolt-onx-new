@@ -15,7 +15,7 @@ import { BusinessProduct, BusinessReview } from '@/types/business';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
-import SliderBanner from '@/components/organisms/SliderBanner';
+import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import Button from '@/components/ui/Button';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
@@ -122,7 +122,7 @@ export default function ProductDetailScreen() {
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
         {product.images && product.images.length > 0 && (
-          <SliderBanner images={product.images} />
+          <PostCarousel images={product.images} />
         )}
         <View style={styles.info}>
           <Text style={styles.name}>{product.name}</Text>
