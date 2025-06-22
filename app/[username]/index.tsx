@@ -18,7 +18,6 @@ import { ShoppingCart, Plus, Filter } from 'lucide-react-native';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 import FrostedCard from '@/components/ui/FrostedCard';
-import SliderBanner from '@/components/organisms/SliderBanner';
 import StoriesList from '@/components/organisms/StoriesList';
 import BannerList from '@/components/organisms/BannerList';
 import CategoryList from '@/components/organisms/CategoryList';
@@ -36,7 +35,7 @@ import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import EditBusinessBrandingModal from '@/components/ui/EditBusinessBrandingModal';
 import ImagePreviewModal from '@/components/ui/ImagePreviewModal';
 import BusinessInfoModal from '@/components/ui/BusinessInfoModal';
-import ProductDetailModal from "@/components/organisms/ProductDetailModal";
+import ProductDetailModal from '@/components/organisms/ProductDetailModal';
 import CartModal, { CartItem } from '@/components/organisms/CartModal';
 
 import { useBusiness } from '@/hooks/useBusiness';
@@ -45,7 +44,7 @@ import { useBusinessCategories } from '@/hooks/useBusinessCategories';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import CreateProductModal from '@/components/organisms/CreateProductModal';
 import { BusinessService } from '@/services/business/BusinessService';
-import { BusinessProduct } from "@/types/business";
+import { BusinessProduct } from '@/types/business';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { UserRole } from '@/types';
 import { isVendorOrAbove } from '@/utils/roles';
@@ -71,15 +70,15 @@ export default function BusinessScreen() {
         const product = products.find((p) => p.id === pid);
         return total + (product?.price || 0) * qty;
       }, 0),
-    [cart, products]
+    [cart, products],
   );
   const [search, setSearch] = useState('');
   const parentCategories = useMemo(
     () => categories.filter((c) => !c.parentId),
-    [categories]
+    [categories],
   );
   const [selectedMainCategory, setSelectedMainCategory] = useState(
-    parentCategories[0]?.id
+    parentCategories[0]?.id,
   );
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -94,7 +93,8 @@ export default function BusinessScreen() {
   const [previewLogo, setPreviewLogo] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState(false);
   const { currentUser } = useGlobalState();
-  const [selectedProduct, setSelectedProduct] = useState<BusinessProduct | null>(null);
+  const [selectedProduct, setSelectedProduct] =
+    useState<BusinessProduct | null>(null);
   const [showProductModal, setShowProductModal] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
 
@@ -108,11 +108,16 @@ export default function BusinessScreen() {
 
   const subCategories = useMemo(
     () => categories.filter((c) => c.parentId === selectedMainCategory),
-    [categories, selectedMainCategory]
+    [categories, selectedMainCategory],
   );
 
   const addToCart = (pid: string) => {
     setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + 1 }));
+  };
+
+  const addToCartMultiple = (pid: string, qty: number) => {
+    if (qty <= 0) return;
+    setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + qty }));
   };
 
   const filteredProducts = useMemo(() => {
@@ -132,7 +137,7 @@ export default function BusinessScreen() {
       ? list.filter(
           (p) =>
             p.name.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q)
+            p.description.toLowerCase().includes(q),
         )
       : list;
 
@@ -166,7 +171,7 @@ export default function BusinessScreen() {
           } as CartItem;
         })
         .filter(Boolean) as CartItem[],
-    [cart, products]
+    [cart, products],
   );
 
   const isOwner = currentUser?.username === business?.ownerId;
@@ -200,10 +205,9 @@ export default function BusinessScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <SliderBanner images={business.banner ? [business.banner] : []} />
           <StoriesList userId={business.ownerId} />
           <BannerList userId={business.ownerId} />
-                    <StoriesList userId={business.ownerId} />
+          <StoriesList userId={business.ownerId} />
 
           <PostCarousel
             images={business.banner ? [business.banner] : []}
@@ -285,7 +289,10 @@ export default function BusinessScreen() {
                 <View style={styles.gridItem}>
                   <ProductCard
                     product={item}
-                    onPress={() => { setSelectedProduct(item); setShowProductModal(true); }}
+                    onPress={() => {
+                      setSelectedProduct(item);
+                      setShowProductModal(true);
+                    }}
                   />
                   <Button
                     title={i18n.t('businessScreen.addToCart')}
@@ -397,6 +404,7 @@ export default function BusinessScreen() {
             product={selectedProduct}
             visible={showProductModal}
             onClose={() => setShowProductModal(false)}
+            onAddToCart={(id, qty) => addToCartMultiple(id, qty)}
           />
         )}
         <CartModal
