@@ -187,6 +187,28 @@ export default function ChatWidget({
               onPress={() => {
                 setEditingId(null);
                 setMessageText('');
+        />
+      ) : (
+        <>
+          <FlatList
+            ref={listRef}
+            data={messages}
+            keyExtractor={(item) => item.id}
+            renderItem={renderMessage}
+            contentContainerStyle={styles.messages}
+          />
+          {replyTo && (
+            <ReplyBar
+              message={{
+                id: replyTo.id,
+                senderId: '',
+                receiverId: '',
+                content: replyTo.text,
+                type: 'text',
+                timestamp: '',
+                isRead: false,
+                isDelivered: false,
+                senderName: replyTo.senderName,
               }}
             >
               <X size={16} color={COLORS.neutral[400]} />
