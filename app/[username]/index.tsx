@@ -165,8 +165,8 @@ export default function BusinessScreen() {
   );
 
   // Handlers
-  const addToCart = (pid: string) =>
-    setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + 1 }));
+  const addToCart = (pid: string, qty: number = 1) =>
+    setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + qty }));
 
   // ── NOW EARLY‐RETURN LOADING STATE ─────────────────────────────────
   if (!business) {
@@ -322,7 +322,21 @@ export default function BusinessScreen() {
         )}
 
         {/* All your modals below, wired to their flags... */}
-        {/* <CreateProductModal … /> etc. */}
+        <ProductDetailModal
+          visible={showProductModal}
+          product={selectedProduct}
+          onClose={() => {
+            setShowProductModal(false);
+            setSelectedProduct(null);
+          }}
+          onAddToCart={(pid, qty) => addToCart(pid, qty)}
+        />
+
+        <CartModal
+          visible={showCartModal}
+          items={cartItems}
+          onClose={() => setShowCartModal(false)}
+        />
       </SafeAreaView>
     </LinearGradient>
   );
