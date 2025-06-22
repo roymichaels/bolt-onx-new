@@ -192,6 +192,8 @@ export default function BusinessScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
+          <StoriesList userId={business.ownerId} />
+
           <PostCarousel images={business.banner ? [business.banner] : []} />
           <View style={styles.searchRow}>
             <TouchableOpacity
