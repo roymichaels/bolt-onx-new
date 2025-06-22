@@ -9,6 +9,7 @@ import {
   Dimensions,
   ViewStyle,
   TextStyle,
+  Image,
 } from 'react-native';
 import { Search, Info, X, Settings, LogOut, User } from 'lucide-react-native';
 import { router } from 'expo-router';
@@ -31,6 +32,8 @@ interface GlobalHeaderProps {
   searchPlaceholder?: string;
   autoShowSearchInput?: boolean;
   logoUri?: string;
+  /** Optional banner image URI displayed behind the header */
+  bannerUri?: string;
   onLogoPreview?: () => void;
   onLogoUpload?: () => void;
   onEditBranding?: () => void;
@@ -54,6 +57,7 @@ export function GlobalHeader({
   searchPlaceholder = i18n.t('header.searchPlaceholder'),
   autoShowSearchInput = false,
   logoUri,
+  bannerUri,
   onLogoPreview,
   onLogoUpload,
   onEditBranding,
@@ -126,6 +130,13 @@ export function GlobalHeader({
 
   return (
     <View style={styles.container}>
+      {bannerUri && (
+        <Image
+          source={{ uri: bannerUri }}
+          style={styles.banner}
+          resizeMode="cover"
+        />
+      )}
       <LinearGradient
         colors={[COLORS.neutral[100], COLORS.neutral[50]]}
         style={StyleSheet.absoluteFill}
@@ -284,6 +295,7 @@ export function GlobalHeader({
 interface GlobalHeaderStyles {
   gradient: ViewStyle;
   container: ViewStyle;
+  banner: ViewStyle;
   headerLeft: ViewStyle;
   logoText: TextStyle;
   welcomeContainer: ViewStyle;
@@ -324,6 +336,7 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     position: 'relative',
     zIndex: 10,
     width: '100%',
+    overflow: 'hidden',
     ...Platform.select({
       web: {
         maxWidth: '100%',
@@ -334,6 +347,11 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     ...(Platform.OS === 'web'
       ? ({ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr' } as any)
       : {}),
+  },
+  banner: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
   },
   headerLeft: {
     flexDirection: 'row',
