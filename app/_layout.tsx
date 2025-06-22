@@ -110,7 +110,7 @@ function AppContainer() {
 
     const unsubscribe = eventEmitter.on(
       'openProfileModal',
-      handleOpenProfileModal
+      handleOpenProfileModal,
     );
 
     return () => {
@@ -150,35 +150,45 @@ function AppContainer() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.neutral[50] }}>
         <OfflineIndicator />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen
-          name="stories/create"
-          options={{ presentation: 'modal' }}
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="stories/create"
+            options={{ presentation: 'modal' }}
+          />
+          <Stack.Screen
+            name="banners/create"
+            options={{ presentation: 'modal' }}
+          />
+          <Stack.Screen name="+not-found" />
+        </Stack>
+        <StatusBar style="light" />
+
+        {/* Profile Modal for current user */}
+        <ProfileModal
+          visible={showProfileModal}
+          onClose={() => setShowProfileModal(false)}
         />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      <StatusBar style="light" />
 
-      {/* Profile Modal for current user */}
-      <ProfileModal
-        visible={showProfileModal}
-        onClose={() => setShowProfileModal(false)}
-      />
+        {/* User Profile Modal for other users */}
+        <UserProfileModal
+          visible={showUserModal}
+          onClose={() => setShowUserModal(false)}
+          user={profileUser}
+        />
 
-      {/* User Profile Modal for other users */}
-      <UserProfileModal
-        visible={showUserModal}
-        onClose={() => setShowUserModal(false)}
-        user={profileUser}
-      />
-
-      {/* Age confirmation modal shown on first launch */}
-      <AgeConfirmationModal visible={confirmed === false} onConfirm={confirm} />
-      {currentUser && (
-        <InstallPrompt visible={shouldShowInstall} onInstall={promptInstall} />
-      )}
+        {/* Age confirmation modal shown on first launch */}
+        <AgeConfirmationModal
+          visible={confirmed === false}
+          onConfirm={confirm}
+        />
+        {currentUser && (
+          <InstallPrompt
+            visible={shouldShowInstall}
+            onInstall={promptInstall}
+          />
+        )}
       </SafeAreaView>
     </GestureHandlerRootView>
   );

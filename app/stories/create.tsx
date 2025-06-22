@@ -3,7 +3,7 @@ import { View, StyleSheet, Image, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Camera, CameraView } from 'expo-camera';
 import type { FlashMode } from 'expo-camera';
-import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
 import * as MediaLibrary from 'expo-media-library';
 import { router } from 'expo-router';
 import { X, Image as ImageIcon, Zap } from 'lucide-react-native';
@@ -55,13 +55,12 @@ export default function StoryCreationScreen() {
   };
 
   const pickFromGallery = async () => {
-    if (!hasMediaPermission) return;
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.All,
-      quality: 1,
+    const res = await DocumentPicker.getDocumentAsync({
+      type: ['image/*', 'video/*'],
+      copyToCacheDirectory: false,
     });
-    if (!result.canceled && result.assets.length > 0) {
-      setPreview(result.assets[0].uri);
+    if (!res.canceled && res.assets && res.assets.length > 0) {
+      setPreview(res.assets[0].uri);
     }
   };
 
