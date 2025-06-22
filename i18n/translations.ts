@@ -68,7 +68,6 @@ export const translations = {
       delete: 'Delete',
       ignore: 'Ignore',
       thankYou: 'Thank you',
-      notImplemented: 'Not implemented',
       yesterday: 'Yesterday',
       en: 'EN',
       he: 'HE',
@@ -273,7 +272,7 @@ export const translations = {
       interestsHelper: 'Separate interests with commas (max 10 interests)',
       saveChanges: 'Save Changes',
       fullNamePlaceholder: 'Enter your full name',
-      saveFailed: 'Failed to save profile. Please try again.'
+      saveFailed: 'Failed to save profile. Please try again.',
     },
     createPostModal: {
       createPost: 'Create Post',
@@ -327,12 +326,13 @@ export const translations = {
       addProduct: 'Add Product',
       addPost: 'Add Post',
       editImages: 'Edit Images',
+      editBranding: 'Edit Branding',
       previewPage: 'Preview Page',
       deleteBusiness: 'Delete Business',
-      yourBusinesses: 'Your Businesses'
+      yourBusinesses: 'Your Businesses',
     },
     feedbackTab: {
-      submitted: 'Feedback submitted'
+      submitted: 'Feedback submitted',
     },
     userManagement: {
       changeRole: 'Change User Role',
@@ -340,11 +340,11 @@ export const translations = {
       roleUpdated: 'User role updated to {{role}}',
       changeStatus: 'Change User Status',
       changeStatusPrompt: 'Select a new status for {{username}}',
-      statusUpdated: 'User status updated to {{status}}'
+      statusUpdated: 'User status updated to {{status}}',
     },
     systemSettings: {
       saveSuccess: 'Settings saved successfully',
-      saveFailed: 'Failed to save settings'
+      saveFailed: 'Failed to save settings',
     },
     contentModeration: {
       deleteContent: 'Delete Content',
@@ -357,41 +357,47 @@ export const translations = {
       filterAll: 'All',
       filterPosts: 'Posts',
       filterComments: 'Comments',
-      filterUsers: 'Users'
+      filterUsers: 'Users',
     },
     userProfileModal: {
       blockTitle: 'Block User',
       unblockTitle: 'Unblock User',
-      blockMessage: "Block {{name}}? They won't be able to see your content or message you.",
-      unblockMessage: 'Unblock {{name}}? They will be able to see your content and message you again.',
+      blockMessage:
+        "Block {{name}}? They won't be able to see your content or message you.",
+      unblockMessage:
+        'Unblock {{name}}? They will be able to see your content and message you again.',
       block: 'Block',
       unblock: 'Unblock',
       suspendTitle: 'Suspend User',
-      suspendMessage: 'Suspend {{name}}? They will be temporarily restricted from using the platform.',
+      suspendMessage:
+        'Suspend {{name}}? They will be temporarily restricted from using the platform.',
       suspended: '{{name}} has been suspended for 7 days.',
       banTitle: 'Ban User',
-      banMessage: 'Permanently ban {{name}}? This action cannot be undone and they will lose all access to the platform.',
+      banMessage:
+        'Permanently ban {{name}}? This action cannot be undone and they will lose all access to the platform.',
       banned: '{{name}} has been permanently banned.',
       reactivateTitle: 'Reactivate User',
-      reactivateMessage: 'Reactivate {{name}}? They will regain full access to the platform.',
-      reactivated: '{{name}} has been reactivated.'
+      reactivateMessage:
+        'Reactivate {{name}}? They will regain full access to the platform.',
+      reactivated: '{{name}} has been reactivated.',
     },
     categoryBuilderModal: {
-      createFailed: 'Failed to create category'
+      createFailed: 'Failed to create category',
     },
     createProductModal: {
       nameRequired: 'Product name is required',
       descriptionRequired: 'Product description is required',
       createFailed: 'Failed to create product',
       createProduct: 'Create Product',
-      addPhotos: 'Add Photos'
+      addPhotos: 'Add Photos',
     },
     usePosts: {
-      deleteConfirm: 'Are you sure you want to delete this post? This action cannot be undone.',
-      deleteFailed: 'Failed to delete post. Please try again.'
+      deleteConfirm:
+        'Are you sure you want to delete this post? This action cannot be undone.',
+      deleteFailed: 'Failed to delete post. Please try again.',
     },
     devicesScreen: {
-      removeSession: 'Remove this session?'
+      removeSession: 'Remove this session?',
     },
     editBusinessImagesModal: {
       photosAccess: 'Allow access to your photos to upload.',
@@ -412,7 +418,7 @@ export const translations = {
       removeLogo: 'Remove Logo',
       removeBanner: 'Remove Banner',
       cancel: 'Cancel',
-      save: 'Save'
+      save: 'Save',
     },
     kycModal: {
       title: 'Verify Your Identity',
@@ -421,7 +427,7 @@ export const translations = {
       submit: 'Submit',
     },
     deliveryScreen: {
-      mapUnsupported: 'Map view is not supported on web.'
+      mapUnsupported: 'Map view is not supported on web.',
     },
   },
   he: {
@@ -493,7 +499,6 @@ export const translations = {
       delete: 'מחק',
       ignore: 'התעלם',
       thankYou: 'תודה',
-      notImplemented: 'לא מומש',
       yesterday: 'אתמול',
       en: 'EN',
       he: 'HE',
@@ -532,11 +537,11 @@ export const translations = {
       adminTitle: 'לוח ניהול',
       adminSubtitle: 'סקירה של פעילות ומדדים',
       role: 'תפקיד',
-      totalUsersLabel: 'סה\"כ משתמשים',
+      totalUsersLabel: 'סה"כ משתמשים',
       activeUsersLabel: 'משתמשים פעילים',
-      totalPostsLabel: 'סה\"כ פוסטים',
-      totalMessagesLabel: 'סה\"כ הודעות',
-      totalBusinessesLabel: 'סה\"כ עסקים',
+      totalPostsLabel: 'סה"כ פוסטים',
+      totalMessagesLabel: 'סה"כ הודעות',
+      totalBusinessesLabel: 'סה"כ עסקים',
       flaggedContentLabel: 'תוכן שדווח',
       viewAll: 'הצג הכל',
       noFlaggedContent: 'אין תוכן שדווח',
@@ -561,7 +566,7 @@ export const translations = {
       deleteBusinessConfirm: 'האם אתה בטוח שברצונך למחוק עסק זה?',
       businessDeleted: 'העסק נמחק',
       searchUsersPlaceholder: 'חפש משתמשים...',
-      totalUsersCount: 'סה\"כ משתמשים: {{count}}',
+      totalUsersCount: 'סה"כ משתמשים: {{count}}',
       customRolesCount: 'תפקידים מותאמים: {{count}}',
       ban: 'חסום',
       reactivate: 'הפעל מחדש',
@@ -751,12 +756,13 @@ export const translations = {
       addProduct: 'הוסף מוצר',
       addPost: 'הוסף פוסט',
       editImages: 'ערוך תמונות',
+      editBranding: 'ערוך מיתוג',
       previewPage: 'תצוגה מקדימה',
       deleteBusiness: 'מחק עסק',
-      yourBusinesses: 'העסקים שלך'
+      yourBusinesses: 'העסקים שלך',
     },
     feedbackTab: {
-      submitted: 'המשוב נשלח'
+      submitted: 'המשוב נשלח',
     },
     userManagement: {
       changeRole: 'שנה תפקיד משתמש',
@@ -764,11 +770,11 @@ export const translations = {
       roleUpdated: 'תפקיד המשתמש עודכן ל{{role}}',
       changeStatus: 'שנה סטטוס משתמש',
       changeStatusPrompt: 'בחר סטטוס חדש עבור {{username}}',
-      statusUpdated: 'סטטוס המשתמש עודכן ל{{status}}'
+      statusUpdated: 'סטטוס המשתמש עודכן ל{{status}}',
     },
     systemSettings: {
       saveSuccess: 'ההגדרות נשמרו בהצלחה',
-      saveFailed: 'שמירת ההגדרות נכשלה'
+      saveFailed: 'שמירת ההגדרות נכשלה',
     },
     contentModeration: {
       deleteContent: 'מחק תוכן',
@@ -781,12 +787,13 @@ export const translations = {
       filterAll: 'הכל',
       filterPosts: 'פוסטים',
       filterComments: 'תגובות',
-      filterUsers: 'משתמשים'
+      filterUsers: 'משתמשים',
     },
     userProfileModal: {
       blockTitle: 'חסום משתמש',
       unblockTitle: 'בטל חסימה',
-      blockMessage: 'לחסום את {{name}}? הוא לא יוכל לראות את התוכן שלך או לשלוח הודעות.',
+      blockMessage:
+        'לחסום את {{name}}? הוא לא יוכל לראות את התוכן שלך או לשלוח הודעות.',
       unblockMessage: 'לבטל חסימה ל{{name}}? הוא יוכל לראות ולשלוח הודעות שוב.',
       block: 'חסום',
       unblock: 'בטל חסימה',
@@ -794,28 +801,29 @@ export const translations = {
       suspendMessage: 'להשעות את {{name}}? הגישה שלו תוגבל זמנית.',
       suspended: '{{name}} הושעה למשך 7 ימים.',
       banTitle: 'חסום לצמיתות',
-      banMessage: 'לחסום לצמיתות את {{name}}? פעולה זו בלתי ניתנת לביטול והוא יאבד גישה.',
+      banMessage:
+        'לחסום לצמיתות את {{name}}? פעולה זו בלתי ניתנת לביטול והוא יאבד גישה.',
       banned: '{{name}} נחסם לצמיתות.',
       reactivateTitle: 'הפעל משתמש',
       reactivateMessage: 'להחזיר את {{name}}? הוא יקבל שוב גישה מלאה.',
-      reactivated: '{{name}} הופעל מחדש.'
+      reactivated: '{{name}} הופעל מחדש.',
     },
     categoryBuilderModal: {
-      createFailed: 'יצירת הקטגוריה נכשלה'
+      createFailed: 'יצירת הקטגוריה נכשלה',
     },
     createProductModal: {
       nameRequired: 'יש להזין שם מוצר',
       descriptionRequired: 'יש להזין תיאור מוצר',
       createFailed: 'יצירת המוצר נכשלה',
       createProduct: 'צור מוצר',
-      addPhotos: 'הוסף תמונות'
+      addPhotos: 'הוסף תמונות',
     },
     usePosts: {
       deleteConfirm: 'האם למחוק את הפוסט? פעולה זו לא ניתנת לביטול.',
-      deleteFailed: 'מחיקת הפוסט נכשלה. נסה שוב.'
+      deleteFailed: 'מחיקת הפוסט נכשלה. נסה שוב.',
     },
     devicesScreen: {
-      removeSession: 'להסיר את הסשן הזה?'
+      removeSession: 'להסיר את הסשן הזה?',
     },
     editBusinessImagesModal: {
       photosAccess: 'יש לאשר גישה לתמונות כדי להעלות.',
@@ -836,22 +844,7 @@ export const translations = {
       removeLogo: 'הסר לוגו',
       removeBanner: 'הסר באנר',
       cancel: 'ביטול',
-      save: 'שמור'
-    },
-    editProfileModal: {
-      uploading: 'מעלה...',
-      changePhoto: 'שנה תמונה',
-      cameraUnsupported: 'פונקציית מצלמה לא זמינה בתצוגת ווב',
-      uploadSuccess: 'התמונה הועלתה בהצלחה!',
-      uploadError: 'שגיאה בהעלאת התמונה',
-      fullNameRequired: 'יש להזין שם מלא',
-      bioPlaceholder: 'ספר לנו על עצמך...',
-      locationPlaceholder: 'היכן אתה נמצא?',
-      interestsPlaceholder: 'טכנולוגיה, עיצוב, צילום (מופרד בפסיקים)',
-      interestsHelper: 'הפרד תחומי עניין בפסיקים (עד 10)',
-      saveChanges: 'שמור שינויים',
-      fullNamePlaceholder: 'הכנס את שמך המלא',
-      saveFailed: 'שמירת הפרופיל נכשלה. נסה שוב.'
+      save: 'שמור',
     },
     kycModal: {
       title: 'אמת את הזהות שלך',
@@ -859,7 +852,7 @@ export const translations = {
       submit: 'שלח',
     },
     deliveryScreen: {
-      mapUnsupported: 'מפת המיקום אינה נתמכת בדפדפן.'
+      mapUnsupported: 'מפת המיקום אינה נתמכת בדפדפן.',
     },
   },
 };

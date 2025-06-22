@@ -11,6 +11,7 @@ export interface Business {
   /** Hex or rgb color values used for theming */
   primaryColor?: string;
   secondaryColor?: string;
+  themeColor?: string;
   website?: string;
   phone?: string;
   address?: {
@@ -26,14 +27,21 @@ export interface Business {
     twitter?: string;
     linkedin?: string;
   };
-  
+
   // Business Details
   ownerId: string;
   ownerName: string;
-  businessType: 'retail' | 'service' | 'producer' | 'delivery' | 'education' | 'wellness' | 'other';
+  businessType:
+    | 'retail'
+    | 'service'
+    | 'producer'
+    | 'delivery'
+    | 'education'
+    | 'wellness'
+    | 'other';
   tags: string[];
   chatRepresentatives?: string[];
-  
+
   // Store Features
   isOnline: boolean;
   acceptsOrders: boolean;
@@ -45,14 +53,14 @@ export interface Business {
       isOpen: boolean;
     };
   };
-  
+
   // Statistics
   followersCount: number;
   postsCount: number;
   productsCount: number;
   reviewsCount: number;
   averageRating: number;
-  
+
   // Metadata
   createdAt: string;
   updatedAt: string;
@@ -60,10 +68,9 @@ export interface Business {
   isActive: boolean;
   // Subscription
   setupPaid: boolean;
-  subscriptionStatus: "active" | "past_due" | "canceled";
+  subscriptionStatus: 'active' | 'past_due' | 'canceled';
   nextPaymentDue?: string;
 
-  
   // Store Settings
   settings: {
     allowReviews: boolean;
@@ -83,7 +90,7 @@ export interface BusinessPost {
   images?: string[];
   price?: number;
   currency?: string;
-  
+
   // Product/Service specific
   productDetails?: {
     sku?: string;
@@ -92,7 +99,7 @@ export interface BusinessPost {
     quantity?: number;
     specifications?: { [key: string]: string };
   };
-  
+
   // Event specific
   eventDetails?: {
     startDate: string;
@@ -101,13 +108,13 @@ export interface BusinessPost {
     ticketPrice?: number;
     maxAttendees?: number;
   };
-  
+
   // Engagement
   likesCount: number;
   commentsCount: number;
   sharesCount: number;
   viewsCount: number;
-  
+
   // Metadata
   createdAt: string;
   updatedAt: string;
@@ -144,12 +151,12 @@ export interface BusinessReview {
   title: string;
   content: string;
   images?: string[];
-  
+
   // Metadata
   createdAt: string;
   updatedAt: string;
   isVerified: boolean;
-  
+
   // Interaction
   helpfulCount: number;
   isHelpful: boolean; // for current user

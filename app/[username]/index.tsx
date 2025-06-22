@@ -66,15 +66,15 @@ export default function BusinessScreen() {
         const product = products.find((p) => p.id === pid);
         return total + (product?.price || 0) * qty;
       }, 0),
-    [cart, products],
+    [cart, products]
   );
   const [search, setSearch] = useState('');
   const parentCategories = useMemo(
     () => categories.filter((c) => !c.parentId),
-    [categories],
+    [categories]
   );
   const [selectedMainCategory, setSelectedMainCategory] = useState(
-    parentCategories[0]?.id,
+    parentCategories[0]?.id
   );
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -101,7 +101,7 @@ export default function BusinessScreen() {
 
   const subCategories = useMemo(
     () => categories.filter((c) => c.parentId === selectedMainCategory),
-    [categories, selectedMainCategory],
+    [categories, selectedMainCategory]
   );
 
   const addToCart = (pid: string) => {
@@ -125,7 +125,7 @@ export default function BusinessScreen() {
       ? list.filter(
           (p) =>
             p.name.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q),
+            p.description.toLowerCase().includes(q)
         )
       : list;
 
@@ -159,13 +159,14 @@ export default function BusinessScreen() {
           } as CartItem;
         })
         .filter(Boolean) as CartItem[],
-    [cart, products],
+    [cart, products]
   );
 
   const isOwner = currentUser?.username === business?.ownerId;
   const isVendorOrAboveFlag = isVendorOrAbove(currentUser?.role);
 
-  const themeColor = business?.primaryColor || DEFAULT_GOLD;
+  const themeColor =
+    business?.themeColor || business?.primaryColor || DEFAULT_GOLD;
 
   if (!business) return null;
 
@@ -416,6 +417,7 @@ export default function BusinessScreen() {
           businessId={business.id}
           currentPrimary={business.primaryColor}
           currentSecondary={business.secondaryColor}
+          currentTheme={business.themeColor}
           onSaved={refresh}
           onClose={() => setShowEditBranding(false)}
         />
@@ -438,13 +440,12 @@ export default function BusinessScreen() {
           <BusinessBottomTabs
             showCreate={isOwner}
             onCreate={(type) => {
-                if (type === 'category') setShowCategoryModal(true);
-                else if (type === 'product') setShowCreateModal(true);
-                else if (type === 'post') setShowCreatePostModal(true);
-                else if (type === 'banner') setShowEditImages(true);
-                else Alert.alert(i18n.t('general.notImplemented'));
-              }}
-
+              if (type === 'category') setShowCategoryModal(true);
+              else if (type === 'product') setShowCreateModal(true);
+              else if (type === 'post') setShowCreatePostModal(true);
+              else if (type === 'banner') setShowEditImages(true);
+              else Alert.alert(i18n.t('general.notImplemented'));
+            }}
           />
         )}
       </SafeAreaView>
