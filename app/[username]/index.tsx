@@ -18,7 +18,7 @@ import { ShoppingCart, Plus, Filter } from 'lucide-react-native';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 import FrostedCard from '@/components/ui/FrostedCard';
-import SliderBanner from '@/components/organisms/SliderBanner';
+import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
@@ -190,7 +190,7 @@ export default function BusinessScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <SliderBanner images={business.banner ? [business.banner] : []} />
+          <PostCarousel images={business.banner ? [business.banner] : []} />
 
           <View style={styles.searchRow}>
             <TouchableOpacity
