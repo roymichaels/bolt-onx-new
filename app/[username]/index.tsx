@@ -31,6 +31,7 @@ import FilterModal, {
 import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import EditBusinessBrandingModal from '@/components/ui/EditBusinessBrandingModal';
 import ImagePreviewModal from '@/components/ui/ImagePreviewModal';
+import BusinessInfoModal from '@/components/ui/BusinessInfoModal';
 import CartModal, { CartItem } from '@/components/organisms/CartModal';
 
 import { useBusiness } from '@/hooks/useBusiness';
@@ -85,6 +86,7 @@ export default function BusinessScreen() {
   const [showEditImages, setShowEditImages] = useState(false);
   const [showEditBranding, setShowEditBranding] = useState(false);
   const [previewLogo, setPreviewLogo] = useState(false);
+  const [showInfoModal, setShowInfoModal] = useState(false);
   const { currentUser } = useGlobalState();
   const scrollRef = useRef<ScrollView>(null);
 
@@ -178,6 +180,7 @@ export default function BusinessScreen() {
           onSearch={setSearch}
           searchPlaceholder="Search products"
           showDashboardButton={false}
+          onInfoPress={() => setShowInfoModal(true)}
           onLogoPreview={() => setPreviewLogo(true)}
           onLogoUpload={() => setShowEditImages(true)}
           onEditBranding={() => setShowEditBranding(true)}
@@ -414,6 +417,11 @@ export default function BusinessScreen() {
           currentSecondary={business.secondaryColor}
           onSaved={refresh}
           onClose={() => setShowEditBranding(false)}
+        />
+        <BusinessInfoModal
+          visible={showInfoModal}
+          business={business}
+          onClose={() => setShowInfoModal(false)}
         />
         <ImagePreviewModal
           visible={previewLogo}
