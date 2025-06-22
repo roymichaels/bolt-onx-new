@@ -90,6 +90,7 @@ export interface Connection {
 
 export type { Notification } from './notification';
 export type { Story } from './story';
+export type { Banner } from './banner';
 export type {
   LocationCoordinates,
   DriverInfo,
