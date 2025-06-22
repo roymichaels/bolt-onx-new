@@ -42,6 +42,7 @@ import {
   SHADOWS,
 } from '@/utils/constants';
 import { formatTimeAgo, generateId, isAdminOrAbove } from '@/utils/helpers';
+import { isVendorOrAbove } from '@/utils/roles';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
 import { UserRole } from '@/types';
@@ -103,9 +104,10 @@ interface ChatListItem {
 
 export default function MessagesScreen() {
   const isMounted = useRef(true);
-  const { chatWith, openChat } = useLocalSearchParams<{
+  const { chatWith, openChat, filter } = useLocalSearchParams<{
     chatWith?: string;
     openChat?: string;
+    filter?: string;
   }>();
   const {
     currentUser,
@@ -140,9 +142,9 @@ export default function MessagesScreen() {
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [newGroupName, setNewGroupName] = useState('');
   const [autoSearch, setAutoSearch] = useState(false);
-  const [chatFilter, setChatFilter] = useState<'all' | 'direct' | 'group' | 'business'>(
-    'all',
-  );
+  const [chatFilter, setChatFilter] = useState<
+    'all' | 'direct' | 'group' | 'business'
+  >('all');
   const [isTyping, setIsTyping] = useState(false);
   const [filteredUsers, setFilteredUsers] = useState<any[]>([]);
   const flatListRef = useRef<FlatList>(null);
@@ -187,6 +189,12 @@ export default function MessagesScreen() {
       selectDirectChat(chatWith);
     }
   }, [chatWith, openChat]);
+
+  useEffect(() => {
+    if (filter === 'business' && isMounted.current) {
+      setChatFilter('business');
+    }
+  }, [filter]);
 
   useEffect(() => {
     if (selectedChat && currentUser && isMounted.current) {
@@ -997,6 +1005,43 @@ export default function MessagesScreen() {
     (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
   );
 
+  const businessChatList = chats
+    .map((chat) => {
+      const parts =
+        typeof chat.chatId === 'string' ? chat.chatId.split('_') : [];
+      const otherUsername = parts.find((u) => u !== currentUser?.username);
+      const user = allUsers.find((u) => u.username === otherUsername);
+
+      if (!otherUsername || !user) return null;
+      if (user.role && user.role.includes('vendor')) return null;
+
+      return {
+        id: chat.chatId,
+        type: 'direct' as const,
+        name: user.fullName,
+        avatar: user.avatar,
+        isOnline: user.isOnline,
+        lastMessage: chat.lastMessage,
+        unreadCount: chat.unreadCount,
+        updatedAt: chat.updatedAt,
+      } as ChatListItem;
+    })
+    .filter(Boolean)
+    .sort(
+      (a, b) =>
+        new Date((b as ChatListItem).updatedAt).getTime() -
+        new Date((a as ChatListItem).updatedAt).getTime(),
+    ) as ChatListItem[];
+
+  const filteredChatList = (() => {
+    if (chatFilter === 'all') return combinedChatList;
+    if (chatFilter === 'direct')
+      return combinedChatList.filter((item) => item.type === 'direct');
+    if (chatFilter === 'group')
+      return combinedChatList.filter((item) => item.type === 'group');
+    if (chatFilter === 'business') return businessChatList;
+    return combinedChatList;
+  })();
   const filteredChatList = combinedChatList.filter((item) => {
     if (chatFilter === 'all') return true;
     if (chatFilter === 'direct') return item.type === 'direct';
@@ -1049,6 +1094,24 @@ export default function MessagesScreen() {
               {i18n.t('messagesScreen.filterDMs')}
             </Text>
           </TouchableOpacity>
+          {isVendorOrAbove(currentUser?.role) && (
+            <TouchableOpacity
+              style={[
+                styles.filterButton,
+                chatFilter === 'business' && styles.activeFilter,
+              ]}
+              onPress={() => setChatFilter('business')}
+            >
+              <Text
+                style={[
+                  styles.filterText,
+                  chatFilter === 'business' && styles.activeFilterText,
+                ]}
+              >
+                {i18n.t('messagesScreen.filterBusiness')}
+              </Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity
             style={[
               styles.filterButton,
