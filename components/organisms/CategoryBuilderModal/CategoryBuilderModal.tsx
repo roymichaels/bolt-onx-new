@@ -18,12 +18,14 @@ import { BusinessService } from '@/services/business/BusinessService';
 interface CategoryBuilderModalProps {
   visible: boolean;
   businessId?: string;
+  parentId?: string;
   onClose: () => void;
 }
 
 export default function CategoryBuilderModal({
   visible,
   businessId,
+  parentId,
   onClose,
 }: CategoryBuilderModalProps) {
   const [categories, setCategories] = useState<BusinessCategory[]>([]);
@@ -34,18 +36,25 @@ export default function CategoryBuilderModal({
     const load = async () => {
       if (!businessId) return;
       const data = await BusinessService.getCategories(businessId);
-      setCategories(data);
+      const filtered = parentId
+        ? data.filter((c) => c.parentId === parentId)
+        : data.filter((c) => !c.parentId);
+      setCategories(filtered);
     };
     if (visible) {
       load();
     }
-  }, [businessId, visible]);
+  }, [businessId, parentId, visible]);
 
   const handleAdd = async () => {
     if (!businessId || !name.trim()) return;
     setLoading(true);
     try {
-      const cat = await BusinessService.createCategory(businessId, name.trim());
+      const cat = await BusinessService.createCategory(
+        businessId,
+        name.trim(),
+        parentId
+      );
       setCategories((prev) => [...prev, cat]);
       setName('');
     } catch (err: any) {
