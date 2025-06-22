@@ -70,6 +70,7 @@ export class BusinessService {
       banner: businessData.banner,
       primaryColor: businessData.primaryColor,
       secondaryColor: businessData.secondaryColor,
+      themeColor: businessData.themeColor,
       website: businessData.website,
       phone: businessData.phone,
       address: businessData.address,
@@ -268,7 +269,7 @@ export class BusinessService {
 
     await putWithAck(
       gun.get(TenantService.dbKey('businesses')).get(businessId),
-      sanitizedUpdates,
+      sanitizedUpdates
     );
   }
 
@@ -827,7 +828,10 @@ export class BusinessService {
     productData: Partial<BusinessProduct> & { businessSlug?: string }
   ): Promise<BusinessProduct> {
     const currentUser = await AuthService.getCurrentUser();
-    if (!currentUser || !['verified', 'premium'].includes(currentUser.kycStatus || '')) {
+    if (
+      !currentUser ||
+      !['verified', 'premium'].includes(currentUser.kycStatus || '')
+    ) {
       throw new Error('User must be verified to create products');
     }
     const product: BusinessProduct = {
@@ -846,7 +850,11 @@ export class BusinessService {
       updatedAt: new Date().toISOString(),
     };
 
-    const { images = [], tags = [], ...productRecord } = removeUndefined(product);
+    const {
+      images = [],
+      tags = [],
+      ...productRecord
+    } = removeUndefined(product);
 
     // Store products under a consistent businessId key similar to posts
     const businessId = product.businessId;
@@ -1138,16 +1146,16 @@ export class BusinessService {
           biz.ownerId !== review.userId &&
           isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')
         ) {
-        NotificationService.create(biz.ownerId, {
-          type: 'business_review',
-          title: `${review.userName} reviewed your business`,
-          content: review.content,
-          image: biz.logo || null,
-          fromUser: {
-            username: review.userId,
-            fullName: review.userName,
-            avatar: review.userAvatar || null,
-          },
+          NotificationService.create(biz.ownerId, {
+            type: 'business_review',
+            title: `${review.userName} reviewed your business`,
+            content: review.content,
+            image: biz.logo || null,
+            fromUser: {
+              username: review.userId,
+              fullName: review.userName,
+              avatar: review.userAvatar || null,
+            },
             relatedId: review.id,
           });
         }

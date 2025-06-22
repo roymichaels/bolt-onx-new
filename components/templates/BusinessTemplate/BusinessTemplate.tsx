@@ -9,6 +9,7 @@ import { isValidColor } from '@/styles/utils';
 interface BrandingOptions {
   logo?: string;
   primaryColor?: string;
+  themeColor?: string;
   backgroundColor?: string;
 }
 
@@ -31,12 +32,17 @@ export function BusinessTemplate({
   sections = {},
   onCheckout,
 }: BusinessTemplateProps) {
-  const primary = branding.primaryColor && isValidColor(branding.primaryColor)
-    ? branding.primaryColor
-    : COLORS.primary[500];
-  const background = branding.backgroundColor && isValidColor(branding.backgroundColor)
-    ? branding.backgroundColor
-    : COLORS.neutral[50];
+  const primary =
+    (branding.themeColor && isValidColor(branding.themeColor)
+      ? branding.themeColor
+      : undefined) ||
+    (branding.primaryColor && isValidColor(branding.primaryColor)
+      ? branding.primaryColor
+      : COLORS.primary[500]);
+  const background =
+    branding.backgroundColor && isValidColor(branding.backgroundColor)
+      ? branding.backgroundColor
+      : COLORS.neutral[50];
   const [checkoutVisible, setCheckoutVisible] = useState(false);
 
   const handleCheckout = () => {
@@ -45,17 +51,26 @@ export function BusinessTemplate({
   };
 
   return (
-    <LinearGradient colors={["transparent", background]} style={styles.gradient}>
+    <LinearGradient
+      colors={['transparent', background]}
+      style={styles.gradient}
+    >
       <SafeAreaView style={[styles.container, { backgroundColor: background }]}>
         {sections.header && (
           <View style={styles.header}>
-            {branding.logo ? <Image source={{ uri: branding.logo }} style={styles.logo} /> : null}
+            {branding.logo ? (
+              <Image source={{ uri: branding.logo }} style={styles.logo} />
+            ) : null}
           </View>
         )}
         <View style={styles.content}>{children}</View>
         {sections.checkout && (
           <View style={styles.checkoutBar}>
-            <Button title="Checkout" onPress={handleCheckout} style={{ backgroundColor: primary }} />
+            <Button
+              title="Checkout"
+              onPress={handleCheckout}
+              style={{ backgroundColor: primary }}
+            />
           </View>
         )}
         {sections.footer}
@@ -63,7 +78,11 @@ export function BusinessTemplate({
       {checkoutVisible && (
         <View style={styles.overlay}>
           <View style={styles.whiteLabelCheckout}>
-            <Button title="Close" onPress={() => setCheckoutVisible(false)} variant="ghost" />
+            <Button
+              title="Close"
+              onPress={() => setCheckoutVisible(false)}
+              variant="ghost"
+            />
           </View>
         </View>
       )}
