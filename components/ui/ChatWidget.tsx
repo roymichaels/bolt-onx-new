@@ -201,6 +201,12 @@ export default function ChatWidget({
             keyExtractor={(item, index) => `${item.id}-${index}`}
             renderItem={renderMessage}
             contentContainerStyle={styles.messages}
+            onContentSizeChange={() =>
+              listRef.current?.scrollToEnd({ animated: true })
+            }
+            onLayout={() => listRef.current?.scrollToEnd({ animated: false })}
+            initialNumToRender={10}
+            windowSize={5}
           />
           {replyTo && (
             <ReplyBar
