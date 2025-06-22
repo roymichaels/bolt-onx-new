@@ -95,6 +95,7 @@ export default function BusinessScreen() {
   // UI state
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
+  const [showCreateProductModal, setShowCreateProductModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   const [showParentCategoryModal, setShowParentCategoryModal] = useState(false);
   const [filterVisible, setFilterVisible] = useState(false);
@@ -150,6 +151,14 @@ export default function BusinessScreen() {
     return list;
   }, [products, search, selectedCategory, sortOrder, subCategories]);
 
+  const productData = useMemo(
+    () =>
+      isOwner
+        ? ([{ id: '_add' } as any, ...filteredProducts] as (BusinessProduct | any)[])
+        : filteredProducts,
+    [filteredProducts, isOwner],
+  );
+
   // Cart items for modal
   const cartItems: CartItem[] = useMemo(
     () =>
@@ -167,6 +176,24 @@ export default function BusinessScreen() {
   // Handlers
   const addToCart = (pid: string, qty: number = 1) =>
     setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + qty }));
+
+  const handleCreateProduct = async (data: Partial<BusinessProduct>) => {
+    if (!business) return;
+    try {
+      await BusinessService.createBusinessProduct({
+        ...data,
+        businessId: business.id,
+        businessSlug: business.slug,
+      });
+      await refresh();
+      setShowCreateProductModal(false);
+    } catch (err: any) {
+      Alert.alert(
+        i18n.t('general.error'),
+        err.message || i18n.t('vendorDashboard.productAddFailed'),
+      );
+    }
+  };
 
   // ── NOW EARLY‐RETURN LOADING STATE ─────────────────────────────────
   if (!business) {
@@ -212,26 +239,40 @@ export default function BusinessScreen() {
 
           <FrostedCard style={styles.productsCard}>
             <FlatList
-              data={filteredProducts}
+              data={productData}
               keyExtractor={(p) => p.id}
               numColumns={2}
               columnWrapperStyle={styles.row}
               renderItem={({ item }) => (
                 <View style={styles.gridItem}>
-                  <ProductCard
-                    product={item}
-                    onPress={() => {
-                      setSelectedProduct(item);
-                      setShowProductModal(true);
-                    }}
-                  />
-                  <Button
-                    title={i18n.t('businessScreen.addToCart')}
-                    onPress={() => addToCart(item.id)}
-                    size="sm"
-                    style={styles.addButton}
-                    variant="ghost"
-                  />
+                  {item.id === '_add' ? (
+                    <TouchableOpacity
+                      style={styles.addProductCard}
+                      onPress={() => setShowCreateProductModal(true)}
+                    >
+                      <Plus size={32} color={COLORS.neutral[400]} />
+                      <Text style={styles.addProductText}>
+                        {i18n.t('vendorDashboard.addProduct')}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <>
+                      <ProductCard
+                        product={item}
+                        onPress={() => {
+                          setSelectedProduct(item);
+                          setShowProductModal(true);
+                        }}
+                      />
+                      <Button
+                        title={i18n.t('businessScreen.addToCart')}
+                        onPress={() => addToCart(item.id)}
+                        size="sm"
+                        style={styles.addButton}
+                        variant="ghost"
+                      />
+                    </>
+                  )}
                 </View>
               )}
             />
@@ -278,6 +319,12 @@ export default function BusinessScreen() {
           visible={showCartModal}
           items={cartItems}
           onClose={() => setShowCartModal(false)}
+        />
+        <CreateProductModal
+          visible={showCreateProductModal}
+          businessId={business.id}
+          onClose={() => setShowCreateProductModal(false)}
+          onCreateProduct={handleCreateProduct}
         />
         {isVendorOrAboveFlag && (
           <BusinessBottomTabs showCreate={isOwner} />
@@ -330,6 +377,21 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: SPACING.sm / 2,
     marginBottom: SPACING.lg,
+  },
+  addProductCard: {
+    flex: 1,
+    height: 220,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+    borderRadius: BORDER_RADIUS.lg,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+  addProductText: {
+    marginTop: SPACING.sm,
+    color: COLORS.neutral[300],
+    fontFamily: 'Inter-Medium',
   },
   addButton: {
     marginTop: SPACING.xs,
