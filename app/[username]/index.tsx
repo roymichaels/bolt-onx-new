@@ -33,6 +33,7 @@ import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import EditBusinessBrandingModal from '@/components/ui/EditBusinessBrandingModal';
 import ImagePreviewModal from '@/components/ui/ImagePreviewModal';
 import BusinessInfoModal from '@/components/ui/BusinessInfoModal';
+import ProductDetailModal from "@/components/organisms/ProductDetailModal";
 import CartModal, { CartItem } from '@/components/organisms/CartModal';
 
 import { useBusiness } from '@/hooks/useBusiness';
@@ -41,6 +42,7 @@ import { useBusinessCategories } from '@/hooks/useBusinessCategories';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import CreateProductModal from '@/components/organisms/CreateProductModal';
 import { BusinessService } from '@/services/business/BusinessService';
+import { BusinessProduct } from "@/types/business";
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { UserRole } from '@/types';
 import { isVendorOrAbove } from '@/utils/roles';
@@ -89,6 +91,8 @@ export default function BusinessScreen() {
   const [previewLogo, setPreviewLogo] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState(false);
   const { currentUser } = useGlobalState();
+  const [selectedProduct, setSelectedProduct] = useState<BusinessProduct | null>(null);
+  const [showProductModal, setShowProductModal] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
 
   const numColumns = 2;
@@ -323,7 +327,7 @@ export default function BusinessScreen() {
                 <View style={styles.gridItem}>
                   <ProductCard
                     product={item}
-                    onPress={() => router.push(`/${id}/product/${item.id}`)}
+                    onPress={() => { setSelectedProduct(item); setShowProductModal(true); }}
                   />
                   <Button
                     title={i18n.t('businessScreen.addToCart')}
@@ -429,6 +433,13 @@ export default function BusinessScreen() {
           imageUri={business.logo}
           onClose={() => setPreviewLogo(false)}
         />
+        {selectedProduct && (
+          <ProductDetailModal
+            product={selectedProduct}
+            visible={showProductModal}
+            onClose={() => setShowProductModal(false)}
+          />
+        )}
         <CartModal
           visible={showCartModal}
           items={cartItems}

@@ -1,0 +1,162 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+  ScrollView
+} from 'react-native';
+import { X, Plus, Minus } from 'lucide-react-native';
+import { BusinessProduct } from '@/types/business';
+import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
+import Button from '@/components/ui/Button';
+import i18n from '@/i18n';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+
+interface ProductDetailModalProps {
+  product: BusinessProduct | null;
+  visible: boolean;
+  onClose: () => void;
+}
+
+export default function ProductDetailModal({
+  product,
+  visible,
+  onClose
+}: ProductDetailModalProps) {
+  const [quantity, setQuantity] = useState(1);
+
+  if (!product) return null;
+
+  return (
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent={true}
+      onRequestClose={onClose}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+          <View style={styles.modalHeader}>
+            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+              <X size={24} color={COLORS.neutral[300]} />
+            </TouchableOpacity>
+            <Text style={styles.modalTitle}>{product.name}</Text>
+            <View style={styles.headerSpacer} />
+          </View>
+
+          <ScrollView showsVerticalScrollIndicator={false}>
+            {product.images && product.images.length > 0 && (
+              <PostCarousel images={product.images} />
+            )}
+
+            <View style={styles.info}>
+              <Text style={styles.price}>
+                {i18n.t('productScreen.price')}: ${Number(product.price ?? 0).toFixed(2)}
+              </Text>
+              <Text style={styles.description}>
+                {i18n.t('productScreen.description')}: {product.description}
+              </Text>
+              <View style={styles.qtyRow}>
+                <TouchableOpacity
+                  style={styles.qtyButton}
+                  onPress={() => setQuantity(Math.max(1, quantity - 1))}
+                >
+                  <Minus size={16} color={COLORS.neutral[600]} />
+                </TouchableOpacity>
+                <Text style={styles.qtyText}>{quantity}</Text>
+                <TouchableOpacity
+                  style={styles.qtyButton}
+                  onPress={() => setQuantity(quantity + 1)}
+                >
+                  <Plus size={16} color={COLORS.neutral[600]} />
+                </TouchableOpacity>
+                <Button
+                  title={i18n.t('businessScreen.addToCart')}
+                  onPress={() => {}}
+                  size="sm"
+                  style={styles.cartButton}
+                />
+              </View>
+            </View>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  modalContent: {
+    width: '95%',
+    maxWidth: 600,
+    maxHeight: '90%',
+    backgroundColor: COLORS.neutral[50],
+    borderRadius: BORDER_RADIUS.lg,
+    overflow: 'hidden'
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.neutral[200],
+    backgroundColor: COLORS.white
+  },
+  closeButton: {
+    padding: SPACING.xs
+  },
+  modalTitle: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Bold',
+    fontWeight: '700',
+    color: COLORS.neutral[600]
+  },
+  headerSpacer: {
+    width: 24,
+    height: 24
+  },
+  info: {
+    padding: SPACING.lg
+  },
+  price: {
+    fontSize: FONT_SIZES.lg,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[500],
+    marginBottom: SPACING.md
+  },
+  description: {
+    fontSize: FONT_SIZES.md,
+    fontFamily: 'Inter-Regular',
+    color: COLORS.neutral[500]
+  },
+  qtyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: SPACING.md
+  },
+  qtyButton: {
+    width: 32,
+    height: 32,
+    borderRadius: BORDER_RADIUS.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.neutral[200],
+    marginHorizontal: SPACING.xs
+  },
+  qtyText: {
+    fontSize: FONT_SIZES.md,
+    color: COLORS.neutral[600],
+    minWidth: 24,
+    textAlign: 'center'
+  },
+  cartButton: { marginLeft: SPACING.md }
+});
