@@ -65,7 +65,6 @@ const { width } = Dimensions.get('window');
 const MAX_POST_WIDTH =
   Platform.OS === 'web' ? Math.min(600, width * 0.9) : width; // Full width on mobile, 90% on web up to 600px
 
-
 export default function HomeScreen() {
   const isMounted = useRef(true);
   const { currentUser, allUsers } = useGlobalState();
@@ -125,7 +124,7 @@ export default function HomeScreen() {
       setCanCreateBusiness(
         userRole === UserRole.Vendor ||
           userRole.includes('vendor') ||
-          isAdminOrAbove(userRole)
+          isAdminOrAbove(userRole),
       );
       setCanCreatePost(isAdminOrAbove(userRole));
     }
@@ -179,29 +178,25 @@ export default function HomeScreen() {
   };
 
   const handleLogout = async () => {
-    Alert.alert(
-      i18n.t('homeScreen.signOut'),
-      i18n.t('homeScreen.signOutConfirm'),
-      [
-        {
-          text: i18n.t('general.cancel'),
-          style: 'cancel',
-        },
-        {
-          text: i18n.t('homeScreen.signOut'),
-          style: 'destructive',
-          onPress: async () => {
-            console.log('Home: Logging out...');
-            if (isMounted.current) {
-              setLoading(true);
-            }
+    Alert.alert(i18n.t('general.logout'), i18n.t('homeScreen.signOutConfirm'), [
+      {
+        text: i18n.t('general.cancel'),
+        style: 'cancel',
+      },
+      {
+        text: i18n.t('general.logout'),
+        style: 'destructive',
+        onPress: async () => {
+          console.log('Home: Logging out...');
+          if (isMounted.current) {
+            setLoading(true);
+          }
 
-            await AuthService.logout();
-            router.replace('/(auth)/login');
-          },
+          await AuthService.logout();
+          router.replace('/(auth)/login');
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleSearch = (query: string) => {
@@ -221,12 +216,12 @@ export default function HomeScreen() {
       await createBusiness(businessData);
       Alert.alert(
         i18n.t('general.success'),
-        i18n.t('homeScreen.vendorCreated')
+        i18n.t('homeScreen.vendorCreated'),
       );
     } catch (error: any) {
       Alert.alert(
         i18n.t('general.error'),
-        error.message || i18n.t('homeScreen.vendorCreateFailed')
+        error.message || i18n.t('homeScreen.vendorCreateFailed'),
       );
     }
   };
@@ -240,12 +235,12 @@ export default function HomeScreen() {
       setCanCreateBusiness(true);
       Alert.alert(
         i18n.t('general.success'),
-        i18n.t('homeScreen.upgradeSuccess')
+        i18n.t('homeScreen.upgradeSuccess'),
       );
     } catch (error: any) {
       Alert.alert(
         i18n.t('general.error'),
-        error.message || i18n.t('homeScreen.upgradeError')
+        error.message || i18n.t('homeScreen.upgradeError'),
       );
     }
   };

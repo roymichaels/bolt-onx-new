@@ -48,7 +48,6 @@ const MAIN_CATEGORIES = [
 ];
 const DEFAULT_GOLD = '#B99C5A';
 
-
 export default function BusinessScreen() {
   const params = useLocalSearchParams<{
     username?: string;
@@ -66,7 +65,7 @@ export default function BusinessScreen() {
     () =>
       Object.entries(cart).reduce((total, [pid, qty]) => {
         const product = products.find((p) => p.id === pid);
-        return total + ((product?.price || 0) * qty);
+        return total + (product?.price || 0) * qty;
       }, 0),
     [cart, products],
   );
@@ -151,7 +150,6 @@ export default function BusinessScreen() {
         .filter(Boolean) as CartItem[],
     [cart, products],
   );
-
 
   const isOwner = currentUser?.username === business?.ownerId;
   const isVendorOrAboveFlag = isVendorOrAbove(currentUser?.role);
@@ -403,12 +401,12 @@ export default function BusinessScreen() {
           <BusinessBottomTabs
             showCreate={isOwner}
             onCreate={(type) => {
-                if (type === 'category') setShowCategoryModal(true);
-                else if (type === 'product') setShowCreateModal(true);
-                else if (type === 'post') setShowCreatePostModal(true);
-                else if (type === 'banner') setShowEditImages(true);
-                else Alert.alert('Not implemented');
-              }}
+              if (type === 'category') setShowCategoryModal(true);
+              else if (type === 'product') setShowCreateModal(true);
+              else if (type === 'post') setShowCreatePostModal(true);
+              else if (type === 'banner') setShowEditImages(true);
+              else Alert.alert(i18n.t('general.notImplemented'));
+            }}
           />
         )}
       </SafeAreaView>

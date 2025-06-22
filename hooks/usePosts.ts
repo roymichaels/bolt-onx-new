@@ -43,11 +43,11 @@ export function usePosts() {
         allPosts.map(async (post) => {
           const isLiked = await PostsService.isPostLiked(
             post.id,
-            currentUser.username
+            currentUser.username,
           );
           const isBookmarked = await PostsService.isPostBookmarked(
             post.id,
-            currentUser.username
+            currentUser.username,
           );
 
           if (isLiked) {
@@ -63,7 +63,7 @@ export function usePosts() {
             isLiked,
             isBookmarked,
           };
-        })
+        }),
       );
 
       if (isMounted.current) {
@@ -88,7 +88,7 @@ export function usePosts() {
     content: string,
     images?: string[],
     tags?: string[],
-    location?: string
+    location?: string,
   ) => {
     if (!currentUser) return null;
     if (!isAdminOrAbove(currentUser.role as UserRole)) return null;
@@ -128,7 +128,7 @@ export function usePosts() {
       tags?: string[] | null;
       location?: string | null;
       visibility?: string;
-    }
+    },
   ) => {
     if (!currentUser) return false;
 
@@ -181,8 +181,8 @@ export function usePosts() {
                     : post.likesCount + 1,
                   likes: isLiked ? Math.max(0, post.likes - 1) : post.likes + 1,
                 }
-              : post
-          )
+              : post,
+          ),
         );
       }
     } catch (err: any) {
@@ -214,8 +214,10 @@ export function usePosts() {
       if (isMounted.current) {
         setPosts((prev) =>
           prev.map((post) =>
-            post.id === postId ? { ...post, isBookmarked: !isBookmarked } : post
-          )
+            post.id === postId
+              ? { ...post, isBookmarked: !isBookmarked }
+              : post,
+          ),
         );
       }
     } catch (err: any) {
@@ -239,9 +241,7 @@ export function usePosts() {
       const bizId = isBusinessPost ? targetPost!.userId : null;
 
       if (Platform.OS === 'web') {
-        const confirmed = window.confirm(
-          'Are you sure you want to delete this post? This action cannot be undone.'
-        );
+        const confirmed = window.confirm(i18n.t('general.deleteConfirm'));
         if (!confirmed) return;
         setLoading(true);
         try {
@@ -268,52 +268,44 @@ export function usePosts() {
         }
       } else {
         // Show confirmation dialog on native platforms
-        Alert.alert(
-          'Delete Post',
-          'Are you sure you want to delete this post? This action cannot be undone.',
-          [
-            { text: 'Cancel', style: 'cancel' },
-            {
-              text: 'Delete',
-              style: 'destructive',
-              onPress: async () => {
-                setLoading(true);
-                try {
-                  if (isBusinessPost && bizId && bizPostId) {
-                    await BusinessService.deleteBusinessPost(bizId, bizPostId);
-                  } else {
-                    await PostsService.deletePost(postId);
-                  }
-                  if (isMounted.current) {
-                    console.log('usePosts: Post deleted, updating state');
-                    setPosts((prev) =>
-                      prev.filter((post) => post.id !== postId)
-                    );
-                    setLikedPostIds((prev) =>
-                      prev.filter((id) => id !== postId)
-                    );
-                    setBookmarkedPostIds((prev) =>
-                      prev.filter((id) => id !== postId)
-                    );
-                  }
-                } catch (err: any) {
-                  console.error('Error in delete confirmation:', err);
-                  if (isMounted.current) {
-                    setError(err.message || 'Failed to delete post');
-                    Alert.alert(
-                      'Error',
-                      'Failed to delete post. Please try again.'
-                    );
-                  }
-                } finally {
-                  if (isMounted.current) {
-                    setLoading(false);
-                  }
+        Alert.alert(i18n.t('general.delete'), i18n.t('general.deleteConfirm'), [
+          { text: i18n.t('general.cancel'), style: 'cancel' },
+          {
+            text: i18n.t('general.delete'),
+            style: 'destructive',
+            onPress: async () => {
+              setLoading(true);
+              try {
+                if (isBusinessPost && bizId && bizPostId) {
+                  await BusinessService.deleteBusinessPost(bizId, bizPostId);
+                } else {
+                  await PostsService.deletePost(postId);
                 }
-              },
+                if (isMounted.current) {
+                  console.log('usePosts: Post deleted, updating state');
+                  setPosts((prev) => prev.filter((post) => post.id !== postId));
+                  setLikedPostIds((prev) => prev.filter((id) => id !== postId));
+                  setBookmarkedPostIds((prev) =>
+                    prev.filter((id) => id !== postId),
+                  );
+                }
+              } catch (err: any) {
+                console.error('Error in delete confirmation:', err);
+                if (isMounted.current) {
+                  setError(err.message || 'Failed to delete post');
+                  Alert.alert(
+                    'Error',
+                    'Failed to delete post. Please try again.',
+                  );
+                }
+              } finally {
+                if (isMounted.current) {
+                  setLoading(false);
+                }
+              }
             },
-          ]
-        );
+          },
+        ]);
       }
     } catch (err: any) {
       console.error('Error setting up delete:', err);

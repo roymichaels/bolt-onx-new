@@ -1,7 +1,31 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, Alert, Platform } from 'react-native';
-import { MessageCircle, Search, Filter, Flag, Trash2, CircleCheck as CheckCircle, User as UserIcon, Ban } from 'lucide-react-native';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  FlatList,
+  TextInput,
+  Alert,
+  Platform,
+} from 'react-native';
+import {
+  MessageCircle,
+  Search,
+  Filter,
+  Flag,
+  Trash2,
+  CircleCheck as CheckCircle,
+  User as UserIcon,
+  Ban,
+} from 'lucide-react-native';
+import {
+  COLORS,
+  SPACING,
+  FONT_SIZES,
+  BORDER_RADIUS,
+  SHADOWS,
+} from '@/utils/constants';
 import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
@@ -39,22 +63,29 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
 
     try {
       const items: any[] = [];
-      
-      gun.get('onx_flagged_content').map().once((flaggedData, flaggedId) => {
-        if (flaggedData) {
-          items.push({
-            id: flaggedId,
-            ...flaggedData,
-            timestamp: flaggedData.timestamp || new Date().toISOString(),
-          });
-        }
-      });
+
+      gun
+        .get('onx_flagged_content')
+        .map()
+        .once((flaggedData, flaggedId) => {
+          if (flaggedData) {
+            items.push({
+              id: flaggedId,
+              ...flaggedData,
+              timestamp: flaggedData.timestamp || new Date().toISOString(),
+            });
+          }
+        });
 
       setTimeout(() => {
         if (isMounted.current) {
-          setFlaggedContent(items.sort((a, b) => 
-            new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-          ));
+          setFlaggedContent(
+            items.sort(
+              (a, b) =>
+                new Date(b.timestamp).getTime() -
+                new Date(a.timestamp).getTime(),
+            ),
+          );
           setLoading(false);
         }
       }, 500);
@@ -70,154 +101,176 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
     if (!isMounted.current) return;
 
     let filtered = [...flaggedContent];
-    
+
     // Apply search filter
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(item => 
-        item.reason.toLowerCase().includes(query) ||
-        item.contentId.toLowerCase().includes(query) ||
-        item.reportedBy.toLowerCase().includes(query)
+      filtered = filtered.filter(
+        (item) =>
+          item.reason.toLowerCase().includes(query) ||
+          item.contentId.toLowerCase().includes(query) ||
+          item.reportedBy.toLowerCase().includes(query),
       );
     }
-    
+
     // Apply type filter
     if (selectedFilter !== 'all') {
-      filtered = filtered.filter(item => item.type === selectedFilter);
+      filtered = filtered.filter((item) => item.type === selectedFilter);
     }
-    
+
     setFilteredContent(filtered);
   };
 
   const handleDeleteContent = (item: any) => {
-    Alert.alert(
-      'Delete Content',
-      `Are you sure you want to delete this ${item.type}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {
-            if (item.type === 'post') {
-              // Delete post
-              gun.get('onx_posts').get(item.contentId).put(null);
-              
-              // Delete associated data
-              gun.get('onx_post_likes').get(item.contentId).put(null);
-              gun.get('onx_comments').get(item.contentId).put(null);
-            } else if (item.type === 'comment') {
-              // Delete comment
-              gun.get('onx_comments').get(item.contentId).put(null);
-            }
-            
-            // Remove from flagged content
-            gun.get('onx_flagged_content').get(item.id).put(null);
-            
-            // Update local state
-            if (isMounted.current) {
-              setFlaggedContent(prev => prev.filter(content => content.id !== item.id));
-            }
-            
-            Alert.alert('Success', `${item.type.charAt(0).toUpperCase() + item.type.slice(1)} deleted successfully`);
-            onRefresh();
-          },
+    Alert.alert(i18n.t('general.delete'), i18n.t('general.deleteConfirm'), [
+      { text: i18n.t('general.cancel'), style: 'cancel' },
+      {
+        text: i18n.t('general.delete'),
+        style: 'destructive',
+        onPress: () => {
+          if (item.type === 'post') {
+            // Delete post
+            gun.get('onx_posts').get(item.contentId).put(null);
+
+            // Delete associated data
+            gun.get('onx_post_likes').get(item.contentId).put(null);
+            gun.get('onx_comments').get(item.contentId).put(null);
+          } else if (item.type === 'comment') {
+            // Delete comment
+            gun.get('onx_comments').get(item.contentId).put(null);
+          }
+
+          // Remove from flagged content
+          gun.get('onx_flagged_content').get(item.id).put(null);
+
+          // Update local state
+          if (isMounted.current) {
+            setFlaggedContent((prev) =>
+              prev.filter((content) => content.id !== item.id),
+            );
+          }
+
+          Alert.alert(
+            'Success',
+            `${item.type.charAt(0).toUpperCase() + item.type.slice(1)} deleted successfully`,
+          );
+          onRefresh();
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleIgnoreContent = (item: any) => {
     // Remove from flagged content
     gun.get('onx_flagged_content').get(item.id).put(null);
-    
+
     // Update local state
     if (isMounted.current) {
-      setFlaggedContent(prev => prev.filter(content => content.id !== item.id));
+      setFlaggedContent((prev) =>
+        prev.filter((content) => content.id !== item.id),
+      );
     }
-    
+
     Alert.alert('Success', 'Content marked as reviewed');
     onRefresh();
   };
 
   const handleBanUser = (username: string) => {
-    Alert.alert(
-      'Ban User',
-      `Are you sure you want to ban ${username}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Ban',
-          style: 'destructive',
-          onPress: () => {
-            gun.get('onx_user_status').get(username).put({
-              status: 'banned',
-              reason: 'Violation of community guidelines',
-              actionBy: currentUser?.username,
-              actionAt: new Date().toISOString(),
-            });
-            
-            // Remove all flagged content for this user
-            flaggedContent.forEach(item => {
-              if (item.type === 'user' && item.contentId === username) {
-                gun.get('onx_flagged_content').get(item.id).put(null);
-              }
-            });
-            
-            // Update local state
-            if (isMounted.current) {
-              setFlaggedContent(prev => prev.filter(item => !(item.type === 'user' && item.contentId === username)));
+    Alert.alert('Ban User', `Are you sure you want to ban ${username}?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Ban',
+        style: 'destructive',
+        onPress: () => {
+          gun.get('onx_user_status').get(username).put({
+            status: 'banned',
+            reason: 'Violation of community guidelines',
+            actionBy: currentUser?.username,
+            actionAt: new Date().toISOString(),
+          });
+
+          // Remove all flagged content for this user
+          flaggedContent.forEach((item) => {
+            if (item.type === 'user' && item.contentId === username) {
+              gun.get('onx_flagged_content').get(item.id).put(null);
             }
-            
-            Alert.alert('Success', `User ${username} has been banned`);
-            onRefresh();
-          },
+          });
+
+          // Update local state
+          if (isMounted.current) {
+            setFlaggedContent((prev) =>
+              prev.filter(
+                (item) =>
+                  !(item.type === 'user' && item.contentId === username),
+              ),
+            );
+          }
+
+          Alert.alert('Success', `User ${username} has been banned`);
+          onRefresh();
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const renderContentItem = ({ item }: { item: any }) => (
     <View style={styles.contentItem}>
       <View style={styles.contentHeader}>
-        <View style={[
-          styles.contentType,
-          { 
-            backgroundColor: 
-              item.type === 'post' ? COLORS.primary[500] + '20' : 
-              item.type === 'comment' ? COLORS.secondary[500] + '20' : 
-              COLORS.error + '20'
-          }
-        ]}>
-          {item.type === 'post' && <MessageCircle size={16} color={COLORS.primary[500]} />}
-          {item.type === 'comment' && <MessageCircle size={16} color={COLORS.secondary[500]} />}
+        <View
+          style={[
+            styles.contentType,
+            {
+              backgroundColor:
+                item.type === 'post'
+                  ? COLORS.primary[500] + '20'
+                  : item.type === 'comment'
+                    ? COLORS.secondary[500] + '20'
+                    : COLORS.error + '20',
+            },
+          ]}
+        >
+          {item.type === 'post' && (
+            <MessageCircle size={16} color={COLORS.primary[500]} />
+          )}
+          {item.type === 'comment' && (
+            <MessageCircle size={16} color={COLORS.secondary[500]} />
+          )}
           {item.type === 'user' && <UserIcon size={16} color={COLORS.error} />}
-          <Text style={[
-            styles.contentTypeText,
-            { 
-              color: 
-                item.type === 'post' ? COLORS.primary[500] : 
-                item.type === 'comment' ? COLORS.secondary[500] : 
-                COLORS.error
-            }
-          ]}>
+          <Text
+            style={[
+              styles.contentTypeText,
+              {
+                color:
+                  item.type === 'post'
+                    ? COLORS.primary[500]
+                    : item.type === 'comment'
+                      ? COLORS.secondary[500]
+                      : COLORS.error,
+              },
+            ]}
+          >
             {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
           </Text>
         </View>
         <Text style={styles.contentTime}>{formatTimeAgo(item.timestamp)}</Text>
       </View>
-      
+
       <View style={styles.contentDetails}>
         <Text style={styles.contentId}>
-          ID: {item.contentId.length > 20 ? item.contentId.substring(0, 20) + '...' : item.contentId}
+          ID:{' '}
+          {item.contentId.length > 20
+            ? item.contentId.substring(0, 20) + '...'
+            : item.contentId}
         </Text>
         <Text style={styles.contentReason}>Reason: {item.reason}</Text>
-        <Text style={styles.contentReporter}>Reported by: {item.reportedBy}</Text>
+        <Text style={styles.contentReporter}>
+          Reported by: {item.reportedBy}
+        </Text>
       </View>
-      
+
       <View style={styles.contentActions}>
         {item.type === 'user' ? (
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[styles.contentAction, styles.banAction]}
             onPress={() => handleBanUser(item.contentId)}
           >
@@ -225,7 +278,7 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
             <Text style={styles.banActionText}>Ban User</Text>
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[styles.contentAction, styles.deleteAction]}
             onPress={() => handleDeleteContent(item)}
           >
@@ -233,8 +286,8 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
             <Text style={styles.deleteActionText}>Delete</Text>
           </TouchableOpacity>
         )}
-        
-        <TouchableOpacity 
+
+        <TouchableOpacity
           style={[styles.contentAction, styles.ignoreAction]}
           onPress={() => handleIgnoreContent(item)}
         >
@@ -264,35 +317,67 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
           />
         </View>
         <View style={styles.filterContainer}>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'all' && styles.activeFilter]}
+          <TouchableOpacity
+            style={[
+              styles.filterButton,
+              selectedFilter === 'all' && styles.activeFilter,
+            ]}
             onPress={() => setSelectedFilter('all')}
           >
-            <Text style={[styles.filterText, selectedFilter === 'all' && styles.activeFilterText]}>
+            <Text
+              style={[
+                styles.filterText,
+                selectedFilter === 'all' && styles.activeFilterText,
+              ]}
+            >
               All
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'post' && styles.activeFilter]}
+          <TouchableOpacity
+            style={[
+              styles.filterButton,
+              selectedFilter === 'post' && styles.activeFilter,
+            ]}
             onPress={() => setSelectedFilter('post')}
           >
-            <Text style={[styles.filterText, selectedFilter === 'post' && styles.activeFilterText]}>
+            <Text
+              style={[
+                styles.filterText,
+                selectedFilter === 'post' && styles.activeFilterText,
+              ]}
+            >
               Posts
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'comment' && styles.activeFilter]}
+          <TouchableOpacity
+            style={[
+              styles.filterButton,
+              selectedFilter === 'comment' && styles.activeFilter,
+            ]}
             onPress={() => setSelectedFilter('comment')}
           >
-            <Text style={[styles.filterText, selectedFilter === 'comment' && styles.activeFilterText]}>
+            <Text
+              style={[
+                styles.filterText,
+                selectedFilter === 'comment' && styles.activeFilterText,
+              ]}
+            >
               Comments
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'user' && styles.activeFilter]}
+          <TouchableOpacity
+            style={[
+              styles.filterButton,
+              selectedFilter === 'user' && styles.activeFilter,
+            ]}
             onPress={() => setSelectedFilter('user')}
           >
-            <Text style={[styles.filterText, selectedFilter === 'user' && styles.activeFilterText]}>
+            <Text
+              style={[
+                styles.filterText,
+                selectedFilter === 'user' && styles.activeFilterText,
+              ]}
+            >
               Users
             </Text>
           </TouchableOpacity>
@@ -315,8 +400,8 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
             <Flag size={48} color={COLORS.neutral[300]} />
             <Text style={styles.emptyText}>No flagged content found</Text>
             <Text style={styles.emptySubtext}>
-              {searchQuery || selectedFilter !== 'all' 
-                ? 'Try adjusting your filters' 
+              {searchQuery || selectedFilter !== 'all'
+                ? 'Try adjusting your filters'
                 : 'All content has been moderated'}
             </Text>
           </View>
