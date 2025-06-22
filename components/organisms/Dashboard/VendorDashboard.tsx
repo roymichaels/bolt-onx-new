@@ -37,6 +37,7 @@ import CreateBusinessModal from '@/components/organisms/CreateBusinessModal/Crea
 import CreateProductModal from '@/components/organisms/CreateProductModal';
 import CreateBusinessPostModal from '@/components/organisms/CreateBusinessPostModal';
 import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
+import EditBusinessBrandingModal from '@/components/ui/EditBusinessBrandingModal';
 import { Business, BusinessProduct, BusinessPost } from '@/types/business';
 import { formatTimeAgo } from '@/utils/helpers';
 import Button from '@/components/ui/Button';
@@ -54,6 +55,7 @@ const VendorDashboard = () => {
   const [showCreateProductModal, setShowCreateProductModal] = useState(false);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [showEditImages, setShowEditImages] = useState(false);
+  const [showEditBranding, setShowEditBranding] = useState(false);
   const [showBusinessDropdown, setShowBusinessDropdown] = useState(false);
   const [stats, setStats] = useState({
     totalProducts: 0,
@@ -133,19 +135,23 @@ const VendorDashboard = () => {
 
   const handleDeleteBusiness = () => {
     if (!selectedBusiness) return;
-    Alert.alert(i18n.t('general.delete'), i18n.t('vendorDashboard.deleteConfirm'), [
-      { text: i18n.t('general.cancel'), style: 'cancel' },
-      {
-        text: i18n.t('general.delete'),
-        style: 'destructive',
-        onPress: async () => {
-          await BusinessService.deleteBusiness(selectedBusiness.id);
-          setSelectedBusiness(null);
-          setShowBusinessDropdown(false);
-          await refresh();
+    Alert.alert(
+      i18n.t('general.delete'),
+      i18n.t('vendorDashboard.deleteConfirm'),
+      [
+        { text: i18n.t('general.cancel'), style: 'cancel' },
+        {
+          text: i18n.t('general.delete'),
+          style: 'destructive',
+          onPress: async () => {
+            await BusinessService.deleteBusiness(selectedBusiness.id);
+            setSelectedBusiness(null);
+            setShowBusinessDropdown(false);
+            await refresh();
+          },
         },
-      },
-    ]);
+      ]
+    );
   };
 
   const handlePreviewBusiness = () => {
@@ -361,6 +367,12 @@ const VendorDashboard = () => {
             style={styles.actionButton}
           />
           <Button
+            title={i18n.t('vendorDashboard.editBranding')}
+            onPress={() => setShowEditBranding(true)}
+            variant="outline"
+            style={styles.actionButton}
+          />
+          <Button
             title={i18n.t('vendorDashboard.previewPage')}
             onPress={handlePreviewBusiness}
             variant="outline"
@@ -397,6 +409,15 @@ const VendorDashboard = () => {
         currentLogo={selectedBusiness?.logo}
         currentBanner={selectedBusiness?.banner}
         onSaved={handleImagesSaved}
+      />
+      <EditBusinessBrandingModal
+        visible={showEditBranding}
+        onClose={() => setShowEditBranding(false)}
+        businessId={selectedBusiness?.id}
+        currentPrimary={selectedBusiness?.primaryColor}
+        currentSecondary={selectedBusiness?.secondaryColor}
+        currentTheme={selectedBusiness?.themeColor}
+        onSaved={refresh}
       />
     </SafeAreaView>
   );
@@ -553,8 +574,8 @@ const styles = StyleSheet.create<VendorDashboardStyles>({
         ? isSmallScreen
           ? '100%'
           : width < 1024
-            ? '48%'
-            : '31%'
+          ? '48%'
+          : '31%'
         : '100%',
     ...SHADOWS.sm,
     position: 'relative',
