@@ -89,7 +89,7 @@ export default function BusinessBottomTabs({
         )}
         <TouchableOpacity
           style={styles.tab}
-          onPress={() => navigate('/(tabs)/messages')}
+          onPress={() => navigate('/(tabs)/messages?filter=business')}
         >
           <MessageCircle size={20} color={COLORS.neutral[500]} />
           <Text style={styles.label}>Messages</Text>
