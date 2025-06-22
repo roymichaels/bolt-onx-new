@@ -151,7 +151,10 @@ export default function EditProfileModal({
       }
     } catch (error) {
       console.error('Save profile error:', error);
-      Alert.alert('Error', 'Failed to save profile. Please try again.');
+      Alert.alert(
+        i18n.t('general.error'),
+        i18n.t('editProfileModal.saveFailed')
+      );
     } finally {
       if (isMounted.current) {
         setLoading(false);

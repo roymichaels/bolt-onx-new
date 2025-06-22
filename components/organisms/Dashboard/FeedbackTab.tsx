@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Alert, FlatList, Text } from 'react-native';
+import i18n from '@/i18n';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
@@ -26,7 +27,10 @@ export default function FeedbackTab() {
     if (!currentUser || !feedback.trim()) return;
     await FeedbackService.submitFeedback(currentUser.username, feedback.trim());
     setFeedback('');
-    Alert.alert('Thank you', 'Feedback submitted');
+    Alert.alert(
+      i18n.t('general.thankYou'),
+      i18n.t('feedbackTab.submitted')
+    );
   };
 
   const role = (currentUser?.role || UserRole.Client) as UserRole;

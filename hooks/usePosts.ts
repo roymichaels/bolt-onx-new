@@ -5,6 +5,7 @@ import { Post, UserRole } from '@/types';
 import { useGlobalState } from './useGlobalState';
 import { Alert, Platform } from 'react-native';
 import { isAdminOrAbove } from '@/utils/helpers';
+import i18n from '@/i18n';
 
 export function usePosts() {
   const { currentUser } = useGlobalState();
@@ -259,7 +260,10 @@ export function usePosts() {
           console.error('Error in delete confirmation:', err);
           if (isMounted.current) {
             setError(err.message || 'Failed to delete post');
-            Alert.alert('Error', 'Failed to delete post. Please try again.');
+            Alert.alert(
+              i18n.t('general.error'),
+              i18n.t('usePosts.deleteFailed')
+            );
           }
         } finally {
           if (isMounted.current) {
@@ -268,26 +272,48 @@ export function usePosts() {
         }
       } else {
         // Show confirmation dialog on native platforms
-        Alert.alert(i18n.t('general.delete'), i18n.t('general.deleteConfirm'), [
-          { text: i18n.t('general.cancel'), style: 'cancel' },
-          {
-            text: i18n.t('general.delete'),
-            style: 'destructive',
-            onPress: async () => {
-              setLoading(true);
-              try {
-                if (isBusinessPost && bizId && bizPostId) {
-                  await BusinessService.deleteBusinessPost(bizId, bizPostId);
-                } else {
-                  await PostsService.deletePost(postId);
-                }
-                if (isMounted.current) {
-                  console.log('usePosts: Post deleted, updating state');
-                  setPosts((prev) => prev.filter((post) => post.id !== postId));
-                  setLikedPostIds((prev) => prev.filter((id) => id !== postId));
-                  setBookmarkedPostIds((prev) =>
-                    prev.filter((id) => id !== postId),
-                  );
+        Alert.alert(
+          i18n.t('general.delete'),
+          i18n.t('usePosts.deleteConfirm'),
+          [
+            { text: i18n.t('general.cancel'), style: 'cancel' },
+            {
+              text: i18n.t('general.delete'),
+              style: 'destructive',
+              onPress: async () => {
+                setLoading(true);
+                try {
+                  if (isBusinessPost && bizId && bizPostId) {
+                    await BusinessService.deleteBusinessPost(bizId, bizPostId);
+                  } else {
+                    await PostsService.deletePost(postId);
+                  }
+                  if (isMounted.current) {
+                    console.log('usePosts: Post deleted, updating state');
+                    setPosts((prev) =>
+                      prev.filter((post) => post.id !== postId)
+                    );
+                    setLikedPostIds((prev) =>
+                      prev.filter((id) => id !== postId)
+                    );
+                    setBookmarkedPostIds((prev) =>
+                      prev.filter((id) => id !== postId)
+                    );
+                  }
+                } catch (err: any) {
+                  console.error('Error in delete confirmation:', err);
+                  if (isMounted.current) {
+                    setError(err.message || 'Failed to delete post');
+                    Alert.alert(
+                      'Error',
+                      'Failed to delete post. Please try again.'
+                    );
+                  }
+                } finally {
+                  if (isMounted.current) {
+                    setLoading(false);
+                  }
+
                 }
               } catch (err: any) {
                 console.error('Error in delete confirmation:', err);

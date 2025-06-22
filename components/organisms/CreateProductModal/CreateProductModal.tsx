@@ -12,6 +12,7 @@ import {
   Alert,
 } from 'react-native';
 import { X, Image as ImageIcon } from 'lucide-react-native';
+import i18n from '@/i18n';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { BusinessProduct, BusinessCategory } from '@/types/business';
@@ -82,8 +83,8 @@ export default function CreateProductModal({
     const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (lib.status !== 'granted') {
       Alert.alert(
-        'Permission Required',
-        'Allow access to your library to select media.',
+        i18n.t('createPostModal.permission'),
+        i18n.t('createPostModal.libraryAccess')
       );
       return;
     }
@@ -115,7 +116,10 @@ export default function CreateProductModal({
         }
       }
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to upload image');
+      Alert.alert(
+        i18n.t('general.error'),
+        err.message || i18n.t('createPostModal.uploadFailed')
+      );
     } finally {
       setIsUploading(false);
     }
@@ -125,7 +129,10 @@ export default function CreateProductModal({
     if (isUploading) return;
     const cam = await ImagePicker.requestCameraPermissionsAsync();
     if (cam.status !== 'granted') {
-      Alert.alert('Permission Required', 'Camera permission is required.');
+      Alert.alert(
+        i18n.t('createPostModal.permission'),
+        i18n.t('createPostModal.cameraRequired')
+      );
       return;
     }
 
@@ -155,7 +162,10 @@ export default function CreateProductModal({
         if (url) setImages((prev) => [...prev, url]);
       }
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to upload image');
+      Alert.alert(
+        i18n.t('general.error'),
+        err.message || i18n.t('createPostModal.uploadFailed')
+      );
     } finally {
       setIsUploading(false);
     }
@@ -182,7 +192,10 @@ export default function CreateProductModal({
         if (url) setImages((prev) => [...prev, url]);
       }
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to upload image');
+      Alert.alert(
+        i18n.t('general.error'),
+        err.message || i18n.t('createPostModal.uploadFailed')
+      );
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -198,11 +211,17 @@ export default function CreateProductModal({
 
   const handleSubmit = async () => {
     if (!formData.name.trim()) {
-      Alert.alert('Error', 'Product name is required');
+      Alert.alert(
+        i18n.t('general.error'),
+        i18n.t('createProductModal.nameRequired')
+      );
       return;
     }
     if (!formData.description.trim()) {
-      Alert.alert('Error', 'Product description is required');
+      Alert.alert(
+        i18n.t('general.error'),
+        i18n.t('createProductModal.descriptionRequired')
+      );
       return;
     }
 
@@ -217,7 +236,10 @@ export default function CreateProductModal({
       });
       handleClose();
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to create product');
+      Alert.alert(
+        i18n.t('general.error'),
+        err.message || i18n.t('createProductModal.createFailed')
+      );
     } finally {
       setLoading(false);
     }

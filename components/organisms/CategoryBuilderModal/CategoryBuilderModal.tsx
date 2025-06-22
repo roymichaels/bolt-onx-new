@@ -9,6 +9,7 @@ import {
   ScrollView,
   Alert,
 } from 'react-native';
+import i18n from '@/i18n';
 import { X, Trash2 } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
@@ -58,7 +59,10 @@ export default function CategoryBuilderModal({
       setCategories((prev) => [...prev, cat]);
       setName('');
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to create category');
+      Alert.alert(
+        i18n.t('general.error'),
+        err.message || i18n.t('categoryBuilderModal.createFailed')
+      );
     } finally {
       setLoading(false);
     }

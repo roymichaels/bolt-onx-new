@@ -5,11 +5,12 @@ import {
   StyleSheet, 
   Modal, 
   TouchableOpacity, 
-  ScrollView, 
+  ScrollView,
   Alert,
   Platform
 } from 'react-native';
-import { 
+import i18n from '@/i18n';
+import {
   X, 
   MessageCircle, 
   UserX, 
@@ -274,14 +275,14 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     if (!user || !currentUser) return;
 
     Alert.alert(
-      isBlocked ? 'Unblock User' : 'Block User',
-      isBlocked 
-        ? `Unblock ${user.fullName}? They will be able to see your content and message you again.`
-        : `Block ${user.fullName}? They won't be able to see your content or message you.`,
+      isBlocked ? i18n.t('userProfileModal.unblockTitle') : i18n.t('userProfileModal.blockTitle'),
+      isBlocked
+        ? i18n.t('userProfileModal.unblockMessage', { name: user.fullName })
+        : i18n.t('userProfileModal.blockMessage', { name: user.fullName }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: i18n.t('general.cancel'), style: 'cancel' },
         {
-          text: isBlocked ? 'Unblock' : 'Block',
+          text: isBlocked ? i18n.t('userProfileModal.unblock') : i18n.t('userProfileModal.block'),
           style: isBlocked ? 'default' : 'destructive',
           onPress: () => {
             if (isBlocked) {
@@ -311,12 +312,12 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     if (!user || !currentUser) return;
 
     Alert.alert(
-      'Suspend User',
-      `Suspend ${user.fullName}? They will be temporarily restricted from using the platform.`,
+      i18n.t('userProfileModal.suspendTitle'),
+      i18n.t('userProfileModal.suspendMessage', { name: user.fullName }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: i18n.t('general.cancel'), style: 'cancel' },
         {
-          text: 'Suspend',
+          text: i18n.t('userProfileModal.suspendTitle'),
           style: 'destructive',
           onPress: () => {
             const suspensionData = {
@@ -330,7 +331,10 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
             gun.get('onx_user_status').get(user.username).put(suspensionData);
             setUserStatus(suspensionData as UserStatus);
             
-            Alert.alert('Success', `${user.fullName} has been suspended for 7 days.`);
+            Alert.alert(
+              i18n.t('general.success'),
+              i18n.t('userProfileModal.suspended', { name: user.fullName })
+            );
           },
         },
       ]
@@ -341,12 +345,12 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     if (!user || !currentUser) return;
 
     Alert.alert(
-      'Ban User',
-      `Permanently ban ${user.fullName}? This action cannot be undone and they will lose all access to the platform.`,
+      i18n.t('userProfileModal.banTitle'),
+      i18n.t('userProfileModal.banMessage', { name: user.fullName }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: i18n.t('general.cancel'), style: 'cancel' },
         {
-          text: 'Ban',
+          text: i18n.t('userProfileModal.banTitle'),
           style: 'destructive',
           onPress: () => {
             const banData = {
@@ -359,7 +363,10 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
             gun.get('onx_user_status').get(user.username).put(banData);
             setUserStatus(banData as UserStatus);
             
-            Alert.alert('Success', `${user.fullName} has been permanently banned.`);
+            Alert.alert(
+              i18n.t('general.success'),
+              i18n.t('userProfileModal.banned', { name: user.fullName })
+            );
           },
         },
       ]
@@ -370,12 +377,12 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     if (!user || !currentUser) return;
 
     Alert.alert(
-      'Reactivate User',
-      `Reactivate ${user.fullName}? They will regain full access to the platform.`,
+      i18n.t('userProfileModal.reactivateTitle'),
+      i18n.t('userProfileModal.reactivateMessage', { name: user.fullName }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: i18n.t('general.cancel'), style: 'cancel' },
         {
-          text: 'Reactivate',
+          text: i18n.t('userProfileModal.reactivateTitle'),
           onPress: () => {
             const reactivationData = {
               status: 'active',
@@ -386,7 +393,10 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
             gun.get('onx_user_status').get(user.username).put(reactivationData);
             setUserStatus(reactivationData as UserStatus);
             
-            Alert.alert('Success', `${user.fullName} has been reactivated.`);
+            Alert.alert(
+              i18n.t('general.success'),
+              i18n.t('userProfileModal.reactivated', { name: user.fullName })
+            );
           },
         },
       ]
@@ -450,7 +460,10 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
         await AuthService.updateUserProfile(updatedUser);
       }
 
-      Alert.alert('Success', 'Profile updated successfully!');
+      Alert.alert(
+        i18n.t('general.success'),
+        i18n.t('profileModal.updateSuccess')
+      );
     } catch (error) {
       console.error('Error updating profile:', error);
     }

@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
   Alert,
 } from 'react-native';
+import i18n from '@/i18n';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -425,12 +426,13 @@ export default function BusinessScreen() {
           <BusinessBottomTabs
             showCreate={isOwner}
             onCreate={(type) => {
-              if (type === 'category') setShowCategoryModal(true);
-              else if (type === 'product') setShowCreateModal(true);
-              else if (type === 'post') setShowCreatePostModal(true);
-              else if (type === 'banner') setShowEditImages(true);
-              else Alert.alert(i18n.t('general.notImplemented'));
-            }}
+                if (type === 'category') setShowCategoryModal(true);
+                else if (type === 'product') setShowCreateModal(true);
+                else if (type === 'post') setShowCreatePostModal(true);
+                else if (type === 'banner') setShowEditImages(true);
+                else Alert.alert(i18n.t('general.notImplemented'));
+              }}
+
           />
         )}
       </SafeAreaView>

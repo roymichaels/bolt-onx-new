@@ -27,6 +27,7 @@ import {
   SHADOWS,
 } from '@/utils/constants';
 import { gun } from '@/services/gun';
+import i18n from '@/i18n';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
 import { formatTimeAgo } from '@/utils/helpers';
@@ -122,39 +123,41 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
   };
 
   const handleDeleteContent = (item: any) => {
-    Alert.alert(i18n.t('general.delete'), i18n.t('general.deleteConfirm'), [
-      { text: i18n.t('general.cancel'), style: 'cancel' },
-      {
-        text: i18n.t('general.delete'),
-        style: 'destructive',
-        onPress: () => {
-          if (item.type === 'post') {
-            // Delete post
-            gun.get('onx_posts').get(item.contentId).put(null);
-
-            // Delete associated data
-            gun.get('onx_post_likes').get(item.contentId).put(null);
-            gun.get('onx_comments').get(item.contentId).put(null);
-          } else if (item.type === 'comment') {
-            // Delete comment
-            gun.get('onx_comments').get(item.contentId).put(null);
-          }
-
-          // Remove from flagged content
-          gun.get('onx_flagged_content').get(item.id).put(null);
-
-          // Update local state
-          if (isMounted.current) {
-            setFlaggedContent((prev) =>
-              prev.filter((content) => content.id !== item.id),
+    Alert.alert(
+      i18n.t('contentModeration.deleteContent'),
+      i18n.t('contentModeration.deleteConfirm', { type: item.type }),
+      [
+        { text: i18n.t('general.cancel'), style: 'cancel' },
+        {
+          text: i18n.t('general.delete'),
+          style: 'destructive',
+          onPress: () => {
+            if (item.type === 'post') {
+              // Delete post
+              gun.get('onx_posts').get(item.contentId).put(null);
+              
+              // Delete associated data
+              gun.get('onx_post_likes').get(item.contentId).put(null);
+              gun.get('onx_comments').get(item.contentId).put(null);
+            } else if (item.type === 'comment') {
+              // Delete comment
+              gun.get('onx_comments').get(item.contentId).put(null);
+            }
+            
+            // Remove from flagged content
+            gun.get('onx_flagged_content').get(item.id).put(null);
+            
+            // Update local state
+            if (isMounted.current) {
+              setFlaggedContent(prev => prev.filter(content => content.id !== item.id));
+            }
+            
+            Alert.alert(
+              i18n.t('general.success'),
+              i18n.t('contentModeration.deleteSuccess', { type: item.type.charAt(0).toUpperCase() + item.type.slice(1) })
             );
-          }
-
-          Alert.alert(
-            'Success',
-            `${item.type.charAt(0).toUpperCase() + item.type.slice(1)} deleted successfully`,
-          );
-          onRefresh();
+            onRefresh();
+          },
         },
       },
     ]);
@@ -170,44 +173,51 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
         prev.filter((content) => content.id !== item.id),
       );
     }
+    
+    Alert.alert(
+      i18n.t('general.success'),
+      i18n.t('contentModeration.reviewed')
+    );
 
     Alert.alert('Success', 'Content marked as reviewed');
     onRefresh();
   };
 
   const handleBanUser = (username: string) => {
-    Alert.alert('Ban User', `Are you sure you want to ban ${username}?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Ban',
-        style: 'destructive',
-        onPress: () => {
-          gun.get('onx_user_status').get(username).put({
-            status: 'banned',
-            reason: 'Violation of community guidelines',
-            actionBy: currentUser?.username,
-            actionAt: new Date().toISOString(),
-          });
-
-          // Remove all flagged content for this user
-          flaggedContent.forEach((item) => {
-            if (item.type === 'user' && item.contentId === username) {
-              gun.get('onx_flagged_content').get(item.id).put(null);
+    Alert.alert(
+      i18n.t('contentModeration.banUser'),
+      i18n.t('contentModeration.banConfirm', { username }),
+      [
+        { text: i18n.t('general.cancel'), style: 'cancel' },
+        {
+          text: i18n.t('contentModeration.banUser'),
+          style: 'destructive',
+          onPress: () => {
+            gun.get('onx_user_status').get(username).put({
+              status: 'banned',
+              reason: 'Violation of community guidelines',
+              actionBy: currentUser?.username,
+              actionAt: new Date().toISOString(),
+            });
+            
+            // Remove all flagged content for this user
+            flaggedContent.forEach(item => {
+              if (item.type === 'user' && item.contentId === username) {
+                gun.get('onx_flagged_content').get(item.id).put(null);
+              }
+            });
+            
+            // Update local state
+            if (isMounted.current) {
+              setFlaggedContent(prev => prev.filter(item => !(item.type === 'user' && item.contentId === username)));
             }
-          });
-
-          // Update local state
-          if (isMounted.current) {
-            setFlaggedContent((prev) =>
-              prev.filter(
-                (item) =>
-                  !(item.type === 'user' && item.contentId === username),
-              ),
+            
+            Alert.alert(
+              i18n.t('general.success'),
+              i18n.t('contentModeration.userBanned', { username })
             );
-          }
-
-          Alert.alert('Success', `User ${username} has been banned`);
-          onRefresh();
+            onRefresh();
+          },
         },
       },
     ]);

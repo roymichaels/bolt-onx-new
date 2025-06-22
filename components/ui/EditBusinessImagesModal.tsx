@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { X, Camera } from 'lucide-react-native';
+import i18n from '@/i18n';
 import Button from './Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import {
@@ -67,8 +68,8 @@ export default function EditBusinessImagesModal({
       const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (lib.status !== 'granted') {
         Alert.alert(
-          'Permission Required',
-          'Allow access to your photos to upload.',
+          i18n.t('createPostModal.permission'),
+          i18n.t('editBusinessImagesModal.photosAccess')
         );
         return;
       }
@@ -150,11 +151,17 @@ export default function EditBusinessImagesModal({
         const url = await uploadImageToPinata(compressed);
         if (url && isMounted.current) {
           setLogo(url);
-          Alert.alert('Success', 'Logo uploaded successfully!');
+          Alert.alert(
+            i18n.t('general.success'),
+            i18n.t('editBusinessImagesModal.logoUploaded')
+          );
         }
       } catch (err: any) {
         console.error('Logo upload error:', err);
-        Alert.alert('Error', err.message || 'Failed to upload logo');
+        Alert.alert(
+          i18n.t('general.error'),
+          err.message || i18n.t('editBusinessImagesModal.logoUploadFailed')
+        );
       } finally {
         if (isMounted.current) setUploadingLogo(false);
       }
@@ -167,8 +174,8 @@ export default function EditBusinessImagesModal({
         const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (lib.status !== 'granted') {
           Alert.alert(
-            'Permission Required',
-            'Allow access to your library to select a logo.',
+            i18n.t('createPostModal.permission'),
+            i18n.t('createPostModal.libraryAccess')
           );
           return;
         }
@@ -187,7 +194,10 @@ export default function EditBusinessImagesModal({
           }
         } catch (err: any) {
           console.error('Logo picker error:', err);
-          Alert.alert('Error', err.message || 'Failed to pick logo');
+          Alert.alert(
+            i18n.t('general.error'),
+            err.message || i18n.t('editBusinessImagesModal.logoPickFailed')
+          );
         }
       }
     };
@@ -200,11 +210,17 @@ export default function EditBusinessImagesModal({
         const url = await uploadImageToPinata(compressed);
         if (url && isMounted.current) {
           setBanner(url);
-          Alert.alert('Success', 'Banner uploaded successfully!');
+          Alert.alert(
+            i18n.t('general.success'),
+            i18n.t('editBusinessImagesModal.bannerUploaded')
+          );
         }
       } catch (err: any) {
         console.error('Banner upload error:', err);
-        Alert.alert('Error', err.message || 'Failed to upload banner');
+        Alert.alert(
+          i18n.t('general.error'),
+          err.message || i18n.t('editBusinessImagesModal.bannerUploadFailed')
+        );
       } finally {
         if (isMounted.current) setUploadingBanner(false);
       }
@@ -217,8 +233,8 @@ export default function EditBusinessImagesModal({
         const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (lib.status !== 'granted') {
           Alert.alert(
-            'Permission Required',
-            'Allow access to your library to select a banner.',
+            i18n.t('createPostModal.permission'),
+            i18n.t('createPostModal.libraryAccess')
           );
           return;
         }
@@ -237,7 +253,10 @@ export default function EditBusinessImagesModal({
           }
         } catch (err: any) {
           console.error('Banner picker error:', err);
-          Alert.alert('Error', err.message || 'Failed to pick banner');
+          Alert.alert(
+            i18n.t('general.error'),
+            err.message || i18n.t('editBusinessImagesModal.bannerPickFailed')
+          );
         }
       }
     };
@@ -265,11 +284,17 @@ export default function EditBusinessImagesModal({
         await BusinessService.updateBusiness(businessId, { logo: '' });
         if (isMounted.current) {
           setLogo('');
-          Alert.alert('Success', 'Logo removed');
+          Alert.alert(
+            i18n.t('general.success'),
+            i18n.t('editBusinessImagesModal.logoRemoved')
+          );
         }
       } catch (err) {
         console.error('Remove logo error:', err);
-        Alert.alert('Error', 'Failed to remove logo');
+        Alert.alert(
+          i18n.t('general.error'),
+          i18n.t('editBusinessImagesModal.logoRemoveFailed')
+        );
       }
     };
 
@@ -278,11 +303,17 @@ export default function EditBusinessImagesModal({
         await BusinessService.updateBusiness(businessId, { banner: '' });
         if (isMounted.current) {
           setBanner('');
-          Alert.alert('Success', 'Banner removed');
+          Alert.alert(
+            i18n.t('general.success'),
+            i18n.t('editBusinessImagesModal.bannerRemoved')
+          );
         }
       } catch (err) {
         console.error('Remove banner error:', err);
-        Alert.alert('Error', 'Failed to remove banner');
+        Alert.alert(
+          i18n.t('general.error'),
+          i18n.t('editBusinessImagesModal.bannerRemoveFailed')
+        );
       }
     };
 
@@ -292,10 +323,16 @@ export default function EditBusinessImagesModal({
         await BusinessService.updateBusiness(businessId, { logo, banner });
         onSaved?.();
         onClose();
-        Alert.alert('Success', 'Business images saved');
+        Alert.alert(
+          i18n.t('general.success'),
+          i18n.t('editBusinessImagesModal.imagesSaved')
+        );
       } catch (err) {
         console.error('Save business images error:', err);
-        Alert.alert('Error', 'Failed to save images');
+        Alert.alert(
+          i18n.t('general.error'),
+          i18n.t('editBusinessImagesModal.imagesSaveFailed')
+        );
       } finally {
         if (isMounted.current) setLoading(false);
       }

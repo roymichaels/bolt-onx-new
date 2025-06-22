@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Alert } from 'react-native';
+import i18n from '@/i18n';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AuthService } from '@/services/auth';
 import { DeviceService, DeviceSession } from '@/services/DeviceService';
@@ -25,10 +26,10 @@ export default function DevicesScreen() {
   const remove = async (deviceId: string) => {
     const user = await AuthService.getCurrentUser();
     if (!user) return;
-    Alert.alert('Logout', 'Remove this session?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(i18n.t('homeScreen.signOut'), i18n.t('devicesScreen.removeSession'), [
+      { text: i18n.t('general.cancel'), style: 'cancel' },
       {
-        text: 'Logout',
+        text: i18n.t('homeScreen.signOut'),
         style: 'destructive',
         onPress: async () => {
           await DeviceService.removeDevice(user.username, deviceId);
