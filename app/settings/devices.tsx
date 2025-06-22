@@ -46,7 +46,11 @@ export default function DevicesScreen() {
         <Text style={styles.sub}>{new Date(item.lastActive).toLocaleString()}</Text>
       </View>
       {item.id !== currentId && (
-        <Button title="Logout" size="small" onPress={() => remove(item.id)} />
+        <Button
+          title={i18n.t('general.logout')}
+          size="small"
+          onPress={() => remove(item.id)}
+        />
       )}
     </View>
   );

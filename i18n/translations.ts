@@ -61,6 +61,8 @@ export const translations = {
       error: 'Error',
       deleteConfirm: 'Are you sure you want to delete?',
       logout: 'Sign Out',
+      permissionRequired: 'Permission required',
+      productNameRequired: 'Product name is required',
       notImplemented: 'Not implemented yet',
       clear: 'Clear',
       delete: 'Delete',
@@ -210,6 +212,8 @@ export const translations = {
       noReviews: 'No reviews yet',
       beFirstReview: 'Be the first to review this vendor!',
       writeReview: 'Write a Review',
+      addToCart: 'Add to Cart',
+      checkout: 'Checkout',
     },
     productScreen: {
       price: 'Price',
@@ -315,7 +319,14 @@ export const translations = {
       productAddFailed: 'Failed to add product',
       postCreated: 'Post created',
       postCreateFailed: 'Failed to create post',
-      deleteConfirm: 'Are you sure you want to delete this business?'
+      deleteConfirm: 'Are you sure you want to delete this business?',
+      createVendorProfile: 'Create Vendor Profile',
+      addProduct: 'Add Product',
+      addPost: 'Add Post',
+      editImages: 'Edit Images',
+      previewPage: 'Preview Page',
+      deleteBusiness: 'Delete Business',
+      yourBusinesses: 'Your Businesses'
     },
     feedbackTab: {
       submitted: 'Feedback submitted'
@@ -339,7 +350,11 @@ export const translations = {
       reviewed: 'Content marked as reviewed',
       banUser: 'Ban User',
       banConfirm: 'Are you sure you want to ban {{username}}?',
-      userBanned: 'User {{username}} has been banned'
+      userBanned: 'User {{username}} has been banned',
+      filterAll: 'All',
+      filterPosts: 'Posts',
+      filterComments: 'Comments',
+      filterUsers: 'Users'
     },
     userProfileModal: {
       blockTitle: 'Block User',
@@ -364,7 +379,9 @@ export const translations = {
     createProductModal: {
       nameRequired: 'Product name is required',
       descriptionRequired: 'Product description is required',
-      createFailed: 'Failed to create product'
+      createFailed: 'Failed to create product',
+      createProduct: 'Create Product',
+      addPhotos: 'Add Photos'
     },
     usePosts: {
       deleteConfirm: 'Are you sure you want to delete this post? This action cannot be undone.',
@@ -386,7 +403,13 @@ export const translations = {
       bannerRemoved: 'Banner removed',
       bannerRemoveFailed: 'Failed to remove banner',
       imagesSaved: 'Business images saved',
-      imagesSaveFailed: 'Failed to save images'
+      imagesSaveFailed: 'Failed to save images',
+      changeLogo: 'Change Logo',
+      changeBanner: 'Change Banner',
+      removeLogo: 'Remove Logo',
+      removeBanner: 'Remove Banner',
+      cancel: 'Cancel',
+      save: 'Save'
     },
     kycModal: {
       title: 'Verify Your Identity',
@@ -460,6 +483,8 @@ export const translations = {
       error: 'שגיאה',
       deleteConfirm: 'האם אתה בטוח שברצונך למחוק?',
       logout: 'התנתק',
+      permissionRequired: 'נדרש הרשאה',
+      productNameRequired: 'יש להזין שם מוצר',
       notImplemented: 'עדיין לא מיושם',
       clear: 'נקה',
       delete: 'מחק',
@@ -609,6 +634,8 @@ export const translations = {
       noReviews: 'אין ביקורות עדיין',
       beFirstReview: 'היה הראשון לכתוב ביקורת!',
       writeReview: 'כתוב ביקורת',
+      addToCart: 'הוסף לעגלה',
+      checkout: 'לתשלום',
     },
     productScreen: {
       price: 'מחיר',
@@ -713,7 +740,14 @@ export const translations = {
       productAddFailed: 'הוספת המוצר נכשלה',
       postCreated: 'הפוסט נוצר',
       postCreateFailed: 'יצירת הפוסט נכשלה',
-      deleteConfirm: 'האם למחוק את העסק?'
+      deleteConfirm: 'האם למחוק את העסק?',
+      createVendorProfile: 'צור פרופיל עסק',
+      addProduct: 'הוסף מוצר',
+      addPost: 'הוסף פוסט',
+      editImages: 'ערוך תמונות',
+      previewPage: 'תצוגה מקדימה',
+      deleteBusiness: 'מחק עסק',
+      yourBusinesses: 'העסקים שלך'
     },
     feedbackTab: {
       submitted: 'המשוב נשלח'
@@ -737,7 +771,11 @@ export const translations = {
       reviewed: 'התוכן סומן כבדוק',
       banUser: 'חסום משתמש',
       banConfirm: 'האם לחסום את {{username}}?',
-      userBanned: 'המשתמש {{username}} נחסם'
+      userBanned: 'המשתמש {{username}} נחסם',
+      filterAll: 'הכל',
+      filterPosts: 'פוסטים',
+      filterComments: 'תגובות',
+      filterUsers: 'משתמשים'
     },
     userProfileModal: {
       blockTitle: 'חסום משתמש',
@@ -762,7 +800,9 @@ export const translations = {
     createProductModal: {
       nameRequired: 'יש להזין שם מוצר',
       descriptionRequired: 'יש להזין תיאור מוצר',
-      createFailed: 'יצירת המוצר נכשלה'
+      createFailed: 'יצירת המוצר נכשלה',
+      createProduct: 'צור מוצר',
+      addPhotos: 'הוסף תמונות'
     },
     usePosts: {
       deleteConfirm: 'האם למחוק את הפוסט? פעולה זו לא ניתנת לביטול.',
@@ -784,7 +824,13 @@ export const translations = {
       bannerRemoved: 'הבאנר הוסר',
       bannerRemoveFailed: 'הסרת הבאנר נכשלה',
       imagesSaved: 'תמונות העסק נשמרו',
-      imagesSaveFailed: 'שמירת התמונות נכשלה'
+      imagesSaveFailed: 'שמירת התמונות נכשלה',
+      changeLogo: 'שנה לוגו',
+      changeBanner: 'שנה באנר',
+      removeLogo: 'הסר לוגו',
+      removeBanner: 'הסר באנר',
+      cancel: 'ביטול',
+      save: 'שמור'
     },
     editProfileModal: {
       uploading: 'מעלה...',

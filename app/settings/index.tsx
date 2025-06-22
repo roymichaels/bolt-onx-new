@@ -9,6 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import { themeService, ThemeName } from '@/services/theme/ThemeService';
+import i18n from '@/i18n';
 import { stickerService } from '@/services/stickers/StickerService';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
 
@@ -35,7 +36,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <GlobalHeader title="Settings" />
+      <GlobalHeader title={i18n.t('tabs.settings')} />
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Theme</Text>
         <View style={styles.row}>
@@ -62,7 +63,7 @@ export default function SettingsScreen() {
             <View style={styles.packRow}>
               <Text style={styles.packName}>{item.name}</Text>
               <TouchableOpacity onPress={() => removePack(item.id)}>
-                <Text style={styles.removeText}>Remove</Text>
+                <Text style={styles.removeText}>{i18n.t('general.delete')}</Text>
               </TouchableOpacity>
             </View>
           )}

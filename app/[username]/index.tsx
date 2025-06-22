@@ -322,7 +322,7 @@ export default function BusinessScreen() {
                     onPress={() => router.push(`/${id}/product/${item.id}`)}
                   />
                   <Button
-                    title="Add to Cart"
+                    title={i18n.t('businessScreen.addToCart')}
                     onPress={() => addToCart(item.id)}
                     size="sm"
                     style={styles.addButton}
@@ -350,7 +350,10 @@ export default function BusinessScreen() {
                 {cartCount} items - ${cartTotal.toFixed(2)}
               </Text>
             </View>
-            <Button title="Checkout" onPress={() => setShowCartModal(true)} />
+            <Button
+              title={i18n.t('businessScreen.checkout')}
+              onPress={() => setShowCartModal(true)}
+            />
           </BlurView>
         )}
         <CreateProductModal

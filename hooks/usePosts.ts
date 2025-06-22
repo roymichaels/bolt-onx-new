@@ -305,8 +305,8 @@ export function usePosts() {
                   if (isMounted.current) {
                     setError(err.message || 'Failed to delete post');
                     Alert.alert(
-                      'Error',
-                      'Failed to delete post. Please try again.'
+                      i18n.t('general.error'),
+                      i18n.t('usePosts.deleteFailed')
                     );
                   }
                 } finally {
@@ -320,8 +320,8 @@ export function usePosts() {
                 if (isMounted.current) {
                   setError(err.message || 'Failed to delete post');
                   Alert.alert(
-                    'Error',
-                    'Failed to delete post. Please try again.',
+                    i18n.t('general.error'),
+                    i18n.t('usePosts.deleteFailed'),
                   );
                 }
               } finally {

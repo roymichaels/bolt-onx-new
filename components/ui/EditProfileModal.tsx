@@ -72,7 +72,10 @@ export default function EditProfileModal({
       }
     } else {
       // Mobile implementation would use expo-image-picker
-      Alert.alert('Camera', i18n.t('editProfileModal.cameraUnsupported'));
+      Alert.alert(
+        i18n.t('general.permissionRequired'),
+        i18n.t('editProfileModal.cameraUnsupported')
+      );
     }
   };
 

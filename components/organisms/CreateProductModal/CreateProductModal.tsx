@@ -347,20 +347,22 @@ export default function CreateProductModal({
           )}
           <View style={styles.inputGroup}>
             {images.length < 10 && (
-              <TouchableOpacity
-                style={styles.uploadButton}
-                onPress={handleImageUpload}
-                disabled={isUploading}
-              >
-                {isUploading ? (
-                  <ActivityIndicator size="small" color={COLORS.white} />
-                ) : (
-                  <>
-                    <ImageIcon size={20} color={COLORS.white} />
-                    <Text style={styles.uploadText}>Add Photos</Text>
-                  </>
-                )}
-              </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.uploadButton}
+            onPress={handleImageUpload}
+            disabled={isUploading}
+          >
+            {isUploading ? (
+              <ActivityIndicator size="small" color={COLORS.white} />
+            ) : (
+              <>
+                <ImageIcon size={20} color={COLORS.white} />
+                <Text style={styles.uploadText}>
+                  {i18n.t('createProductModal.addPhotos')}
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
             )}
             {Platform.OS === 'web' && (
               <input
@@ -374,7 +376,7 @@ export default function CreateProductModal({
             )}
           </View>
           <Button
-            title="Create Product"
+            title={i18n.t('createProductModal.createProduct')}
             onPress={handleSubmit}
             loading={loading}
             style={styles.submitButton}

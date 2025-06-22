@@ -179,7 +179,7 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
       i18n.t('contentModeration.reviewed')
     );
 
-    Alert.alert('Success', 'Content marked as reviewed');
+    Alert.alert(i18n.t('general.success'), i18n.t('contentModeration.reviewed'));
     onRefresh();
   };
 
@@ -285,7 +285,9 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
             onPress={() => handleBanUser(item.contentId)}
           >
             <Ban size={16} color={COLORS.white} />
-            <Text style={styles.banActionText}>Ban User</Text>
+            <Text style={styles.banActionText}>
+              {i18n.t('contentModeration.banUser')}
+            </Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -293,7 +295,9 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
             onPress={() => handleDeleteContent(item)}
           >
             <Trash2 size={16} color={COLORS.white} />
-            <Text style={styles.deleteActionText}>Delete</Text>
+            <Text style={styles.deleteActionText}>
+              {i18n.t('general.delete')}
+            </Text>
           </TouchableOpacity>
         )}
 
@@ -302,7 +306,7 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
           onPress={() => handleIgnoreContent(item)}
         >
           <CheckCircle size={16} color={COLORS.neutral[600]} />
-          <Text style={styles.ignoreActionText}>Ignore</Text>
+          <Text style={styles.ignoreActionText}>{i18n.t('general.ignore')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -340,7 +344,7 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
                 selectedFilter === 'all' && styles.activeFilterText,
               ]}
             >
-              All
+              {i18n.t('contentModeration.filterAll')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -356,7 +360,7 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
                 selectedFilter === 'post' && styles.activeFilterText,
               ]}
             >
-              Posts
+              {i18n.t('contentModeration.filterPosts')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -372,7 +376,7 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
                 selectedFilter === 'comment' && styles.activeFilterText,
               ]}
             >
-              Comments
+              {i18n.t('contentModeration.filterComments')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -388,7 +392,7 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
                 selectedFilter === 'user' && styles.activeFilterText,
               ]}
             >
-              Users
+              {i18n.t('contentModeration.filterUsers')}
             </Text>
           </TouchableOpacity>
         </View>
