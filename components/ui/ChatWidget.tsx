@@ -198,7 +198,7 @@ export default function ChatWidget({
           <FlatList
             ref={listRef}
             data={messages}
-            keyExtractor={(item, index) => `${item.id}-${index}`}
+            keyExtractor={(item) => item.id}
             renderItem={renderMessage}
             contentContainerStyle={styles.messages}
           />
