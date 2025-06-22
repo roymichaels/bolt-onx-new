@@ -11,18 +11,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import {
-  Box,
-  Star,
-  Phone,
-  Clock,
-  Info,
-} from 'lucide-react-native';
+import { Box, Star, Phone, Clock, Info } from 'lucide-react-native';
 
 import Button from '@/components/ui/Button';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
-import Button from '@/components/ui/Button';
 import { useBusiness } from '@/hooks/useBusiness';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
 import {
@@ -48,12 +41,42 @@ export default function BusinessProfileScreen() {
   const [modal, setModal] = useState<string | null>(null);
 
   const categories = [
-    { id: 'all', title: 'All Products', colors: ['#3b82f6', '#06b6d4'], icon: Box },
-    { id: 'new', title: 'New Arrivals', colors: ['#f97316', '#fdba74'], icon: Star },
-    { id: 'reviews', title: 'Reviews', colors: ['#facc15', '#fcd34d'], icon: Star },
-    { id: 'contact', title: 'Contact Info', colors: ['#3b82f6', '#06b6d4'], icon: Phone },
-    { id: 'hours', title: 'Business Hours', colors: ['#f97316', '#fdba74'], icon: Clock },
-    { id: 'about', title: 'About Us', colors: ['#a855f7', '#c084fc'], icon: Info },
+    {
+      id: 'all',
+      title: 'All Products',
+      colors: ['#3b82f6', '#06b6d4'],
+      icon: Box,
+    },
+    {
+      id: 'new',
+      title: 'New Arrivals',
+      colors: ['#f97316', '#fdba74'],
+      icon: Star,
+    },
+    {
+      id: 'reviews',
+      title: 'Reviews',
+      colors: ['#facc15', '#fcd34d'],
+      icon: Star,
+    },
+    {
+      id: 'contact',
+      title: 'Contact Info',
+      colors: ['#3b82f6', '#06b6d4'],
+      icon: Phone,
+    },
+    {
+      id: 'hours',
+      title: 'Business Hours',
+      colors: ['#f97316', '#fdba74'],
+      icon: Clock,
+    },
+    {
+      id: 'about',
+      title: 'About Us',
+      colors: ['#a855f7', '#c084fc'],
+      icon: Info,
+    },
   ];
 
   return (
@@ -66,21 +89,32 @@ export default function BusinessProfileScreen() {
         searchPlaceholder="Search products"
       />
       <View style={styles.header}>
-        {business?.logo && <Avatar source={business.logo} size="sm" style={styles.logo} />}
+        {business?.logo && (
+          <Avatar source={business.logo} size="sm" style={styles.logo} />
+        )}
         <View style={styles.headerRight}>
-          <TouchableOpacity style={styles.infoButton} onPress={() => setModal('info')}>
+          <TouchableOpacity
+            style={styles.infoButton}
+            onPress={() => setModal('info')}
+          >
             <Avatar source={business?.ownerId} size="sm" />
           </TouchableOpacity>
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.sectionTitle}>Featured Products</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           {featured.map((p) => (
             <View style={styles.featureCard} key={p.id}>
               {p.images && p.images[0] ? (
-                <Image source={{ uri: p.images[0] }} style={styles.productImage} />
+                <Image
+                  source={{ uri: p.images[0] }}
+                  style={styles.productImage}
+                />
               ) : (
                 <View style={styles.imagePlaceholder} />
               )}
@@ -93,7 +127,9 @@ export default function BusinessProfileScreen() {
           ))}
         </ScrollView>
 
-        <Text style={[styles.sectionTitle, { marginTop: SPACING.lg }]}>Browse Categories</Text>
+        <Text style={[styles.sectionTitle, { marginTop: SPACING.lg }]}>
+          Browse Categories
+        </Text>
         <View style={styles.categoryGrid}>
           {categories.map((cat) => (
             <TouchableOpacity
@@ -121,10 +157,16 @@ export default function BusinessProfileScreen() {
           <SafeAreaView style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{cat.title}</Text>
-              <Button title="Close" onPress={() => setModal(null)} variant="outline" />
+              <Button
+                title="Close"
+                onPress={() => setModal(null)}
+                variant="outline"
+              />
             </View>
             <ScrollView contentContainerStyle={styles.modalBody}>
-              <Text style={styles.placeholderText}>Content for {cat.title}</Text>
+              <Text style={styles.placeholderText}>
+                Content for {cat.title}
+              </Text>
             </ScrollView>
           </SafeAreaView>
         </Modal>
@@ -137,7 +179,11 @@ export default function BusinessProfileScreen() {
         <SafeAreaView style={styles.modalContent}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Business Info</Text>
-            <Button title="Close" onPress={() => setModal(null)} variant="outline" />
+            <Button
+              title="Close"
+              onPress={() => setModal(null)}
+              variant="outline"
+            />
           </View>
           <ScrollView contentContainerStyle={styles.modalBody}>
             <Text style={styles.placeholderText}>{business?.description}</Text>

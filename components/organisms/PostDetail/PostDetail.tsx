@@ -12,11 +12,11 @@ import { Heart, MessageSquare, Bookmark, X, MapPin, MoveVertical as MoreVertical
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Avatar from '@/components/ui/Avatar';
 import CommentSection from '@/components/ui/CommentSection';
-import { formatTimeAgo } from '@/utils/helpers';
+import { formatTimeAgo, isAdminOrAbove } from '@/utils/helpers';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import PostCarousel from '../PostCarousel/PostCarousel';
 import { eventEmitter } from '@/utils';
-import { Post } from '@/types';
+import { Post, UserRole } from '@/types';
 
 interface PostDetailProps {
   post: Post;
@@ -47,7 +47,8 @@ export default function PostDetail({
   const [commentCount, setCommentCount] = useState(post.commentsCount || post.comments || 0);
 
   const isOwnPost = currentUser && post.username === currentUser.username;
-  const isSuperAdmin = currentUser && currentUser.role === 'superadmin';
+  const isAdmin = currentUser &&
+    isAdminOrAbove(currentUser.role as UserRole);
   
   const handleCommentCountChange = (count: number) => {
     setCommentCount(count);
@@ -106,7 +107,7 @@ export default function PostDetail({
                 <View style={styles.postHeaderRight}>
                   <Text style={styles.postTime}>{formatTimeAgo(displayDate)}</Text>
                   
-                  {(isOwnPost || isSuperAdmin) && (
+                  {(isOwnPost || isAdmin) && (
                     <TouchableOpacity
                       style={styles.postOptionsButton}
                       onPress={() => setShowOptions(!showOptions)}
@@ -204,7 +205,7 @@ export default function PostDetail({
                   </TouchableOpacity>
                 )}
                 
-                {onDelete && (isOwnPost || isSuperAdmin) && (
+                {onDelete && (isOwnPost || isAdmin) && (
                   <TouchableOpacity
                     style={styles.postOptionsItem}
                     onPress={() => {

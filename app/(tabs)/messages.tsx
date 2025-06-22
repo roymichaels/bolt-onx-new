@@ -45,6 +45,7 @@ import { formatTimeAgo, generateId, isAdminOrAbove } from '@/utils/helpers';
 import { isVendorOrAbove } from '@/utils/roles';
 import { eventEmitter } from '@/utils';
 import i18n from '@/i18n';
+import { UserRole } from '@/types';
 import { uploadAudioToPinata } from '@/services/pinata';
 
 interface Message {
@@ -87,7 +88,7 @@ interface GroupChat {
 
 interface ChatListItem {
   id: string;
-  type: 'direct' | 'group';
+  type: 'direct' | 'group' | 'business';
   name: string;
   avatar?: string;
   isOnline?: boolean;
@@ -868,7 +869,7 @@ export default function MessagesScreen() {
   const renderChatItem = ({ item }: { item: ChatListItem }) => {
     // Find the other user in direct chats
     let chatUser: ChatUser | undefined;
-    if (item.type === 'direct' && currentUser) {
+    if ((item.type === 'direct' || item.type === 'business') && currentUser) {
       const idParts = typeof item.id === 'string' ? item.id.split('_') : [];
       const otherUsername = idParts.find((u) => u !== currentUser.username);
       chatUser = allUsers.find((u) => u.username === otherUsername);
@@ -881,7 +882,7 @@ export default function MessagesScreen() {
           selectedChat === item.id && styles.selectedChatItem,
         ]}
         onPress={() => {
-          if (item.type === 'direct') {
+          if (item.type === 'direct' || item.type === 'business') {
             const parts = typeof item.id === 'string' ? item.id.split('_') : [];
             const username =
               parts.find((u) => u !== currentUser?.username) || '';
@@ -975,9 +976,12 @@ export default function MessagesScreen() {
 
         if (!otherUsername || !user) return null;
 
+        const chatType =
+          user.role === UserRole.Vendor ? 'business' : 'direct';
+
         return {
           id: chat.chatId,
-          type: 'direct' as const,
+          type: chatType as const,
           name: user.fullName,
           avatar: user.avatar,
           isOnline: user.isOnline,
@@ -1038,6 +1042,13 @@ export default function MessagesScreen() {
     if (chatFilter === 'business') return businessChatList;
     return combinedChatList;
   })();
+  const filteredChatList = combinedChatList.filter((item) => {
+    if (chatFilter === 'all') return true;
+    if (chatFilter === 'direct') return item.type === 'direct';
+    if (chatFilter === 'group') return item.type === 'group';
+    if (chatFilter === 'business') return item.type === 'business';
+    return true;
+  });
 
   if (!selectedChat) {
     return (
@@ -1114,7 +1125,23 @@ export default function MessagesScreen() {
                 chatFilter === 'group' && styles.activeFilterText,
               ]}
             >
-              {i18n.t('messagesScreen.filterGroups')}
+            {i18n.t('messagesScreen.filterGroups')}
+          </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.filterButton,
+              chatFilter === 'business' && styles.activeFilter,
+            ]}
+            onPress={() => setChatFilter('business')}
+          >
+            <Text
+              style={[
+                styles.filterText,
+                chatFilter === 'business' && styles.activeFilterText,
+              ]}
+            >
+              {i18n.t('messagesScreen.businessMessages')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -1135,9 +1162,11 @@ export default function MessagesScreen() {
                   ? searchQuery.length > 0
                     ? i18n.t('messagesScreen.noUsersFound')
                     : i18n.t('messagesScreen.startTyping')
-                  : combinedChatList.length === 0
-                    ? i18n.t('messagesScreen.noConversations')
-                    : i18n.t('messagesScreen.loadingConversations')}
+                  : chatFilter === 'business' && filteredChatList.length === 0
+                    ? i18n.t('messagesScreen.noBusinessMessages')
+                    : combinedChatList.length === 0
+                      ? i18n.t('messagesScreen.noConversations')
+                      : i18n.t('messagesScreen.loadingConversations')}
               </Text>
               <Text style={styles.emptySubtext}>
                 {searchQuery
