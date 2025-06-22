@@ -976,8 +976,7 @@ export default function MessagesScreen() {
 
         if (!otherUsername || !user) return null;
 
-        const chatType =
-          user.role === UserRole.Vendor ? 'business' : 'direct';
+        const chatType = user.role === UserRole.Vendor ? 'business' : 'direct';
 
         return {
           id: chat.chatId,
@@ -1042,13 +1041,6 @@ export default function MessagesScreen() {
     if (chatFilter === 'business') return businessChatList;
     return combinedChatList;
   })();
-  const filteredChatList = combinedChatList.filter((item) => {
-    if (chatFilter === 'all') return true;
-    if (chatFilter === 'direct') return item.type === 'direct';
-    if (chatFilter === 'group') return item.type === 'group';
-    if (chatFilter === 'business') return item.type === 'business';
-    return true;
-  });
 
   if (!selectedChat) {
     return (
@@ -1125,8 +1117,8 @@ export default function MessagesScreen() {
                 chatFilter === 'group' && styles.activeFilterText,
               ]}
             >
-            {i18n.t('messagesScreen.filterGroups')}
-          </Text>
+              {i18n.t('messagesScreen.filterGroups')}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[
