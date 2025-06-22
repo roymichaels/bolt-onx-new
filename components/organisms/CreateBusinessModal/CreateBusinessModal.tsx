@@ -79,6 +79,7 @@ export default function CreateBusinessModal({
     },
     primaryColor: '',
     secondaryColor: '',
+    themeColor: '',
     tags: '',
     acceptsOrders: false,
     hasDelivery: false,
@@ -102,19 +103,31 @@ export default function CreateBusinessModal({
 
   const validateForm = () => {
     if (!formData.name.trim()) {
-      Alert.alert(i18n.t('general.error'), i18n.t('createBusinessModal.nameRequired'));
+      Alert.alert(
+        i18n.t('general.error'),
+        i18n.t('createBusinessModal.nameRequired')
+      );
       return false;
     }
     if (!formData.slug.trim()) {
-      Alert.alert(i18n.t('general.error'), i18n.t('createBusinessModal.usernameRequired'));
+      Alert.alert(
+        i18n.t('general.error'),
+        i18n.t('createBusinessModal.usernameRequired')
+      );
       return false;
     }
     if (!formData.description.trim()) {
-      Alert.alert(i18n.t('general.error'), i18n.t('createBusinessModal.descriptionRequired'));
+      Alert.alert(
+        i18n.t('general.error'),
+        i18n.t('createBusinessModal.descriptionRequired')
+      );
       return false;
     }
     if (!formData.category) {
-      Alert.alert(i18n.t('general.error'), i18n.t('createBusinessModal.categoryRequired'));
+      Alert.alert(
+        i18n.t('general.error'),
+        i18n.t('createBusinessModal.categoryRequired')
+      );
       return false;
     }
     return true;
@@ -140,6 +153,7 @@ export default function CreateBusinessModal({
           .filter((tag) => tag.length > 0),
         primaryColor: formData.primaryColor.trim() || undefined,
         secondaryColor: formData.secondaryColor.trim() || undefined,
+        themeColor: formData.themeColor.trim() || undefined,
         acceptsOrders: formData.acceptsOrders,
         hasDelivery: formData.hasDelivery,
       };
@@ -149,7 +163,7 @@ export default function CreateBusinessModal({
     } catch (error: any) {
       Alert.alert(
         i18n.t('general.error'),
-        error.message || i18n.t('createBusinessModal.createFailed'),
+        error.message || i18n.t('createBusinessModal.createFailed')
       );
     } finally {
       setLoading(false);
@@ -174,6 +188,7 @@ export default function CreateBusinessModal({
       },
       primaryColor: '',
       secondaryColor: '',
+      themeColor: '',
       tags: '',
       acceptsOrders: false,
       hasDelivery: false,
@@ -205,14 +220,18 @@ export default function CreateBusinessModal({
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <X size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{i18n.t('createBusinessModal.title')}</Text>
+          <Text style={styles.headerTitle}>
+            {i18n.t('createBusinessModal.title')}
+          </Text>
           <View style={styles.headerSpacer} />
         </View>
 
         <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
           {/* Basic Information */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{i18n.t('createBusinessModal.basicInfo')}</Text>
+            <Text style={styles.sectionTitle}>
+              {i18n.t('createBusinessModal.basicInfo')}
+            </Text>
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Business Name *</Text>
@@ -329,7 +348,9 @@ export default function CreateBusinessModal({
               />
             </View>
 
-            <Text style={styles.sectionTitle}>{i18n.t('createBusinessModal.branding')}</Text>
+            <Text style={styles.sectionTitle}>
+              {i18n.t('createBusinessModal.branding')}
+            </Text>
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Primary Color</Text>
@@ -340,6 +361,18 @@ export default function CreateBusinessModal({
                   handleInputChange('primaryColor', value)
                 }
                 placeholder="#B99C5A"
+                placeholderTextColor={COLORS.neutral[400]}
+                autoCapitalize="none"
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Theme Color</Text>
+              <TextInput
+                style={styles.input}
+                value={formData.themeColor}
+                onChangeText={(value) => handleInputChange('themeColor', value)}
+                placeholder="#FF0000"
                 placeholderTextColor={COLORS.neutral[400]}
                 autoCapitalize="none"
               />
@@ -362,7 +395,9 @@ export default function CreateBusinessModal({
 
           {/* Contact Information */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{i18n.t('createBusinessModal.contactInfo')}</Text>
+            <Text style={styles.sectionTitle}>
+              {i18n.t('createBusinessModal.contactInfo')}
+            </Text>
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Website</Text>
@@ -398,7 +433,9 @@ export default function CreateBusinessModal({
 
           {/* Address */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{i18n.t('createBusinessModal.address')}</Text>
+            <Text style={styles.sectionTitle}>
+              {i18n.t('createBusinessModal.address')}
+            </Text>
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Street Address</Text>
@@ -476,7 +513,9 @@ export default function CreateBusinessModal({
 
           {/* Business Features */}
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{i18n.t('createBusinessModal.features')}</Text>
+            <Text style={styles.sectionTitle}>
+              {i18n.t('createBusinessModal.features')}
+            </Text>
 
             <TouchableOpacity
               style={styles.checkboxRow}
@@ -494,7 +533,9 @@ export default function CreateBusinessModal({
                   <View style={styles.checkboxInner} />
                 )}
               </View>
-              <Text style={styles.checkboxLabel}>{i18n.t('createBusinessModal.acceptsOrders')}</Text>
+              <Text style={styles.checkboxLabel}>
+                {i18n.t('createBusinessModal.acceptsOrders')}
+              </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -511,7 +552,9 @@ export default function CreateBusinessModal({
               >
                 {formData.hasDelivery && <View style={styles.checkboxInner} />}
               </View>
-              <Text style={styles.checkboxLabel}>{i18n.t('createBusinessModal.offersDelivery')}</Text>
+              <Text style={styles.checkboxLabel}>
+                {i18n.t('createBusinessModal.offersDelivery')}
+              </Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

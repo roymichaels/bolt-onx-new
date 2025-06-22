@@ -21,15 +21,21 @@ describe('BusinessService', () => {
       ownerName: 'Owner',
       primaryColor: '#123456',
       secondaryColor: '#654321',
+      themeColor: '#111111',
     });
 
     const fetched = await BusinessService.getBusiness('testbiz');
     expect(fetched?.name).toBe('TestBiz');
 
-    await BusinessService.updateBusiness(biz.id, { description: 'NewDesc', primaryColor: '#abcdef' });
+    await BusinessService.updateBusiness(biz.id, {
+      description: 'NewDesc',
+      primaryColor: '#abcdef',
+      themeColor: '#222222',
+    });
     const updated = await BusinessService.getBusiness(biz.id);
     expect(updated?.description).toBe('NewDesc');
     expect(updated?.primaryColor).toBe('#abcdef');
+    expect(updated?.themeColor).toBe('#222222');
 
     await BusinessService.deleteBusiness(biz.id);
     const deleted = await BusinessService.getBusiness(biz.id);

@@ -21,6 +21,7 @@ import FrostedCard from '@/components/ui/FrostedCard';
 import SliderBanner from '@/components/organisms/SliderBanner';
 import StoriesList from '@/components/organisms/StoriesList';
 import BannerList from '@/components/organisms/BannerList';
+import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
@@ -34,6 +35,7 @@ import EditBusinessImagesModal from '@/components/ui/EditBusinessImagesModal';
 import EditBusinessBrandingModal from '@/components/ui/EditBusinessBrandingModal';
 import ImagePreviewModal from '@/components/ui/ImagePreviewModal';
 import BusinessInfoModal from '@/components/ui/BusinessInfoModal';
+import ProductDetailModal from "@/components/organisms/ProductDetailModal";
 import CartModal, { CartItem } from '@/components/organisms/CartModal';
 
 import { useBusiness } from '@/hooks/useBusiness';
@@ -42,6 +44,7 @@ import { useBusinessCategories } from '@/hooks/useBusinessCategories';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import CreateProductModal from '@/components/organisms/CreateProductModal';
 import { BusinessService } from '@/services/business/BusinessService';
+import { BusinessProduct } from "@/types/business";
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { UserRole } from '@/types';
 import { isVendorOrAbove } from '@/utils/roles';
@@ -67,15 +70,15 @@ export default function BusinessScreen() {
         const product = products.find((p) => p.id === pid);
         return total + (product?.price || 0) * qty;
       }, 0),
-    [cart, products],
+    [cart, products]
   );
   const [search, setSearch] = useState('');
   const parentCategories = useMemo(
     () => categories.filter((c) => !c.parentId),
-    [categories],
+    [categories]
   );
   const [selectedMainCategory, setSelectedMainCategory] = useState(
-    parentCategories[0]?.id,
+    parentCategories[0]?.id
   );
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -90,6 +93,8 @@ export default function BusinessScreen() {
   const [previewLogo, setPreviewLogo] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState(false);
   const { currentUser } = useGlobalState();
+  const [selectedProduct, setSelectedProduct] = useState<BusinessProduct | null>(null);
+  const [showProductModal, setShowProductModal] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
 
   const numColumns = 2;
@@ -102,7 +107,7 @@ export default function BusinessScreen() {
 
   const subCategories = useMemo(
     () => categories.filter((c) => c.parentId === selectedMainCategory),
-    [categories, selectedMainCategory],
+    [categories, selectedMainCategory]
   );
 
   const addToCart = (pid: string) => {
@@ -126,7 +131,7 @@ export default function BusinessScreen() {
       ? list.filter(
           (p) =>
             p.name.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q),
+            p.description.toLowerCase().includes(q)
         )
       : list;
 
@@ -160,13 +165,14 @@ export default function BusinessScreen() {
           } as CartItem;
         })
         .filter(Boolean) as CartItem[],
-    [cart, products],
+    [cart, products]
   );
 
   const isOwner = currentUser?.username === business?.ownerId;
   const isVendorOrAboveFlag = isVendorOrAbove(currentUser?.role);
 
-  const themeColor = business?.primaryColor || DEFAULT_GOLD;
+  const themeColor =
+    business?.themeColor || business?.primaryColor || DEFAULT_GOLD;
 
   if (!business) return null;
 
@@ -179,6 +185,7 @@ export default function BusinessScreen() {
         <GlobalHeader
           title={business.name}
           logoUri={business.logo}
+          bannerUri={business.banner}
           onSearch={setSearch}
           searchPlaceholder="Search products"
           showDashboardButton={false}
@@ -192,10 +199,15 @@ export default function BusinessScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
-          <SliderBanner images={business.banner ? [business.banner] : []} />
-          <StoriesList userId={business.ownerId} />
           <BannerList userId={business.ownerId} />
+                    <StoriesList userId={business.ownerId} />
 
+          <PostCarousel
+            images={business.banner ? [business.banner] : []}
+            aspectRatio={16 / 9}
+          />
+
+          <PostCarousel images={business.banner ? [business.banner] : []} />
           <View style={styles.searchRow}>
             <TouchableOpacity
               style={[styles.filterButton, { backgroundColor: themeColor }]}
@@ -326,7 +338,7 @@ export default function BusinessScreen() {
                 <View style={styles.gridItem}>
                   <ProductCard
                     product={item}
-                    onPress={() => router.push(`/${id}/product/${item.id}`)}
+                    onPress={() => { setSelectedProduct(item); setShowProductModal(true); }}
                   />
                   <Button
                     title={i18n.t('businessScreen.addToCart')}
@@ -419,6 +431,7 @@ export default function BusinessScreen() {
           businessId={business.id}
           currentPrimary={business.primaryColor}
           currentSecondary={business.secondaryColor}
+          currentTheme={business.themeColor}
           onSaved={refresh}
           onClose={() => setShowEditBranding(false)}
         />
@@ -432,6 +445,13 @@ export default function BusinessScreen() {
           imageUri={business.logo}
           onClose={() => setPreviewLogo(false)}
         />
+        {selectedProduct && (
+          <ProductDetailModal
+            product={selectedProduct}
+            visible={showProductModal}
+            onClose={() => setShowProductModal(false)}
+          />
+        )}
         <CartModal
           visible={showCartModal}
           items={cartItems}
@@ -441,13 +461,12 @@ export default function BusinessScreen() {
           <BusinessBottomTabs
             showCreate={isOwner}
             onCreate={(type) => {
-                if (type === 'category') setShowCategoryModal(true);
-                else if (type === 'product') setShowCreateModal(true);
-                else if (type === 'post') setShowCreatePostModal(true);
-                else if (type === 'banner') setShowEditImages(true);
-                else Alert.alert(i18n.t('general.notImplemented'));
-              }}
-
+              if (type === 'category') setShowCategoryModal(true);
+              else if (type === 'product') setShowCreateModal(true);
+              else if (type === 'post') setShowCreatePostModal(true);
+              else if (type === 'banner') setShowEditImages(true);
+              else Alert.alert(i18n.t('general.notImplemented'));
+            }}
           />
         )}
       </SafeAreaView>

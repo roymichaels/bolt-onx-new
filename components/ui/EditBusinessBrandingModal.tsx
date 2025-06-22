@@ -12,6 +12,7 @@ interface EditBusinessBrandingModalProps {
   businessId: string;
   currentPrimary?: string;
   currentSecondary?: string;
+  currentTheme?: string;
   onSaved?: () => void;
 }
 
@@ -21,18 +22,21 @@ export default function EditBusinessBrandingModal({
   businessId,
   currentPrimary,
   currentSecondary,
+  currentTheme,
   onSaved,
 }: EditBusinessBrandingModalProps) {
   const [primaryColor, setPrimaryColor] = useState(currentPrimary || '');
   const [secondaryColor, setSecondaryColor] = useState(currentSecondary || '');
+  const [themeColor, setThemeColor] = useState(currentTheme || '');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (visible) {
       setPrimaryColor(currentPrimary || '');
       setSecondaryColor(currentSecondary || '');
+      setThemeColor(currentTheme || '');
     }
-  }, [visible, currentPrimary, currentSecondary]);
+  }, [visible, currentPrimary, currentSecondary, currentTheme]);
 
   const handleSave = async () => {
     setLoading(true);
@@ -40,6 +44,7 @@ export default function EditBusinessBrandingModal({
       await BusinessService.updateBusiness(businessId, {
         primaryColor,
         secondaryColor,
+        themeColor,
       });
       onSaved?.();
       onClose();
@@ -53,6 +58,7 @@ export default function EditBusinessBrandingModal({
   const handleClose = () => {
     setPrimaryColor(currentPrimary || '');
     setSecondaryColor(currentSecondary || '');
+    setThemeColor(currentTheme || '');
     onClose();
   };
 
@@ -77,6 +83,13 @@ export default function EditBusinessBrandingModal({
             value={primaryColor}
             onChangeText={setPrimaryColor}
             placeholder="#B99C5A"
+            autoCapitalize="none"
+          />
+          <Input
+            label="Theme Color"
+            value={themeColor}
+            onChangeText={setThemeColor}
+            placeholder="#FF0000"
             autoCapitalize="none"
           />
           <Input
