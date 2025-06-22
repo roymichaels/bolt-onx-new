@@ -273,7 +273,7 @@ export function GlobalHeader({
             onPress={handleLogout}
           >
             <LogOut size={20} color={COLORS.error} />
-            <Text style={styles.logoutText}>{i18n.t('header.signOut')}</Text>
+            <Text style={styles.logoutText}>{i18n.t('general.logout')}</Text>
           </TouchableOpacity>
         </View>
       )}

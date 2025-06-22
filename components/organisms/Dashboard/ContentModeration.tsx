@@ -1,7 +1,31 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, Alert, Platform } from 'react-native';
-import { MessageCircle, Search, Filter, Flag, Trash2, CircleCheck as CheckCircle, User as UserIcon, Ban } from 'lucide-react-native';
-import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  FlatList,
+  TextInput,
+  Alert,
+  Platform,
+} from 'react-native';
+import {
+  MessageCircle,
+  Search,
+  Filter,
+  Flag,
+  Trash2,
+  CircleCheck as CheckCircle,
+  User as UserIcon,
+  Ban,
+} from 'lucide-react-native';
+import {
+  COLORS,
+  SPACING,
+  FONT_SIZES,
+  BORDER_RADIUS,
+  SHADOWS,
+} from '@/utils/constants';
 import { gun } from '@/services/gun';
 import i18n from '@/i18n';
 import { useGlobalState } from '@/hooks/useGlobalState';
@@ -40,22 +64,29 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
 
     try {
       const items: any[] = [];
-      
-      gun.get('onx_flagged_content').map().once((flaggedData, flaggedId) => {
-        if (flaggedData) {
-          items.push({
-            id: flaggedId,
-            ...flaggedData,
-            timestamp: flaggedData.timestamp || new Date().toISOString(),
-          });
-        }
-      });
+
+      gun
+        .get('onx_flagged_content')
+        .map()
+        .once((flaggedData, flaggedId) => {
+          if (flaggedData) {
+            items.push({
+              id: flaggedId,
+              ...flaggedData,
+              timestamp: flaggedData.timestamp || new Date().toISOString(),
+            });
+          }
+        });
 
       setTimeout(() => {
         if (isMounted.current) {
-          setFlaggedContent(items.sort((a, b) => 
-            new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-          ));
+          setFlaggedContent(
+            items.sort(
+              (a, b) =>
+                new Date(b.timestamp).getTime() -
+                new Date(a.timestamp).getTime(),
+            ),
+          );
           setLoading(false);
         }
       }, 500);
@@ -71,22 +102,23 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
     if (!isMounted.current) return;
 
     let filtered = [...flaggedContent];
-    
+
     // Apply search filter
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(item => 
-        item.reason.toLowerCase().includes(query) ||
-        item.contentId.toLowerCase().includes(query) ||
-        item.reportedBy.toLowerCase().includes(query)
+      filtered = filtered.filter(
+        (item) =>
+          item.reason.toLowerCase().includes(query) ||
+          item.contentId.toLowerCase().includes(query) ||
+          item.reportedBy.toLowerCase().includes(query),
       );
     }
-    
+
     // Apply type filter
     if (selectedFilter !== 'all') {
-      filtered = filtered.filter(item => item.type === selectedFilter);
+      filtered = filtered.filter((item) => item.type === selectedFilter);
     }
-    
+
     setFilteredContent(filtered);
   };
 
@@ -127,23 +159,27 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
             onRefresh();
           },
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleIgnoreContent = (item: any) => {
     // Remove from flagged content
     gun.get('onx_flagged_content').get(item.id).put(null);
-    
+
     // Update local state
     if (isMounted.current) {
-      setFlaggedContent(prev => prev.filter(content => content.id !== item.id));
+      setFlaggedContent((prev) =>
+        prev.filter((content) => content.id !== item.id),
+      );
     }
     
     Alert.alert(
       i18n.t('general.success'),
       i18n.t('contentModeration.reviewed')
     );
+
+    Alert.alert('Success', 'Content marked as reviewed');
     onRefresh();
   };
 
@@ -183,51 +219,68 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
             onRefresh();
           },
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const renderContentItem = ({ item }: { item: any }) => (
     <View style={styles.contentItem}>
       <View style={styles.contentHeader}>
-        <View style={[
-          styles.contentType,
-          { 
-            backgroundColor: 
-              item.type === 'post' ? COLORS.primary[500] + '20' : 
-              item.type === 'comment' ? COLORS.secondary[500] + '20' : 
-              COLORS.error + '20'
-          }
-        ]}>
-          {item.type === 'post' && <MessageCircle size={16} color={COLORS.primary[500]} />}
-          {item.type === 'comment' && <MessageCircle size={16} color={COLORS.secondary[500]} />}
+        <View
+          style={[
+            styles.contentType,
+            {
+              backgroundColor:
+                item.type === 'post'
+                  ? COLORS.primary[500] + '20'
+                  : item.type === 'comment'
+                    ? COLORS.secondary[500] + '20'
+                    : COLORS.error + '20',
+            },
+          ]}
+        >
+          {item.type === 'post' && (
+            <MessageCircle size={16} color={COLORS.primary[500]} />
+          )}
+          {item.type === 'comment' && (
+            <MessageCircle size={16} color={COLORS.secondary[500]} />
+          )}
           {item.type === 'user' && <UserIcon size={16} color={COLORS.error} />}
-          <Text style={[
-            styles.contentTypeText,
-            { 
-              color: 
-                item.type === 'post' ? COLORS.primary[500] : 
-                item.type === 'comment' ? COLORS.secondary[500] : 
-                COLORS.error
-            }
-          ]}>
+          <Text
+            style={[
+              styles.contentTypeText,
+              {
+                color:
+                  item.type === 'post'
+                    ? COLORS.primary[500]
+                    : item.type === 'comment'
+                      ? COLORS.secondary[500]
+                      : COLORS.error,
+              },
+            ]}
+          >
             {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
           </Text>
         </View>
         <Text style={styles.contentTime}>{formatTimeAgo(item.timestamp)}</Text>
       </View>
-      
+
       <View style={styles.contentDetails}>
         <Text style={styles.contentId}>
-          ID: {item.contentId.length > 20 ? item.contentId.substring(0, 20) + '...' : item.contentId}
+          ID:{' '}
+          {item.contentId.length > 20
+            ? item.contentId.substring(0, 20) + '...'
+            : item.contentId}
         </Text>
         <Text style={styles.contentReason}>Reason: {item.reason}</Text>
-        <Text style={styles.contentReporter}>Reported by: {item.reportedBy}</Text>
+        <Text style={styles.contentReporter}>
+          Reported by: {item.reportedBy}
+        </Text>
       </View>
-      
+
       <View style={styles.contentActions}>
         {item.type === 'user' ? (
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[styles.contentAction, styles.banAction]}
             onPress={() => handleBanUser(item.contentId)}
           >
@@ -235,7 +288,7 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
             <Text style={styles.banActionText}>Ban User</Text>
           </TouchableOpacity>
         ) : (
-          <TouchableOpacity 
+          <TouchableOpacity
             style={[styles.contentAction, styles.deleteAction]}
             onPress={() => handleDeleteContent(item)}
           >
@@ -243,8 +296,8 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
             <Text style={styles.deleteActionText}>Delete</Text>
           </TouchableOpacity>
         )}
-        
-        <TouchableOpacity 
+
+        <TouchableOpacity
           style={[styles.contentAction, styles.ignoreAction]}
           onPress={() => handleIgnoreContent(item)}
         >
@@ -274,35 +327,67 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
           />
         </View>
         <View style={styles.filterContainer}>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'all' && styles.activeFilter]}
+          <TouchableOpacity
+            style={[
+              styles.filterButton,
+              selectedFilter === 'all' && styles.activeFilter,
+            ]}
             onPress={() => setSelectedFilter('all')}
           >
-            <Text style={[styles.filterText, selectedFilter === 'all' && styles.activeFilterText]}>
+            <Text
+              style={[
+                styles.filterText,
+                selectedFilter === 'all' && styles.activeFilterText,
+              ]}
+            >
               All
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'post' && styles.activeFilter]}
+          <TouchableOpacity
+            style={[
+              styles.filterButton,
+              selectedFilter === 'post' && styles.activeFilter,
+            ]}
             onPress={() => setSelectedFilter('post')}
           >
-            <Text style={[styles.filterText, selectedFilter === 'post' && styles.activeFilterText]}>
+            <Text
+              style={[
+                styles.filterText,
+                selectedFilter === 'post' && styles.activeFilterText,
+              ]}
+            >
               Posts
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'comment' && styles.activeFilter]}
+          <TouchableOpacity
+            style={[
+              styles.filterButton,
+              selectedFilter === 'comment' && styles.activeFilter,
+            ]}
             onPress={() => setSelectedFilter('comment')}
           >
-            <Text style={[styles.filterText, selectedFilter === 'comment' && styles.activeFilterText]}>
+            <Text
+              style={[
+                styles.filterText,
+                selectedFilter === 'comment' && styles.activeFilterText,
+              ]}
+            >
               Comments
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.filterButton, selectedFilter === 'user' && styles.activeFilter]}
+          <TouchableOpacity
+            style={[
+              styles.filterButton,
+              selectedFilter === 'user' && styles.activeFilter,
+            ]}
             onPress={() => setSelectedFilter('user')}
           >
-            <Text style={[styles.filterText, selectedFilter === 'user' && styles.activeFilterText]}>
+            <Text
+              style={[
+                styles.filterText,
+                selectedFilter === 'user' && styles.activeFilterText,
+              ]}
+            >
               Users
             </Text>
           </TouchableOpacity>
@@ -325,8 +410,8 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
             <Flag size={48} color={COLORS.neutral[300]} />
             <Text style={styles.emptyText}>No flagged content found</Text>
             <Text style={styles.emptySubtext}>
-              {searchQuery || selectedFilter !== 'all' 
-                ? 'Try adjusting your filters' 
+              {searchQuery || selectedFilter !== 'all'
+                ? 'Try adjusting your filters'
                 : 'All content has been moderated'}
             </Text>
           </View>

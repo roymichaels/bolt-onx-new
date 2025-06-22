@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -43,12 +43,7 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { UserRole } from '@/types';
 import { isVendorOrAbove } from '@/utils/roles';
 
-const MAIN_CATEGORIES = [
-  { id: 'flowers', label: 'Flowers' },
-  { id: 'specials', label: 'Specials' },
-];
 const DEFAULT_GOLD = '#B99C5A';
-
 
 export default function BusinessScreen() {
   const params = useLocalSearchParams<{
@@ -67,18 +62,23 @@ export default function BusinessScreen() {
     () =>
       Object.entries(cart).reduce((total, [pid, qty]) => {
         const product = products.find((p) => p.id === pid);
-        return total + ((product?.price || 0) * qty);
+        return total + (product?.price || 0) * qty;
       }, 0),
     [cart, products],
   );
   const [search, setSearch] = useState('');
+  const parentCategories = useMemo(
+    () => categories.filter((c) => !c.parentId),
+    [categories],
+  );
   const [selectedMainCategory, setSelectedMainCategory] = useState(
-    MAIN_CATEGORIES[0].id,
+    parentCategories[0]?.id,
   );
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showCreatePostModal, setShowCreatePostModal] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [showParentCategoryModal, setShowParentCategoryModal] = useState(false);
   const [filterVisible, setFilterVisible] = useState(false);
   const [sortOrder, setSortOrder] = useState<SortOrder>('none');
   const [showCartModal, setShowCartModal] = useState(false);
@@ -89,6 +89,12 @@ export default function BusinessScreen() {
   const scrollRef = useRef<ScrollView>(null);
 
   const numColumns = 2;
+
+  useEffect(() => {
+    if (!selectedMainCategory && parentCategories.length > 0) {
+      setSelectedMainCategory(parentCategories[0].id);
+    }
+  }, [parentCategories, selectedMainCategory]);
 
   const subCategories = useMemo(
     () => categories.filter((c) => c.parentId === selectedMainCategory),
@@ -153,7 +159,6 @@ export default function BusinessScreen() {
     [cart, products],
   );
 
-
   const isOwner = currentUser?.username === business?.ownerId;
   const isVendorOrAboveFlag = isVendorOrAbove(currentUser?.role);
 
@@ -194,7 +199,18 @@ export default function BusinessScreen() {
           </View>
 
           <View style={styles.mainCategoryContainer}>
-            {MAIN_CATEGORIES.map((mc) => (
+            {isOwner && (
+              <TouchableOpacity
+                onPress={() => setShowParentCategoryModal(true)}
+                activeOpacity={0.9}
+                style={styles.mainCategoryWrapper}
+              >
+                <FrostedCard style={styles.mainCategoryCard}>
+                  <Plus size={16} color={COLORS.neutral[200]} />
+                </FrostedCard>
+              </TouchableOpacity>
+            )}
+            {parentCategories.map((mc) => (
               <TouchableOpacity
                 key={mc.id}
                 onPress={() => {
@@ -352,7 +368,13 @@ export default function BusinessScreen() {
         <CategoryBuilderModal
           visible={showCategoryModal}
           businessId={business.id}
+          parentId={selectedMainCategory}
           onClose={() => setShowCategoryModal(false)}
+        />
+        <CategoryBuilderModal
+          visible={showParentCategoryModal}
+          businessId={business.id}
+          onClose={() => setShowParentCategoryModal(false)}
         />
         <CreateBusinessPostModal
           visible={showCreatePostModal}
@@ -410,6 +432,7 @@ export default function BusinessScreen() {
                 else if (type === 'banner') setShowEditImages(true);
                 else Alert.alert(i18n.t('general.notImplemented'));
               }}
+
           />
         )}
       </SafeAreaView>

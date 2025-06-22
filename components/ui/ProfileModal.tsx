@@ -247,7 +247,10 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
         await AuthService.updateUserProfile(updatedUser);
       }
 
-      Alert.alert(i18n.t('general.success'), i18n.t('profileModal.updateSuccess'));
+      Alert.alert(
+        i18n.t('general.success'),
+        i18n.t('profileModal.updateSuccess'),
+      );
     } catch (error) {
       console.error('Error updating profile:', error);
     }
@@ -267,31 +270,43 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
   };
 
   const handleLogout = async () => {
-    Alert.alert(i18n.t('profileModal.signOut'), i18n.t('profileModal.signOutConfirm'), [
-      {
-        text: i18n.t('general.cancel'),
-        style: 'cancel',
-      },
-      {
-        text: i18n.t('profileModal.signOut'),
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await AuthService.logout();
-            router.replace('/(auth)/login');
-          } catch (error) {
-            console.error('Error logging out:', error);
-          }
+    Alert.alert(
+      i18n.t('general.logout'),
+      i18n.t('profileModal.signOutConfirm'),
+      [
+        {
+          text: i18n.t('general.cancel'),
+          style: 'cancel',
         },
-      },
-    ]);
+        {
+          text: i18n.t('general.logout'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await AuthService.logout();
+              router.replace('/(auth)/login');
+            } catch (error) {
+              console.error('Error logging out:', error);
+            }
+          },
+        },
+      ],
+    );
   };
 
   const handleSettingsPress = () => {
-    Alert.alert(i18n.t('profileModal.account'), i18n.t('profileModal.selectOption'), [
-      { text: i18n.t('general.cancel'), style: 'cancel' },
-      { text: i18n.t('profileModal.signOut'), style: 'destructive', onPress: handleLogout },
-    ]);
+    Alert.alert(
+      i18n.t('profileModal.account'),
+      i18n.t('profileModal.selectOption'),
+      [
+        { text: i18n.t('general.cancel'), style: 'cancel' },
+        {
+          text: i18n.t('general.logout'),
+          style: 'destructive',
+          onPress: handleLogout,
+        },
+      ],
+    );
   };
 
   const handleClose = () => {
@@ -315,7 +330,9 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
             <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
               <X size={24} color={COLORS.neutral[900]} />
             </TouchableOpacity>
-            <Text style={styles.headerTitle}>{i18n.t('profileModal.profile')}</Text>
+            <Text style={styles.headerTitle}>
+              {i18n.t('profileModal.profile')}
+            </Text>
             <TouchableOpacity
               onPress={handleSettingsPress}
               style={styles.settingsButton}
@@ -324,7 +341,9 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
             </TouchableOpacity>
           </LinearGradient>
           <View style={styles.loadingContainer}>
-            <Text style={styles.loadingText}>{i18n.t('profileModal.loadingProfile')}</Text>
+            <Text style={styles.loadingText}>
+              {i18n.t('profileModal.loadingProfile')}
+            </Text>
           </View>
         </SafeAreaView>
       </Modal>
@@ -343,7 +362,9 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
           <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <X size={24} color={COLORS.neutral[900]} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{i18n.t('profileModal.profile')}</Text>
+          <Text style={styles.headerTitle}>
+            {i18n.t('profileModal.profile')}
+          </Text>
           <TouchableOpacity
             onPress={handleSettingsPress}
             style={styles.settingsButton}
@@ -395,7 +416,8 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
               <View style={styles.joinedContainer}>
                 <Calendar size={16} color={COLORS.neutral[300]} />
                 <Text style={styles.joinedText}>
-                  {i18n.t('profileScreen.joined')} {formatTimeAgo(userProfile.joinedAt)}
+                  {i18n.t('profileScreen.joined')}{' '}
+                  {formatTimeAgo(userProfile.joinedAt)}
                 </Text>
               </View>
 
@@ -408,25 +430,33 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
                   <Text style={styles.statNumber}>
                     {formatNumber(userStats.followersCount)}
                   </Text>
-                  <Text style={styles.statLabel}>{i18n.t('profileScreen.followers')}</Text>
+                  <Text style={styles.statLabel}>
+                    {i18n.t('profileScreen.followers')}
+                  </Text>
                 </View>
                 <View style={styles.stat}>
                   <Text style={styles.statNumber}>
                     {formatNumber(userStats.followingCount)}
                   </Text>
-                  <Text style={styles.statLabel}>{i18n.t('profileScreen.following')}</Text>
+                  <Text style={styles.statLabel}>
+                    {i18n.t('profileScreen.following')}
+                  </Text>
                 </View>
                 <View style={styles.stat}>
                   <Text style={styles.statNumber}>
                     {formatNumber(userStats.postsCount)}
                   </Text>
-                  <Text style={styles.statLabel}>{i18n.t('profileScreen.posts')}</Text>
+                  <Text style={styles.statLabel}>
+                    {i18n.t('profileScreen.posts')}
+                  </Text>
                 </View>
                 <View style={styles.stat}>
                   <Text style={styles.statNumber}>
                     {formatNumber(userStats.communitiesCount)}
                   </Text>
-                <Text style={styles.statLabel}>{i18n.t('profileModal.businesses')}</Text>
+                  <Text style={styles.statLabel}>
+                    {i18n.t('profileModal.businesses')}
+                  </Text>
                 </View>
               </View>
 
@@ -446,7 +476,9 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
 
           {userProfile.interests && userProfile.interests.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>{i18n.t('profileModal.interests')}</Text>
+              <Text style={styles.sectionTitle}>
+                {i18n.t('profileModal.interests')}
+              </Text>
               <View style={styles.interests}>
                 {userProfile.interests.map(
                   (interest: string, index: number) => (
@@ -460,12 +492,16 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
           )}
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{i18n.t('profileModal.settings')}</Text>
+            <Text style={styles.sectionTitle}>
+              {i18n.t('profileModal.settings')}
+            </Text>
 
             <PushNotificationSettings />
 
             <View style={styles.settingItem}>
-              <Text style={styles.settingLabel}>{i18n.t('profileModal.privateProfile')}</Text>
+              <Text style={styles.settingLabel}>
+                {i18n.t('profileModal.privateProfile')}
+              </Text>
               <Switch
                 value={privateProfile}
                 onValueChange={handlePrivacyToggle}
@@ -483,7 +519,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
               activeOpacity={0.7}
             >
               <LogOut size={20} color={COLORS.error} />
-              <Text style={styles.logoutText}>{i18n.t('profileModal.signOut')}</Text>
+              <Text style={styles.logoutText}>{i18n.t('general.logout')}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
