@@ -177,6 +177,7 @@ export default function BusinessScreen() {
         <GlobalHeader
           title={business.name}
           logoUri={business.logo}
+          bannerUri={business.banner}
           onSearch={setSearch}
           searchPlaceholder="Search products"
           showDashboardButton={false}
