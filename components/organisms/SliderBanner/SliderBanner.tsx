@@ -1,16 +1,16 @@
 import React, { useState, useRef } from 'react';
-import { View, ScrollView, Image, StyleSheet, Dimensions } from 'react-native';
+import { View, ScrollView, Image, StyleSheet, useWindowDimensions } from 'react-native';
 import { COLORS, SPACING, BORDER_RADIUS } from '@/utils/constants';
 
 interface SliderBannerProps {
   images: string[];
 }
 
-const { width } = Dimensions.get('window');
 
 export default function SliderBanner({ images }: SliderBannerProps) {
   const [index, setIndex] = useState(0);
   const scrollRef = useRef<ScrollView>(null);
+  const { width } = useWindowDimensions();
 
   const handleScroll = (event: any) => {
     const offsetX = event.nativeEvent.contentOffset.x;
@@ -19,7 +19,7 @@ export default function SliderBanner({ images }: SliderBannerProps) {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { width }] }>
       <ScrollView
         ref={scrollRef}
         horizontal
@@ -29,7 +29,12 @@ export default function SliderBanner({ images }: SliderBannerProps) {
         scrollEventThrottle={16}
       >
         {images.map((img, i) => (
-          <Image key={i} source={{ uri: img }} style={styles.image} />
+          <Image
+            key={i}
+            source={{ uri: img }}
+            style={[styles.image, { width }]}
+            resizeMode="cover"
+          />
         ))}
       </ScrollView>
       {images.length > 1 && (
@@ -49,11 +54,10 @@ export default function SliderBanner({ images }: SliderBannerProps) {
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    height: 180,
+    aspectRatio: 16 / 9,
     marginTop: SPACING.md,
   },
   image: {
-    width,
     height: '100%',
     borderRadius: BORDER_RADIUS.lg,
   },
