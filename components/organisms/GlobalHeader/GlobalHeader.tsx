@@ -334,7 +334,7 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     justifyContent: 'space-evenly',
     alignItems: 'center',
     position: 'relative',
-    zIndex: 10,
+    zIndex: 1000,
     width: '100%',
     overflow: 'hidden',
     ...Platform.select({
@@ -452,7 +452,7 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     elevation: 5,
     borderWidth: 1,
     borderColor: COLORS.neutral[200],
-    zIndex: 20,
+    zIndex: 10000, // Ensure dropdown appears above all other elements
   },
   logoDropdownMenu: {
     position: 'absolute',
