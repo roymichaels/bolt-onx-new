@@ -192,6 +192,10 @@ export default function BusinessScreen() {
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
         >
+          <PostCarousel
+            images={business.banner ? [business.banner] : []}
+            aspectRatio={16 / 9}
+          />
           <StoriesList userId={business.ownerId} />
 
           <PostCarousel images={business.banner ? [business.banner] : []} />
