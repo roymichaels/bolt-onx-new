@@ -62,6 +62,8 @@ export const translations = {
       clear: 'Clear',
       delete: 'Delete',
       ignore: 'Ignore',
+      thankYou: 'Thank you',
+      notImplemented: 'Not implemented',
       yesterday: 'Yesterday',
       en: 'EN',
       he: 'HE',
@@ -261,6 +263,7 @@ export const translations = {
       interestsHelper: 'Separate interests with commas (max 10 interests)',
       saveChanges: 'Save Changes',
       fullNamePlaceholder: 'Enter your full name',
+      saveFailed: 'Failed to save profile. Please try again.'
     },
     createPostModal: {
       createPost: 'Create Post',
@@ -304,11 +307,92 @@ export const translations = {
       updateSuccess: 'Profile updated successfully!',
       businesses: 'Businesses',
     },
+    vendorDashboard: {
+      productAdded: 'Product added',
+      productAddFailed: 'Failed to add product',
+      postCreated: 'Post created',
+      postCreateFailed: 'Failed to create post',
+      deleteConfirm: 'Are you sure you want to delete this business?'
+    },
+    feedbackTab: {
+      submitted: 'Feedback submitted'
+    },
+    userManagement: {
+      changeRole: 'Change User Role',
+      changeRolePrompt: 'Select a new role for {{username}}',
+      roleUpdated: 'User role updated to {{role}}',
+      changeStatus: 'Change User Status',
+      changeStatusPrompt: 'Select a new status for {{username}}',
+      statusUpdated: 'User status updated to {{status}}'
+    },
+    systemSettings: {
+      saveSuccess: 'Settings saved successfully',
+      saveFailed: 'Failed to save settings'
+    },
+    contentModeration: {
+      deleteContent: 'Delete Content',
+      deleteConfirm: 'Are you sure you want to delete this {{type}}?',
+      deleteSuccess: '{{type}} deleted successfully',
+      reviewed: 'Content marked as reviewed',
+      banUser: 'Ban User',
+      banConfirm: 'Are you sure you want to ban {{username}}?',
+      userBanned: 'User {{username}} has been banned'
+    },
+    userProfileModal: {
+      blockTitle: 'Block User',
+      unblockTitle: 'Unblock User',
+      blockMessage: "Block {{name}}? They won't be able to see your content or message you.",
+      unblockMessage: 'Unblock {{name}}? They will be able to see your content and message you again.',
+      block: 'Block',
+      unblock: 'Unblock',
+      suspendTitle: 'Suspend User',
+      suspendMessage: 'Suspend {{name}}? They will be temporarily restricted from using the platform.',
+      suspended: '{{name}} has been suspended for 7 days.',
+      banTitle: 'Ban User',
+      banMessage: 'Permanently ban {{name}}? This action cannot be undone and they will lose all access to the platform.',
+      banned: '{{name}} has been permanently banned.',
+      reactivateTitle: 'Reactivate User',
+      reactivateMessage: 'Reactivate {{name}}? They will regain full access to the platform.',
+      reactivated: '{{name}} has been reactivated.'
+    },
+    categoryBuilderModal: {
+      createFailed: 'Failed to create category'
+    },
+    createProductModal: {
+      nameRequired: 'Product name is required',
+      descriptionRequired: 'Product description is required',
+      createFailed: 'Failed to create product'
+    },
+    usePosts: {
+      deleteConfirm: 'Are you sure you want to delete this post? This action cannot be undone.',
+      deleteFailed: 'Failed to delete post. Please try again.'
+    },
+    devicesScreen: {
+      removeSession: 'Remove this session?'
+    },
+    editBusinessImagesModal: {
+      photosAccess: 'Allow access to your photos to upload.',
+      logoUploaded: 'Logo uploaded successfully!',
+      logoUploadFailed: 'Failed to upload logo',
+      logoPickFailed: 'Failed to pick logo',
+      bannerUploaded: 'Banner uploaded successfully!',
+      bannerUploadFailed: 'Failed to upload banner',
+      bannerPickFailed: 'Failed to pick banner',
+      logoRemoved: 'Logo removed',
+      logoRemoveFailed: 'Failed to remove logo',
+      bannerRemoved: 'Banner removed',
+      bannerRemoveFailed: 'Failed to remove banner',
+      imagesSaved: 'Business images saved',
+      imagesSaveFailed: 'Failed to save images'
+    },
     kycModal: {
       title: 'Verify Your Identity',
       message:
         'To access all features we need to verify your account. Submit your information to begin verification.',
       submit: 'Submit',
+    },
+    deliveryScreen: {
+      mapUnsupported: 'Map view is not supported on web.'
     },
   },
   he: {
@@ -374,6 +458,8 @@ export const translations = {
       clear: 'נקה',
       delete: 'מחק',
       ignore: 'התעלם',
+      thankYou: 'תודה',
+      notImplemented: 'לא מומש',
       yesterday: 'אתמול',
       en: 'EN',
       he: 'HE',
@@ -616,10 +702,106 @@ export const translations = {
       updateSuccess: 'הפרופיל עודכן בהצלחה!',
       businesses: 'עסקים',
     },
+    vendorDashboard: {
+      productAdded: 'המוצר נוסף',
+      productAddFailed: 'הוספת המוצר נכשלה',
+      postCreated: 'הפוסט נוצר',
+      postCreateFailed: 'יצירת הפוסט נכשלה',
+      deleteConfirm: 'האם למחוק את העסק?'
+    },
+    feedbackTab: {
+      submitted: 'המשוב נשלח'
+    },
+    userManagement: {
+      changeRole: 'שנה תפקיד משתמש',
+      changeRolePrompt: 'בחר תפקיד חדש עבור {{username}}',
+      roleUpdated: 'תפקיד המשתמש עודכן ל{{role}}',
+      changeStatus: 'שנה סטטוס משתמש',
+      changeStatusPrompt: 'בחר סטטוס חדש עבור {{username}}',
+      statusUpdated: 'סטטוס המשתמש עודכן ל{{status}}'
+    },
+    systemSettings: {
+      saveSuccess: 'ההגדרות נשמרו בהצלחה',
+      saveFailed: 'שמירת ההגדרות נכשלה'
+    },
+    contentModeration: {
+      deleteContent: 'מחק תוכן',
+      deleteConfirm: 'האם למחוק את ה{{type}} הזה?',
+      deleteSuccess: '{{type}} נמחק בהצלחה',
+      reviewed: 'התוכן סומן כבדוק',
+      banUser: 'חסום משתמש',
+      banConfirm: 'האם לחסום את {{username}}?',
+      userBanned: 'המשתמש {{username}} נחסם'
+    },
+    userProfileModal: {
+      blockTitle: 'חסום משתמש',
+      unblockTitle: 'בטל חסימה',
+      blockMessage: 'לחסום את {{name}}? הוא לא יוכל לראות את התוכן שלך או לשלוח הודעות.',
+      unblockMessage: 'לבטל חסימה ל{{name}}? הוא יוכל לראות ולשלוח הודעות שוב.',
+      block: 'חסום',
+      unblock: 'בטל חסימה',
+      suspendTitle: 'השעה משתמש',
+      suspendMessage: 'להשעות את {{name}}? הגישה שלו תוגבל זמנית.',
+      suspended: '{{name}} הושעה למשך 7 ימים.',
+      banTitle: 'חסום לצמיתות',
+      banMessage: 'לחסום לצמיתות את {{name}}? פעולה זו בלתי ניתנת לביטול והוא יאבד גישה.',
+      banned: '{{name}} נחסם לצמיתות.',
+      reactivateTitle: 'הפעל משתמש',
+      reactivateMessage: 'להחזיר את {{name}}? הוא יקבל שוב גישה מלאה.',
+      reactivated: '{{name}} הופעל מחדש.'
+    },
+    categoryBuilderModal: {
+      createFailed: 'יצירת הקטגוריה נכשלה'
+    },
+    createProductModal: {
+      nameRequired: 'יש להזין שם מוצר',
+      descriptionRequired: 'יש להזין תיאור מוצר',
+      createFailed: 'יצירת המוצר נכשלה'
+    },
+    usePosts: {
+      deleteConfirm: 'האם למחוק את הפוסט? פעולה זו לא ניתנת לביטול.',
+      deleteFailed: 'מחיקת הפוסט נכשלה. נסה שוב.'
+    },
+    devicesScreen: {
+      removeSession: 'להסיר את הסשן הזה?'
+    },
+    editBusinessImagesModal: {
+      photosAccess: 'יש לאשר גישה לתמונות כדי להעלות.',
+      logoUploaded: 'הלוגו הועלה בהצלחה!',
+      logoUploadFailed: 'העלאת הלוגו נכשלה',
+      logoPickFailed: 'בחירת הלוגו נכשלה',
+      bannerUploaded: 'הבאנר הועלה בהצלחה!',
+      bannerUploadFailed: 'העלאת הבאנר נכשלה',
+      bannerPickFailed: 'בחירת הבאנר נכשלה',
+      logoRemoved: 'הלוגו הוסר',
+      logoRemoveFailed: 'הסרת הלוגו נכשלה',
+      bannerRemoved: 'הבאנר הוסר',
+      bannerRemoveFailed: 'הסרת הבאנר נכשלה',
+      imagesSaved: 'תמונות העסק נשמרו',
+      imagesSaveFailed: 'שמירת התמונות נכשלה'
+    },
+    editProfileModal: {
+      uploading: 'מעלה...',
+      changePhoto: 'שנה תמונה',
+      cameraUnsupported: 'פונקציית מצלמה לא זמינה בתצוגת ווב',
+      uploadSuccess: 'התמונה הועלתה בהצלחה!',
+      uploadError: 'שגיאה בהעלאת התמונה',
+      fullNameRequired: 'יש להזין שם מלא',
+      bioPlaceholder: 'ספר לנו על עצמך...',
+      locationPlaceholder: 'היכן אתה נמצא?',
+      interestsPlaceholder: 'טכנולוגיה, עיצוב, צילום (מופרד בפסיקים)',
+      interestsHelper: 'הפרד תחומי עניין בפסיקים (עד 10)',
+      saveChanges: 'שמור שינויים',
+      fullNamePlaceholder: 'הכנס את שמך המלא',
+      saveFailed: 'שמירת הפרופיל נכשלה. נסה שוב.'
+    },
     kycModal: {
       title: 'אמת את הזהות שלך',
       message: 'כדי לגשת לכל התכונות עליך לאמת את החשבון שלך.',
       submit: 'שלח',
+    },
+    deliveryScreen: {
+      mapUnsupported: 'מפת המיקום אינה נתמכת בדפדפן.'
     },
   },
 };

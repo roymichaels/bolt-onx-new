@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, Alert, P
 import { MessageCircle, Search, Filter, Flag, Trash2, CircleCheck as CheckCircle, User as UserIcon, Ban } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { gun } from '@/services/gun';
+import i18n from '@/i18n';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
 import { formatTimeAgo } from '@/utils/helpers';
@@ -91,12 +92,12 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
 
   const handleDeleteContent = (item: any) => {
     Alert.alert(
-      'Delete Content',
-      `Are you sure you want to delete this ${item.type}?`,
+      i18n.t('contentModeration.deleteContent'),
+      i18n.t('contentModeration.deleteConfirm', { type: item.type }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: i18n.t('general.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: i18n.t('general.delete'),
           style: 'destructive',
           onPress: () => {
             if (item.type === 'post') {
@@ -119,7 +120,10 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
               setFlaggedContent(prev => prev.filter(content => content.id !== item.id));
             }
             
-            Alert.alert('Success', `${item.type.charAt(0).toUpperCase() + item.type.slice(1)} deleted successfully`);
+            Alert.alert(
+              i18n.t('general.success'),
+              i18n.t('contentModeration.deleteSuccess', { type: item.type.charAt(0).toUpperCase() + item.type.slice(1) })
+            );
             onRefresh();
           },
         },
@@ -136,18 +140,21 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
       setFlaggedContent(prev => prev.filter(content => content.id !== item.id));
     }
     
-    Alert.alert('Success', 'Content marked as reviewed');
+    Alert.alert(
+      i18n.t('general.success'),
+      i18n.t('contentModeration.reviewed')
+    );
     onRefresh();
   };
 
   const handleBanUser = (username: string) => {
     Alert.alert(
-      'Ban User',
-      `Are you sure you want to ban ${username}?`,
+      i18n.t('contentModeration.banUser'),
+      i18n.t('contentModeration.banConfirm', { username }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: i18n.t('general.cancel'), style: 'cancel' },
         {
-          text: 'Ban',
+          text: i18n.t('contentModeration.banUser'),
           style: 'destructive',
           onPress: () => {
             gun.get('onx_user_status').get(username).put({
@@ -169,7 +176,10 @@ const ContentModeration = ({ onRefresh }: ContentModerationProps) => {
               setFlaggedContent(prev => prev.filter(item => !(item.type === 'user' && item.contentId === username)));
             }
             
-            Alert.alert('Success', `User ${username} has been banned`);
+            Alert.alert(
+              i18n.t('general.success'),
+              i18n.t('contentModeration.userBanned', { username })
+            );
             onRefresh();
           },
         },

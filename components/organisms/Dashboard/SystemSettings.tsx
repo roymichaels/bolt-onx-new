@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, TextInput, Alert, Platform } from 'react-native';
+import i18n from '@/i18n';
 import { Settings, Bell, Lock, MessageCircle } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import Button from '@/components/ui/Button';
@@ -15,9 +16,15 @@ const SystemSettings = () => {
   const saveSettings = async () => {
     try {
       await SystemSettingsService.saveSettings(systemSettings);
-      Alert.alert('Success', 'Settings saved successfully');
+      Alert.alert(
+        i18n.t('general.success'),
+        i18n.t('systemSettings.saveSuccess')
+      );
     } catch (err) {
-      Alert.alert('Error', 'Failed to save settings');
+      Alert.alert(
+        i18n.t('general.error'),
+        i18n.t('systemSettings.saveFailed')
+      );
     }
   };
 

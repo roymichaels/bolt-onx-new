@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
+import i18n from '@/i18n';
 import { useLocalSearchParams } from 'expo-router';
 import { DeliveryService } from '@/services/delivery/DeliveryService';
 import { LocationCoordinates } from '@/types/delivery';
@@ -63,7 +64,7 @@ export default function TrackDriverScreen() {
   if (Platform.OS === 'web') {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Text>Map view is not supported on web.</Text>
+        <Text>{i18n.t('deliveryScreen.mapUnsupported')}</Text>
       </View>
     );
   }

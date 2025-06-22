@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, Alert, P
 import { User as UserIcon, Search, Filter, ChevronRight, ShieldCheck, Ban, EyeOff } from 'lucide-react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { gun } from '@/services/gun';
+import i18n from '@/i18n';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import Avatar from '@/components/ui/Avatar';
 import Button from '@/components/ui/Button';
@@ -112,10 +113,10 @@ const UserManagement = ({ onRefresh, filterByRole = false }: UserManagementProps
 
   const handleChangeRole = (username: string, currentRole: string) => {
     Alert.alert(
-      'Change User Role',
-      `Select a new role for ${username}`,
+      i18n.t('userManagement.changeRole'),
+      i18n.t('userManagement.changeRolePrompt', { username }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: i18n.t('general.cancel'), style: 'cancel' },
         {
           text: 'User',
           onPress: () => updateUserRole(username, 'user'),
@@ -140,17 +141,20 @@ const UserManagement = ({ onRefresh, filterByRole = false }: UserManagementProps
       grantedBy: currentUser?.username,
     });
     
-    Alert.alert('Success', `User role updated to ${newRole}`);
+    Alert.alert(
+      i18n.t('general.success'),
+      i18n.t('userManagement.roleUpdated', { role: newRole })
+    );
     loadUsers();
     onRefresh();
   };
 
   const handleChangeStatus = (username: string, currentStatus: string) => {
     Alert.alert(
-      'Change User Status',
-      `Select a new status for ${username}`,
+      i18n.t('userManagement.changeStatus'),
+      i18n.t('userManagement.changeStatusPrompt', { username }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: i18n.t('general.cancel'), style: 'cancel' },
         {
           text: 'Active',
           onPress: () => updateUserStatus(username, 'active'),
@@ -176,7 +180,10 @@ const UserManagement = ({ onRefresh, filterByRole = false }: UserManagementProps
       suspendedUntil: newStatus === 'suspended' ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() : null,
     });
     
-    Alert.alert('Success', `User status updated to ${newStatus}`);
+    Alert.alert(
+      i18n.t('general.success'),
+      i18n.t('userManagement.statusUpdated', { status: newStatus })
+    );
     loadUsers();
     onRefresh();
   };

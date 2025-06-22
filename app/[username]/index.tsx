@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
   Alert,
 } from 'react-native';
+import i18n from '@/i18n';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -407,7 +408,7 @@ export default function BusinessScreen() {
                 else if (type === 'product') setShowCreateModal(true);
                 else if (type === 'post') setShowCreatePostModal(true);
                 else if (type === 'banner') setShowEditImages(true);
-                else Alert.alert('Not implemented');
+                else Alert.alert(i18n.t('general.notImplemented'));
               }}
           />
         )}

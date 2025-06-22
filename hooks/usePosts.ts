@@ -5,6 +5,7 @@ import { Post, UserRole } from '@/types';
 import { useGlobalState } from './useGlobalState';
 import { Alert, Platform } from 'react-native';
 import { isAdminOrAbove } from '@/utils/helpers';
+import i18n from '@/i18n';
 
 export function usePosts() {
   const { currentUser } = useGlobalState();
@@ -259,7 +260,10 @@ export function usePosts() {
           console.error('Error in delete confirmation:', err);
           if (isMounted.current) {
             setError(err.message || 'Failed to delete post');
-            Alert.alert('Error', 'Failed to delete post. Please try again.');
+            Alert.alert(
+              i18n.t('general.error'),
+              i18n.t('usePosts.deleteFailed')
+            );
           }
         } finally {
           if (isMounted.current) {
@@ -269,12 +273,12 @@ export function usePosts() {
       } else {
         // Show confirmation dialog on native platforms
         Alert.alert(
-          'Delete Post',
-          'Are you sure you want to delete this post? This action cannot be undone.',
+          i18n.t('general.delete'),
+          i18n.t('usePosts.deleteConfirm'),
           [
-            { text: 'Cancel', style: 'cancel' },
+            { text: i18n.t('general.cancel'), style: 'cancel' },
             {
-              text: 'Delete',
+              text: i18n.t('general.delete'),
               style: 'destructive',
               onPress: async () => {
                 setLoading(true);

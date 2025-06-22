@@ -11,6 +11,7 @@ import {
   Alert,
   ScrollView,
 } from 'react-native';
+import i18n from '@/i18n';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -74,9 +75,15 @@ const VendorDashboard = () => {
         loadBusinessStats(newBiz.id);
       }
       setShowCreateBusinessModal(false);
-      Alert.alert('Success', 'Vendor profile created successfully!');
+      Alert.alert(
+        i18n.t('general.success'),
+        i18n.t('homeScreen.vendorCreated')
+      );
     } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to create vendor profile');
+      Alert.alert(
+        i18n.t('general.error'),
+        error.message || i18n.t('homeScreen.vendorCreateFailed')
+      );
     }
   };
 
@@ -91,9 +98,15 @@ const VendorDashboard = () => {
       });
       await loadBusinessStats(selectedBusiness.id);
       setShowCreateProductModal(false);
-      Alert.alert('Success', 'Product added');
+      Alert.alert(
+        i18n.t('general.success'),
+        i18n.t('vendorDashboard.productAdded')
+      );
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to add product');
+      Alert.alert(
+        i18n.t('general.error'),
+        err.message || i18n.t('vendorDashboard.productAddFailed')
+      );
     }
   };
 
@@ -106,18 +119,24 @@ const VendorDashboard = () => {
       });
       await loadBusinessStats(selectedBusiness.id);
       setShowCreatePostModal(false);
-      Alert.alert('Success', 'Post created');
+      Alert.alert(
+        i18n.t('general.success'),
+        i18n.t('vendorDashboard.postCreated')
+      );
     } catch (err: any) {
-      Alert.alert('Error', err.message || 'Failed to create post');
+      Alert.alert(
+        i18n.t('general.error'),
+        err.message || i18n.t('vendorDashboard.postCreateFailed')
+      );
     }
   };
 
   const handleDeleteBusiness = () => {
     if (!selectedBusiness) return;
-    Alert.alert('Delete', 'Are you sure you want to delete this business?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(i18n.t('general.delete'), i18n.t('vendorDashboard.deleteConfirm'), [
+      { text: i18n.t('general.cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: i18n.t('general.delete'),
         style: 'destructive',
         onPress: async () => {
           await BusinessService.deleteBusiness(selectedBusiness.id);
