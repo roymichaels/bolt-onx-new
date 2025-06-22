@@ -1,0 +1,119 @@
+import React, { useMemo } from 'react';
+import {
+  View,
+  ScrollView,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+} from 'react-native';
+import { Plus } from 'lucide-react-native';
+import { useBusinessCategories } from '@/hooks/useBusinessCategories';
+import { useGlobalState } from '@/hooks/useGlobalState';
+import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+
+interface CategoryListProps {
+  businessId: string;
+  parentId?: string;
+  selectedCategory: string;
+  onSelectCategory: (id: string) => void;
+  onAddCategory?: () => void;
+  ownerId?: string;
+  themeColor?: string;
+}
+
+export default function CategoryList({
+  businessId,
+  parentId,
+  selectedCategory,
+  onSelectCategory,
+  onAddCategory,
+  ownerId,
+  themeColor = '#B99C5A',
+}: CategoryListProps) {
+  const { categories } = useBusinessCategories(businessId);
+  const { currentUser } = useGlobalState();
+
+  const subCategories = useMemo(
+    () => categories.filter((c) => c.parentId === parentId),
+    [categories, parentId],
+  );
+
+  const canAdd = currentUser?.username === ownerId;
+
+  return (
+    <View style={styles.wrapper}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryList}>
+        {canAdd && (
+          <TouchableOpacity
+            style={[styles.categoryItem, { borderColor: themeColor }]}
+            onPress={onAddCategory}
+          >
+            <Plus size={16} color={COLORS.white} />
+          </TouchableOpacity>
+        )}
+        <TouchableOpacity
+          style={[
+            styles.categoryItem,
+            { borderColor: themeColor },
+            selectedCategory === 'All' && [styles.categoryActive, { borderColor: themeColor }],
+          ]}
+          onPress={() => onSelectCategory('All')}
+        >
+          <Text
+            style={[
+              styles.categoryText,
+              { color: themeColor },
+              selectedCategory === 'All' && [styles.categoryTextActive, { color: themeColor }],
+            ]}
+          >
+            All
+          </Text>
+        </TouchableOpacity>
+        {subCategories.map((cat) => (
+          <TouchableOpacity
+            key={cat.id}
+            style={[
+              styles.categoryItem,
+              { borderColor: themeColor },
+              selectedCategory === cat.id && [styles.categoryActive, { borderColor: themeColor }],
+            ]}
+            onPress={() => onSelectCategory(cat.id)}
+          >
+            <Text
+              style={[
+                styles.categoryText,
+                { color: themeColor },
+                selectedCategory === cat.id && [styles.categoryTextActive, { color: themeColor }],
+              ]}
+            >
+              {cat.name}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrapper: { paddingBottom: SPACING.md },
+  categoryList: { paddingHorizontal: SPACING.md },
+  categoryItem: {
+    paddingHorizontal: SPACING.md,
+    paddingVertical: SPACING.xs,
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    marginRight: SPACING.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  categoryActive: {
+    backgroundColor: COLORS.neutral[100],
+  },
+  categoryText: {
+    fontSize: FONT_SIZES.sm,
+  },
+  categoryTextActive: {},
+});
