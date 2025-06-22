@@ -159,6 +159,7 @@ export const translations = {
       filterAll: 'All',
       filterDMs: 'DMs',
       filterGroups: 'Groups',
+      businessMessages: 'Business Messages',
       noUsersFound: 'No users found',
       startTyping: 'Start typing to search users',
       noConversations: 'No conversations yet',
@@ -185,6 +186,7 @@ export const translations = {
       offline: 'Offline',
       membersCount: '{{count}} members',
       pickDocument: 'Pick Document',
+      noBusinessMessages: 'No business messages yet',
     },
     notificationsScreen: {
       title: 'Notifications',
@@ -581,6 +583,7 @@ export const translations = {
       filterAll: 'הכל',
       filterDMs: 'הודעות',
       filterGroups: 'קבוצות',
+      businessMessages: 'הודעות מעסקים',
       noUsersFound: 'לא נמצאו משתמשים',
       startTyping: 'התחל להקליד כדי לחפש משתמשים',
       noConversations: 'אין שיחות עדיין',
@@ -607,6 +610,7 @@ export const translations = {
       offline: 'לא מקוון',
       membersCount: '{{count}} חברים',
       pickDocument: 'בחר מסמך',
+      noBusinessMessages: 'אין הודעות מעסקים עדיין',
     },
     notificationsScreen: {
       title: 'התראות',
