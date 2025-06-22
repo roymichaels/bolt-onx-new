@@ -337,6 +337,9 @@ export default function BusinessScreen() {
           items={cartItems}
           onClose={() => setShowCartModal(false)}
         />
+        {isVendorOrAboveFlag && (
+          <BusinessBottomTabs showCreate={isOwner} />
+        )}
       </SafeAreaView>
     </LinearGradient>
   );
