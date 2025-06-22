@@ -1120,22 +1120,6 @@ export default function MessagesScreen() {
               {i18n.t('messagesScreen.filterGroups')}
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.filterButton,
-              chatFilter === 'business' && styles.activeFilter,
-            ]}
-            onPress={() => setChatFilter('business')}
-          >
-            <Text
-              style={[
-                styles.filterText,
-                chatFilter === 'business' && styles.activeFilterText,
-              ]}
-            >
-              {i18n.t('messagesScreen.businessMessages')}
-            </Text>
-          </TouchableOpacity>
         </View>
 
         <FlatList
