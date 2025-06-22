@@ -157,6 +157,10 @@ function AppContainer() {
           name="stories/create"
           options={{ presentation: 'modal' }}
         />
+        <Stack.Screen
+          name="banners/create"
+          options={{ presentation: 'modal' }}
+        />
         <Stack.Screen name="+not-found" />
       </Stack>
       <StatusBar style="light" />
