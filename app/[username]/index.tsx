@@ -326,6 +326,9 @@ export default function BusinessScreen() {
           onClose={() => setShowCreateProductModal(false)}
           onCreateProduct={handleCreateProduct}
         />
+        {isVendorOrAboveFlag && (
+          <BusinessBottomTabs showCreate={isOwner} />
+        )}
       </SafeAreaView>
     </LinearGradient>
   );
