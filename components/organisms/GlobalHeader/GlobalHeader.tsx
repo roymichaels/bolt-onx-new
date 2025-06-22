@@ -336,7 +336,7 @@ const styles = StyleSheet.create<GlobalHeaderStyles>({
     position: 'relative',
     zIndex: 1000,
     width: '100%',
-    overflow: 'hidden',
+    overflow: 'visible',
     ...Platform.select({
       web: {
         maxWidth: '100%',
