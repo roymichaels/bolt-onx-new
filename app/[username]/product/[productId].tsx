@@ -19,7 +19,9 @@ import SliderBanner from '@/components/organisms/SliderBanner';
 import Button from '@/components/ui/Button';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
 import { useBusinessProducts } from '@/hooks/useBusinessProducts';
+import { useBusiness } from '@/hooks/useBusiness';
 import i18n from '@/i18n';
+import BusinessInfoModal from '@/components/ui/BusinessInfoModal';
 
 export default function ProductDetailScreen() {
   const { username: id, productId } =
@@ -33,6 +35,8 @@ export default function ProductDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { products: allProducts } = useBusinessProducts(id);
+  const { business } = useBusiness(id);
+  const [showInfoModal, setShowInfoModal] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -107,6 +111,7 @@ export default function ProductDetailScreen() {
         title={product.name}
         showSearch={false}
         showDashboardButton={false}
+        onInfoPress={() => setShowInfoModal(true)}
       />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
@@ -181,6 +186,11 @@ export default function ProductDetailScreen() {
           </View>
         )}
       </ScrollView>
+      <BusinessInfoModal
+        visible={showInfoModal}
+        business={business}
+        onClose={() => setShowInfoModal(false)}
+      />
     </SafeAreaView>
   );
 }
