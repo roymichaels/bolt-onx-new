@@ -271,6 +271,7 @@ const styles = StyleSheet.create({
   cancelText: {
     fontSize: FONT_SIZES.md,
     color: COLORS.primary[500],
+  },
   actionBar: {
     flexDirection: 'row',
     alignItems: 'center',
