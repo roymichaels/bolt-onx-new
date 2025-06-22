@@ -256,7 +256,7 @@ const VendorDashboard = () => {
             your vendor dashboard.
           </Text>
           <Button
-            title="Create Vendor Profile"
+            title={i18n.t('vendorDashboard.createVendorProfile')}
             variant="primary"
             onPress={() => setShowCreateBusinessModal(true)}
             style={styles.createButton}
@@ -293,7 +293,7 @@ const VendorDashboard = () => {
             loading={loading}
             onBusinessPress={handleSelectBusiness}
             onFollowPress={() => {}}
-            title="Your Businesses"
+            title={i18n.t('vendorDashboard.yourBusinesses')}
           />
         )}
 
@@ -345,29 +345,29 @@ const VendorDashboard = () => {
 
         <View style={styles.actions}>
           <Button
-            title="Add Product"
+            title={i18n.t('vendorDashboard.addProduct')}
             onPress={() => setShowCreateProductModal(true)}
             style={styles.actionButton}
           />
           <Button
-            title="Add Post"
+            title={i18n.t('vendorDashboard.addPost')}
             onPress={() => setShowCreatePostModal(true)}
             style={styles.actionButton}
           />
           <Button
-            title="Edit Images"
+            title={i18n.t('vendorDashboard.editImages')}
             onPress={() => setShowEditImages(true)}
             variant="outline"
             style={styles.actionButton}
           />
           <Button
-            title="Preview Page"
+            title={i18n.t('vendorDashboard.previewPage')}
             onPress={handlePreviewBusiness}
             variant="outline"
             style={styles.actionButton}
           />
           <Button
-            title="Delete Business"
+            title={i18n.t('vendorDashboard.deleteBusiness')}
             onPress={handleDeleteBusiness}
             variant="outline"
             style={styles.actionButton}

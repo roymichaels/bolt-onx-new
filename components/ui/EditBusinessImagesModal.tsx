@@ -107,8 +107,8 @@ export default function EditBusinessImagesModal({
       const lib = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (lib.status !== 'granted') {
         Alert.alert(
-          'Permission Required',
-          'Allow access to your photos to upload.',
+          i18n.t('general.permissionRequired'),
+          i18n.t('editBusinessImagesModal.photosAccess'),
         );
         return;
       }
@@ -378,10 +378,12 @@ export default function EditBusinessImagesModal({
                 ) : (
                   <Camera size={20} color={COLORS.primary[500]} />
                 )}
-                <Text style={styles.uploadButtonText}>Change Logo</Text>
+                <Text style={styles.uploadButtonText}>
+                  {i18n.t('editBusinessImagesModal.changeLogo')}
+                </Text>
               </TouchableOpacity>
               <Button
-                title="Remove Logo"
+                title={i18n.t('editBusinessImagesModal.removeLogo')}
                 onPress={handleRemoveLogo}
                 variant="outline"
                 size="sm"
@@ -415,10 +417,12 @@ export default function EditBusinessImagesModal({
                 ) : (
                   <Camera size={20} color={COLORS.primary[500]} />
                 )}
-                <Text style={styles.uploadButtonText}>Change Banner</Text>
+                <Text style={styles.uploadButtonText}>
+                  {i18n.t('editBusinessImagesModal.changeBanner')}
+                </Text>
               </TouchableOpacity>
               <Button
-                title="Remove Banner"
+                title={i18n.t('editBusinessImagesModal.removeBanner')}
                 onPress={handleRemoveBanner}
                 variant="outline"
                 size="sm"
@@ -441,14 +445,14 @@ export default function EditBusinessImagesModal({
           </View>
           <View style={styles.footer}>
             <Button
-              title="Cancel"
+              title={i18n.t('editBusinessImagesModal.cancel')}
               onPress={handleClose}
               variant="outline"
               style={styles.cancelButton}
               disabled={loading || uploadingLogo || uploadingBanner}
             />
             <Button
-              title="Save"
+              title={i18n.t('editBusinessImagesModal.save')}
               onPress={handleSave}
               loading={loading}
               style={styles.saveButton}
