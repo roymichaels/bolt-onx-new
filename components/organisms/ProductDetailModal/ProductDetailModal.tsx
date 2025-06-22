@@ -18,7 +18,7 @@ interface ProductDetailModalProps {
   product: BusinessProduct | null;
   visible: boolean;
   onClose: () => void;
-  onAddToCart: (productId: string, quantity: number) => void;
+  onAddToCart?: (productId: string, quantity: number) => void;
 }
 
 export default function ProductDetailModal({
@@ -79,7 +79,7 @@ export default function ProductDetailModal({
                   title={i18n.t('businessScreen.addToCart')}
                   onPress={() => {
                     if (product) {
-                      onAddToCart(product.id, quantity);
+                      onAddToCart?.(product.id, quantity);
                     }
                     setQuantity(1);
                     onClose();
