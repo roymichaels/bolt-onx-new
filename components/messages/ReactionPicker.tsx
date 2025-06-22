@@ -108,6 +108,7 @@ const styles = StyleSheet.create({
   forwardText: {
     color: COLORS.white,
     fontSize: 14,
+  },
   input: {
     fontSize: 24,
     paddingVertical: SPACING.xs,

@@ -8,7 +8,7 @@ import {
   DimensionValue,
   TouchableOpacity,
 } from 'react-native';
-import { X } from 'lucide-react-native';
+import { X, Trash2 } from 'lucide-react-native';
 import Button from '@/components/ui/Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 
@@ -23,9 +23,15 @@ interface CartModalProps {
   visible: boolean;
   items: CartItem[];
   onClose: () => void;
+  onRemoveItem?: (id: string) => void;
 }
 
-export default function CartModal({ visible, items, onClose }: CartModalProps) {
+export default function CartModal({
+  visible,
+  items,
+  onClose,
+  onRemoveItem,
+}: CartModalProps) {
   const total = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0,
@@ -56,6 +62,14 @@ export default function CartModal({ visible, items, onClose }: CartModalProps) {
                 <Text style={styles.itemPrice}>
                   ${(item.price * item.quantity).toFixed(2)}
                 </Text>
+                {onRemoveItem && (
+                  <TouchableOpacity
+                    onPress={() => onRemoveItem(item.id)}
+                    style={styles.removeButton}
+                  >
+                    <Trash2 size={16} color={COLORS.error} />
+                  </TouchableOpacity>
+                )}
               </View>
             )}
             ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -148,6 +162,9 @@ const styles = StyleSheet.create({
     fontSize: FONT_SIZES.md,
     fontFamily: 'Inter-Bold',
     color: COLORS.neutral[600],
+  },
+  removeButton: {
+    marginLeft: SPACING.sm,
   },
   closeBtn: { alignSelf: 'center', marginTop: SPACING.sm },
 });

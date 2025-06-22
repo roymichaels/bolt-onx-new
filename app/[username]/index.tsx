@@ -168,6 +168,17 @@ export default function BusinessScreen() {
   const addToCart = (pid: string, qty: number = 1) =>
     setCart((prev) => ({ ...prev, [pid]: (prev[pid] || 0) + qty }));
 
+  const removeFromCart = (pid: string, qty: number = 1) =>
+    setCart((prev) => {
+      const current = prev[pid] || 0;
+      const newQty = current - qty;
+      if (newQty <= 0) {
+        const { [pid]: _removed, ...rest } = prev;
+        return rest;
+      }
+      return { ...prev, [pid]: newQty };
+    });
+
   // ── NOW EARLY‐RETURN LOADING STATE ─────────────────────────────────
   if (!business) {
     // you could return a <LoadingSpinner/> here instead
@@ -232,6 +243,15 @@ export default function BusinessScreen() {
                     style={styles.addButton}
                     variant="ghost"
                   />
+                  {cart[item.id] > 0 && (
+                    <Button
+                      title={i18n.t('businessScreen.removeFromCart')}
+                      onPress={() => removeFromCart(item.id)}
+                      size="sm"
+                      style={styles.addButton}
+                      variant="ghost"
+                    />
+                  )}
                 </View>
               )}
             />
@@ -278,6 +298,14 @@ export default function BusinessScreen() {
           visible={showCartModal}
           items={cartItems}
           onClose={() => setShowCartModal(false)}
+          onRemoveItem={(id) => removeFromCart(id)}
+        />
+
+        <CategoryBuilderModal
+          visible={showCategoryModal}
+          businessId={business.id}
+          parentId={selectedMainCategory}
+          onClose={() => setShowCategoryModal(false)}
         />
       </SafeAreaView>
     </LinearGradient>

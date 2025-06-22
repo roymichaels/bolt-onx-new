@@ -215,6 +215,7 @@ export const translations = {
       beFirstReview: 'Be the first to review this vendor!',
       writeReview: 'Write a Review',
       addToCart: 'Add to Cart',
+      removeFromCart: 'Remove',
       checkout: 'Checkout',
     },
     productScreen: {
@@ -646,6 +647,7 @@ export const translations = {
       beFirstReview: 'היה הראשון לכתוב ביקורת!',
       writeReview: 'כתוב ביקורת',
       addToCart: 'הוסף לעגלה',
+      removeFromCart: 'הסר',
       checkout: 'לתשלום',
     },
     productScreen: {
