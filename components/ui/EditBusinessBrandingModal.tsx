@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Modal, TouchableOpacity } from 'react-native';
 import { X } from 'lucide-react-native';
-import Input from './Input';
+import ColorPickerField from './ColorPickerField';
 import Button from './Button';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { BusinessService } from '@/services/business/BusinessService';
@@ -78,26 +78,20 @@ export default function EditBusinessBrandingModal({
           <View style={styles.headerSpacer} />
         </View>
         <View style={styles.content}>
-          <Input
+          <ColorPickerField
             label="Primary Color"
             value={primaryColor}
-            onChangeText={setPrimaryColor}
-            placeholder="#B99C5A"
-            autoCapitalize="none"
+            onChange={setPrimaryColor}
           />
-          <Input
+          <ColorPickerField
             label="Theme Color"
             value={themeColor}
-            onChangeText={setThemeColor}
-            placeholder="#FF0000"
-            autoCapitalize="none"
+            onChange={setThemeColor}
           />
-          <Input
+          <ColorPickerField
             label="Secondary Color"
             value={secondaryColor}
-            onChangeText={setSecondaryColor}
-            placeholder="#657786"
-            autoCapitalize="none"
+            onChange={setSecondaryColor}
           />
         </View>
         <View style={styles.footer}>
