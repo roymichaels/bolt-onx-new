@@ -114,10 +114,10 @@ const VendorDashboard = () => {
 
   const handleDeleteBusiness = () => {
     if (!selectedBusiness) return;
-    Alert.alert('Delete', 'Are you sure you want to delete this business?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(i18n.t('general.delete'), i18n.t('general.deleteConfirm'), [
+      { text: i18n.t('general.cancel'), style: 'cancel' },
       {
-        text: 'Delete',
+        text: i18n.t('general.delete'),
         style: 'destructive',
         onPress: async () => {
           await BusinessService.deleteBusiness(selectedBusiness.id);
