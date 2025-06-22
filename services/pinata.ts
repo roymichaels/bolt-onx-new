@@ -263,6 +263,7 @@ export const validateAudioFileForPinata = async (
     'audio/mpeg',
     'audio/mp3',
     'audio/x-m4a',
+    'audio/m4a',
     'audio/mp4',
     'audio/wav',
     'audio/aac',
