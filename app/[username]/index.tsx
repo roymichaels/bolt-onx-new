@@ -19,6 +19,9 @@ import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 
 import FrostedCard from '@/components/ui/FrostedCard';
 import SliderBanner from '@/components/organisms/SliderBanner';
+import StoriesList from '@/components/organisms/StoriesList';
+import BannerList from '@/components/organisms/BannerList';
+import CategoryList from '@/components/organisms/CategoryList';
 import Button from '@/components/ui/Button';
 import ChatWidget from '@/components/ui/ChatWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
@@ -191,6 +194,8 @@ export default function BusinessScreen() {
           showsVerticalScrollIndicator={false}
         >
           <SliderBanner images={business.banner ? [business.banner] : []} />
+          <StoriesList userId={business.ownerId} />
+          <BannerList userId={business.ownerId} />
 
           <View style={styles.searchRow}>
             <TouchableOpacity
@@ -246,71 +251,15 @@ export default function BusinessScreen() {
             ))}
           </View>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categoryList}
-          >
-            {currentUser?.username === business.ownerId && (
-              <TouchableOpacity
-                style={[styles.categoryItem, { borderColor: themeColor }]}
-                onPress={() => setShowCategoryModal(true)}
-              >
-                <Plus size={16} color={COLORS.white} />
-              </TouchableOpacity>
-            )}
-            <TouchableOpacity
-              style={[
-                styles.categoryItem,
-                { borderColor: themeColor },
-                selectedCategory === 'All' && [
-                  styles.categoryActive,
-                  { borderColor: themeColor },
-                ],
-              ]}
-              onPress={() => setSelectedCategory('All')}
-            >
-              <Text
-                style={[
-                  styles.categoryText,
-                  { color: themeColor },
-                  selectedCategory === 'All' && [
-                    styles.categoryTextActive,
-                    { color: themeColor },
-                  ],
-                ]}
-              >
-                All
-              </Text>
-            </TouchableOpacity>
-            {subCategories.map((cat) => (
-              <TouchableOpacity
-                key={cat.id}
-                style={[
-                  styles.categoryItem,
-                  { borderColor: themeColor },
-                  selectedCategory === cat.id && [
-                    styles.categoryActive,
-                    { borderColor: themeColor },
-                  ],
-                ]}
-                onPress={() => setSelectedCategory(cat.id)}
-              >
-                <Text
-                  style={[
-                    styles.categoryText,
-                    { color: themeColor },
-                    selectedCategory === cat.id && [
-                      styles.categoryTextActive,
-                      { color: themeColor },
-                    ],
-                  ]}
-                >
-                  {cat.name}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
+          <CategoryList
+            businessId={business.id}
+            parentId={selectedMainCategory}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            onAddCategory={() => setShowCategoryModal(true)}
+            ownerId={business.ownerId}
+            themeColor={themeColor}
+          />
 
           <FrostedCard style={styles.productsCard}>
             <FlatList

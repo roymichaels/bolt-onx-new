@@ -13,6 +13,7 @@ export { useUserBusinessProducts } from './useUserBusinessProducts';
 export { useOrders } from './useOrders';
 export { useBusinessCategories } from './useBusinessCategories';
 export { useCrossPromotions } from './useCrossPromotions';
+export { useBanners } from './useBanners';
 
 // Utility hooks
 export { useRealtime } from './useRealtime';
