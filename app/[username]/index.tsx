@@ -394,7 +394,6 @@ export default function BusinessScreen() {
           onEdit={() => Alert.alert('Edit info pressed')}
         />
         {isVendorOrAboveFlag && <BusinessBottomTabs showCreate={isOwner} />}
-        {isVendorOrAboveFlag && <BusinessBottomTabs showCreate={isOwner} />}
       </SafeAreaView>
     </LinearGradient>
   );
