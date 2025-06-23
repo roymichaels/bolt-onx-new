@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   ScrollView,
@@ -7,7 +7,8 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Plus } from 'lucide-react-native';
-import { useBusinessCategories } from '@/hooks/useBusinessCategories';
+import { BusinessService } from '@/services/business/BusinessService';
+import { BusinessCategory } from '@/types/business';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { isAdminOrAbove } from '@/utils/helpers';
@@ -32,7 +33,12 @@ export default function CategoryList({
   ownerId,
   themeColor = '#B99C5A',
 }: CategoryListProps) {
-  const { categories } = useBusinessCategories(businessId);
+  const [categories, setCategories] = useState<BusinessCategory[]>([]);
+
+  useEffect(() => {
+    if (!businessId) return;
+    BusinessService.getCategories(businessId).then(setCategories);
+  }, [businessId]);
   const { currentUser } = useGlobalState();
 
   const subCategories = useMemo(
