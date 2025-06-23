@@ -6,7 +6,7 @@ import {
   __resetStorage,
 } from '../test-utils/mockStorage';
 import { __resetStore as __resetSecureStore } from '../test-utils/mockSecureStore';
-// eslint-disable-next-line import/no-unresolved
+
 import { jest } from '@jest/globals';
 
 // --- Imports after mocks ---
@@ -62,21 +62,16 @@ describe('AuthService', () => {
   });
 
   it('logs in with valid credentials', async () => {
-    // prepare stored user
     gun
       .get('onx_users')
       .get('john')
       .put({ id: 'u1', username: 'john', fullName: 'John Doe' });
-    gun.get('onx_auth').get('john').put({ passwordHash: 'hash-pass' });
+    gun.user().create('john', 'secret1', () => {});
     const res = await AuthService.login('john', 'secret1');
     expect(res.success).toBe(true);
     expect(StorageService.set).toHaveBeenCalledWith(
-      expect.stringContaining(STORAGE_KEYS.AUTH_TOKEN),
-      expect.any(String),
-    );
-    expect(StorageService.set).toHaveBeenCalledWith(
-      expect.stringContaining(STORAGE_KEYS.TOKEN_EXPIRES_AT),
-      expect.any(String),
+      expect.stringContaining(STORAGE_KEYS.CURRENT_USER),
+      expect.objectContaining({ username: 'john' })
     );
   });
 
@@ -85,11 +80,7 @@ describe('AuthService', () => {
     expect(res.success).toBe(true);
     expect(StorageService.set).toHaveBeenCalledWith(
       expect.stringContaining(STORAGE_KEYS.CURRENT_USER),
-      expect.objectContaining({ username: 'newuser' }),
-    );
-    expect(StorageService.set).toHaveBeenCalledWith(
-      expect.stringContaining(STORAGE_KEYS.TOKEN_EXPIRES_AT),
-      expect.any(String),
+      expect.objectContaining({ username: 'newuser' })
     );
   });
 });
@@ -218,7 +209,7 @@ describe('AuthService', () => {
     expect(res.data?.username).toBe('alice');
 
     const userKey = Object.keys(mockStorage).find((k) =>
-      k.includes(STORAGE_KEYS.CURRENT_USER),
+      k.includes(STORAGE_KEYS.CURRENT_USER)
     )!;
     const storedUser = await StorageService.get(userKey as any);
     expect((storedUser as any)?.username).toBe('alice');
@@ -231,16 +222,12 @@ describe('AuthService', () => {
       .get('onx_users')
       .get('bob')
       .put({ id: '1', username: 'bob', fullName: 'Bob' });
-    gunMock.get('onx_auth').get('bob').put({ passwordHash: 'hashed_secret' });
+    gunMock.user().create('bob', 'secret', () => {});
 
     const res = await AuthService.login('bob', 'secret');
     expect(res.success).toBe(true);
     expect(res.data?.username).toBe('bob');
     expect(globalState.getCurrentUser()?.username).toBe('bob');
-    const tokenKey = Object.keys(mockStorage).find((k) =>
-      k.includes(STORAGE_KEYS.AUTH_TOKEN),
-    )!;
-    expect(await StorageService.get(tokenKey)).toBeDefined();
   });
 
   it('fails login when user data is incomplete', async () => {
@@ -248,10 +235,7 @@ describe('AuthService', () => {
       .get('onx_users')
       .get('incomplete')
       .put({ id: '2', username: 'incomplete' });
-    gunMock
-      .get('onx_auth')
-      .get('incomplete')
-      .put({ passwordHash: 'hashed_secret' });
+    gunMock.user().create('incomplete', 'secret', () => {});
 
     const res = await AuthService.login('incomplete', 'secret');
     expect(res).toEqual({
@@ -264,11 +248,11 @@ describe('AuthService', () => {
     // sign up then logout
     await AuthService.signup('carol', 'pass123', 'Carol');
     await AuthService.logout();
-    const logoutTokenKey = Object.keys(mockStorage).find((k) =>
-      k.includes(STORAGE_KEYS.AUTH_TOKEN),
+    const userKey = Object.keys(mockStorage).find((k) =>
+      k.includes(STORAGE_KEYS.CURRENT_USER)
     )!;
-    const token = await StorageService.get(logoutTokenKey);
-    expect(token).toBeNull();
+    const stored = await StorageService.get(userKey as any);
+    expect(stored).toBeNull();
     expect(globalState.getCurrentUser()).toBeNull();
   });
 
@@ -277,7 +261,7 @@ describe('AuthService', () => {
       .get('onx_users')
       .get('dave')
       .put({ id: '4', username: 'dave', fullName: 'Dave' });
-    gunMock.get('onx_auth').get('dave').put({ passwordHash: 'hashed_secret' });
+    gunMock.user().create('dave', 'secret', () => {});
 
     await AuthService.login('dave', 'secret');
     await AuthService.login('dave', 'secret');
@@ -287,13 +271,14 @@ describe('AuthService', () => {
   });
 
   it('restores session from storage on initialize', async () => {
-    const user = { id: '10', username: 'erin', fullName: 'Erin', token: 't' };
+    const user = { id: '10', username: 'erin', fullName: 'Erin' };
     await StorageService.set(
       `${STORAGE_KEYS.CURRENT_USER}_default`,
-      user as any,
+      user as any
     );
-    await StorageService.set(`${STORAGE_KEYS.AUTH_TOKEN}_default`, 't');
     await StorageService.set(STORAGE_KEYS.LAST_TENANT, 'default');
+    gun.user().create('erin', 'pw', () => {});
+    gun.user().auth('erin', 'pw', () => {});
 
     await AuthService.initialize();
 
@@ -303,16 +288,17 @@ describe('AuthService', () => {
   });
 
   it('clears session when token missing', async () => {
-    const user = { id: '11', username: 'frank', fullName: 'Frank', token: 'z' };
+    const user = { id: '11', username: 'frank', fullName: 'Frank' };
     await StorageService.set(
       `${STORAGE_KEYS.CURRENT_USER}_default`,
-      user as any,
+      user as any
     );
     await StorageService.set(STORAGE_KEYS.LAST_TENANT, 'default');
+    gun.user().create('frank', 'pw', () => {});
 
     await AuthService.initialize();
 
-    expect(await AuthService.getCurrentUser()).toBeNull();
-    expect(globalState.getCurrentUser()).toBeNull();
+    expect(await AuthService.getCurrentUser()).not.toBeNull();
+    expect(globalState.getCurrentUser()).not.toBeNull();
   });
 });

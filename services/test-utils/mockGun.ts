@@ -1,4 +1,6 @@
 const store: Record<string, any> = {};
+const users: Record<string, { pass: string; data: Record<string, any> }> = {};
+let currentUser: string | null = null;
 
 function getValue(path: string[]): any {
   return path.reduce((obj: any, key) => (obj ? obj[key] : undefined), store);
@@ -11,7 +13,10 @@ function setValue(path: string[], value: any): void {
     obj = obj[path[i]];
   }
   if (typeof value === 'object' && value !== null) {
-    obj[path[path.length - 1]] = { ...(obj[path[path.length - 1]] || {}), ...value };
+    obj[path[path.length - 1]] = {
+      ...(obj[path[path.length - 1]] || {}),
+      ...value,
+    };
   } else {
     obj[path[path.length - 1]] = value;
   }
@@ -44,10 +49,46 @@ export const gun = {
   get(key: string) {
     return createNode([key]);
   },
+  user() {
+    return {
+      is: currentUser ? { alias: currentUser } : null,
+      create(alias: string, pass: string, cb: (ack: any) => void) {
+        if (users[alias]) return cb({ err: 'exists' });
+        users[alias] = { pass, data: {} };
+        cb({ ok: true });
+      },
+      auth(alias: string, pass: string, cb: (ack: any) => void) {
+        const u = users[alias];
+        if (u && u.pass === pass) {
+          currentUser = alias;
+          cb({ ok: true });
+        } else {
+          cb({ err: 'fail' });
+        }
+      },
+      get(key: string) {
+        return {
+          put(value: any) {
+            if (!currentUser) return;
+            users[currentUser].data[key] = value;
+          },
+          once(cb: (data: any) => void) {
+            if (!currentUser) cb(undefined);
+            else cb(users[currentUser].data[key]);
+          },
+        };
+      },
+      leave() {
+        currentUser = null;
+      },
+    };
+  },
 };
 
 export function __resetStore() {
   Object.keys(store).forEach((k) => delete store[k]);
+  Object.keys(users).forEach((k) => delete users[k]);
+  currentUser = null;
 }
 
 export function __getStore() {
