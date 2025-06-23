@@ -36,7 +36,10 @@ export default function CategoryList({
   const { currentUser } = useGlobalState();
 
   const subCategories = useMemo(
-    () => categories.filter((c) => c.parentId === parentId),
+    () =>
+      parentId
+        ? categories.filter((c) => c.parentId === parentId)
+        : categories.filter((c) => !c.parentId),
     [categories, parentId],
   );
 
