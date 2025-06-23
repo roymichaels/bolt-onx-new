@@ -37,7 +37,15 @@ export default function CategoryList({
 
   useEffect(() => {
     if (!businessId) return;
-    BusinessService.getCategories(businessId).then(setCategories);
+    BusinessService.getCategories(businessId).then((data) =>
+      setCategories(
+        data.sort(
+          (a, b) =>
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime(),
+        ),
+      ),
+    );
   }, [businessId]);
   const { currentUser } = useGlobalState();
 

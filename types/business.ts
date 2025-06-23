@@ -175,6 +175,7 @@ export interface BusinessCategory {
   businessId: string;
   name: string;
   parentId?: string;
+  createdAt: string;
 }
 
 export interface BusinessCrossPromotion {
