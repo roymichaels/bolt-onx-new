@@ -7,16 +7,6 @@ jest.mock('../database/DatabaseService', () => ({
   databaseService: { sanitizeLegacyPassword: jest.fn(() => Promise.resolve()) },
 }));
 // Simplified SEA mocks
-jest.mock('../sea', () => ({
-  seaService: {
-    authenticateUser: jest.fn(() => Promise.resolve(true)),
-    storePublicKey: jest.fn(() => Promise.resolve()),
-    initializeUser: jest.fn(() => Promise.resolve(true)),
-    encryptSensitiveUserData: jest.fn(async (d: any) => d),
-    decryptSensitiveUserData: jest.fn(async (d: any) => d),
-    clearSession: jest.fn(),
-  },
-}));
 // Security helpers
 jest.mock('../../utils/security', () => ({
   hashPassword: jest.fn(async (p: string) => `hash_${p}`),

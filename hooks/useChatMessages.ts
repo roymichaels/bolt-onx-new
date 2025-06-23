@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { messageService } from '@/services/messageService';
 import { ChannelService } from '@/services/channels/ChannelService';
 import { GroupChatService } from '@/services/groupChats/GroupChatService';
-import { seaService } from '@/services/sea';
 import { MessageService } from '@/services/messages/MessageService';
+import { gun } from '@/services/gun';
 import { useGlobalState } from './useGlobalState';
 import { getChatId } from '@/utils/messageUtils';
 import { generateId } from '@/utils/helpers';
@@ -91,9 +91,13 @@ export function useChatMessages(
     if (selectedChatType === 'direct') {
       const chatId = getChatId(currentUser.username, selectedChat);
       let msgText = text;
-      const recipientKey = await seaService.getPublicKey(selectedChat);
+      const recipientKey = await new Promise<string | null>((resolve) => {
+        gun.get('onx_public_keys').get(selectedChat).once((data) => {
+          resolve((data as string) || null);
+        });
+      });
       if (recipientKey) {
-        const encrypted = await seaService.encryptData(text, recipientKey);
+        const encrypted = await gun.SEA.encrypt(text, recipientKey);
         if (encrypted) msgText = encrypted as string;
       }
       const message = {

@@ -1,5 +1,5 @@
 const store: Record<string, any> = {};
-const users: Record<string, { pass: string; data: Record<string, any> }> = {};
+const users: Record<string, { pass: string; data: Record<string, any>; pub: string }> = {};
 let currentUser: string | null = null;
 
 function getValue(path: string[]): any {
@@ -51,10 +51,10 @@ export const gun = {
   },
   user() {
     return {
-      is: currentUser ? { alias: currentUser } : null,
+      is: currentUser ? { alias: currentUser, pub: users[currentUser].pub } : null,
       create(alias: string, pass: string, cb: (ack: any) => void) {
         if (users[alias]) return cb({ err: 'exists' });
-        users[alias] = { pass, data: {} };
+        users[alias] = { pass, data: {}, pub: `pub_${alias}` };
         cb({ ok: true });
       },
       auth(alias: string, pass: string, cb: (ack: any) => void) {
@@ -82,6 +82,10 @@ export const gun = {
         currentUser = null;
       },
     };
+  },
+  SEA: {
+    encrypt: async (data: any) => data,
+    decrypt: async (data: any) => data,
   },
 };
 

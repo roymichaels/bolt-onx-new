@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useGlobalState } from './useGlobalState';
 import { gun } from '@/services/gun';
-import { seaService } from '@/services/sea';
 import { AuthService } from '@/services/auth';
 import { globalState } from '@/services/globalState';
 
@@ -69,11 +68,11 @@ export function useGlobalUserData() {
 
     gun.get('onx_admin_roles').get(currentUser.username).once(async (roleData) => {
       if (roleData && roleData.role && isMounted.current) {
-        const decrypted = await seaService.decryptSensitiveUserData(
+        const decrypted = await gun.SEA.decrypt(
           roleData.role,
-          currentUser.username
+          currentUser.username + 'onx_system_salt_2024'
         );
-        const role = decrypted || roleData.role;
+        const role = (decrypted as string) || roleData.role;
 
         if (role !== lastRoleRef.current) {
           lastRoleRef.current = role;
@@ -92,11 +91,11 @@ export function useGlobalUserData() {
 
       updateTimeout = setTimeout(async () => {
         if (roleData && roleData.role && isMounted.current) {
-          const decrypted = await seaService.decryptSensitiveUserData(
+          const decrypted = await gun.SEA.decrypt(
             roleData.role,
-            currentUser.username
+            currentUser.username + 'onx_system_salt_2024'
           );
-          const role = decrypted || roleData.role;
+          const role = (decrypted as string) || roleData.role;
           if (role !== lastRoleRef.current) {
             lastRoleRef.current = role;
             AuthService.updateUserRole(role);
