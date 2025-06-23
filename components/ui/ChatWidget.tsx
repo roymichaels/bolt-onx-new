@@ -1,5 +1,5 @@
 // components/ui/ChatWidget.tsx
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   FlatList,
@@ -23,6 +23,7 @@ import MessageBubble from '@/components/messages/MessageBubble';
 import StickerPicker from '@/components/organisms/StickerPicker';
 import { useMessages } from '@/hooks/useMessages';
 import { useGlobalState } from '@/hooks/useGlobalState';
+import { BusinessService } from '@/services/business/BusinessService';
 import type { Message as MessageType } from '@/types';
 
 interface ChatWidgetProps {
@@ -41,10 +42,20 @@ export default function ChatWidget({
   const [open, setOpen] = useState(false);
   const { currentUser } = useGlobalState();
   const isOwner = currentUser?.username === ownerId;
+  const [chatReps, setChatReps] = useState<string[]>([]);
   const [selected, setSelected] = useState(ownerId);
   const [messageText, setMessageText] = useState('');
   const [attachmentUri, setAttachmentUri] = useState<string | null>(null);
   const [showStickers, setShowStickers] = useState(false);
+
+  useEffect(() => {
+    BusinessService.getChatRepresentatives(businessId).then((reps) => {
+      setChatReps(reps);
+    });
+  }, [businessId]);
+
+  const isVendor = chatReps.includes(currentUser?.username || '');
+  const canCreate = isOwner || isVendor;
 
   // Assumes useMessages(selected) returns { messages, sendMessage(content: string): Promise<boolean> }
   const { messages, sendMessage } = useMessages(selected);
@@ -70,8 +81,8 @@ export default function ChatWidget({
     />
   );
 
-  // Show create button for owners
-  if (isOwner) {
+  // Show create button if user can manage products
+  if (canCreate) {
     return (
       <TouchableOpacity
         style={[styles.fab, { bottom: SPACING.xl + bottomOffset }]}
