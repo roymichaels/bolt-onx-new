@@ -320,6 +320,7 @@ export default function BusinessScreen() {
           businessId={business.id}
           ownerId={business.ownerId}
           bottomOffset={chatBottomOffset}
+          onCreatePress={() => setShowCreateProductModal(true)}
         />
 
         {cartCount > 0 && (
@@ -378,9 +379,6 @@ export default function BusinessScreen() {
           onClose={() => setShowInfoModal(false)}
           onEdit={() => Alert.alert('Edit info pressed')}
         />
-        {isVendorOrAboveFlag && (
-          <BusinessBottomTabs showCreate={isOwner} />
-        )}
         {isVendorOrAboveFlag && <BusinessBottomTabs showCreate={isOwner} />}
       </SafeAreaView>
     </LinearGradient>
