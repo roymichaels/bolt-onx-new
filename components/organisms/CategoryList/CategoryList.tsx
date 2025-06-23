@@ -59,6 +59,7 @@ export default function CategoryList({
           >
             <Plus size={16} color={themeColor} />
             <Text style={[styles.addCategoryText, { color: themeColor }]}>Add Category</Text>
+
           </TouchableOpacity>
         )}
         <TouchableOpacity
@@ -132,12 +133,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   addCategoryItem: {
-    flexDirection: 'row',
+    alignItems: 'center',
     marginRight: SPACING.sm,
   },
+  addCategoryButton: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: COLORS.neutral[200],
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: SPACING.xs,
+  },
   addCategoryText: {
-    fontSize: FONT_SIZES.sm,
+    fontSize: FONT_SIZES.xs,
     fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[300],
   },
   categoryActive: {
     backgroundColor: COLORS.neutral[100],
