@@ -24,7 +24,7 @@ import BannerList from '@/components/organisms/BannerList';
 import CategoryList from '@/components/organisms/CategoryList';
 import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import Button from '@/components/ui/Button';
-import ChatWidget from '@/components/ui/ChatWidget';
+import CreateProductWidget from '@/components/ui/CreateProductWidget';
 import ProductCard from '@/components/organisms/ProductCard/ProductCard';
 import CategoryBuilderModal from '@/components/organisms/CategoryBuilderModal';
 import BusinessBottomTabs from '@/components/ui/BusinessBottomTabs';
@@ -298,7 +298,7 @@ export default function BusinessScreen() {
           </FrostedCard>
         </ScrollView>
 
-        <ChatWidget
+        <CreateProductWidget
           businessId={business.id}
           ownerId={business.ownerId}
           bottomOffset={chatBottomOffset}
