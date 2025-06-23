@@ -21,6 +21,7 @@ interface CategoryBuilderModalProps {
   businessId?: string;
   parentId?: string;
   onClose: () => void;
+  onCategoryAdded?: () => void;
 }
 
 export default function CategoryBuilderModal({
@@ -28,6 +29,7 @@ export default function CategoryBuilderModal({
   businessId,
   parentId,
   onClose,
+  onCategoryAdded,
 }: CategoryBuilderModalProps) {
   const [categories, setCategories] = useState<BusinessCategory[]>([]);
   const [name, setName] = useState('');
@@ -57,6 +59,7 @@ export default function CategoryBuilderModal({
         parentId
       );
       setCategories((prev) => [...prev, cat]);
+      onCategoryAdded?.();
       setName('');
     } catch (err: any) {
       Alert.alert(
@@ -72,6 +75,7 @@ export default function CategoryBuilderModal({
     if (!businessId) return;
     await BusinessService.deleteCategory(businessId, id);
     setCategories((prev) => prev.filter((c) => c.id !== id));
+    onCategoryAdded?.();
   };
 
   const handleClose = () => {
