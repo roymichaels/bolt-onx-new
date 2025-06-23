@@ -56,7 +56,7 @@ export default function CategoryBuilderModal({
       const cat = await BusinessService.createCategory(
         businessId,
         name.trim(),
-        parentId
+        parentId || undefined
       );
       setCategories((prev) => [...prev, cat]);
       onCategoryAdded?.();
