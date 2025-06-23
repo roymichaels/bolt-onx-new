@@ -22,7 +22,7 @@ import { Text } from '@/components/atoms/Text/Text';
 import MessageBubble from '@/components/messages/MessageBubble';
 import StickerPicker from '@/components/organisms/StickerPicker';
 import { useMessages } from '@/hooks/useMessages';
-import { useAuth } from '@/hooks/useAuth';
+import { useGlobalState } from '@/hooks/useGlobalState';
 import type { Message as MessageType } from '@/types';
 
 interface ChatWidgetProps {
@@ -39,7 +39,7 @@ export default function ChatWidget({
   onCreatePress,
 }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
-  const { currentUser } = useAuth();
+  const { currentUser } = useGlobalState();
   const isOwner = currentUser?.username === ownerId;
   const [selected, setSelected] = useState(ownerId);
   const [messageText, setMessageText] = useState('');
@@ -78,7 +78,7 @@ export default function ChatWidget({
         onPress={onCreatePress}
         activeOpacity={0.7}
       >
-        <Plus size={24} color={COLORS.neutral[900]} />
+        <Plus size={24} color={COLORS.primary[500]} />
       </TouchableOpacity>
     );
   }
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: BORDER_RADIUS.full,
-    backgroundColor: '#B99C5A',
+    backgroundColor: COLORS.neutral[200],
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 100,
