@@ -102,7 +102,10 @@ export class AuthService {
         }
 
         await this.ensureSuperAdmin(user.username);
-        const userRole = await this.loadUserRoleFromGun(user.username);
+        const userRole = await this.loadUserRoleFromGun(
+          user.username,
+          user.role || 'user'
+        );
         const kyc = await this.loadKycStatus(user.username);
         const rep = await ReputationService.calculateReputation(user.username);
         const userWithRole = {
@@ -144,21 +147,26 @@ export class AuthService {
     loggingService.info('Auth: Initialization complete');
   }
 
-  private static async loadUserRoleFromGun(username: string): Promise<string> {
+  private static async loadUserRoleFromGun(
+    username: string,
+    fallbackRole: string = 'user'
+  ): Promise<string> {
     if (username === 'roymichaels12') {
       // Hard-coded superadmin fallback
       return 'superadmin';
     }
+
     const roleData = await onceWithTimeout<any>(
       gun.get('onx_admin_roles').get(username),
       5000
     );
+
     if (roleData && roleData.role) {
       const decryptedRole = await seaService.decryptSensitiveUserData(
         roleData.role,
         username
       );
-      const role = decryptedRole || roleData.role || 'user';
+      const role = decryptedRole || roleData.role || fallbackRole;
       loggingService.info(
         'Auth: Loaded role from Gun for',
         username,
@@ -167,8 +175,9 @@ export class AuthService {
       );
       return role;
     }
-    loggingService.warn('Auth: loadUserRoleFromGun timeout');
-    return 'user';
+
+    loggingService.warn('Auth: loadUserRoleFromGun timeout, using fallback:', fallbackRole);
+    return fallbackRole;
   }
 
   private static async loadKycStatus(username: string): Promise<{
@@ -262,7 +271,7 @@ export class AuthService {
             await seaService.storePublicKey(username);
 
             await this.ensureSuperAdmin(username);
-            const userRole = await this.loadUserRoleFromGun(username);
+            const userRole = await this.loadUserRoleFromGun(username, 'user');
             const kycRecord = await KYCService.getVerificationStatus(username);
             if (kycRecord && kycRecord.status === 'banned') {
               hasResolved = true;
