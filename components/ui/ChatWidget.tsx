@@ -52,8 +52,9 @@ export default function ChatWidget({
   const [attachmentUri, setAttachmentUri] = useState<string | null>(null);
   const [showStickers, setShowStickers] = useState(false);
   const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
-  const [attachmentType, setAttachmentType] =
-    useState<'image' | 'file' | 'voice' | 'location' | 'contact' | null>(null);
+  const [attachmentType, setAttachmentType] = useState<
+    'image' | 'file' | 'voice' | 'location' | 'contact' | null
+  >(null);
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
   const [isRecording, setIsRecording] = useState(false);
 
@@ -220,6 +221,24 @@ export default function ChatWidget({
           returnKeyType="send"
           onSubmitEditing={handleSend}
         />
+        <TouchableOpacity
+          style={[
+            styles.sendButton,
+            !(messageText.trim() || attachmentUri) && styles.sendButtonDisabled,
+          ]}
+          onPress={handleSend}
+          disabled={!(messageText.trim() || attachmentUri)}
+          activeOpacity={0.7}
+        >
+          <Send
+            size={16}
+            color={
+              messageText.trim() || attachmentUri
+                ? COLORS.white
+                : COLORS.neutral[400]
+            }
+          />
+        </TouchableOpacity>
 
         {attachmentUri && (
           <TouchableOpacity
@@ -231,13 +250,6 @@ export default function ChatWidget({
             </Text>
           </TouchableOpacity>
         )}
-
-        <TouchableOpacity
-          style={styles.attachButton}
-          onPress={() => setShowStickers((v) => !v)}
-        >
-          <Smile size={16} color={COLORS.neutral[600]} />
-        </TouchableOpacity>
 
         <View style={styles.attachWrapper}>
           <TouchableOpacity
@@ -281,7 +293,8 @@ export default function ChatWidget({
                 style={styles.attachMenuItem}
                 onPress={async () => {
                   try {
-                    const perm = await Location.requestForegroundPermissionsAsync();
+                    const perm =
+                      await Location.requestForegroundPermissionsAsync();
                     if (!perm.granted) return;
                     const loc = await Location.getCurrentPositionAsync({});
                     const coords = `${loc.coords.latitude},${loc.coords.longitude}`;
@@ -300,42 +313,16 @@ export default function ChatWidget({
         </View>
 
         <TouchableOpacity
-          style={[styles.recordButton, isRecording && styles.recordButtonActive]}
+          style={[
+            styles.recordButton,
+            isRecording && styles.recordButtonActive,
+          ]}
           onPress={isRecording ? stopRecording : startRecording}
           activeOpacity={0.7}
         >
           <Mic size={16} color={COLORS.white} />
         </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[
-            styles.sendButton,
-            !(messageText.trim() || attachmentUri) && styles.sendButtonDisabled,
-          ]}
-          onPress={handleSend}
-          disabled={!(messageText.trim() || attachmentUri)}
-          activeOpacity={0.7}
-        >
-          <Send
-            size={16}
-            color={
-              messageText.trim() || attachmentUri
-                ? COLORS.white
-                : COLORS.neutral[400]
-            }
-          />
-        </TouchableOpacity>
       </View>
-
-      {/* Sticker picker */}
-      {showStickers && (
-        <StickerPicker
-          onSelect={(uri) => {
-            setAttachmentUri(uri);
-            setShowStickers(false);
-          }}
-        />
-      )}
     </View>
   );
 }
@@ -357,7 +344,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: SPACING.xl,
     width: 300,
-    maxHeight: 400,
+    height: 400,
     backgroundColor: COLORS.neutral[100],
     borderRadius: BORDER_RADIUS.lg,
     ...SHADOWS.md,
@@ -377,8 +364,9 @@ const styles = StyleSheet.create({
   messages: { padding: SPACING.md },
   inputRow: {
     flexDirection: 'row',
+    justifyContent: 'space-evenly',
     alignItems: 'center',
-    padding: SPACING.md,
+    padding: SPACING.sm,
     borderTopWidth: 1,
     borderTopColor: COLORS.neutral[200],
     backgroundColor: COLORS.white,
@@ -408,7 +396,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderRadius: BORDER_RADIUS.md,
     padding: SPACING.sm,
-    width: 160,
+    width: 80,
     ...SHADOWS.md,
   },
   attachMenuItem: {
@@ -420,8 +408,8 @@ const styles = StyleSheet.create({
   },
   recordButton: {
     backgroundColor: COLORS.primary[500],
-    width: 36,
-    height: 36,
+    width: 24,
+    height: 24,
     borderRadius: BORDER_RADIUS.full,
     justifyContent: 'center',
     alignItems: 'center',
@@ -432,12 +420,11 @@ const styles = StyleSheet.create({
   },
   sendButton: {
     backgroundColor: COLORS.primary[500],
-    width: 40,
-    height: 40,
+    width: 24,
+    height: 24,
     borderRadius: BORDER_RADIUS.full,
     justifyContent: 'center',
     alignItems: 'center',
-    marginLeft: SPACING.sm,
   },
   sendButtonDisabled: {
     backgroundColor: COLORS.neutral[200],

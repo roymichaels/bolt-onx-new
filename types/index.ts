@@ -1,3 +1,5 @@
+import { User } from './user';
+
 // Re-export all types
 export type { ApiResponse, PaginatedResponse, ApiError } from './api';
 export type { User, AuthUser, UserProfile } from './user';

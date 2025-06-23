@@ -122,6 +122,14 @@ export interface BusinessPost {
   isFeatured: boolean;
   tags: string[];
 }
+export interface BusinessCategory {
+  id: string;
+  businessId: string;
+  name: string;
+  parentId?: string;
+  label?: string; // <— add this if your UI uses `c.label`
+  createdAt: string;
+}
 
 export interface BusinessProduct {
   id: string;
@@ -168,14 +176,6 @@ export interface BusinessFollower {
   userId: string;
   followedAt: string;
   isNotificationsEnabled: boolean;
-}
-
-export interface BusinessCategory {
-  id: string;
-  businessId: string;
-  name: string;
-  parentId?: string;
-  createdAt: string;
 }
 
 export interface BusinessCrossPromotion {

@@ -1,3 +1,4 @@
+// app/[username]/product/[productId].tsx
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -28,50 +29,52 @@ export default function ProductDetailScreen() {
     username: string;
     productId: string;
   }>();
+
   const [product, setProduct] = useState<BusinessProduct | null>(null);
   const [realId, setRealId] = useState<string | null>(null);
   const [reviews, setReviews] = useState<BusinessReview[]>([]);
   const [quantity, setQuantity] = useState(1);
-  // Start in loading state to avoid showing the "Product not found" message
-  // before the product data has been fetched
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
   const { products: allProducts } = useBusinessProducts(id);
   const { business } = useBusiness(id);
   const [showInfoModal, setShowInfoModal] = useState(false);
 
+  // figure out the real business ID from username/slug
   useEffect(() => {
     if (!id) return;
     setLoading(true);
-    BusinessService.getBusiness(id).then((b) => {
-      if (b) {
-        setRealId(b.id);
-      } else {
-        setError('Product not found');
-        setLoading(false);
-      }
-    });
+    BusinessService.getBusiness(id)
+      .then((b) => {
+        if (b) setRealId(b.id);
+        else {
+          setError(i18n.t('productScreen.notFound'));
+        }
+      })
+      .finally(() => setLoading(false));
   }, [id]);
 
+  // fetch the actual product + its reviews
   useEffect(() => {
     if (!realId || !productId) return;
     setLoading(true);
     setError(null);
+
     BusinessService.getBusinessProduct(realId, productId)
       .then((p) => {
-        setProduct(p);
-        if (!p) {
-          setError('Product not found');
-        }
+        if (p) setProduct(p);
+        else setError(i18n.t('productScreen.notFound'));
       })
       .catch(() => {
-        setError('Failed to load product');
-        setProduct(null);
+        setError(i18n.t('productScreen.loadFailed'));
       })
       .finally(() => setLoading(false));
+
     BusinessService.getBusinessReviews(realId).then(setReviews);
   }, [realId, productId]);
 
+  // ── Loading state
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -90,7 +93,8 @@ export default function ProductDetailScreen() {
     );
   }
 
-  if (!product && !loading) {
+  // ── Error / not-found state
+  if (!product) {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
@@ -102,7 +106,9 @@ export default function ProductDetailScreen() {
           </TouchableOpacity>
         </View>
         <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>{error || 'Product not found'}</Text>
+          <Text style={styles.errorText}>
+            {error || i18n.t('productScreen.notFound')}
+          </Text>
           <Button
             title={i18n.t('general.back')}
             onPress={() => router.back()}
@@ -113,6 +119,7 @@ export default function ProductDetailScreen() {
     );
   }
 
+  // ── At this point TypeScript knows `product` is non-null ──
   return (
     <SafeAreaView style={styles.container}>
       <GlobalHeader
@@ -122,6 +129,7 @@ export default function ProductDetailScreen() {
         logoUri={business?.logo}
         onInfoPress={() => setShowInfoModal(true)}
       />
+
       <View style={styles.header}>
         <TouchableOpacity
           onPress={() => router.back()}
@@ -132,44 +140,52 @@ export default function ProductDetailScreen() {
         <Text style={styles.headerTitle}>{product.name}</Text>
         <View style={styles.headerSpacer} />
       </View>
+
       <ScrollView showsVerticalScrollIndicator={false}>
-        {product.images && product.images.length > 0 && (
+        {product.images?.length ? (
           <PostCarousel images={product.images} />
-        )}
+        ) : null}
+
         <View style={styles.info}>
           <Text style={styles.name}>{product.name}</Text>
           <Text style={styles.price}>
-            {i18n.t('productScreen.price')}: $
-            {Number(product.price ?? 0).toFixed(2)}
+            {i18n.t('productScreen.price')}: ${product.price.toFixed(2)}
           </Text>
           <Text style={styles.description}>
             {i18n.t('productScreen.description')}: {product.description}
           </Text>
+
           <View style={styles.qtyRow}>
             <TouchableOpacity
               style={styles.qtyButton}
-              onPress={() => setQuantity(Math.max(1, quantity - 1))}
+              onPress={() => setQuantity((q) => Math.max(1, q - 1))}
             >
               <Minus size={16} color={COLORS.neutral[600]} />
             </TouchableOpacity>
+
             <Text style={styles.qtyText}>{quantity}</Text>
+
             <TouchableOpacity
               style={styles.qtyButton}
-              onPress={() => setQuantity(quantity + 1)}
+              onPress={() => setQuantity((q) => q + 1)}
             >
               <Plus size={16} color={COLORS.neutral[600]} />
             </TouchableOpacity>
+
             <Button
-              title="Add to Cart"
-              onPress={() => alert('Added to cart')}
+              title={i18n.t('productScreen.addToCart')}
+              onPress={() => Alert.alert(i18n.t('productScreen.addedToCart'))}
               style={styles.cartButton}
               size="sm"
             />
           </View>
         </View>
+
         {allProducts.filter((p) => p.id !== product.id).length > 0 && (
           <View style={styles.relatedSection}>
-            <Text style={styles.sectionTitle}>Related Products</Text>
+            <Text style={styles.sectionTitle}>
+              {i18n.t('productScreen.related')}
+            </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               {allProducts
                 .filter((p) => p.id !== product.id)
@@ -185,9 +201,12 @@ export default function ProductDetailScreen() {
             </ScrollView>
           </View>
         )}
+
         {reviews.length > 0 && (
           <View style={styles.reviewsSection}>
-            <Text style={styles.sectionTitle}>Reviews</Text>
+            <Text style={styles.sectionTitle}>
+              {i18n.t('productScreen.reviews')}
+            </Text>
             {reviews.slice(0, 3).map((rev) => (
               <View key={rev.id} style={styles.reviewItem}>
                 <Text style={styles.reviewTitle}>{rev.title}</Text>
@@ -197,21 +216,19 @@ export default function ProductDetailScreen() {
           </View>
         )}
       </ScrollView>
+
       <BusinessInfoModal
         visible={showInfoModal}
-        business={business}
+        business={business!}
         onClose={() => setShowInfoModal(false)}
-        onEdit={() => Alert.alert('Edit info pressed')}
+        onEdit={() => Alert.alert(i18n.t('businessScreen.editInfo'))}
       />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.neutral[100],
-  },
+  container: { flex: 1, backgroundColor: COLORS.neutral[100] },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -221,87 +238,17 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[800],
   },
-  backButton: {
-    padding: SPACING.sm,
-  },
+  backButton: { padding: SPACING.sm },
   headerTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    fontWeight: '700',
-    color: COLORS.neutral[600],
     flex: 1,
     textAlign: 'center',
-  },
-  headerSpacer: {
-    width: 40,
-  },
-  info: {
-    padding: SPACING.lg,
-  },
-  name: {
-    fontSize: FONT_SIZES.xl,
-    fontFamily: 'Inter-Bold',
+    fontSize: FONT_SIZES.lg,
     fontWeight: '700',
     color: COLORS.neutral[600],
-    marginBottom: SPACING.sm,
   },
-  price: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Medium',
-    color: COLORS.neutral[500],
-    marginBottom: SPACING.md,
-  },
-  description: {
-    fontSize: FONT_SIZES.md,
-    fontFamily: 'Inter-Regular',
-    color: COLORS.neutral[500],
-  },
-  qtyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: SPACING.md,
-  },
-  qtyButton: {
-    width: 32,
-    height: 32,
-    borderRadius: BORDER_RADIUS.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.neutral[200],
-    marginHorizontal: SPACING.xs,
-  },
-  qtyText: {
-    fontSize: FONT_SIZES.md,
-    color: COLORS.neutral[600],
-    minWidth: 24,
-    textAlign: 'center',
-  },
-  cartButton: { marginLeft: SPACING.md },
-  relatedSection: { padding: SPACING.lg },
-  relatedItem: { width: 160, marginRight: SPACING.md },
-  sectionTitle: {
-    fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Bold',
-    color: COLORS.neutral[600],
-    marginBottom: SPACING.sm,
-  },
-  reviewsSection: { padding: SPACING.lg },
-  reviewItem: { marginBottom: SPACING.md },
-  reviewTitle: {
-    fontFamily: 'Inter-Medium',
-    fontSize: FONT_SIZES.md,
-    color: COLORS.neutral[600],
-  },
-  reviewContent: {
-    fontFamily: 'Inter-Regular',
-    fontSize: FONT_SIZES.sm,
-    color: COLORS.neutral[500],
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+  headerSpacer: { width: 40 },
+
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   errorContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -309,10 +256,66 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
   },
   errorText: {
+    marginBottom: SPACING.lg,
     fontSize: FONT_SIZES.lg,
-    fontFamily: 'Inter-Medium',
     fontWeight: '500',
     color: COLORS.neutral[600],
-    marginBottom: SPACING.lg,
+  },
+
+  info: { padding: SPACING.lg },
+  name: {
+    fontSize: FONT_SIZES.xl,
+    fontWeight: '700',
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.sm,
+  },
+  price: {
+    fontSize: FONT_SIZES.lg,
+    fontWeight: '500',
+    color: COLORS.neutral[500],
+    marginBottom: SPACING.md,
+  },
+  description: {
+    fontSize: FONT_SIZES.md,
+    color: COLORS.neutral[500],
+  },
+
+  qtyRow: { flexDirection: 'row', alignItems: 'center', marginTop: SPACING.md },
+  qtyButton: {
+    width: 32,
+    height: 32,
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.neutral[200],
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: SPACING.xs,
+  },
+  qtyText: {
+    minWidth: 24,
+    textAlign: 'center',
+    fontSize: FONT_SIZES.md,
+    color: COLORS.neutral[600],
+  },
+  cartButton: { marginLeft: SPACING.md },
+
+  relatedSection: { padding: SPACING.lg },
+  relatedItem: { width: 160, marginRight: SPACING.md },
+  sectionTitle: {
+    marginBottom: SPACING.sm,
+    fontSize: FONT_SIZES.lg,
+    fontWeight: '700',
+    color: COLORS.neutral[600],
+  },
+
+  reviewsSection: { padding: SPACING.lg },
+  reviewItem: { marginBottom: SPACING.md },
+  reviewTitle: {
+    fontSize: FONT_SIZES.md,
+    fontWeight: '500',
+    color: COLORS.neutral[600],
+  },
+  reviewContent: {
+    fontSize: FONT_SIZES.sm,
+    color: COLORS.neutral[500],
   },
 });

@@ -1,3 +1,4 @@
+// hooks/useBusinessProducts.ts
 import { useState, useEffect } from 'react';
 import { BusinessProduct } from '@/types/business';
 import { BusinessService } from '@/services/business/BusinessService';
@@ -17,32 +18,26 @@ export function useBusinessProducts(identifier?: string) {
     });
   }, [identifier]);
 
+  // Subscribe to realtime updates
   useEffect(() => {
     if (!realId) return;
     loadProducts(realId);
     const off = BusinessService.onBusinessProducts(realId, (pid, p) => {
       setProducts((prev) => {
-        if (!p) {
-          return prev.filter((pr) => pr.id !== pid);
-        }
-        const index = prev.findIndex((pr) => pr.id === pid);
-        if (index !== -1) {
-          const list = [...prev];
-          list[index] = p;
-          return list.sort(
-            (a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-          );
-        }
-        return [p, ...prev].sort(
+        // deletion
+        if (!p) return prev.filter((pr) => pr.id !== pid);
+        // update or insert
+        const idx = prev.findIndex((pr) => pr.id === pid);
+        const next = [...prev];
+        if (idx >= 0) next[idx] = p;
+        else next.unshift(p);
+        return next.sort(
           (a, b) =>
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
         );
       });
     });
-    return () => {
-      off();
-    };
+    return () => off();
   }, [realId]);
 
   const loadProducts = async (id = realId) => {
@@ -78,13 +73,13 @@ export function useBusinessProducts(identifier?: string) {
       setProducts((prev) => {
         const idx = prev.findIndex((p) => p.id === productId);
         if (idx === -1) return prev;
-        const list = [...prev];
-        list[idx] = {
-          ...list[idx],
+        const next = [...prev];
+        next[idx] = {
+          ...next[idx],
           ...data,
           updatedAt: new Date().toISOString(),
-        } as BusinessProduct;
-        return list;
+        };
+        return next;
       });
     } catch (err) {
       console.error('Error updating product:', err);

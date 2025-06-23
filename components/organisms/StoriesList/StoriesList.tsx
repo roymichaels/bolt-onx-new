@@ -27,11 +27,7 @@ export default function StoriesList({ userId, userRole }: StoriesListProps) {
   const { allUsers, currentUser } = useGlobalState();
   const [activeStory, setActiveStory] = useState<Story | null>(null);
 
-  const canPost =
-    !!currentUser &&
-    (!userId ||
-      currentUser.username === userId ||
-      isAdminOrAbove(currentUser.role as UserRole));
+  const canPost = !!currentUser && currentUser.username === userId;
 
   const getUser = (userId: string) =>
     allUsers.find((u) => u.username === userId);
@@ -110,7 +106,6 @@ export default function StoriesList({ userId, userRole }: StoriesListProps) {
 const styles = StyleSheet.create({
   container: {
     paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
     width: '100%',
   },
