@@ -10,6 +10,8 @@ import { Plus } from 'lucide-react-native';
 import { useBusinessCategories } from '@/hooks/useBusinessCategories';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import { isAdminOrAbove } from '@/utils/helpers';
+import { UserRole } from '@/types';
 
 interface CategoryListProps {
   businessId: string;
@@ -38,7 +40,10 @@ export default function CategoryList({
     [categories, parentId],
   );
 
-  const canAdd = currentUser?.username === ownerId;
+  const canAdd =
+    !!currentUser &&
+    (currentUser.username === ownerId ||
+      isAdminOrAbove(currentUser.role as UserRole));
 
   return (
     <View style={styles.wrapper}>
