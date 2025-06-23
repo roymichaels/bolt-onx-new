@@ -8,7 +8,7 @@ import {
   ScrollView,
   TextInput,
 } from 'react-native';
-import { X, Plus, Minus, Pencil, Check } from 'lucide-react-native';
+import { X, Plus, Minus, Pencil, Trash, Check } from 'lucide-react-native';
 import { BusinessProduct } from '@/types/business';
 import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import Button from '@/components/ui/Button';
@@ -96,12 +96,31 @@ export default function ProductDetailModal({
                 color={editing ? COLORS.neutral[600] : COLORS.neutral[300]}
               />
             </TouchableOpacity>
+            {editing ? (
+              <TouchableOpacity
+                onPress={() => setEditing(false)}
+                style={styles.closeButton}
+              >
+                <X size={24} color={COLORS.neutral[600]} />
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+                <X size={24} color={COLORS.neutral[300]} />
+              </TouchableOpacity>
+            )}
             <Text style={styles.modalTitle}>
               {editing ? i18n.t('Edit Product') : product.name}
             </Text>
             {editing ? (
               <TouchableOpacity onPress={handleSave} style={styles.closeButton}>
                 <Check size={24} color={COLORS.neutral[600]} />
+              <TouchableOpacity
+                onPress={() => {
+                  if (product) onDelete?.(product.id);
+                }}
+                style={styles.closeButton}
+              >
+                <Trash size={24} color={COLORS.error} />
               </TouchableOpacity>
             ) : canEdit ? (
               <TouchableOpacity
@@ -117,7 +136,7 @@ export default function ProductDetailModal({
 
           <ScrollView showsVerticalScrollIndicator={false}>
             {product.images && product.images.length > 0 && (
-              <PostCarousel images={product.images} />
+              <PostCarousel images={product.images} resizeMode="contain" />
             )}
 
             <View style={styles.info}>
@@ -166,6 +185,19 @@ export default function ProductDetailModal({
                       style={[styles.actionButton, styles.dangerButton]}
                     />
                   </View>
+                  <Button
+                    title={i18n.t('Save')}
+                    onPress={() => {
+                      if (product)
+                        onUpdate?.(product.id, {
+                          name: formData.name,
+                          description: formData.description,
+                          price: parseFloat(formData.price) || 0,
+                        });
+                      setEditing(false);
+                    }}
+                    style={{ marginTop: SPACING.md }}
+                  />
                 </>
               ) : (
                 <>

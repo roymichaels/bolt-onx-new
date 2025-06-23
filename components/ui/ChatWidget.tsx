@@ -1,5 +1,5 @@
 // components/ui/ChatWidget.tsx
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   FlatList,
@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
+import * as Location from 'expo-location';
+import { Audio } from 'expo-av';
 import {
   MessageCircle,
   Send,
@@ -16,45 +18,121 @@ import {
   Plus,
   Paperclip,
   Smile,
+  Mic,
 } from 'lucide-react-native';
 import { COLORS, SPACING, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 import { Text } from '@/components/atoms/Text/Text';
 import MessageBubble from '@/components/messages/MessageBubble';
 import StickerPicker from '@/components/organisms/StickerPicker';
 import { useMessages } from '@/hooks/useMessages';
-import { useAuth } from '@/hooks/useAuth';
+import { useGlobalState } from '@/hooks/useGlobalState';
+import { BusinessService } from '@/services/business/BusinessService';
+import { uploadAudioToPinata } from '@/services/pinata';
 import type { Message as MessageType } from '@/types';
 
 interface ChatWidgetProps {
   businessId: string;
   ownerId: string;
   bottomOffset?: number;
+  onCreatePress?: () => void;
 }
 
 export default function ChatWidget({
   businessId,
   ownerId,
   bottomOffset = 0,
+  onCreatePress,
 }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
-  const { currentUser } = useAuth();
+  const { currentUser } = useGlobalState();
+  const isOwner = currentUser?.username === ownerId;
+  const [chatReps, setChatReps] = useState<string[]>([]);
   const [selected, setSelected] = useState(ownerId);
   const [messageText, setMessageText] = useState('');
   const [attachmentUri, setAttachmentUri] = useState<string | null>(null);
   const [showStickers, setShowStickers] = useState(false);
+  const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
+  const [attachmentType, setAttachmentType] =
+    useState<'image' | 'file' | 'voice' | 'location' | 'contact' | null>(null);
+  const [recording, setRecording] = useState<Audio.Recording | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+
+  useEffect(() => {
+    BusinessService.getChatRepresentatives(businessId).then((reps) => {
+      setChatReps(reps);
+    });
+  }, [businessId]);
+
+  const isVendor = chatReps.includes(currentUser?.username || '');
+  const canCreate = isOwner || isVendor;
 
   // Assumes useMessages(selected) returns { messages, sendMessage(content: string): Promise<boolean> }
   const { messages, sendMessage } = useMessages(selected);
   const listRef = useRef<FlatList<MessageType>>(null);
 
+  const startRecording = async () => {
+    try {
+      const perm = await Audio.requestPermissionsAsync();
+      if (!perm.granted) return;
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
+      const { recording: rec } = await Audio.Recording.createAsync(
+        Audio.RecordingOptionsPresets.HIGH_QUALITY,
+      );
+      setRecording(rec);
+      setIsRecording(true);
+    } catch (err) {
+      console.error('ChatWidget: Failed to start recording', err);
+    }
+  };
+
+  const stopRecording = async () => {
+    try {
+      if (!recording) return;
+      setIsRecording(false);
+      await recording.stopAndUnloadAsync();
+      const uri = recording.getURI();
+      setRecording(null);
+      if (uri) {
+        try {
+          const resp = await fetch(uri);
+          const blob = await resp.blob();
+          const extMatch = blob.type.match(/\/(.+)$/);
+          const extension = extMatch ? extMatch[1] : 'm4a';
+          const file = new File([blob], `voice-${Date.now()}.${extension}`, {
+            type: blob.type || 'audio/m4a',
+          });
+          const uploaded = await uploadAudioToPinata(file);
+          if (uploaded) {
+            setAttachmentUri(uploaded);
+            setAttachmentType('voice');
+          }
+        } catch (err) {
+          console.error('ChatWidget: Failed to upload voice message', err);
+        }
+      }
+    } catch (err) {
+      console.error('ChatWidget: Failed to stop recording', err);
+    }
+  };
+
   const handleSend = async () => {
     const content = attachmentUri || messageText;
     if (!content.trim()) return;
-    const ok = await sendMessage(content);
+    let type: 'text' | 'image' | 'file' | 'voice' | 'location' | 'contact' =
+      'text';
+    if (attachmentUri && attachmentType) {
+      type = attachmentType;
+    }
+    const ok = await sendMessage(content, undefined, type);
     if (ok) {
       setMessageText('');
       setAttachmentUri(null);
+      setAttachmentType(null);
       setShowStickers(false);
+      setShowAttachmentMenu(false);
     }
   };
 
@@ -67,7 +145,20 @@ export default function ChatWidget({
     />
   );
 
-  // Closed FAB
+  // Show create button if user can manage products
+  if (canCreate) {
+    return (
+      <TouchableOpacity
+        style={[styles.fab, { bottom: SPACING.xl + bottomOffset }]}
+        onPress={onCreatePress}
+        activeOpacity={0.7}
+      >
+        <Plus size={24} color={COLORS.primary[500]} />
+      </TouchableOpacity>
+    );
+  }
+
+  // Closed FAB for chat
   if (!open) {
     return (
       <TouchableOpacity
@@ -111,6 +202,14 @@ export default function ChatWidget({
 
       {/* Input & attachments */}
       <View style={styles.inputRow}>
+        {isRecording && (
+          <View style={styles.recordingOverlay}>
+            <Text style={styles.recordingText}>Recording...</Text>
+            <TouchableOpacity onPress={stopRecording} style={styles.stopButton}>
+              <Text style={styles.stopButtonText}>Stop</Text>
+            </TouchableOpacity>
+          </View>
+        )}
         <TextInput
           style={styles.input}
           value={messageText}
@@ -140,32 +239,72 @@ export default function ChatWidget({
           <Smile size={16} color={COLORS.neutral[600]} />
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.attachButton}
-          onPress={async () => {
-            const res = await ImagePicker.launchImageLibraryAsync({
-              mediaTypes: ImagePicker.MediaTypeOptions.Images,
-            });
-            if (!res.canceled && res.assets.length > 0) {
-              setAttachmentUri(res.assets[0].uri);
-            }
-          }}
-        >
-          <Plus size={16} color={COLORS.neutral[600]} />
-        </TouchableOpacity>
+        <View style={styles.attachWrapper}>
+          <TouchableOpacity
+            style={styles.attachButton}
+            onPress={() => setShowAttachmentMenu((v) => !v)}
+            activeOpacity={0.7}
+          >
+            <Paperclip size={16} color={COLORS.neutral[600]} />
+          </TouchableOpacity>
+          {showAttachmentMenu && (
+            <View style={styles.attachMenu}>
+              <TouchableOpacity
+                style={styles.attachMenuItem}
+                onPress={async () => {
+                  const res = await ImagePicker.launchImageLibraryAsync({
+                    mediaTypes: ImagePicker.MediaTypeOptions.Images,
+                  });
+                  if (!res.canceled && res.assets.length > 0) {
+                    setAttachmentUri(res.assets[0].uri);
+                    setAttachmentType('image');
+                  }
+                  setShowAttachmentMenu(false);
+                }}
+              >
+                <Text style={styles.attachMenuItemText}>Pick Image</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.attachMenuItem}
+                onPress={async () => {
+                  const res = await DocumentPicker.getDocumentAsync({});
+                  if (!res.canceled && 'uri' in res) {
+                    setAttachmentUri(res.uri);
+                    setAttachmentType('file');
+                  }
+                  setShowAttachmentMenu(false);
+                }}
+              >
+                <Text style={styles.attachMenuItemText}>Pick Document</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.attachMenuItem}
+                onPress={async () => {
+                  try {
+                    const perm = await Location.requestForegroundPermissionsAsync();
+                    if (!perm.granted) return;
+                    const loc = await Location.getCurrentPositionAsync({});
+                    const coords = `${loc.coords.latitude},${loc.coords.longitude}`;
+                    setAttachmentUri(coords);
+                    setAttachmentType('location');
+                  } catch (err) {
+                    console.error('ChatWidget: Failed to get location', err);
+                  }
+                  setShowAttachmentMenu(false);
+                }}
+              >
+                <Text style={styles.attachMenuItemText}>Share Location</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
 
         <TouchableOpacity
-          style={styles.attachButton}
-          onPress={async () => {
-            const res = await DocumentPicker.getDocumentAsync({
-              copyToCacheDirectory: false,
-            });
-            if (!res.canceled && 'uri' in res) {
-              setAttachmentUri(res.uri);
-            }
-          }}
+          style={[styles.recordButton, isRecording && styles.recordButtonActive]}
+          onPress={isRecording ? stopRecording : startRecording}
+          activeOpacity={0.7}
         >
-          <Paperclip size={16} color={COLORS.neutral[600]} />
+          <Mic size={16} color={COLORS.white} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -208,7 +347,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: BORDER_RADIUS.full,
-    backgroundColor: '#B99C5A',
+    backgroundColor: COLORS.neutral[200],
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 100,
@@ -258,6 +397,39 @@ const styles = StyleSheet.create({
     padding: SPACING.xs,
     marginLeft: SPACING.xs,
   },
+  attachWrapper: {
+    position: 'relative',
+    marginLeft: SPACING.xs,
+  },
+  attachMenu: {
+    position: 'absolute',
+    bottom: 45,
+    right: 0,
+    backgroundColor: COLORS.white,
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.sm,
+    width: 160,
+    ...SHADOWS.md,
+  },
+  attachMenuItem: {
+    paddingVertical: SPACING.sm,
+  },
+  attachMenuItemText: {
+    fontSize: 12,
+    color: COLORS.neutral[600],
+  },
+  recordButton: {
+    backgroundColor: COLORS.primary[500],
+    width: 36,
+    height: 36,
+    borderRadius: BORDER_RADIUS.full,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: SPACING.xs,
+  },
+  recordButtonActive: {
+    backgroundColor: COLORS.error,
+  },
   sendButton: {
     backgroundColor: COLORS.primary[500],
     width: 40,
@@ -282,5 +454,31 @@ const styles = StyleSheet.create({
   attachmentText: {
     fontSize: 10,
     color: COLORS.neutral[600],
+  },
+  recordingOverlay: {
+    position: 'absolute',
+    left: SPACING.md,
+    right: SPACING.md,
+    top: SPACING.md,
+    bottom: SPACING.md,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.neutral[900],
+    opacity: 0.9,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SPACING.md,
+  },
+  recordingText: {
+    color: COLORS.white,
+  },
+  stopButton: {
+    padding: SPACING.sm,
+    backgroundColor: COLORS.error,
+    borderRadius: BORDER_RADIUS.md,
+  },
+  stopButtonText: {
+    color: COLORS.white,
+    fontSize: 12,
   },
 });

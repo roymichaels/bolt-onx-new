@@ -21,6 +21,11 @@ interface PostCarouselProps {
    * Defaults to 1 (square) to match the behaviour used for post images.
    */
   aspectRatio?: number;
+  /**
+   * Control how images are resized within the carousel.
+   * Defaults to 'cover'.
+   */
+  resizeMode?: 'cover' | 'contain' | 'stretch' | 'center';
 }
 
 const { width } = Dimensions.get('window');
@@ -31,6 +36,7 @@ export default function PostCarousel({
   onImagePress,
   onIndexChange,
   aspectRatio = 1,
+  resizeMode = 'cover',
 }: PostCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
@@ -67,7 +73,7 @@ export default function PostCarousel({
   };
 
   return (
-    <View style={[styles.container, { aspectRatio }] }>
+    <View style={[styles.container, { aspectRatio }]}>
       <ScrollView
         ref={scrollViewRef}
         horizontal
@@ -88,7 +94,7 @@ export default function PostCarousel({
             <Image
               source={{ uri: image }}
               style={styles.image}
-              resizeMode="cover"
+              resizeMode={resizeMode}
             />
           </TouchableOpacity>
         ))}

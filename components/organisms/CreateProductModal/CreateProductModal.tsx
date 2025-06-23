@@ -58,7 +58,13 @@ export default function CreateProductModal({
     const load = async () => {
       if (businessId) {
         const data = await BusinessService.getCategories(businessId);
-        setCategories(data);
+        setCategories(
+          data.sort(
+            (a, b) =>
+              new Date(b.createdAt || 0).getTime() -
+              new Date(a.createdAt || 0).getTime(),
+          ),
+        );
       }
     };
     if (visible) {

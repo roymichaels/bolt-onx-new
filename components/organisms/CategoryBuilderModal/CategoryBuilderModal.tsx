@@ -42,7 +42,13 @@ export default function CategoryBuilderModal({
       const filtered = parentId
         ? data.filter((c) => c.parentId === parentId)
         : data.filter((c) => !c.parentId);
-      setCategories(filtered);
+      setCategories(
+        filtered.sort(
+          (a, b) =>
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime(),
+        ),
+      );
     };
     if (visible) {
       load();
@@ -58,7 +64,13 @@ export default function CategoryBuilderModal({
         name.trim(),
         parentId || undefined
       );
-      setCategories((prev) => [...prev, cat]);
+      setCategories((prev) =>
+        [...prev, cat].sort(
+          (a, b) =>
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime(),
+        ),
+      );
       onCategoryAdded?.();
       setName('');
     } catch (err: any) {

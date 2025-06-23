@@ -785,6 +785,7 @@ export class BusinessService {
       businessId,
       name,
       parentId,
+      createdAt: new Date().toISOString(),
     });
 
     await putWithAck(
@@ -808,7 +809,17 @@ export class BusinessService {
           }
         });
 
-      setTimeout(() => resolve(cats), 300);
+      setTimeout(
+        () =>
+          resolve(
+            cats.sort(
+              (a, b) =>
+                new Date(b.createdAt || 0).getTime() -
+                new Date(a.createdAt || 0).getTime(),
+            ),
+          ),
+        300,
+      );
     });
   }
 
