@@ -24,8 +24,10 @@ import i18n from '@/i18n';
 import BusinessInfoModal from '@/components/ui/BusinessInfoModal';
 
 export default function ProductDetailScreen() {
-  const { username: id, productId } =
-    useLocalSearchParams<{ username: string; productId: string }>();
+  const { username: id, productId } = useLocalSearchParams<{
+    username: string;
+    productId: string;
+  }>();
   const [product, setProduct] = useState<BusinessProduct | null>(null);
   const [realId, setRealId] = useState<string | null>(null);
   const [reviews, setReviews] = useState<BusinessReview[]>([]);
@@ -74,7 +76,10 @@ export default function ProductDetailScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backButton}
+          >
             <ArrowLeft size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
         </View>
@@ -89,7 +94,10 @@ export default function ProductDetailScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+          <TouchableOpacity
+            onPress={() => router.back()}
+            style={styles.backButton}
+          >
             <ArrowLeft size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
         </View>
@@ -111,10 +119,14 @@ export default function ProductDetailScreen() {
         title={product.name}
         showSearch={false}
         showDashboardButton={false}
+        logoUri={business?.logo}
         onInfoPress={() => setShowInfoModal(true)}
       />
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.backButton}
+        >
           <ArrowLeft size={24} color={COLORS.neutral[600]} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{product.name}</Text>
@@ -127,7 +139,8 @@ export default function ProductDetailScreen() {
         <View style={styles.info}>
           <Text style={styles.name}>{product.name}</Text>
           <Text style={styles.price}>
-            {i18n.t('productScreen.price')}: ${Number(product.price ?? 0).toFixed(2)}
+            {i18n.t('productScreen.price')}: $
+            {Number(product.price ?? 0).toFixed(2)}
           </Text>
           <Text style={styles.description}>
             {i18n.t('productScreen.description')}: {product.description}
@@ -165,9 +178,7 @@ export default function ProductDetailScreen() {
                   <View key={p.id} style={styles.relatedItem}>
                     <ProductCard
                       product={p}
-                      onPress={() =>
-                        router.push(`/${id}/product/${p.id}`)
-                      }
+                      onPress={() => router.push(`/${id}/product/${p.id}`)}
                     />
                   </View>
                 ))}
