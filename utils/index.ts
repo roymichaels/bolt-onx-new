@@ -4,7 +4,6 @@ export * from './helpers';
 export * from './debounce';
 export * from './logger';
 export * from './performance';
-export * from './security';
 export { default as eventEmitter } from './eventEmitter';
 export type { EventPayloads, EventName } from './events';
 export * from './registerSW';

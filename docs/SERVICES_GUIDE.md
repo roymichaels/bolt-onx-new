@@ -80,8 +80,7 @@ class AuthService {
       if (
         userData &&
         authData &&
-        authData.passwordHash &&
-        (await verifyPassword(password, authData.passwordHash))
+        authData.passwordHash === password
       ) {
         const userRole = await this.loadUserRole(username);
 
@@ -803,7 +802,6 @@ describe('AuthService', () => {
         id: '1',
         username: 'testuser',
         fullName: 'Test User',
-        passwordHash: 'hashed',
       };
 
       (databaseService.getUser as jest.Mock).mockResolvedValue(mockUser);

@@ -1,6 +1,5 @@
 import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
-import { hashPassword } from '@/utils/security';
 import { loggingService } from '@/services/logging';
 
 export interface DatabaseUser {
@@ -48,9 +47,6 @@ export interface DatabaseRole {
 class DatabaseService {
   // User operations
   async createUser(userData: Partial<DatabaseUser>): Promise<DatabaseUser> {
-    const hashed = userData.password
-      ? await hashPassword(userData.password)
-      : undefined;
     const { password, ...rest } = userData;
     const user: DatabaseUser = {
       id: generateId(),
@@ -67,9 +63,6 @@ class DatabaseService {
     };
 
     gun.get('onx_users').get(user.username).put(user);
-    if (hashed) {
-      gun.get('onx_auth').get(user.username).put({ passwordHash: hashed });
-    }
     return user;
   }
 
@@ -106,10 +99,6 @@ class DatabaseService {
     username: string,
     updates: Partial<DatabaseUser>
   ): Promise<void> {
-    if (updates.password) {
-      const hashed = await hashPassword(updates.password);
-      gun.get('onx_auth').get(username).put({ passwordHash: hashed });
-    }
     const { password, ...rest } = updates;
     const updatedData = {
       ...rest,

@@ -23,10 +23,6 @@ jest.mock('../database/DatabaseService', () => ({
 jest.mock('../notifications/NotificationService', () => ({
   NotificationService: { create: jest.fn() },
 }));
-jest.mock('../../utils/security', () => ({
-  hashPassword: jest.fn(async (p: string) => 'hash-' + p),
-  verifyPassword: jest.fn(async () => true),
-}));
 jest.mock('../../utils/helpers', () => ({
   generateId: jest.fn(() => 'id123'),
   validateUsername: jest.requireActual('../../utils/helpers').validateUsername,
@@ -111,10 +107,6 @@ jest.mock('../notifications/NotificationService', () => ({
   },
 }));
 
-jest.mock('@/utils/security', () => ({
-  hashPassword: jest.fn(async (p: string) => `hashed_${p}`),
-  verifyPassword: jest.fn(async (p: string, h: string) => h === `hashed_${p}`),
-}));
 
 // Simple in-memory Gun.js mock
 const gunStore: Record<string, any> = {};
