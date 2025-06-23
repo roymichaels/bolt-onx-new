@@ -103,7 +103,7 @@ export default function ProductDetailModal({
 
           <ScrollView showsVerticalScrollIndicator={false}>
             {product.images && product.images.length > 0 && (
-              <PostCarousel images={product.images} />
+              <PostCarousel images={product.images} resizeMode="contain" />
             )}
 
             <View style={styles.info}>
