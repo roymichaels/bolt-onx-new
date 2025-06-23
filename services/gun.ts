@@ -4,14 +4,9 @@ import '@/utils/cryptoPolyfill';
 // like React Native Web where they may not be defined.
 import '@/utils/setTimeoutEachPolyfill';
 import Gun from 'gun/gun';
+import 'gun/sea';
+import 'gun/axe';
 import { ENV } from '@/config/environment';
-let SEA: any;
-try {
-  SEA = require('gun/sea');
-  (Gun as any).SEA = SEA;
-} catch (err) {
-  console.warn('SEA module failed to load, falling back to CryptoJS only', err);
-}
 
 // Use peers from environment configuration
 const peers = ENV.GUN_PEERS;
@@ -19,6 +14,7 @@ const peers = ENV.GUN_PEERS;
 const gun = Gun({
   peers,
 });
+(gun as any).SEA = Gun.SEA;
 
 // Attach gun to window for testing purposes in development
 if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
