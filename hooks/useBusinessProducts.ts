@@ -31,12 +31,12 @@ export function useBusinessProducts(identifier?: string) {
           list[index] = p;
           return list.sort(
             (a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
           );
         }
         return [p, ...prev].sort(
           (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
         );
       });
     });
@@ -68,10 +68,34 @@ export function useBusinessProducts(identifier?: string) {
     }
   };
 
+  const updateProduct = async (
+    productId: string,
+    data: Partial<BusinessProduct>,
+  ) => {
+    if (!realId) return;
+    try {
+      await BusinessService.updateBusinessProduct(realId, productId, data);
+      setProducts((prev) => {
+        const idx = prev.findIndex((p) => p.id === productId);
+        if (idx === -1) return prev;
+        const list = [...prev];
+        list[idx] = {
+          ...list[idx],
+          ...data,
+          updatedAt: new Date().toISOString(),
+        } as BusinessProduct;
+        return list;
+      });
+    } catch (err) {
+      console.error('Error updating product:', err);
+    }
+  };
+
   return {
     products,
     loading,
     refresh: () => loadProducts(realId || undefined),
     deleteProduct,
+    updateProduct,
   };
 }

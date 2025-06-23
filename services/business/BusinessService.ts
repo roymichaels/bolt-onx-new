@@ -46,11 +46,11 @@ export class BusinessService {
 
   // Business CRUD Operations
   static async createBusiness(
-    businessData: Partial<Business>
+    businessData: Partial<Business>,
   ): Promise<Business> {
     loggingService.info(
       'BusinessService: Creating business with data:',
-      businessData.name
+      businessData.name,
     );
 
     if (businessData.ownerId) {
@@ -101,7 +101,7 @@ export class BusinessService {
       setupPaid: false,
       subscriptionStatus: 'active',
       nextPaymentDue: new Date(
-        Date.now() + 30 * 24 * 60 * 60 * 1000
+        Date.now() + 30 * 24 * 60 * 60 * 1000,
       ).toISOString(),
 
       settings: {
@@ -121,11 +121,11 @@ export class BusinessService {
 
     loggingService.info(
       'BusinessService: Storing business in Gun.js:',
-      business.id
+      business.id,
     );
     await putWithAck(
       gun.get(TenantService.dbKey('businesses')).get(business.id),
-      businessRecord
+      businessRecord,
     );
 
     // Store tags individually
@@ -161,7 +161,7 @@ export class BusinessService {
     // Add to owner's business list
     loggingService.info(
       'BusinessService: Adding business to owner list:',
-      business.ownerId
+      business.ownerId,
     );
     await putWithAck(
       gun
@@ -172,7 +172,7 @@ export class BusinessService {
         businessId: business.id,
         role: 'owner',
         createdAt: business.createdAt,
-      }
+      },
     );
 
     // Update business count for category
@@ -190,7 +190,7 @@ export class BusinessService {
 
     loggingService.info(
       'BusinessService: Business created successfully:',
-      business.id
+      business.id,
     );
     return sanitizedBusiness;
   }
@@ -215,7 +215,7 @@ export class BusinessService {
         .once((businessData) => {
           console.log(
             'BusinessService: Business data received:',
-            businessData ? 'found' : 'not found'
+            businessData ? 'found' : 'not found',
           );
 
           if (!businessData) {
@@ -259,7 +259,7 @@ export class BusinessService {
 
   static async updateBusiness(
     businessId: string,
-    updates: Partial<Business>
+    updates: Partial<Business>,
   ): Promise<void> {
     const updatedData = {
       ...updates,
@@ -269,7 +269,7 @@ export class BusinessService {
 
     await putWithAck(
       gun.get(TenantService.dbKey('businesses')).get(businessId),
-      sanitizedUpdates
+      sanitizedUpdates,
     );
   }
 
@@ -319,8 +319,8 @@ export class BusinessService {
         resolve(
           businesses.sort(
             (a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          )
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+          ),
         );
       }, 500);
     });
@@ -347,7 +347,7 @@ export class BusinessService {
   static async getUserBusinesses(userId: string): Promise<Business[]> {
     loggingService.info(
       'BusinessService: Getting businesses for user:',
-      userId
+      userId,
     );
 
     return new Promise((resolve) => {
@@ -369,7 +369,7 @@ export class BusinessService {
       setTimeout(() => {
         loggingService.info(
           'BusinessService: Found business IDs:',
-          Array.from(businessIds)
+          Array.from(businessIds),
         );
 
         // If no businesses found, resolve with empty array
@@ -424,14 +424,14 @@ export class BusinessService {
               if (loadedCount === businessIds.size) {
                 loggingService.info(
                   'BusinessService: Loaded all businesses:',
-                  businesses.length
+                  businesses.length,
                 );
                 resolve(
                   businesses.sort(
                     (a, b) =>
                       new Date(b.createdAt).getTime() -
-                      new Date(a.createdAt).getTime()
-                  )
+                      new Date(a.createdAt).getTime(),
+                  ),
                 );
               }
             });
@@ -442,14 +442,14 @@ export class BusinessService {
           if (businesses.length < businessIds.size) {
             loggingService.info(
               'BusinessService: Timeout reached, resolving with partial data:',
-              businesses.length
+              businesses.length,
             );
             resolve(
               businesses.sort(
                 (a, b) =>
                   new Date(b.createdAt).getTime() -
-                  new Date(a.createdAt).getTime()
-              )
+                  new Date(a.createdAt).getTime(),
+              ),
             );
           }
         }, 1000);
@@ -458,7 +458,7 @@ export class BusinessService {
   }
 
   static async getBusinessesFollowedByUser(
-    userId: string
+    userId: string,
   ): Promise<Business[]> {
     return new Promise((resolve) => {
       const businessIds = new Set<string>();
@@ -499,8 +499,8 @@ export class BusinessService {
                   businesses.sort(
                     (a, b) =>
                       new Date(b.createdAt).getTime() -
-                      new Date(a.createdAt).getTime()
-                  )
+                      new Date(a.createdAt).getTime(),
+                  ),
                 );
               }
             });
@@ -512,8 +512,8 @@ export class BusinessService {
               businesses.sort(
                 (a, b) =>
                   new Date(b.createdAt).getTime() -
-                  new Date(a.createdAt).getTime()
-              )
+                  new Date(a.createdAt).getTime(),
+              ),
             );
           }
         }, 1000);
@@ -522,31 +522,31 @@ export class BusinessService {
   }
 
   static async getFollowedBusinessPosts(
-    userId: string
+    userId: string,
   ): Promise<BusinessPost[]> {
     const businesses = await this.getBusinessesFollowedByUser(userId);
     const postsArrays = await Promise.all(
-      businesses.map((b) => this.getBusinessPosts(b.id))
+      businesses.map((b) => this.getBusinessPosts(b.id)),
     );
     return postsArrays.flat();
   }
 
   static async getFollowedBusinessProducts(
-    userId: string
+    userId: string,
   ): Promise<BusinessProduct[]> {
     const businesses = await this.getBusinessesFollowedByUser(userId);
     const prodArrays = await Promise.all(
-      businesses.map((b) => this.getBusinessProducts(b.id))
+      businesses.map((b) => this.getBusinessProducts(b.id)),
     );
     return prodArrays.flat();
   }
 
   static async getUserBusinessProducts(
-    userId: string
+    userId: string,
   ): Promise<BusinessProduct[]> {
     const businesses = await this.getUserBusinesses(userId);
     const prodArrays = await Promise.all(
-      businesses.map((b) => this.getBusinessProducts(b.id))
+      businesses.map((b) => this.getBusinessProducts(b.id)),
     );
     return prodArrays.flat();
   }
@@ -566,7 +566,7 @@ export class BusinessService {
       try {
         role = await seaService.decryptSensitiveUserData(
           roleData.role,
-          biz.ownerId!
+          biz.ownerId!,
         );
       } catch (err) {
         role = roleData.role;
@@ -582,7 +582,7 @@ export class BusinessService {
 
   // Business Posts
   static async createBusinessPost(
-    postData: Partial<BusinessPost>
+    postData: Partial<BusinessPost>,
   ): Promise<BusinessPost> {
     const post: BusinessPost = {
       id: generateId(),
@@ -613,7 +613,7 @@ export class BusinessService {
 
     await putWithAck(
       gun.get('onx_business_posts').get(post.businessId).get(post.id),
-      postRecord
+      postRecord,
     );
 
     images.forEach((img, index) => {
@@ -700,8 +700,8 @@ export class BusinessService {
         resolve(
           posts.sort(
             (a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          )
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+          ),
         );
       }, 500);
     });
@@ -709,7 +709,7 @@ export class BusinessService {
 
   static async deleteBusinessPost(
     businessId: string,
-    postId: string
+    postId: string,
   ): Promise<void> {
     return new Promise((resolve, reject) => {
       try {
@@ -778,7 +778,7 @@ export class BusinessService {
   static async createCategory(
     businessId: string,
     name: string,
-    parentId?: string
+    parentId?: string,
   ): Promise<BusinessCategory> {
     const category: BusinessCategory = removeUndefined({
       id: generateId(),
@@ -789,7 +789,7 @@ export class BusinessService {
 
     await putWithAck(
       gun.get('onx_business_categories').get(businessId).get(category.id),
-      category
+      category,
     );
 
     return category;
@@ -814,7 +814,7 @@ export class BusinessService {
 
   static async deleteCategory(
     businessId: string,
-    categoryId: string
+    categoryId: string,
   ): Promise<void> {
     gun
       .get('onx_business_categories')
@@ -825,7 +825,7 @@ export class BusinessService {
 
   // Business Products
   static async createBusinessProduct(
-    productData: Partial<BusinessProduct> & { businessSlug?: string }
+    productData: Partial<BusinessProduct> & { businessSlug?: string },
   ): Promise<BusinessProduct> {
     const currentUser = await AuthService.getCurrentUser();
     if (
@@ -861,7 +861,7 @@ export class BusinessService {
 
     await putWithAck(
       gun.get('onx_business_products').get(businessId).get(product.id),
-      productRecord
+      productRecord,
     );
 
     images.forEach((img: string, index: number) => {
@@ -902,12 +902,12 @@ export class BusinessService {
   }
 
   static async getBusinessProducts(
-    businessId: string
+    businessId: string,
   ): Promise<BusinessProduct[]> {
     return new Promise(async (resolve) => {
       const currentUser = await AuthService.getCurrentUser();
       const isVerified = ['verified', 'premium'].includes(
-        currentUser?.kycStatus || ''
+        currentUser?.kycStatus || '',
       );
       const products: BusinessProduct[] = [];
       gun
@@ -957,8 +957,8 @@ export class BusinessService {
         resolve(
           products.sort(
             (a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          )
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+          ),
         );
       }, 500);
     });
@@ -966,12 +966,12 @@ export class BusinessService {
 
   static async getBusinessProduct(
     businessId: string,
-    productId: string
+    productId: string,
   ): Promise<BusinessProduct | null> {
     return new Promise(async (resolve) => {
       const currentUser = await AuthService.getCurrentUser();
       const isVerified = ['verified', 'premium'].includes(
-        currentUser?.kycStatus || ''
+        currentUser?.kycStatus || '',
       );
       gun
         .get('onx_business_products')
@@ -1024,9 +1024,76 @@ export class BusinessService {
     });
   }
 
+  static async updateBusinessProduct(
+    businessId: string,
+    productId: string,
+    updates: Partial<BusinessProduct>,
+  ): Promise<void> {
+    const data = removeUndefined({
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    });
+
+    const { images, tags, ...record } = data as Partial<BusinessProduct> & {
+      images?: string[];
+      tags?: string[];
+    };
+
+    if (Object.keys(record).length > 0) {
+      await putWithAck(
+        gun.get('onx_business_products').get(businessId).get(productId),
+        record,
+      );
+    }
+
+    if (images) {
+      await new Promise<void>((res, rej) => {
+        gun
+          .get('onx_business_products')
+          .get(businessId)
+          .get(productId)
+          .get('images')
+          .put(null, (ack: any) => {
+            ack.err ? rej(new Error(ack.err)) : res();
+          });
+      });
+      images.forEach((img, idx) => {
+        gun
+          .get('onx_business_products')
+          .get(businessId)
+          .get(productId)
+          .get('images')
+          .get(idx.toString())
+          .put(img);
+      });
+    }
+
+    if (tags) {
+      await new Promise<void>((res, rej) => {
+        gun
+          .get('onx_business_products')
+          .get(businessId)
+          .get(productId)
+          .get('tags')
+          .put(null, (ack: any) => {
+            ack.err ? rej(new Error(ack.err)) : res();
+          });
+      });
+      tags.forEach((tag, idx) => {
+        gun
+          .get('onx_business_products')
+          .get(businessId)
+          .get(productId)
+          .get('tags')
+          .get(idx.toString())
+          .put(tag);
+      });
+    }
+  }
+
   static async deleteBusinessProduct(
     businessId: string,
-    productId: string
+    productId: string,
   ): Promise<void> {
     return new Promise((resolve, reject) => {
       try {
@@ -1093,7 +1160,7 @@ export class BusinessService {
 
   // Business Reviews
   static async createBusinessReview(
-    reviewData: Partial<BusinessReview>
+    reviewData: Partial<BusinessReview>,
   ): Promise<BusinessReview> {
     await KYCService.ensureVerified(reviewData.userId!);
 
@@ -1120,7 +1187,7 @@ export class BusinessService {
 
     await putWithAck(
       gun.get('onx_business_reviews').get(review.businessId).get(review.id),
-      reviewRecord
+      reviewRecord,
     );
 
     images.forEach((img, index) => {
@@ -1167,7 +1234,7 @@ export class BusinessService {
   }
 
   static async getBusinessReviews(
-    businessId: string
+    businessId: string,
   ): Promise<BusinessReview[]> {
     return new Promise((resolve) => {
       const reviews: BusinessReview[] = [];
@@ -1204,8 +1271,8 @@ export class BusinessService {
         resolve(
           reviews.sort(
             (a, b) =>
-              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          )
+              new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+          ),
         );
       }, 500);
     });
@@ -1214,7 +1281,7 @@ export class BusinessService {
   // Business Following
   static async followBusiness(
     businessId: string,
-    userId: string
+    userId: string,
   ): Promise<void> {
     const follower: BusinessFollower = {
       businessId,
@@ -1272,7 +1339,7 @@ export class BusinessService {
 
   static async unfollowBusiness(
     businessId: string,
-    userId: string
+    userId: string,
   ): Promise<void> {
     gun.get('onx_business_followers').get(businessId).get(userId).put(null);
 
@@ -1294,7 +1361,7 @@ export class BusinessService {
 
   static async isFollowingBusiness(
     businessId: string,
-    userId: string
+    userId: string,
   ): Promise<boolean> {
     return new Promise((resolve) => {
       gun
@@ -1327,7 +1394,7 @@ export class BusinessService {
   }
 
   private static async getBusinessSlug(
-    businessId: string
+    businessId: string,
   ): Promise<string | null> {
     return new Promise((resolve) => {
       gun
@@ -1339,7 +1406,7 @@ export class BusinessService {
   }
 
   private static async updateBusinessReviewStats(
-    businessId: string
+    businessId: string,
   ): Promise<void> {
     const reviews = await this.getBusinessReviews(businessId);
     const reviewsCount = reviews.length;
@@ -1361,7 +1428,7 @@ export class BusinessService {
   // Real-time listeners
   static onBusinessUpdate(
     businessId: string,
-    callback: (business: Business) => void
+    callback: (business: Business) => void,
   ): () => void {
     const listener = gun.get('onx_businesses').get(businessId).on(callback);
     return () => listener.off();
@@ -1369,7 +1436,7 @@ export class BusinessService {
 
   static onBusinessPosts(
     businessId: string,
-    callback: (postId: string, post: BusinessPost | null) => void
+    callback: (postId: string, post: BusinessPost | null) => void,
   ): () => void {
     const listener = gun
       .get('onx_business_posts')
@@ -1418,11 +1485,11 @@ export class BusinessService {
 
   static onBusinessProducts(
     businessId: string,
-    callback: (productId: string, product: BusinessProduct | null) => void
+    callback: (productId: string, product: BusinessProduct | null) => void,
   ): () => void {
     let off: () => void = () => {};
     const isVerifiedPromise = AuthService.getCurrentUser().then((u) =>
-      ['verified', 'premium'].includes(u?.kycStatus || '')
+      ['verified', 'premium'].includes(u?.kycStatus || ''),
     );
     const listener = gun
       .get('onx_business_products')
@@ -1478,7 +1545,7 @@ export class BusinessService {
 
   static onBusinessCategories(
     businessId: string,
-    callback: (category: BusinessCategory) => void
+    callback: (category: BusinessCategory) => void,
   ): () => void {
     const listener = gun
       .get('onx_business_categories')
@@ -1494,7 +1561,7 @@ export class BusinessService {
 
   static onUserBusinesses(
     userId: string,
-    callback: (businessId: string, data: Business | null) => void
+    callback: (businessId: string, data: Business | null) => void,
   ): () => void {
     const userNode = gun
       .get(TenantService.dbKey('user_businesses'))
@@ -1523,7 +1590,7 @@ export class BusinessService {
 
   // Business status management
   static async getBusinessStatus(
-    businessId: string
+    businessId: string,
   ): Promise<{ status: 'active' | 'banned'; reason?: string } | null> {
     return new Promise((resolve) => {
       gun
@@ -1539,7 +1606,7 @@ export class BusinessService {
     businessId: string,
     status: 'active' | 'banned',
     actionBy?: string,
-    reason?: string
+    reason?: string,
   ): Promise<void> {
     const statusData = {
       status,
@@ -1558,7 +1625,7 @@ export class BusinessService {
     const biz = await this.getBusiness(businessId);
     await putWithAck(
       gun.get(TenantService.dbKey('businesses')).get(businessId),
-      null
+      null,
     );
     if (biz?.ownerId) {
       gun
