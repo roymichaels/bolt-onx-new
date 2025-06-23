@@ -29,15 +29,18 @@ interface ChatWidgetProps {
   businessId: string;
   ownerId: string;
   bottomOffset?: number;
+  onCreatePress?: () => void;
 }
 
 export default function ChatWidget({
   businessId,
   ownerId,
   bottomOffset = 0,
+  onCreatePress,
 }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
   const { currentUser } = useAuth();
+  const isOwner = currentUser?.username === ownerId;
   const [selected, setSelected] = useState(ownerId);
   const [messageText, setMessageText] = useState('');
   const [attachmentUri, setAttachmentUri] = useState<string | null>(null);
@@ -67,7 +70,20 @@ export default function ChatWidget({
     />
   );
 
-  // Closed FAB
+  // Show create button for owners
+  if (isOwner) {
+    return (
+      <TouchableOpacity
+        style={[styles.fab, { bottom: SPACING.xl + bottomOffset }]}
+        onPress={onCreatePress}
+        activeOpacity={0.7}
+      >
+        <Plus size={24} color={COLORS.neutral[900]} />
+      </TouchableOpacity>
+    );
+  }
+
+  // Closed FAB for chat
   if (!open) {
     return (
       <TouchableOpacity

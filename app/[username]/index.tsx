@@ -320,6 +320,7 @@ export default function BusinessScreen() {
           businessId={business.id}
           ownerId={business.ownerId}
           bottomOffset={chatBottomOffset}
+          onCreatePress={() => setShowCreateProductModal(true)}
         />
 
         {cartCount > 0 && (
