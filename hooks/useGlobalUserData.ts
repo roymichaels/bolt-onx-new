@@ -38,24 +38,28 @@ export function useGlobalUserData() {
       .get('onx_users')
       .map()
       .on((userData, username) => {
-      if (userData && username !== currentUser.username && isMounted.current) {
-        const userInfo = {
-          username,
-          fullName: userData.fullName || username,
-          avatar: userData.avatar,
-          lastSeen: userData.lastSeen || new Date().toISOString(),
-          isOnline: userData.isOnline || false,
-          joinedAt: userData.createdAt || new Date().toISOString(),
-          role: userData.adminRole || 'user',
-        };
+        if (
+          userData &&
+          username !== currentUser.username &&
+          isMounted.current
+        ) {
+          const userInfo = {
+            username,
+            fullName: userData.fullName || username,
+            avatar: userData.avatar,
+            lastSeen: userData.lastSeen || new Date().toISOString(),
+            isOnline: userData.isOnline || false,
+            joinedAt: userData.createdAt || new Date().toISOString(),
+            role: userData.adminRole || 'user',
+          };
 
-        addUser(userInfo as any);
-        console.log(
-          'useGlobalUserData: allUsers after addUser',
-          globalState.getAllUsers().length
-        );
-      }
-    });
+          addUser(userInfo as any);
+          console.log(
+            'useGlobalUserData: allUsers after addUser',
+            globalState.getAllUsers().length,
+          );
+        }
+      });
   };
 
   const loadUserRole = () => {
@@ -66,23 +70,26 @@ export function useGlobalUserData() {
       roleListenerRef.current = null;
     }
 
-    gun.get('onx_admin_roles').get(currentUser.username).once(async (roleData) => {
-      if (roleData && roleData.role && isMounted.current) {
-        const decrypted = await gun.SEA.decrypt(
-          roleData.role,
-          currentUser.username + 'onx_system_salt_2024'
-        );
-        const role = (decrypted as string) || roleData.role;
+    gun
+      .user()
+      .get('role')
+      .once(async (roleData) => {
+        if (roleData && isMounted.current) {
+          const decrypted = await gun.SEA.decrypt(
+            roleData,
+            currentUser.username + 'onx_system_salt_2024',
+          );
+          const role = (decrypted as string) || roleData;
 
-        if (role !== lastRoleRef.current) {
-          lastRoleRef.current = role;
-          AuthService.updateUserRole(role);
+          if (role !== lastRoleRef.current) {
+            lastRoleRef.current = role;
+            AuthService.updateUserRole(role);
+          }
         }
-      }
-    });
+      });
 
     let updateTimeout: NodeJS.Timeout;
-    roleListenerRef.current = gun.get('onx_admin_roles').get(currentUser.username);
+    roleListenerRef.current = gun.user().get('role');
 
     roleListenerRef.current.on((roleData: any) => {
       if (updateTimeout) {
@@ -90,12 +97,12 @@ export function useGlobalUserData() {
       }
 
       updateTimeout = setTimeout(async () => {
-        if (roleData && roleData.role && isMounted.current) {
+        if (roleData && isMounted.current) {
           const decrypted = await gun.SEA.decrypt(
-            roleData.role,
-            currentUser.username + 'onx_system_salt_2024'
+            roleData,
+            currentUser.username + 'onx_system_salt_2024',
           );
-          const role = (decrypted as string) || roleData.role;
+          const role = (decrypted as string) || roleData;
           if (role !== lastRoleRef.current) {
             lastRoleRef.current = role;
             AuthService.updateUserRole(role);
@@ -105,4 +112,3 @@ export function useGlobalUserData() {
     });
   };
 }
-
