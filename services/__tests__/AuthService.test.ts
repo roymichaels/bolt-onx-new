@@ -254,7 +254,10 @@ describe('AuthService', () => {
       .put({ passwordHash: 'hashed_secret' });
 
     const res = await AuthService.login('incomplete', 'secret');
-    expect(res).toEqual({ success: false, error: 'Invalid user data' });
+    expect(res).toEqual({
+      success: false,
+      error: 'Unable to retrieve account information',
+    });
   });
 
   it('logs out a user', async () => {
