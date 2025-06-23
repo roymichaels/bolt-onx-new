@@ -61,7 +61,7 @@ export default function BusinessScreen() {
 
   const { business } = useBusiness(id);
   const { products, refresh } = useBusinessProducts(id);
-  const { categories } = useBusinessCategories(id);
+  const { categories, refresh: refreshCategories } = useBusinessCategories(id);
   const { width: screenWidth } = useWindowDimensions();
   const { currentUser } = useGlobalState();
 
@@ -364,6 +364,7 @@ export default function BusinessScreen() {
           businessId={business.id}
           parentId={selectedMainCategory}
           onClose={() => setShowCategoryModal(false)}
+          onCategoryAdded={refreshCategories}
         />
         <CreateProductModal
           visible={showCreateProductModal}

@@ -54,13 +54,12 @@ export default function CategoryList({
       >
         {canAdd && (
           <TouchableOpacity
-            style={styles.addCategoryItem}
+            style={[styles.categoryItem, styles.addCategoryItem, { borderColor: themeColor }]}
             onPress={onAddCategory}
           >
-            <View style={styles.addCategoryButton}>
-              <Plus size={24} color={COLORS.primary[500]} />
-            </View>
-            <Text style={styles.addCategoryText}>Add Category</Text>
+            <Plus size={16} color={themeColor} />
+            <Text style={[styles.addCategoryText, { color: themeColor }]}>Add Category</Text>
+
           </TouchableOpacity>
         )}
         <TouchableOpacity
