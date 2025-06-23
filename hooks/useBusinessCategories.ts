@@ -24,9 +24,17 @@ export function useBusinessCategories(identifier?: string) {
         if (index !== -1) {
           const list = [...prev];
           list[index] = c;
-          return list;
+          return list.sort(
+            (a, b) =>
+              new Date(b.createdAt || 0).getTime() -
+              new Date(a.createdAt || 0).getTime(),
+          );
         }
-        return [...prev, c];
+        return [...prev, c].sort(
+          (a, b) =>
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime(),
+        );
       });
     });
     return () => off();
@@ -37,7 +45,13 @@ export function useBusinessCategories(identifier?: string) {
     setLoading(true);
     try {
       const data = await BusinessService.getCategories(id);
-      setCategories(data);
+      setCategories(
+        data.sort(
+          (a, b) =>
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime(),
+        ),
+      );
     } catch (err) {
       console.error('Error loading categories:', err);
     } finally {
