@@ -60,9 +60,9 @@ export default function BusinessScreen() {
   const id = (params.username || params.businessSlug) as string;
 
   const { business } = useBusiness(id);
-  const { products, refresh } = useBusinessProducts(id);
+  const { products, refresh, deleteProduct, updateProduct } =
   const { categories } = useBusinessCategories(id);
-  const { width: screenWidth } = useWindowDimensions();
+        const { width: screenWidth } = useWindowDimensions();
   const { currentUser } = useGlobalState();
 
   // Cart state
@@ -155,6 +155,16 @@ export default function BusinessScreen() {
     return list;
   }, [products, search, selectedCategory, sortOrder, subCategories]);
 
+  const productData = useMemo(
+    () =>
+      isOwner
+        ? ([{ id: '_add' } as any, ...filteredProducts] as (
+            | BusinessProduct
+            | any
+          )[])
+        : filteredProducts,
+    [filteredProducts, isOwner],
+  );
   // “+ Add product” card only for owner
   const productData = useMemo(() => {
     if (!isOwner) return filteredProducts;
@@ -282,6 +292,26 @@ export default function BusinessScreen() {
                       style={styles.addButton}
                       variant="ghost"
                     />
+                  )}
+                  {item.id === '_add' ? (
+                    <TouchableOpacity
+                      style={styles.addProductCard}
+                      onPress={() => setShowCreateProductModal(true)}
+                    >
+                      <Plus size={32} color={COLORS.neutral[400]} />
+                      <Text style={styles.addProductText}>
+                        {i18n.t('vendorDashboard.addProduct')}
+                      </Text>
+                    </TouchableOpacity>
+                  ) : (
+                    <>
+                      <ProductCard
+                        product={item}
+                        onPress={() => {
+                          setSelectedProduct(item);
+                          setShowProductModal(true);
+                        }}
+                      />
                     {cart[item.id] > 0 && (
                       <Button
                         title={i18n.t('businessScreen.removeFromCart')}
@@ -331,6 +361,16 @@ export default function BusinessScreen() {
           onClose={() => {
             setShowProductModal(false);
             setSelectedProduct(null);
+          }}
+          onAddToCart={(pid, qty) => addToCart(pid, qty)}
+          canEdit={isOwner}
+          onDelete={async (pid) => {
+            await deleteProduct(pid);
+            setShowProductModal(false);
+            setSelectedProduct(null);
+          }}
+          onUpdate={async (pid, data) => {
+            await updateProduct(pid, data);
           }}
         />
 

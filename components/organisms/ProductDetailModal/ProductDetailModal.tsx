@@ -8,7 +8,7 @@ import {
   ScrollView,
   TextInput,
 } from 'react-native';
-import { X, Plus, Minus, Pencil, Trash } from 'lucide-react-native';
+import { X, Plus, Minus, Pencil, Trash, Check } from 'lucide-react-native';
 import { BusinessProduct } from '@/types/business';
 import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import Button from '@/components/ui/Button';
@@ -42,6 +42,28 @@ export default function ProductDetailModal({
     price: '',
   });
 
+  const handleCancelEdit = () => {
+    if (product) {
+      setFormData({
+        name: product.name,
+        description: product.description,
+        price: String(product.price ?? ''),
+      });
+    }
+    setEditing(false);
+  };
+
+  const handleSave = () => {
+    if (product) {
+      onUpdate?.(product.id, {
+        name: formData.name,
+        description: formData.description,
+        price: parseFloat(formData.price) || 0,
+      });
+    }
+    setEditing(false);
+  };
+
   useEffect(() => {
     if (product && visible) {
       setFormData({
@@ -65,6 +87,15 @@ export default function ProductDetailModal({
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
+            <TouchableOpacity
+              onPress={editing ? () => setEditing(false) : onClose}
+              style={styles.closeButton}
+            >
+              <X
+                size={24}
+                color={editing ? COLORS.neutral[600] : COLORS.neutral[300]}
+              />
+            </TouchableOpacity>
             {editing ? (
               <TouchableOpacity
                 onPress={() => setEditing(false)}
@@ -81,6 +112,8 @@ export default function ProductDetailModal({
               {editing ? i18n.t('Edit Product') : product.name}
             </Text>
             {editing ? (
+              <TouchableOpacity onPress={handleSave} style={styles.closeButton}>
+                <Check size={24} color={COLORS.neutral[600]} />
               <TouchableOpacity
                 onPress={() => {
                   if (product) onDelete?.(product.id);
@@ -134,6 +167,24 @@ export default function ProductDetailModal({
                     placeholder="Price"
                     placeholderTextColor={COLORS.neutral[400]}
                   />
+                  <View style={styles.qtyRow}>
+                    <Button
+                      title={i18n.t('Cancel')}
+                      onPress={handleCancelEdit}
+                      variant="outline"
+                      size="sm"
+                      style={styles.actionButton}
+                    />
+                    <Button
+                      title={i18n.t('Delete')}
+                      onPress={() => {
+                        if (product) onDelete?.(product.id);
+                      }}
+                      variant="outline"
+                      size="sm"
+                      style={[styles.actionButton, styles.dangerButton]}
+                    />
+                  </View>
                   <Button
                     title={i18n.t('Save')}
                     onPress={() => {
@@ -273,5 +324,11 @@ const styles = StyleSheet.create({
     padding: SPACING.sm,
     color: COLORS.neutral[600],
     marginBottom: SPACING.sm,
+  },
+  actionButton: {
+    flex: 1,
+  },
+  dangerButton: {
+    borderColor: COLORS.error,
   },
 });
