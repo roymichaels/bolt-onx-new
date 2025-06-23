@@ -60,7 +60,8 @@ export default function BusinessScreen() {
   const id = (params.username || params.businessSlug) as string;
 
   const { business } = useBusiness(id);
-  const { products, refresh } = useBusinessProducts(id);
+  const { products, refresh, deleteProduct, updateProduct } =
+    useBusinessProducts(id);
   const { categories, refresh: refreshCategories } = useBusinessCategories(id);
   const { width: screenWidth } = useWindowDimensions();
   const { currentUser } = useGlobalState();
@@ -159,7 +160,10 @@ export default function BusinessScreen() {
   const productData = useMemo(
     () =>
       isOwner
-        ? ([{ id: '_add' } as any, ...filteredProducts] as (BusinessProduct | any)[])
+        ? ([{ id: '_add' } as any, ...filteredProducts] as (
+            | BusinessProduct
+            | any
+          )[])
         : filteredProducts,
     [filteredProducts, isOwner],
   );
@@ -282,6 +286,7 @@ export default function BusinessScreen() {
                       style={styles.addButton}
                       variant="ghost"
                     />
+                  )}
                   {item.id === '_add' ? (
                     <TouchableOpacity
                       style={styles.addProductCard}
@@ -350,6 +355,15 @@ export default function BusinessScreen() {
             setSelectedProduct(null);
           }}
           onAddToCart={(pid, qty) => addToCart(pid, qty)}
+          canEdit={isOwner}
+          onDelete={async (pid) => {
+            await deleteProduct(pid);
+            setShowProductModal(false);
+            setSelectedProduct(null);
+          }}
+          onUpdate={async (pid, data) => {
+            await updateProduct(pid, data);
+          }}
         />
 
         <CartModal
@@ -378,9 +392,7 @@ export default function BusinessScreen() {
           onClose={() => setShowInfoModal(false)}
           onEdit={() => Alert.alert('Edit info pressed')}
         />
-        {isVendorOrAboveFlag && (
-          <BusinessBottomTabs showCreate={isOwner} />
-        )}
+        {isVendorOrAboveFlag && <BusinessBottomTabs showCreate={isOwner} />}
         {isVendorOrAboveFlag && <BusinessBottomTabs showCreate={isOwner} />}
       </SafeAreaView>
     </LinearGradient>

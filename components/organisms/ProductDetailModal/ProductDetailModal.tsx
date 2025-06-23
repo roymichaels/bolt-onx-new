@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,8 +6,9 @@ import {
   TouchableOpacity,
   Modal,
   ScrollView,
+  TextInput,
 } from 'react-native';
-import { X, Plus, Minus } from 'lucide-react-native';
+import { X, Plus, Minus, Pencil, Check } from 'lucide-react-native';
 import { BusinessProduct } from '@/types/business';
 import PostCarousel from '@/components/organisms/PostCarousel/PostCarousel';
 import Button from '@/components/ui/Button';
@@ -19,6 +20,9 @@ interface ProductDetailModalProps {
   visible: boolean;
   onClose: () => void;
   onAddToCart?: (productId: string, quantity: number) => void;
+  canEdit?: boolean;
+  onDelete?: (productId: string) => void;
+  onUpdate?: (productId: string, data: Partial<BusinessProduct>) => void;
 }
 
 export default function ProductDetailModal({
@@ -26,8 +30,50 @@ export default function ProductDetailModal({
   visible,
   onClose,
   onAddToCart,
+  canEdit = false,
+  onDelete,
+  onUpdate,
 }: ProductDetailModalProps) {
   const [quantity, setQuantity] = useState(1);
+  const [editing, setEditing] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    price: '',
+  });
+
+  const handleCancelEdit = () => {
+    if (product) {
+      setFormData({
+        name: product.name,
+        description: product.description,
+        price: String(product.price ?? ''),
+      });
+    }
+    setEditing(false);
+  };
+
+  const handleSave = () => {
+    if (product) {
+      onUpdate?.(product.id, {
+        name: formData.name,
+        description: formData.description,
+        price: parseFloat(formData.price) || 0,
+      });
+    }
+    setEditing(false);
+  };
+
+  useEffect(() => {
+    if (product && visible) {
+      setFormData({
+        name: product.name,
+        description: product.description,
+        price: String(product.price ?? ''),
+      });
+      setEditing(false);
+    }
+  }, [product, visible]);
 
   if (!product) return null;
 
@@ -41,11 +87,32 @@ export default function ProductDetailModal({
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
-            <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-              <X size={24} color={COLORS.neutral[300]} />
+            <TouchableOpacity
+              onPress={editing ? () => setEditing(false) : onClose}
+              style={styles.closeButton}
+            >
+              <X
+                size={24}
+                color={editing ? COLORS.neutral[600] : COLORS.neutral[300]}
+              />
             </TouchableOpacity>
-            <Text style={styles.modalTitle}>{product.name}</Text>
-            <View style={styles.headerSpacer} />
+            <Text style={styles.modalTitle}>
+              {editing ? i18n.t('Edit Product') : product.name}
+            </Text>
+            {editing ? (
+              <TouchableOpacity onPress={handleSave} style={styles.closeButton}>
+                <Check size={24} color={COLORS.neutral[600]} />
+              </TouchableOpacity>
+            ) : canEdit ? (
+              <TouchableOpacity
+                onPress={() => setEditing(true)}
+                style={styles.closeButton}
+              >
+                <Pencil size={24} color={COLORS.neutral[600]} />
+              </TouchableOpacity>
+            ) : (
+              <View style={styles.headerSpacer} />
+            )}
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false}>
@@ -54,40 +121,90 @@ export default function ProductDetailModal({
             )}
 
             <View style={styles.info}>
-              <Text style={styles.price}>
-                {i18n.t('productScreen.price')}: $
-                {Number(product.price ?? 0).toFixed(2)}
-              </Text>
-              <Text style={styles.description}>
-                {i18n.t('productScreen.description')}: {product.description}
-              </Text>
-              <View style={styles.qtyRow}>
-                <TouchableOpacity
-                  style={styles.qtyButton}
-                  onPress={() => setQuantity(Math.max(1, quantity - 1))}
-                >
-                  <Minus size={16} color={COLORS.neutral[600]} />
-                </TouchableOpacity>
-                <Text style={styles.qtyText}>{quantity}</Text>
-                <TouchableOpacity
-                  style={styles.qtyButton}
-                  onPress={() => setQuantity(quantity + 1)}
-                >
-                  <Plus size={16} color={COLORS.neutral[600]} />
-                </TouchableOpacity>
-                <Button
-                  title={i18n.t('businessScreen.addToCart')}
-                  onPress={() => {
-                    if (product) {
-                      onAddToCart?.(product.id, quantity);
+              {editing ? (
+                <>
+                  <TextInput
+                    style={styles.input}
+                    value={formData.name}
+                    onChangeText={(v) => setFormData({ ...formData, name: v })}
+                    placeholder="Name"
+                    placeholderTextColor={COLORS.neutral[400]}
+                  />
+                  <TextInput
+                    style={[styles.input, { height: 100 }]}
+                    multiline
+                    value={formData.description}
+                    onChangeText={(v) =>
+                      setFormData({ ...formData, description: v })
                     }
-                    setQuantity(1);
-                    onClose();
-                  }}
-                  size="sm"
-                  style={styles.cartButton}
-                />
-              </View>
+                    placeholder="Description"
+                    placeholderTextColor={COLORS.neutral[400]}
+                  />
+                  <TextInput
+                    style={styles.input}
+                    value={formData.price}
+                    onChangeText={(v) => setFormData({ ...formData, price: v })}
+                    keyboardType="decimal-pad"
+                    placeholder="Price"
+                    placeholderTextColor={COLORS.neutral[400]}
+                  />
+                  <View style={styles.qtyRow}>
+                    <Button
+                      title={i18n.t('Cancel')}
+                      onPress={handleCancelEdit}
+                      variant="outline"
+                      size="sm"
+                      style={styles.actionButton}
+                    />
+                    <Button
+                      title={i18n.t('Delete')}
+                      onPress={() => {
+                        if (product) onDelete?.(product.id);
+                      }}
+                      variant="outline"
+                      size="sm"
+                      style={[styles.actionButton, styles.dangerButton]}
+                    />
+                  </View>
+                </>
+              ) : (
+                <>
+                  <Text style={styles.price}>
+                    {i18n.t('productScreen.price')}: $
+                    {Number(product.price ?? 0).toFixed(2)}
+                  </Text>
+                  <Text style={styles.description}>
+                    {i18n.t('productScreen.description')}: {product.description}
+                  </Text>
+                  <View style={styles.qtyRow}>
+                    <TouchableOpacity
+                      style={styles.qtyButton}
+                      onPress={() => setQuantity(Math.max(1, quantity - 1))}
+                    >
+                      <Minus size={16} color={COLORS.neutral[600]} />
+                    </TouchableOpacity>
+                    <Text style={styles.qtyText}>{quantity}</Text>
+                    <TouchableOpacity
+                      style={styles.qtyButton}
+                      onPress={() => setQuantity(quantity + 1)}
+                    >
+                      <Plus size={16} color={COLORS.neutral[600]} />
+                    </TouchableOpacity>
+                    <Button
+                      title={i18n.t('businessScreen.addToCart')}
+                      onPress={() => {
+                        if (product) {
+                          onAddToCart?.(product.id, quantity);
+                        }
+                        setQuantity(1);
+                        onClose();
+                      }}
+                      size="sm"
+                      style={styles.cartButton}
+                    />
+                  </View>
+                </>
+              )}
             </View>
           </ScrollView>
         </View>
@@ -168,4 +285,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   cartButton: { marginLeft: SPACING.md },
+  input: {
+    borderWidth: 1,
+    borderColor: COLORS.neutral[200],
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.sm,
+    color: COLORS.neutral[600],
+    marginBottom: SPACING.sm,
+  },
+  actionButton: {
+    flex: 1,
+  },
+  dangerButton: {
+    borderColor: COLORS.error,
+  },
 });
