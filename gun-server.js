@@ -2,6 +2,8 @@ const express = require('express');
 const http = require('http');
 const path = require('path');
 const Gun = require('gun');
+require('gun/axe');
+const SEA = require('gun/sea');
 
 const app = express();
 const server = http.createServer(app);
