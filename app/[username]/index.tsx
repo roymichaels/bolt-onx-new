@@ -336,6 +336,9 @@ export default function BusinessScreen() {
           }}
           onUpdate={async (pid, data) => {
             await updateProduct(pid, data);
+            setSelectedProduct((prev) =>
+              prev && prev.id === pid ? { ...prev, ...data } : prev,
+            );
           }}
         />
 

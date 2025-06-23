@@ -269,7 +269,9 @@ export default function CreateProductModal({
           <TouchableOpacity onPress={handleClose}>
             <X size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Add Product</Text>
+          <Text style={styles.headerTitle}>
+            {i18n.t('createProductModal.title')}
+          </Text>
           <View style={{ width: 24 }} />
         </View>
         <ScrollView
@@ -278,28 +280,36 @@ export default function CreateProductModal({
           keyboardShouldPersistTaps="always"
         >
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Name *</Text>
+            <Text style={styles.label}>
+              {i18n.t('createProductModal.nameLabel')} *
+            </Text>
             <TextInput
               style={styles.input}
               value={formData.name}
               onChangeText={(v) => handleInputChange('name', v)}
-              placeholder="Product name"
+              placeholder={i18n.t('createProductModal.namePlaceholder')}
               placeholderTextColor={COLORS.neutral[400]}
             />
           </View>
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Description *</Text>
+            <Text style={styles.label}>
+              {i18n.t('createProductModal.descriptionLabel')} *
+            </Text>
             <TextInput
               style={[styles.input, { height: 100 }]}
               value={formData.description}
               onChangeText={(v) => handleInputChange('description', v)}
               multiline
-              placeholder="Product description"
+              placeholder={i18n.t(
+                'createProductModal.descriptionPlaceholder',
+              )}
               placeholderTextColor={COLORS.neutral[400]}
             />
           </View>
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Price</Text>
+            <Text style={styles.label}>
+              {i18n.t('createProductModal.priceLabel')}
+            </Text>
             <TextInput
               style={styles.input}
               value={formData.price}
@@ -310,7 +320,9 @@ export default function CreateProductModal({
             />
           </View>
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Category</Text>
+            <Text style={styles.label}>
+              {i18n.t('createProductModal.categoryLabel')}
+            </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <View style={styles.categoryContainer}>
                 {categories.map((cat) => (
