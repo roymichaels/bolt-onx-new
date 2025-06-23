@@ -60,9 +60,8 @@ export default function BusinessScreen() {
   const id = (params.username || params.businessSlug) as string;
 
   const { business } = useBusiness(id);
-  const { products, refresh, deleteProduct, updateProduct } =
-    useBusinessProducts(id);
-  const { categories, refresh: refreshCategories } = useBusinessCategories(id);
+  const { products, refresh } = useBusinessProducts(id);
+  const { categories } = useBusinessCategories(id);
   const { width: screenWidth } = useWindowDimensions();
   const { currentUser } = useGlobalState();
 
@@ -119,28 +118,27 @@ export default function BusinessScreen() {
   const chatBottomOffset =
     checkoutBottom + (cartCount > 0 ? CHECKOUT_BAR_HEIGHT : 0);
 
-  // Keep selectedMainCategory in sync if categories change
+  // Sync main category
   useEffect(() => {
     if (!selectedMainCategory && parentCategories.length) {
       setSelectedMainCategory(parentCategories[0].id);
     }
   }, [parentCategories, selectedMainCategory]);
 
-  // Build sub-categories list
+  // Build sub‐categories
   const subCategories = useMemo(
     () => categories.filter((c) => c.parentId === selectedMainCategory),
     [categories, selectedMainCategory],
   );
 
-  // Filter + sort products
+  // Filter & sort
   const filteredProducts = useMemo(() => {
     let list = products;
     if (selectedCategory !== 'All') {
       list = list.filter((p) => p.categoryId === selectedCategory);
-    } else {
+    } else if (subCategories.length) {
       const allowed = subCategories.map((c) => c.id);
-      if (allowed.length)
-        list = list.filter((p) => allowed.includes(p.categoryId || ''));
+      list = list.filter((p) => allowed.includes(p.categoryId || ''));
     }
     if (search) {
       const q = search.toLowerCase();
@@ -157,18 +155,16 @@ export default function BusinessScreen() {
     return list;
   }, [products, search, selectedCategory, sortOrder, subCategories]);
 
-  const productData = useMemo(
-    () =>
-      isOwner
-        ? ([{ id: '_add' } as any, ...filteredProducts] as (
-            | BusinessProduct
-            | any
-          )[])
-        : filteredProducts,
-    [filteredProducts, isOwner],
-  );
+  // “+ Add product” card only for owner
+  const productData = useMemo(() => {
+    if (!isOwner) return filteredProducts;
+    return [{ id: '_add' } as any, ...filteredProducts] as (
+      | BusinessProduct
+      | any
+    )[];
+  }, [filteredProducts, isOwner]);
 
-  // Cart items for modal
+  // Cart items
   const cartItems: CartItem[] = useMemo(
     () =>
       Object.entries(cart)
@@ -196,6 +192,7 @@ export default function BusinessScreen() {
       }
       return { ...prev, [pid]: newQty };
     });
+
   const handleCreateProduct = async (data: Partial<BusinessProduct>) => {
     if (!business) return;
     try {
@@ -214,13 +211,10 @@ export default function BusinessScreen() {
     }
   };
 
-  // ── NOW EARLY‐RETURN LOADING STATE ─────────────────────────────────
-  if (!business) {
-    // you could return a <LoadingSpinner/> here instead
-    return null;
-  }
+  // ── EARLY‐RETURN LOADING ───────────────────────────────────────
+  if (!business) return null;
 
-  // ── FINALLY, THE RENDER ─────────────────────────────────────────
+  // ── RENDER ────────────────────────────────────────────────────
   return (
     <LinearGradient
       colors={[COLORS.neutral[900], COLORS.neutral[800]]}
@@ -233,7 +227,6 @@ export default function BusinessScreen() {
           onSearch={setSearch}
           searchPlaceholder={i18n.t('Search products')}
           showDashboardButton={false}
-          onInfoPress={() => setShowInfoModal(true)}
           onLogoPreview={() => setPreviewLogo(true)}
           onLogoUpload={() => setShowEditImages(true)}
           onEditBranding={() => setShowEditBranding(true)}
@@ -262,61 +255,45 @@ export default function BusinessScreen() {
               keyExtractor={(p) => p.id}
               numColumns={2}
               columnWrapperStyle={styles.row}
-              renderItem={({ item }) => (
-                <View style={styles.gridItem}>
-                  <ProductCard
-                    product={item}
-                    onPress={() => {
-                      setSelectedProduct(item);
-                      setShowProductModal(true);
-                    }}
-                  />
-                  <Button
-                    title={i18n.t('businessScreen.addToCart')}
-                    onPress={() => addToCart(item.id)}
-                    size="sm"
-                    style={styles.addButton}
-                    variant="ghost"
-                  />
-                  {cart[item.id] > 0 && (
+              renderItem={({ item }) =>
+                item.id === '_add' ? (
+                  <TouchableOpacity
+                    style={styles.addProductCard}
+                    onPress={() => setShowCreateProductModal(true)}
+                  >
+                    <Plus size={32} color={COLORS.neutral[400]} />
+                    <Text style={styles.addProductText}>
+                      {i18n.t('vendorDashboard.addProduct')}
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <View style={styles.gridItem}>
+                    <ProductCard
+                      product={item}
+                      onPress={() => {
+                        setSelectedProduct(item);
+                        setShowProductModal(true);
+                      }}
+                    />
                     <Button
-                      title={i18n.t('businessScreen.removeFromCart')}
-                      onPress={() => removeFromCart(item.id)}
+                      title={i18n.t('businessScreen.addToCart')}
+                      onPress={() => addToCart(item.id)}
                       size="sm"
                       style={styles.addButton}
                       variant="ghost"
                     />
-                  )}
-                  {item.id === '_add' ? (
-                    <TouchableOpacity
-                      style={styles.addProductCard}
-                      onPress={() => setShowCreateProductModal(true)}
-                    >
-                      <Plus size={32} color={COLORS.neutral[400]} />
-                      <Text style={styles.addProductText}>
-                        {i18n.t('vendorDashboard.addProduct')}
-                      </Text>
-                    </TouchableOpacity>
-                  ) : (
-                    <>
-                      <ProductCard
-                        product={item}
-                        onPress={() => {
-                          setSelectedProduct(item);
-                          setShowProductModal(true);
-                        }}
-                      />
+                    {cart[item.id] > 0 && (
                       <Button
-                        title={i18n.t('businessScreen.addToCart')}
-                        onPress={() => addToCart(item.id)}
+                        title={i18n.t('businessScreen.removeFromCart')}
+                        onPress={() => removeFromCart(item.id)}
                         size="sm"
                         style={styles.addButton}
                         variant="ghost"
                       />
-                    </>
-                  )}
-                </View>
-              )}
+                    )}
+                  </View>
+                )
+              }
             />
           </FrostedCard>
         </ScrollView>
@@ -347,7 +324,7 @@ export default function BusinessScreen() {
           </BlurView>
         )}
 
-        {/* All your modals below, wired to their flags... */}
+        {/* Modals */}
         <ProductDetailModal
           visible={showProductModal}
           product={selectedProduct}
@@ -355,45 +332,37 @@ export default function BusinessScreen() {
             setShowProductModal(false);
             setSelectedProduct(null);
           }}
-          onAddToCart={(pid, qty) => addToCart(pid, qty)}
-          canEdit={isOwner}
-          onDelete={async (pid) => {
-            await deleteProduct(pid);
-            setShowProductModal(false);
-            setSelectedProduct(null);
-          }}
-          onUpdate={async (pid, data) => {
-            await updateProduct(pid, data);
-          }}
         />
 
         <CartModal
           visible={showCartModal}
           items={cartItems}
           onClose={() => setShowCartModal(false)}
-          onRemoveItem={(id) => removeFromCart(id)}
         />
 
         <CategoryBuilderModal
           visible={showCategoryModal}
           businessId={business.id}
-          parentId={selectedMainCategory}
           onClose={() => setShowCategoryModal(false)}
-          onCategoryAdded={refreshCategories}
         />
+        <CategoryBuilderModal
+          visible={showParentCategoryModal}
+          businessId={business.id}
+          onClose={() => setShowParentCategoryModal(false)}
+        />
+
         <CreateProductModal
           visible={showCreateProductModal}
           businessId={business.id}
           onClose={() => setShowCreateProductModal(false)}
           onCreateProduct={handleCreateProduct}
         />
+
         <BusinessInfoModal
           visible={showInfoModal}
           business={business}
           onClose={() => setShowInfoModal(false)}
-          onEdit={() => Alert.alert('Edit info pressed')}
         />
-        {isVendorOrAboveFlag && <BusinessBottomTabs showCreate={isOwner} />}
         {isVendorOrAboveFlag && <BusinessBottomTabs showCreate={isOwner} />}
       </SafeAreaView>
     </LinearGradient>
@@ -403,40 +372,6 @@ export default function BusinessScreen() {
 const styles = StyleSheet.create({
   bg: { flex: 1 },
   content: { padding: SPACING.md, paddingBottom: SPACING.xxl + 60 },
-  searchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: SPACING.md,
-  },
-  filterButton: {
-    marginLeft: SPACING.sm,
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: BORDER_RADIUS.full,
-  },
-  mainCategoryContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: SPACING.md,
-    marginBottom: SPACING.md,
-  },
-  mainCategoryWrapper: { marginRight: SPACING.sm },
-  mainCategoryCard: {
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.sm,
-    borderRadius: BORDER_RADIUS.lg,
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
-  },
-  mainCategoryText: {
-    color: COLORS.neutral[200],
-    fontFamily: 'Inter-Medium',
-  },
-  mainCategoryTextActive: {
-    color: COLORS.white,
-  },
   productsCard: { marginBottom: SPACING.md },
   row: { flex: 1, justifyContent: 'space-between' },
   gridItem: {
