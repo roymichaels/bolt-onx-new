@@ -118,6 +118,8 @@ export default function ChatWidget({
           placeholder="Type a message..."
           placeholderTextColor={COLORS.neutral[400]}
           selectionColor="#B99C5A"
+          returnKeyType="send"
+          onSubmitEditing={handleSend}
         />
 
         {attachmentUri && (
@@ -173,12 +175,13 @@ export default function ChatWidget({
           ]}
           onPress={handleSend}
           disabled={!(messageText.trim() || attachmentUri)}
+          activeOpacity={0.7}
         >
           <Send
             size={16}
             color={
               messageText.trim() || attachmentUri
-                ? COLORS.neutral[900]
+                ? COLORS.white
                 : COLORS.neutral[400]
             }
           />
@@ -256,9 +259,9 @@ const styles = StyleSheet.create({
     marginLeft: SPACING.xs,
   },
   sendButton: {
-    backgroundColor: '#B99C5A',
-    width: 36,
-    height: 36,
+    backgroundColor: COLORS.primary[500],
+    width: 40,
+    height: 40,
     borderRadius: BORDER_RADIUS.full,
     justifyContent: 'center',
     alignItems: 'center',
