@@ -2,14 +2,23 @@ import { useState, useEffect } from 'react';
 import { BusinessCategory } from '@/types/business';
 import { BusinessService } from '@/services/business/BusinessService';
 
-export function useBusinessCategories(businessId?: string) {
+export function useBusinessCategories(identifier?: string) {
   const [categories, setCategories] = useState<BusinessCategory[]>([]);
   const [loading, setLoading] = useState(false);
+  const [realId, setRealId] = useState<string | null>(null);
+
+  // Resolve slug/username to actual business ID
+  useEffect(() => {
+    if (!identifier) return;
+    BusinessService.getBusiness(identifier).then((b) => {
+      setRealId(b ? b.id : null);
+    });
+  }, [identifier]);
 
   useEffect(() => {
-    if (!businessId) return;
-    load();
-    const off = BusinessService.onBusinessCategories(businessId, (c) => {
+    if (!realId) return;
+    load(realId);
+    const off = BusinessService.onBusinessCategories(realId, (c) => {
       setCategories((prev) => {
         const index = prev.findIndex((cc) => cc.id === c.id);
         if (index !== -1) {
@@ -21,13 +30,13 @@ export function useBusinessCategories(businessId?: string) {
       });
     });
     return () => off();
-  }, [businessId]);
+  }, [realId]);
 
-  const load = async () => {
-    if (!businessId) return;
+  const load = async (id = realId) => {
+    if (!id) return;
     setLoading(true);
     try {
-      const data = await BusinessService.getCategories(businessId);
+      const data = await BusinessService.getCategories(id);
       setCategories(data);
     } catch (err) {
       console.error('Error loading categories:', err);
@@ -36,5 +45,5 @@ export function useBusinessCategories(businessId?: string) {
     }
   };
 
-  return { categories, loading, refresh: load };
+  return { categories, loading, refresh: () => load(realId || undefined) };
 }
