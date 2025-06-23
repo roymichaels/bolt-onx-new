@@ -6,7 +6,6 @@ import { validateUsername, generateId, isAdminOrAbove } from '@/utils/helpers';
 // password hashing no longer used with gun.user()
 import { gun } from './gun';
 import { databaseService } from './database/DatabaseService';
-import { seaService } from './sea';
 import { globalState } from './globalState';
 import { NotificationService } from './notifications/NotificationService';
 import { DeviceService } from './DeviceService';
@@ -73,24 +72,6 @@ export class AuthService {
       );
 
       if (user) {
-        // Initialize SEA for the user
-        let password: string | null = null;
-        try {
-          password = await SecureStore.getItemAsync(
-            'user_password_' + user.username
-          );
-        } catch (error) {
-          loggingService.warn(
-            'SecureStore unavailable, falling back to AsyncStorage:',
-            error
-          );
-          password = await AsyncStorage.getItem(
-            'user_password_' + user.username
-          );
-        }
-        if (password) {
-          await seaService.authenticateUser(user.username, password);
-        }
 
         await this.ensureSuperAdmin(user.username);
         const userRole = await this.loadUserRoleFromGun(
@@ -248,9 +229,11 @@ export class AuthService {
           if (userData) {
             hasResolved = true;
 
-            // Initialize SEA for the user
-            await seaService.authenticateUser(username, password);
-            await seaService.storePublicKey(username);
+            // Store public key for encrypted messaging
+            const pub = gun.user().is?.pub;
+            if (pub) {
+              gun.get('onx_public_keys').get(username).put(pub);
+            }
 
             await this.ensureSuperAdmin(username);
             const userRole = await this.loadUserRoleFromGun(username, 'user');
@@ -396,8 +379,10 @@ export class AuthService {
       }
 
       await gun.user().auth(username, password);
-      await seaService.initializeUser(username, password);
-      await seaService.storePublicKey(username);
+      const pub = gun.user().is?.pub;
+      if (pub) {
+        gun.get('onx_public_keys').get(username).put(pub);
+      }
 
       const now = new Date().toISOString();
       const userRef = gun.get('onx_users').get(username);
@@ -491,7 +476,6 @@ export class AuthService {
 
         // Clear SEA session and Gun user state
         gun.user().leave();
-        seaService.clearSession();
 
         // Clear stored password
         try {
@@ -548,7 +532,6 @@ export class AuthService {
       this.initPromise = null;
       this.stopPresenceTracking();
       gun.user().leave();
-      seaService.clearSession();
 
       try {
         await StorageService.clear();

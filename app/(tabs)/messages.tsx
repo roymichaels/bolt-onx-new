@@ -28,7 +28,6 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Audio } from 'expo-av';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
-import { seaService } from '@/services/sea';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
@@ -396,12 +395,13 @@ export default function MessagesScreen() {
           );
 
           let text = messageData.text;
-          const senderKey = await seaService.getPublicKey(messageData.sender);
+          const senderKey = await new Promise<string | null>((resolve) => {
+            gun.get('onx_public_keys')
+              .get(messageData.sender)
+              .once((data) => resolve((data as string) || null));
+          });
           if (senderKey) {
-            const decrypted = await seaService.decryptData(
-              messageData.text,
-              senderKey,
-            );
+            const decrypted = await gun.SEA.decrypt(messageData.text, senderKey);
             if (decrypted)
               text = typeof decrypted === 'string' ? decrypted : text;
           }
@@ -474,7 +474,7 @@ export default function MessagesScreen() {
             secret = data?.secret;
           }
           if (secret) {
-            const decrypted = await seaService.decryptData(
+            const decrypted = await gun.SEA.decrypt(
               messageData.text,
               secret,
             );
@@ -606,8 +606,8 @@ export default function MessagesScreen() {
         secret = data?.secret;
       }
       if (secret) {
-        const encrypted = await seaService.encryptData(text, secret);
-        if (encrypted) text = encrypted;
+        const encrypted = await gun.SEA.encrypt(text, secret);
+        if (encrypted) text = encrypted as string;
       }
       const message = {
         text,
@@ -650,10 +650,15 @@ export default function MessagesScreen() {
       const chatId = getChatId(currentUser.username, selectedChat);
       let text =
         messageText.trim() || (attachment ? `[File] ${attachment.name}` : '');
-      const recipientKey = await seaService.getPublicKey(selectedChat);
+      const recipientKey = await new Promise<string | null>((resolve) => {
+        gun
+          .get('onx_public_keys')
+          .get(selectedChat)
+          .once((d) => resolve((d as string) || null));
+      });
       if (recipientKey) {
-        const encrypted = await seaService.encryptData(text, recipientKey);
-        if (encrypted) text = encrypted;
+        const encrypted = await gun.SEA.encrypt(text, recipientKey);
+        if (encrypted) text = encrypted as string;
       }
       const message = {
         text,
@@ -688,8 +693,8 @@ export default function MessagesScreen() {
         secret = data?.secret;
       }
       if (secret) {
-        const encrypted = await seaService.encryptData(text, secret);
-        if (encrypted) text = encrypted;
+        const encrypted = await gun.SEA.encrypt(text, secret);
+        if (encrypted) text = encrypted as string;
       }
       const message = {
         text,

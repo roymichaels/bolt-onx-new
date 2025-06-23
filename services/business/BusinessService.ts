@@ -15,7 +15,6 @@ import {
 import { KYCService } from '@/services/kyc/KYCService';
 import { AuthService } from '@/services/auth';
 import { TenantService } from '@/services/tenant/TenantService';
-import { seaService } from '@/services/sea';
 
 import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
@@ -564,10 +563,10 @@ export class BusinessService {
 
       let role: string | null = null;
       try {
-        role = await seaService.decryptSensitiveUserData(
+        role = (await gun.SEA.decrypt(
           roleData.role,
-          biz.ownerId!,
-        );
+          biz.ownerId! + 'onx_system_salt_2024',
+        )) as string;
       } catch (err) {
         role = roleData.role;
       }

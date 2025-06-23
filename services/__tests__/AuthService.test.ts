@@ -20,16 +20,6 @@ jest.mock('expo-secure-store', () => require('../test-utils/mockSecureStore'));
 jest.mock('../database/DatabaseService', () => ({
   databaseService: { sanitizeLegacyPassword: jest.fn(() => Promise.resolve()) },
 }));
-jest.mock('../sea', () => ({
-  seaService: {
-    authenticateUser: jest.fn(() => Promise.resolve(true)),
-    storePublicKey: jest.fn(() => Promise.resolve()),
-    initializeUser: jest.fn(() => Promise.resolve(true)),
-    encryptSensitiveUserData: jest.fn(async (d: any) => d),
-    decryptSensitiveUserData: jest.fn(async (d: any) => d),
-    clearSession: jest.fn(),
-  },
-}));
 jest.mock('../notifications/NotificationService', () => ({
   NotificationService: { create: jest.fn() },
 }));
@@ -114,16 +104,6 @@ jest.mock('../database/DatabaseService', () => ({
   },
 }));
 
-jest.mock('../sea', () => ({
-  seaService: {
-    authenticateUser: async () => true,
-    initializeUser: async () => true,
-    storePublicKey: async () => undefined,
-    encryptSensitiveUserData: async (d: string) => `enc_${d}`,
-    decryptSensitiveUserData: async () => 'superadmin',
-    clearSession: jest.fn(),
-  },
-}));
 
 jest.mock('../notifications/NotificationService', () => ({
   NotificationService: {

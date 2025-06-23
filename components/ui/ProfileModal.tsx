@@ -93,17 +93,17 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
           let interests: any = userData.interests;
 
           if (bio) {
-            const decrypted = await seaService.decryptData(bio);
+            const decrypted = await gun.SEA.decrypt(bio, gun.user().is?.pub);
             bio = typeof decrypted === 'string' ? decrypted : bio;
           }
 
           if (location) {
-            const decrypted = await seaService.decryptData(location);
+            const decrypted = await gun.SEA.decrypt(location, gun.user().is?.pub);
             location = typeof decrypted === 'string' ? decrypted : location;
           }
 
           if (interests) {
-            const decrypted = await seaService.decryptData(interests);
+            const decrypted = await gun.SEA.decrypt(interests, gun.user().is?.pub);
             if (typeof decrypted === 'string') {
               try {
                 interests = JSON.parse(decrypted);
@@ -207,13 +207,16 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
 
     try {
       const encryptedBio = profileData.bio
-        ? await seaService.encryptData(profileData.bio)
+        ? await gun.SEA.encrypt(profileData.bio, gun.user().is?.pub)
         : null;
       const encryptedLocation = profileData.location
-        ? await seaService.encryptData(profileData.location)
+        ? await gun.SEA.encrypt(profileData.location, gun.user().is?.pub)
         : null;
       const encryptedInterests = profileData.interests
-        ? await seaService.encryptData(JSON.stringify(profileData.interests))
+        ? await gun.SEA.encrypt(
+            JSON.stringify(profileData.interests),
+            gun.user().is?.pub,
+          )
         : null;
 
       const updatedData = {
