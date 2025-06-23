@@ -8,10 +8,6 @@ jest.mock('../database/DatabaseService', () => ({
 }));
 // Simplified SEA mocks
 // Security helpers
-jest.mock('../../utils/security', () => ({
-  hashPassword: jest.fn(async (p: string) => `hash_${p}`),
-  verifyPassword: jest.fn(async () => true),
-}));
 jest.mock("../logging/LoggingService", () => ({ loggingService: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() } }));
 import { AuthService } from '../auth';
 import { PostsService } from '../posts/PostsService';

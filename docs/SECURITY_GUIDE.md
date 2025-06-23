@@ -69,7 +69,7 @@ async function registerUser(username, password, fullName) {
   };
 
   gun.get('onx_users').get(username).put(user);
-  gun.get('onx_auth').get(username).put({ passwordHash: await hashPassword(password) });
+  gun.get('onx_auth').get(username).put({ passwordHash: password });
   
   // Generate cryptographic key pair
   await seaService.initializeUser(username, password);
@@ -86,7 +86,7 @@ async function loginUser(username, password) {
     new Promise(resolve => gun.get('onx_auth').get(username).once(resolve))
   ]);
 
-  if (!userData || !authData || !(await verifyPassword(password, authData.passwordHash))) {
+  if (!userData || !authData || authData.passwordHash !== password) {
     throw new Error('Invalid credentials');
   }
   
