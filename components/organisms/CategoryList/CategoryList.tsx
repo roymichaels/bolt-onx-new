@@ -10,6 +10,8 @@ import { Plus } from 'lucide-react-native';
 import { useBusinessCategories } from '@/hooks/useBusinessCategories';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
+import { isAdminOrAbove } from '@/utils/helpers';
+import { UserRole } from '@/types';
 
 interface CategoryListProps {
   businessId: string;
@@ -38,7 +40,10 @@ export default function CategoryList({
     [categories, parentId],
   );
 
-  const canAdd = currentUser?.username === ownerId;
+  const canAdd =
+    !!currentUser &&
+    (currentUser.username === ownerId ||
+      isAdminOrAbove(currentUser.role as UserRole));
 
   return (
     <View style={styles.wrapper}>
@@ -49,10 +54,13 @@ export default function CategoryList({
       >
         {canAdd && (
           <TouchableOpacity
-            style={[styles.categoryItem, { borderColor: themeColor }]}
+            style={styles.addCategoryItem}
             onPress={onAddCategory}
           >
-            <Plus size={16} color={COLORS.white} />
+            <View style={styles.addCategoryButton}>
+              <Plus size={24} color={COLORS.primary[500]} />
+            </View>
+            <Text style={styles.addCategoryText}>Add Category</Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity
@@ -124,6 +132,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  addCategoryItem: {
+    alignItems: 'center',
+    marginRight: SPACING.sm,
+  },
+  addCategoryButton: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: COLORS.neutral[200],
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: SPACING.xs,
+  },
+  addCategoryText: {
+    fontSize: FONT_SIZES.xs,
+    fontFamily: 'Inter-Medium',
+    color: COLORS.neutral[300],
   },
   categoryActive: {
     backgroundColor: COLORS.neutral[100],
