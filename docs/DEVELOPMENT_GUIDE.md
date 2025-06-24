@@ -522,10 +522,9 @@ packages for a tenant. You can find the source under
 pwa-builder/
 ├── index.tsx                # Entry screen rendered inside the dashboard
 ├── PWAManagementScreen.tsx  # View for previously built PWAs
-├── _components/             # Form and preview components
-├── _hooks/                  # usePWABuilder hook
-├── _services/               # Template and builder services
-└── _types/                  # Type definitions
+components/pwa-builder/      # Form and preview components
+hooks/pwa-builder/           # usePWABuilder hook
+services/pwa-builder/        # Template and builder services
 ```
 
 ### Launching the Builder

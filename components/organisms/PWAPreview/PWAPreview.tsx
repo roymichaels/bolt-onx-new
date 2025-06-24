@@ -3,7 +3,7 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { WebView } from 'react-native-webview';
 import type { PWAConfig } from '@/types';
 import { GenerationService } from '@/services';
-import type { PWATemplate } from '@/app/screens/dashboard/pwa-builder/_services/TemplateService';
+import type { PWATemplate } from '@/services/pwa-builder/TemplateService';
 
 interface PWAPreviewProps {
   config: PWAConfig;
