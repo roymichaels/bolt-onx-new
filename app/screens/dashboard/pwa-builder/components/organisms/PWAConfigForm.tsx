@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { TextInput, ColorPicker, ImagePicker } from '../atoms';
+import { TextInput, ColorPicker, ImagePicker } from '../molecules';
 import { usePWABuilder } from '../../hooks';
 import { SPACING } from '@/utils/constants';
 
