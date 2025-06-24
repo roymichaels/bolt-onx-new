@@ -399,11 +399,6 @@ export default function DashboardScreen() {
           label: i18n.t('dashboardScreen.menuAnalytics'),
           icon: BarChart3,
         },
-        {
-          id: 'pwa_builder',
-          label: i18n.t('dashboardScreen.menuPwaBuilder'),
-          icon: Chrome,
-        },
       ]);
     } else if (
       userRole === UserRole.Vendor ||
@@ -422,11 +417,6 @@ export default function DashboardScreen() {
           icon: Briefcase,
         },
         {
-          id: 'pwa_builder',
-          label: i18n.t('dashboardScreen.menuPwaBuilder'),
-          icon: Chrome,
-        },
-        {
           id: 'analytics',
           label: i18n.t('dashboardScreen.menuAnalytics'),
           icon: BarChart3,
@@ -442,6 +432,14 @@ export default function DashboardScreen() {
         },
       ]);
     }
+    if (canAccessPwa) {
+      items.push({
+        id: 'pwa_builder',
+        label: i18n.t('dashboardScreen.menuPwaBuilder'),
+        icon: Chrome,
+      });
+    }
+
     items.push(settingsItem, feedbackItem);
     return items;
   };
