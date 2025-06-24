@@ -1,10 +1,13 @@
 import React from 'react';
-import { SafeAreaView, Text } from 'react-native';
+import { SafeAreaView, ScrollView } from 'react-native';
+import { PWAConfigForm } from './components/organisms';
 
 export default function PWABuilderScreen() {
   return (
-    <SafeAreaView style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>PWABuilder Screen</Text>
+    <SafeAreaView style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <PWAConfigForm />
+      </ScrollView>
     </SafeAreaView>
   );
 }
