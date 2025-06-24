@@ -100,3 +100,4 @@ export type {
 } from './delivery';
 export type { Channel, ChannelPost } from './channel';
 export type { PWAConfig } from './PWAConfig';
+export type { PWADeployment } from './PWADeployment';

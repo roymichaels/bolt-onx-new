@@ -26,3 +26,4 @@ export function PWABuilderScreen() {
 }
 
 export default PWABuilderScreen;
+export { default as PWAManagementScreen } from './PWAManagementScreen';
