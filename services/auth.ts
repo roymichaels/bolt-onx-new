@@ -65,6 +65,8 @@ export class AuthService {
         this.key(STORAGE_KEYS.CURRENT_USER),
       );
 
+      const token = await StorageService.get<string>(STORAGE_KEYS.AUTH_TOKEN);
+
       loggingService.info(
         'Auth: Retrieved from storage - user:',
         user?.username,
