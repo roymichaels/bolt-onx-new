@@ -23,3 +23,4 @@ export { useNetwork } from '../contexts/NetworkContext';
 export { useInstallPrompt } from './useInstallPrompt';
 export { useChatMessages } from './useChatMessages';
 export { usePWABuilder } from '../app/screens/dashboard/pwa-builder/_hooks';
+export { useTenantPWAs } from './useTenantPWAs';
