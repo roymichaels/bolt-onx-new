@@ -223,6 +223,9 @@ export const translations = {
       price: 'Price',
       description: 'Description',
     },
+    productDetailModal: {
+      editProduct: 'Edit Product',
+    },
     profileScreen: {
       followers: 'Followers',
       following: 'Following',
@@ -387,6 +390,13 @@ export const translations = {
       createFailed: 'Failed to create category',
     },
     createProductModal: {
+      title: 'Add Product',
+      nameLabel: 'Name',
+      namePlaceholder: 'Product name',
+      descriptionLabel: 'Description',
+      descriptionPlaceholder: 'Product description',
+      priceLabel: 'Price',
+      categoryLabel: 'Category',
       nameRequired: 'Product name is required',
       descriptionRequired: 'Product description is required',
       createFailed: 'Failed to create product',
@@ -656,6 +666,9 @@ export const translations = {
       price: 'מחיר',
       description: 'תיאור',
     },
+    productDetailModal: {
+      editProduct: 'ערוך מוצר',
+    },
     profileScreen: {
       followers: 'עוקבים',
       following: 'נעקבים',
@@ -816,6 +829,13 @@ export const translations = {
       createFailed: 'יצירת הקטגוריה נכשלה',
     },
     createProductModal: {
+      title: 'הוסף מוצר',
+      nameLabel: 'שם',
+      namePlaceholder: 'שם המוצר',
+      descriptionLabel: 'תיאור',
+      descriptionPlaceholder: 'תיאור המוצר',
+      priceLabel: 'מחיר',
+      categoryLabel: 'קטגוריה',
       nameRequired: 'יש להזין שם מוצר',
       descriptionRequired: 'יש להזין תיאור מוצר',
       createFailed: 'יצירת המוצר נכשלה',

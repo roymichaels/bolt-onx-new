@@ -104,7 +104,9 @@ export default function ProductDetailModal({
             </TouchableOpacity>
 
             <Text style={styles.modalTitle}>
-              {editing ? i18n.t('Edit Product') : product.name}
+              {editing
+                ? i18n.t('productDetailModal.editProduct')
+                : product.name}
             </Text>
 
             {editing ? (
@@ -149,7 +151,7 @@ export default function ProductDetailModal({
                     onChangeText={(v) =>
                       setFormData((f) => ({ ...f, name: v }))
                     }
-                    placeholder="Name"
+                    placeholder={i18n.t('createProductModal.namePlaceholder')}
                     placeholderTextColor={COLORS.neutral[400]}
                   />
                   <TextInput
@@ -159,7 +161,9 @@ export default function ProductDetailModal({
                     onChangeText={(v) =>
                       setFormData((f) => ({ ...f, description: v }))
                     }
-                    placeholder="Description"
+                    placeholder={
+                      i18n.t('createProductModal.descriptionPlaceholder')
+                    }
                     placeholderTextColor={COLORS.neutral[400]}
                   />
                   <TextInput
@@ -169,7 +173,7 @@ export default function ProductDetailModal({
                       setFormData((f) => ({ ...f, price: v }))
                     }
                     keyboardType="decimal-pad"
-                    placeholder="Price"
+                    placeholder={i18n.t('createProductModal.priceLabel')}
                     placeholderTextColor={COLORS.neutral[400]}
                   />
 
