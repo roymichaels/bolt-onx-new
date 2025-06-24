@@ -47,7 +47,10 @@ export {
 } from './pinata';
 
 // Tenancy
-export { TenantService, tenantMiddleware } from './tenant/TenantService';
+export {
+  TenantService,
+  tenantMiddleware,
+} from './tenant/TenantService';
 export { tenantDomainMiddleware } from './tenant/TenantMiddleware';
 
 // Logging
