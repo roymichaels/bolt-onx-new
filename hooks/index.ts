@@ -22,4 +22,4 @@ export { useFrameworkReady } from './useFrameworkReady';
 export { useNetwork } from '../contexts/NetworkContext';
 export { useInstallPrompt } from './useInstallPrompt';
 export { useChatMessages } from './useChatMessages';
-export { usePWABuilder } from '../app/screens/dashboard/pwa-builder/hooks';
+export { usePWABuilder } from '../app/screens/dashboard/pwa-builder/_hooks';

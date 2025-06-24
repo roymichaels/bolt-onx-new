@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { TextInput, ColorPicker, ImagePicker } from '../molecules';
-import { usePWABuilder } from '../../hooks';
+import { usePWABuilder } from '../../_hooks';
 import { SPACING } from '@/utils/constants';
 
 export default function PWAConfigForm() {
