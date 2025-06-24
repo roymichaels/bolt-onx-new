@@ -1,14 +1,5 @@
 import { useState } from 'react';
-
-export interface PWAConfig {
-  name: string;
-  shortName: string;
-  description: string;
-  themeColor: string;
-  backgroundColor: string;
-  icon?: string;
-  screenshot?: string;
-}
+import type { PWAConfig } from '@/types';
 
 export function usePWABuilder() {
   const [config, setConfig] = useState<PWAConfig>({
