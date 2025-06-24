@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView, ScrollView } from 'react-native';
-import { PWAConfigForm } from './_components/organisms';
-import { usePWABuilder } from './_hooks';
-import { TemplateService, type PWATemplate } from './_services/TemplateService';
+import { PWAConfigForm } from '@/components/pwa-builder';
+import { usePWABuilder } from '@/hooks/pwa-builder';
+import {
+  TemplateService,
+  type PWATemplate,
+} from '@/services/pwa-builder/TemplateService';
 import PWAPreview from '@/components/organisms/PWAPreview/PWAPreview';
 
 export function PWABuilderScreen() {

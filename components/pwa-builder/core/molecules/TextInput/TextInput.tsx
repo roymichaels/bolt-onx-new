@@ -1,12 +1,22 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput as RNTextInput, StyleSheet, TextInputProps } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput as RNTextInput,
+  StyleSheet,
+  TextInputProps,
+} from 'react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 
 interface PWATextInputProps extends TextInputProps {
   label?: string;
 }
 
-export default function PWATextInput({ label, style, ...props }: PWATextInputProps) {
+export default function PWATextInput({
+  label,
+  style,
+  ...props
+}: PWATextInputProps) {
   const [focused, setFocused] = useState(false);
 
   return (

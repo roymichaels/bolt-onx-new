@@ -1,5 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+  Platform,
+} from 'react-native';
 import * as ExpoImagePicker from 'expo-image-picker';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import Button from '@/components/ui/Button';
@@ -10,7 +17,11 @@ interface ImagePickerProps {
   onChange: (uri: string) => void;
 }
 
-export default function ImagePicker({ label, image, onChange }: ImagePickerProps) {
+export default function ImagePicker({
+  label,
+  image,
+  onChange,
+}: ImagePickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
