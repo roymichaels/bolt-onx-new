@@ -60,3 +60,4 @@ export { ChannelService } from './channels/ChannelService';
 export { LocationService } from './location/LocationService';
 
 export { GroupChatService } from './groupChats/GroupChatService';
+export { GenerationService } from './GenerationService';
