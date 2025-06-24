@@ -2,7 +2,7 @@ import { gun } from '@/services/gun';
 import { TenantService } from '@/services/tenant/TenantService';
 import { putWithAck, onceWithTimeout } from '@/utils/gunHelpers';
 import { generateId } from '@/utils/helpers';
-import type { PWAConfig } from '../hooks';
+import type { PWAConfig } from '@/types';
 
 export class PWABuilderService {
   private static node() {
