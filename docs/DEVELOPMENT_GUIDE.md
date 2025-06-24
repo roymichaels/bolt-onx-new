@@ -512,6 +512,41 @@ npm install package-name
 npm install @types/package-name --save-dev
 ```
 
+## 🏗️ PWA Builder
+
+UNDERGROUND includes a small tool for generating Progressive Web App (PWA)
+packages for a tenant. You can find the source under
+`app/screens/dashboard/pwa-builder/`:
+
+```text
+pwa-builder/
+├── index.tsx                # Entry screen rendered inside the dashboard
+├── PWAManagementScreen.tsx  # View for previously built PWAs
+├── _components/             # Form and preview components
+├── _hooks/                  # usePWABuilder hook
+├── _services/               # Template and builder services
+└── _types/                  # Type definitions
+```
+
+### Launching the Builder
+
+1. Start the Expo development server:
+   ```bash
+   npm run dev
+   ```
+2. Open the app in the simulator or Expo Go and navigate to **Dashboard → PWA
+   Builder**. Only vendor administrators can access this tab.
+
+### Running Tests
+
+Tests for builder services and hooks live alongside the rest of the project.
+Run Jest with the path to the builder folder to execute them:
+
+```bash
+npm test app/screens/dashboard/pwa-builder
+```
+You can also run `npm test` without arguments to execute the entire suite.
+
 ## 🔄 Git Workflow
 
 ### Branch Naming
