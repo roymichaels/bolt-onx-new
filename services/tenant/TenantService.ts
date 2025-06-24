@@ -1,4 +1,5 @@
 import { loadTenants } from '@/config/tenants';
+import { AuthService } from '@/services/auth';
 
 export interface Tenant {
   id: string;
@@ -32,12 +33,22 @@ export class TenantService {
     return this.resolveByDomain(domainOrSlug) || this.resolveBySlug(domainOrSlug);
   }
 
-  static dbKey(base: string, tenantId: string = TenantService.currentTenantId): string {
-    return `onx_${tenantId}_${base}`;
+  static dbKey(base: string): string {
+    return `onx_${base}`;
   }
 
   static businessKey(businessSlug: string, base: string): string {
     return `onx_${businessSlug}_${base}`;
+  }
+
+  static namespacedPath(key: string, tenantId: string = TenantService.currentTenantId): string {
+    return `tenant:${tenantId}/${key}`;
+  }
+
+  static async verifyTenantAccess(tenantId?: string): Promise<boolean> {
+    const user = await AuthService.getCurrentUser();
+    const target = tenantId || this.currentTenantId;
+    return user?.tenantId === target;
   }
 }
 
