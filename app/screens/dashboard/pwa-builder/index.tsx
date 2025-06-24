@@ -1,12 +1,25 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SafeAreaView, ScrollView } from 'react-native';
 import { PWAConfigForm } from './_components/organisms';
+import { usePWABuilder } from './_hooks';
+import { TemplateService, type PWATemplate } from './_services/TemplateService';
+import PWAPreview from '@/components/organisms/PWAPreview/PWAPreview';
 
 export function PWABuilderScreen() {
+  const { config } = usePWABuilder();
+  const [template, setTemplate] = useState<PWATemplate | null>(null);
+
+  useEffect(() => {
+    TemplateService.getTemplates().then((templates) => {
+      if (templates.length) setTemplate(templates[0]);
+    });
+  }, []);
+
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <PWAConfigForm />
+        {template && <PWAPreview template={template} config={config} />}
       </ScrollView>
     </SafeAreaView>
   );
