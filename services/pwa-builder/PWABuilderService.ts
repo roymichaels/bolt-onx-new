@@ -26,7 +26,10 @@ export class PWABuilderService {
     return data ? { ...data, id } : null;
   }
 
-  static async updateConfig(id: string, updates: Partial<PWAConfig>): Promise<void> {
+  static async updateConfig(
+    id: string,
+    updates: Partial<PWAConfig>
+  ): Promise<void> {
     const record = { ...updates, updatedAt: new Date().toISOString() };
     await putWithAck(this.node().get(id), record);
   }

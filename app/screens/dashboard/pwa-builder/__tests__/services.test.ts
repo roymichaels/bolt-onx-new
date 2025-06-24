@@ -1,6 +1,6 @@
 import axios from 'axios';
-import { PWABuilderService } from '../_services/PWABuilderService';
-import { DeploymentService } from '../_services/DeploymentService';
+import { PWABuilderService } from '@/services/pwa-builder/PWABuilderService';
+import { DeploymentService } from '@/services/pwa-builder/DeploymentService';
 import { __resetStore } from '@/services/test-utils/mockGun';
 
 jest.mock('@/services/gun', () => require('@/services/test-utils/mockGun'));

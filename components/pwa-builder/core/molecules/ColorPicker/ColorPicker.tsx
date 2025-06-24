@@ -10,7 +10,11 @@ interface ColorPickerProps {
   onChange: (color: string) => void;
 }
 
-export default function ColorPicker({ label, value, onChange }: ColorPickerProps) {
+export default function ColorPicker({
+  label,
+  value,
+  onChange,
+}: ColorPickerProps) {
   if (Platform.OS === 'web') {
     return (
       <PWATextInput
