@@ -1,6 +1,6 @@
 import React from 'react';
 import { SafeAreaView, ScrollView } from 'react-native';
-import { PWAConfigForm } from './components/organisms';
+import { PWAConfigForm } from './_components/organisms';
 
 export function PWABuilderScreen() {
   return (
