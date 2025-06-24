@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView, ScrollView } from 'react-native';
-import { PWAConfigForm } from '@/components/pwa-builder';
+import PWAConfigForm from '@/components/pwa-builder/core/organisms/PWAConfigForm';
 import { usePWABuilder } from '@/hooks/pwa-builder';
 import {
   TemplateService,
