@@ -1,5 +1,5 @@
 import { renderHook, act } from '@testing-library/react-hooks';
-import { usePWABuilder } from '../_hooks/usePWABuilder';
+import { usePWABuilder } from '@/hooks/pwa-builder/usePWABuilder';
 import { BusinessService } from '@/services/business/BusinessService';
 
 jest.mock('@/services/business/BusinessService', () => ({
@@ -39,7 +39,7 @@ describe('usePWABuilder', () => {
     });
 
     const { result, waitForNextUpdate } = renderHook(() =>
-      usePWABuilder(mockBiz),
+      usePWABuilder(mockBiz)
     );
     expect(result.current.config.name).toBe('Biz');
     await waitForNextUpdate();

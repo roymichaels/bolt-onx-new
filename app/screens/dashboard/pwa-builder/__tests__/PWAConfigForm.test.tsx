@@ -1,10 +1,10 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
-import PWAConfigForm from '../_components/organisms/PWAConfigForm';
+import PWAConfigForm from '@/components/pwa-builder/core/organisms/PWAConfigForm';
 
 const updateField = jest.fn();
 
-jest.mock('../_hooks', () => ({
+jest.mock('@/hooks/pwa-builder', () => ({
   usePWABuilder: () => ({
     config: {
       name: '',
@@ -21,7 +21,7 @@ jest.mock('../_hooks', () => ({
 
 const handlers: Record<string, any> = {};
 
-jest.mock('../_components/molecules', () => ({
+jest.mock('@/components/pwa-builder/core/molecules', () => ({
   TextInput: ({ label, onChangeText }: any) => {
     handlers[label] = onChangeText;
     return null;
