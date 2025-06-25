@@ -14,8 +14,8 @@
   },
   "dependencies": {
     "@babel/plugin-syntax-import-attributes": "^7.23.3",
-    "expo": "~49.0.0",
-    "expo-router": "^2.0.0",
+    "expo": "~53.0.12",
+    "expo-router": "^5.1.0",
     "react": "18.2.0",
     "react-native": "0.72.6",
     "next": "^14.0.0",
