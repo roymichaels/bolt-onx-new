@@ -3,23 +3,40 @@
   "compilerOptions": {
     "strict": true,
     "baseUrl": ".",
-    "types": ["node", "jest"],
+    "types": [
+      "node",
+      "jest"
+    ],
     "typeRoots": [
       "./types",
       "./node_modules/@types"
     ],
-    "jsx": "react-native",
+    "jsx": "preserve",
     "paths": {
-      "@/*": ["./*"],
-      "@organisms/*": ["components/organisms/*"],
-      "@/organisms/*": ["components/organisms/*"]
-    }
+      "@/*": [
+        "./*"
+      ],
+      "@organisms/*": [
+        "components/organisms/*"
+      ],
+      "@/organisms/*": [
+        "components/organisms/*"
+      ]
+    },
+    "incremental": true,
+    "isolatedModules": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
   },
   "include": [
     "**/*.ts",
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts",
-    "nativewind-env.d.ts"
+    "nativewind-env.d.ts",
+    ".next/types/**/*.ts"
   ]
 }
