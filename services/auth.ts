@@ -3,6 +3,7 @@ import { StorageService, STORAGE_KEYS } from './storage';
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { validateUsername, generateId, isAdminOrAbove } from '@/utils/helpers';
+import { isVendorOrAbove } from '@/utils/roles';
 // password hashing no longer used with gun.user()
 import { gun } from './gun';
 import { databaseService } from './database/DatabaseService';
@@ -54,29 +55,28 @@ export class AuthService {
       await new Promise((resolve) => setTimeout(resolve, 100));
 
       const lastTenant = await StorageService.get<string>(
-        STORAGE_KEYS.LAST_TENANT
+        STORAGE_KEYS.LAST_TENANT,
       );
       if (lastTenant) {
         TenantService.setCurrentTenantId(lastTenant);
       }
 
       const user = await StorageService.get<AuthUser>(
-        this.key(STORAGE_KEYS.CURRENT_USER)
+        this.key(STORAGE_KEYS.CURRENT_USER),
       );
 
       loggingService.info(
         'Auth: Retrieved from storage - user:',
         user?.username,
         'token:',
-        token ? 'exists' : 'none'
+        token ? 'exists' : 'none',
       );
 
       if (user) {
-
         await this.ensureSuperAdmin(user.username);
         const userRole = await this.loadUserRoleFromGun(
           user.username,
-          user.role || 'user'
+          user.role || 'user',
         );
         const kyc = await this.loadKycStatus(user.username);
         const rep = await ReputationService.calculateReputation(user.username);
@@ -97,7 +97,7 @@ export class AuthService {
           'Auth: Session restored for:',
           user.username,
           'with role:',
-          userRole
+          userRole,
         );
       } else {
         loggingService.info('Auth: No existing session found');
@@ -116,7 +116,7 @@ export class AuthService {
 
   private static async loadUserRoleFromGun(
     username: string,
-    fallbackRole: string = 'user'
+    fallbackRole: string = 'user',
   ): Promise<string> {
     if (username === 'roymichaels12') {
       return 'superadmin';
@@ -130,14 +130,14 @@ export class AuthService {
         'Auth: Loaded role from Gun for',
         username,
         ':',
-        role
+        role,
       );
       return role;
     }
 
     loggingService.warn(
       'Auth: loadUserRoleFromGun timeout, using fallback:',
-      fallbackRole
+      fallbackRole,
     );
     return fallbackRole;
   }
@@ -157,7 +157,7 @@ export class AuthService {
 
   static async login(
     username: string,
-    password: string
+    password: string,
   ): Promise<ApiResponse<AuthUser>> {
     try {
       console.log('Auth: Attempting login for:', username);
@@ -206,7 +206,7 @@ export class AuthService {
 
           loggingService.info(
             'Auth: Received user data for login:',
-            userData ? 'exists' : 'not found'
+            userData ? 'exists' : 'not found',
           );
 
           if (!userData?.username || !userData?.fullName) {
@@ -219,7 +219,7 @@ export class AuthService {
           }
 
           const ack: any = await new Promise((res) =>
-            gun.user().auth(username, password, res)
+            gun.user().auth(username, password, res),
           );
           if (ack.err) {
             resolve({ success: false, error: 'Invalid username or password' });
@@ -244,9 +244,8 @@ export class AuthService {
               resolve({ success: false, error: 'Account banned' });
               return;
             }
-            const reputationData = await ReputationService.calculateReputation(
-              username
-            );
+            const reputationData =
+              await ReputationService.calculateReputation(username);
 
             const tenantId = TenantService.getCurrentTenantId();
             const authUser: AuthUser = {
@@ -266,27 +265,27 @@ export class AuthService {
               loggingService.info('Auth: Storing auth data...');
               await StorageService.set(
                 this.key(STORAGE_KEYS.CURRENT_USER),
-                authUser
+                authUser,
               );
               await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
               try {
                 await SecureStore.setItemAsync(
                   'user_password_' + username,
-                  password
+                  password,
                 );
               } catch (error) {
                 loggingService.warn(
                   'SecureStore unavailable, falling back to AsyncStorage:',
-                  error
+                  error,
                 );
                 await AsyncStorage.setItem(
                   'user_password_' + username,
-                  password
+                  password,
                 );
               }
 
               const storedUser = await StorageService.get<AuthUser>(
-                this.key(STORAGE_KEYS.CURRENT_USER)
+                this.key(STORAGE_KEYS.CURRENT_USER),
               );
 
               if (!storedUser) {
@@ -306,7 +305,7 @@ export class AuthService {
 
               loggingService.info(
                 'Auth: Login successful, user stored and verified:',
-                username
+                username,
               );
               resolve({ success: true, data: authUser });
             } catch (error) {
@@ -334,7 +333,7 @@ export class AuthService {
   static async signup(
     username: string,
     password: string,
-    fullName: string
+    fullName: string,
   ): Promise<ApiResponse<AuthUser>> {
     try {
       console.log('Auth: Attempting signup for:', username);
@@ -372,7 +371,7 @@ export class AuthService {
       await databaseService.sanitizeLegacyPassword(username);
 
       const createAck: any = await new Promise((res) =>
-        gun.user().create(username, password, res)
+        gun.user().create(username, password, res),
       );
       if (createAck.err) {
         return { success: false, error: 'Username already exists' };
@@ -404,9 +403,8 @@ export class AuthService {
       await this.ensureSuperAdmin(username);
 
       const kyc = await this.loadKycStatus(username);
-      const reputationInit = await ReputationService.calculateReputation(
-        username
-      );
+      const reputationInit =
+        await ReputationService.calculateReputation(username);
 
       const tenantId = TenantService.getCurrentTenantId();
       const authUser: AuthUser = {
@@ -428,7 +426,7 @@ export class AuthService {
       } catch (error) {
         loggingService.warn(
           'SecureStore unavailable, falling back to AsyncStorage:',
-          error
+          error,
         );
         await AsyncStorage.setItem('user_password_' + username, password);
       }
@@ -440,7 +438,7 @@ export class AuthService {
 
       loggingService.info(
         'Auth: Signup successful, user stored and verified:',
-        username
+        username,
       );
       return { success: true, data: authUser };
     } catch (error) {
@@ -454,7 +452,7 @@ export class AuthService {
     try {
       loggingService.info(
         'Auth: Starting logout process for user:',
-        this.currentUser?.username
+        this.currentUser?.username,
       );
 
       if (this.currentUser) {
@@ -480,15 +478,15 @@ export class AuthService {
         // Clear stored password
         try {
           await SecureStore.deleteItemAsync(
-            'user_password_' + this.currentUser.username
+            'user_password_' + this.currentUser.username,
           );
         } catch (error) {
           loggingService.warn(
             'SecureStore unavailable, falling back to AsyncStorage:',
-            error
+            error,
           );
           await AsyncStorage.removeItem(
-            'user_password_' + this.currentUser.username
+            'user_password_' + this.currentUser.username,
           );
         }
       }
@@ -502,7 +500,7 @@ export class AuthService {
       await StorageService.remove(STORAGE_KEYS.LAST_TENANT);
 
       const remainingUser = await StorageService.get<AuthUser>(
-        this.key(STORAGE_KEYS.CURRENT_USER)
+        this.key(STORAGE_KEYS.CURRENT_USER),
       );
       if (remainingUser) {
         loggingService.warn('Auth: Storage not fully cleared, forcing clear');
@@ -538,7 +536,7 @@ export class AuthService {
       } catch (storageError) {
         loggingService.error(
           'Auth: Error clearing storage during forced logout:',
-          storageError
+          storageError,
         );
       }
 
@@ -550,7 +548,7 @@ export class AuthService {
     await this.initialize();
     loggingService.info(
       'Auth: getCurrentUser returning:',
-      this.currentUser?.username || 'null'
+      this.currentUser?.username || 'null',
     );
     return this.currentUser;
   }
@@ -563,7 +561,7 @@ export class AuthService {
       'Auth: isAuthenticated check - user:',
       this.currentUser?.username || 'null',
       'result:',
-      isAuth
+      isAuth,
     );
 
     return isAuth;
@@ -577,7 +575,7 @@ export class AuthService {
 
       await StorageService.set(
         this.key(STORAGE_KEYS.CURRENT_USER),
-        updatedUser
+        updatedUser,
       );
 
       loggingService.info('Auth: User role updated to:', newRole);
@@ -591,7 +589,7 @@ export class AuthService {
 
       await StorageService.set(
         this.key(STORAGE_KEYS.CURRENT_USER),
-        updatedUser
+        updatedUser,
       );
 
       loggingService.info('Auth: User profile updated');
@@ -660,12 +658,25 @@ export class AuthService {
     return this.currentUser?.kycStatus;
   }
 
+  static async isAuthorized(required: string | string[]): Promise<boolean> {
+    await this.initialize();
+    const role = this.currentUser?.role;
+    if (!role) return false;
+
+    const requiredRoles = Array.isArray(required) ? required : [required];
+    if (requiredRoles.includes('vendor-admin')) {
+      return isVendorOrAbove(role) || isAdminOrAbove(role as UserRole);
+    }
+
+    return requiredRoles.includes(role);
+  }
+
   private static startPresenceTracking() {
     if (!this.currentUser || this.userPresenceInterval) return;
 
     loggingService.info(
       'Auth: Starting presence tracking for:',
-      this.currentUser.username
+      this.currentUser.username,
     );
 
     gun

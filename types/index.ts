@@ -99,3 +99,4 @@ export type {
   DeliveryAssignment,
 } from './delivery';
 export type { Channel, ChannelPost } from './channel';
+export type { PWAConfig } from './PWAConfig';
