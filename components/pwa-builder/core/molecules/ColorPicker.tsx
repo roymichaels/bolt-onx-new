@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { TriangleColorPicker, fromHsv } from 'react-native-color-picker';
-import PWATextInput from '../TextInput/TextInput';
+import PWATextInput from './TextInput';
 import { COLORS, SPACING, FONT_SIZES } from '@/utils/constants';
 
 interface ColorPickerProps {
