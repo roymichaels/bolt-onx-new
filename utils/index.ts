@@ -9,3 +9,4 @@ export type { EventPayloads, EventName } from './events';
 export * from './registerSW';
 export * from './gunHelpers';
 export * from './roles';
+export * from './fixReactNativeSvg';
