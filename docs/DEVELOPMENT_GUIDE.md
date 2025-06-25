@@ -523,6 +523,20 @@ pwa-builder/
 ├── index.tsx                # Entry screen rendered inside the dashboard
 ├── PWAManagementScreen.tsx  # View for previously built PWAs
 components/pwa-builder/      # Form and preview components
+│   └── core/
+│       ├── atoms/
+│       │   ├── TextInput.tsx
+│       │   ├── ColorPicker.tsx
+│       │   ├── ImagePicker.tsx
+│       │   └── index.ts
+│       ├── molecules/
+│       │   ├── TextInput.tsx
+│       │   ├── ColorPicker.tsx
+│       │   ├── ImagePicker.tsx
+│       │   └── index.ts
+│       └── organisms/
+│           ├── PWAConfigForm.tsx
+│           └── index.ts
 hooks/pwa-builder/           # usePWABuilder hook
 services/pwa-builder/        # Template and builder services
 ```
