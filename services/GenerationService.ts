@@ -4,7 +4,7 @@ import { loggingService } from '@/services/logging';
 import {
   TemplateService,
   type PWATemplate,
-} from '@/app/screens/dashboard/pwa-builder/services/TemplateService';
+} from '@/services/pwa-builder/TemplateService';
 import type { PWAConfig } from '@/types';
 
 export class GenerationService {
