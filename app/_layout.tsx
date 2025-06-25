@@ -43,7 +43,8 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 // Import debug tools in development
 if (__DEV__) {
-  import('../utils/devTools');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('../utils/devTools');
 }
 
 SplashScreen.preventAutoHideAsync();
