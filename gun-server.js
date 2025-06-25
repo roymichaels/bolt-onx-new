@@ -1,13 +1,13 @@
 // gun-server.js
-const express = require('express');
-const http = require('http');
-const path = require('path');
-const Gun = require('gun');
-require('gun/axe'); // enable the AXE relay
+import express, { json, static } from 'express';
+import { createServer } from 'http';
+import { join } from 'path';
+import Gun from 'gun';
+import 'gun/axe'; // enable the AXE relay
 // No more `services/bots/api` import!
 
 const app = express();
-const server = http.createServer(app);
+const server = createServer(app);
 
 // initialize GUN on this HTTP server
 const gun = Gun({
@@ -21,7 +21,7 @@ const gun = Gun({
 const bots = gun.get('onx_bot_tokens');
 const posts = gun.get('onx_posts');
 
-app.use(express.json());
+app.use(json());
 
 // Bot authentication endpoint
 app.post('/bots/auth', (req, res) => {
@@ -76,12 +76,12 @@ app.post('/bots/post', (req, res) => {
 });
 
 // serve your web build
-const webBuildPath = path.join(__dirname, 'web-build');
-app.use(express.static(webBuildPath));
+const webBuildPath = join(__dirname, 'web-build');
+app.use(static(webBuildPath));
 
 // all other routes → index.html (SPA fallback)
 app.use((req, res) => {
-  res.sendFile(path.join(webBuildPath, 'index.html'));
+  res.sendFile(join(webBuildPath, 'index.html'));
 });
 
 // start listening
