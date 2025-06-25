@@ -1,5 +1,4 @@
 import { loadTenants } from '@/config/tenants';
-import { AuthService } from '@/services/auth';
 
 export interface Tenant {
   id: string;
@@ -22,15 +21,17 @@ export class TenantService {
   }
 
   static resolveByDomain(domain: string): Tenant | null {
-    return TENANTS.find(t => t.domain === domain) || null;
+    return TENANTS.find((t) => t.domain === domain) || null;
   }
 
   static resolveBySlug(slug: string): Tenant | null {
-    return TENANTS.find(t => t.slug === slug) || null;
+    return TENANTS.find((t) => t.slug === slug) || null;
   }
 
   static resolve(domainOrSlug: string): Tenant | null {
-    return this.resolveByDomain(domainOrSlug) || this.resolveBySlug(domainOrSlug);
+    return (
+      this.resolveByDomain(domainOrSlug) || this.resolveBySlug(domainOrSlug)
+    );
   }
 
   static dbKey(base: string): string {
@@ -41,14 +42,11 @@ export class TenantService {
     return `onx_${businessSlug}_${base}`;
   }
 
-  static namespacedPath(key: string, tenantId: string = TenantService.currentTenantId): string {
+  static namespacedPath(
+    key: string,
+    tenantId: string = TenantService.currentTenantId
+  ): string {
     return `tenant:${tenantId}/${key}`;
-  }
-
-  static async verifyTenantAccess(tenantId?: string): Promise<boolean> {
-    const user = await AuthService.getCurrentUser();
-    const target = tenantId || this.currentTenantId;
-    return user?.tenantId === target;
   }
 }
 
@@ -61,4 +59,3 @@ export const tenantMiddleware = (req: any, res: any, next: any) => {
   }
   next();
 };
-
