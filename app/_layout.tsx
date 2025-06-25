@@ -30,7 +30,7 @@ import UserProfileModal from '@/components/ui/UserProfileModal';
 import ProfileModal from '@/components/ui/ProfileModal';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { useGlobalUserData } from '@/hooks/useGlobalUserData';
-import { eventEmitter, patchReactNativeSvg } from '@/utils';
+import { eventEmitter } from '@/utils';
 import { LanguageProvider, useLanguage } from '@/contexts/LanguageContext';
 import { NetworkProvider } from '@/contexts/NetworkContext';
 import { SettingsProvider } from '@/contexts/SettingsContext';
@@ -44,7 +44,6 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 // Import debug tools in development
 if (__DEV__) {
   require('../utils/devTools');
-  patchReactNativeSvg();
 }
 
 SplashScreen.preventAutoHideAsync();
