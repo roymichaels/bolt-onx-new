@@ -40,10 +40,13 @@ import { useAgeConfirmation } from '@/hooks/useAgeConfirmation';
 import InstallPrompt from '@/components/ui/InstallPrompt';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { patchReactNativeSvg } from '@/utils/fixReactNativeSvg';
 
 // Import debug tools in development
 if (__DEV__) {
-  import('../utils/devTools');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('../utils/devTools');
+  patchReactNativeSvg();
 }
 
 SplashScreen.preventAutoHideAsync();
