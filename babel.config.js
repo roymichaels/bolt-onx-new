@@ -5,6 +5,8 @@ module.exports = function(api) {
     plugins: [
       // Enable Expo Router support
       'expo-router/babel',
+      // Enable import attributes syntax support
+      '@babel/plugin-syntax-import-attributes',
       [
         require.resolve('babel-plugin-module-resolver'),
         {
