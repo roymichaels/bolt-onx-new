@@ -260,8 +260,8 @@ const post = await BusinessService.createBusinessPost({
 
 ### SEAService
 
-Provides encryption and security features using Gun.js SEA. If SEA is not
-available (such as when running without Gun authentication), the service
+Provides encryption and security features using OrbitDB's keystore. If the keystore is not
+available (such as when running without OrbitDB authentication), the service
 falls back to AES encryption via the `crypto-js` library.
 
 #### Methods

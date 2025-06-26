@@ -2,7 +2,7 @@
 
 ## Introduction
 
-UNDERGROUND is a social networking application built with React Native and Expo, designed for cannabis and psychedelic communities. It features real-time messaging, user profiles, posts, business profiles, and an admin dashboard. The application uses Gun.js for decentralized, real-time data storage and synchronization, ensuring privacy and resilience.
+UNDERGROUND is a social networking application built with React Native and Expo, designed for cannabis and psychedelic communities. It features real-time messaging, user profiles, posts, business profiles, and an admin dashboard. The application uses OrbitDB and IPFS for decentralized, real-time data storage and synchronization, ensuring privacy and resilience.
 
 ## Core Features
 
@@ -21,12 +21,12 @@ UNDERGROUND is a social networking application built with React Native and Expo,
 
 - **Framework**: React Native with Expo
 - **Navigation**: Expo Router
-- **Database**: Gun.js (decentralized, real-time, peer-to-peer)
+- **Database**: OrbitDB on IPFS (decentralized, real-time, peer-to-peer)
 - **UI Components**: Custom component library with dark mode design
 - **Icons**: Lucide React Native
 - **Fonts**: Expo Google Fonts (Inter)
 - **Storage**: AsyncStorage for local persistence
-- **Encryption**: Gun.js SEA (Security, Encryption, Authorization)
+- **Encryption**: OrbitDB identity keystore with AES fallback
 
 ## Project Structure
 
@@ -85,7 +85,7 @@ npm run dev
 
 ### Decentralized Architecture
 
-UNDERGROUND uses Gun.js for a decentralized, peer-to-peer database that ensures:
+UNDERGROUND uses OrbitDB on IPFS for a decentralized, peer-to-peer database that ensures:
 
 1. **Privacy**: Data is stored locally and synced peer-to-peer
 2. **Resilience**: No single point of failure
@@ -234,11 +234,11 @@ appear in the discovery directory so users can easily find related services.
 
 ### Data Encryption
 
-Sensitive data is encrypted using Gun.js SEA:
+Sensitive data is encrypted using OrbitDB's keystore. If unavailable, AES encryption is used as a fallback:
 
 ```typescript
 // Example of encrypting sensitive data
-const encryptedData = await seaService.encryptSensitiveUserData(data, username);
+const encryptedData = await orbitEncryptionService.encryptSensitiveUserData(data, username);
 ```
 
 ### KYC Verification
@@ -270,7 +270,7 @@ UNDERGROUND can be deployed to various platforms:
 
 ### Common Issues
 
-1. **Gun.js peer connection issues**: Check network connectivity and peer availability
+1. **OrbitDB replication issues**: Check IPFS connectivity and OrbitDB peer availability
 2. **Authentication failures**: Verify credentials and check storage permissions
 3. **Image upload failures**: Check Pinata API keys and network connectivity
 
