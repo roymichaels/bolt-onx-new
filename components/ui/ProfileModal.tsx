@@ -26,6 +26,7 @@ import EditProfileModal from './EditProfileModal';
 import PushNotificationSettings from '@/components/organisms/Settings/PushNotificationSettings';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
+import { encrypt as seaEncrypt, decrypt as seaDecrypt } from '@/services/sea';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import {
   COLORS,
@@ -93,24 +94,30 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
           let interests: any = userData.interests;
 
           if (bio) {
-            const decrypted = await gun.SEA.decrypt(bio, gun.user().is?.pub);
-            bio = typeof decrypted === 'string' ? decrypted : bio;
+            try {
+              const decrypted = await seaDecrypt(bio, gun.user().is?.pub);
+              bio = typeof decrypted === 'string' ? decrypted : bio;
+            } catch {}
           }
 
           if (location) {
-            const decrypted = await gun.SEA.decrypt(location, gun.user().is?.pub);
-            location = typeof decrypted === 'string' ? decrypted : location;
+            try {
+              const decrypted = await seaDecrypt(location, gun.user().is?.pub);
+              location = typeof decrypted === 'string' ? decrypted : location;
+            } catch {}
           }
 
           if (interests) {
-            const decrypted = await gun.SEA.decrypt(interests, gun.user().is?.pub);
-            if (typeof decrypted === 'string') {
-              try {
-                interests = JSON.parse(decrypted);
-              } catch {
-                interests = [];
+            try {
+              const decrypted = await seaDecrypt(interests, gun.user().is?.pub);
+              if (typeof decrypted === 'string') {
+                try {
+                  interests = JSON.parse(decrypted);
+                } catch {
+                  interests = [];
+                }
               }
-            }
+            } catch {}
           }
 
           setUserProfile({
@@ -207,13 +214,13 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
 
     try {
       const encryptedBio = profileData.bio
-        ? await gun.SEA.encrypt(profileData.bio, gun.user().is?.pub)
+        ? await seaEncrypt(profileData.bio, gun.user().is?.pub)
         : null;
       const encryptedLocation = profileData.location
-        ? await gun.SEA.encrypt(profileData.location, gun.user().is?.pub)
+        ? await seaEncrypt(profileData.location, gun.user().is?.pub)
         : null;
       const encryptedInterests = profileData.interests
-        ? await gun.SEA.encrypt(
+        ? await seaEncrypt(
             JSON.stringify(profileData.interests),
             gun.user().is?.pub,
           )

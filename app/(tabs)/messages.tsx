@@ -28,6 +28,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Audio } from 'expo-av';
 import { AuthService } from '@/services/auth';
 import { gun } from '@/services/gun';
+import { encrypt as seaEncrypt, decrypt as seaDecrypt } from '@/services/sea';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
 import Avatar from '@/components/ui/Avatar';
@@ -396,14 +397,17 @@ export default function MessagesScreen() {
 
           let text = messageData.text;
           const senderKey = await new Promise<string | null>((resolve) => {
-            gun.get('onx_public_keys')
+            gun
+              .get('onx_public_keys')
               .get(messageData.sender)
               .once((data) => resolve((data as string) || null));
           });
           if (senderKey) {
-            const decrypted = await gun.SEA.decrypt(messageData.text, senderKey);
-            if (decrypted)
-              text = typeof decrypted === 'string' ? decrypted : text;
+            try {
+              const decrypted = await seaDecrypt(messageData.text, senderKey);
+              if (decrypted)
+                text = typeof decrypted === 'string' ? decrypted : text;
+            } catch {}
           }
 
           setMessages((prev) => {
@@ -474,12 +478,11 @@ export default function MessagesScreen() {
             secret = data?.secret;
           }
           if (secret) {
-            const decrypted = await gun.SEA.decrypt(
-              messageData.text,
-              secret,
-            );
-            if (decrypted)
-              text = typeof decrypted === 'string' ? decrypted : text;
+            try {
+              const decrypted = await seaDecrypt(messageData.text, secret);
+              if (decrypted)
+                text = typeof decrypted === 'string' ? decrypted : text;
+            } catch {}
           }
 
           setMessages((prev) => {
@@ -606,8 +609,10 @@ export default function MessagesScreen() {
         secret = data?.secret;
       }
       if (secret) {
-        const encrypted = await gun.SEA.encrypt(text, secret);
-        if (encrypted) text = encrypted as string;
+        try {
+          const encrypted = await seaEncrypt(text, secret);
+          if (encrypted) text = encrypted as string;
+        } catch {}
       }
       const message = {
         text,
@@ -657,8 +662,10 @@ export default function MessagesScreen() {
           .once((d) => resolve((d as string) || null));
       });
       if (recipientKey) {
-        const encrypted = await gun.SEA.encrypt(text, recipientKey);
-        if (encrypted) text = encrypted as string;
+        try {
+          const encrypted = await seaEncrypt(text, recipientKey);
+          if (encrypted) text = encrypted as string;
+        } catch {}
       }
       const message = {
         text,
@@ -693,8 +700,10 @@ export default function MessagesScreen() {
         secret = data?.secret;
       }
       if (secret) {
-        const encrypted = await gun.SEA.encrypt(text, secret);
-        if (encrypted) text = encrypted as string;
+        try {
+          const encrypted = await seaEncrypt(text, secret);
+          if (encrypted) text = encrypted as string;
+        } catch {}
       }
       const message = {
         text,

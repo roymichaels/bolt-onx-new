@@ -29,6 +29,7 @@ import Avatar from './Avatar';
 import Button from './Button';
 import EditProfileModal from './EditProfileModal';
 import { gun } from '@/services/gun';
+import { encrypt as seaEncrypt } from '@/services/sea';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { AuthService } from '@/services/auth';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
@@ -425,13 +426,13 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
 
     try {
       const encryptedBio = profileData.bio
-        ? await gun.SEA.encrypt(profileData.bio, gun.user().is?.pub)
+        ? await seaEncrypt(profileData.bio, gun.user().is?.pub)
         : null;
       const encryptedLocation = profileData.location
-        ? await gun.SEA.encrypt(profileData.location, gun.user().is?.pub)
+        ? await seaEncrypt(profileData.location, gun.user().is?.pub)
         : null;
       const encryptedInterests = profileData.interests
-        ? await gun.SEA.encrypt(
+        ? await seaEncrypt(
             JSON.stringify(profileData.interests),
             gun.user().is?.pub,
           )
