@@ -303,14 +303,15 @@ export class PostsService {
       if (!bizMap[b.id]) bizMap[b.id] = b;
     });
 
-    bizPosts.forEach((bp) => {
-      const biz = bizMap[bp.businessId];
-      feedPosts.push({
-        id: `bizpost-${bp.id}`,
-        userId: bp.businessId,
-        username: biz?.name,
-        fullName: biz?.name,
-        avatar: biz?.logo,
+      bizPosts.forEach((bp) => {
+        const biz = bizMap[bp.businessId];
+        feedPosts.push({
+          id: `bizpost-${bp.id}`,
+          userId: bp.businessId,
+          tenantId: TenantService.getCurrentTenantId(),
+          username: biz?.name,
+          fullName: biz?.name,
+          avatar: biz?.logo,
         content: `${bp.title}\n${bp.content}`,
         images: bp.images || [],
         timestamp: bp.createdAt,
@@ -323,14 +324,15 @@ export class PostsService {
       });
     });
 
-    bizProducts.forEach((prod) => {
-      const biz = bizMap[prod.businessId];
-      feedPosts.push({
-        id: `product-${prod.id}`,
-        userId: prod.businessId,
-        username: biz?.name,
-        fullName: biz?.name,
-        avatar: biz?.logo,
+      bizProducts.forEach((prod) => {
+        const biz = bizMap[prod.businessId];
+        feedPosts.push({
+          id: `product-${prod.id}`,
+          userId: prod.businessId,
+          tenantId: TenantService.getCurrentTenantId(),
+          username: biz?.name,
+          fullName: biz?.name,
+          avatar: biz?.logo,
         content: `${prod.name} - $${Number(prod.price ?? 0).toFixed(2)}\n${prod.description}`,
         images: prod.images || [],
         timestamp: prod.createdAt,
@@ -346,15 +348,16 @@ export class PostsService {
     const existingIds = new Set(feedPosts.map((p) => p.id));
     for (const b of adminBusinesses) {
       const posts = await BusinessService.getBusinessPosts(b.id);
-      posts.forEach((bp) => {
-        const id = `bizpost-${bp.id}`;
-        if (!existingIds.has(id)) {
-          feedPosts.push({
-            id,
-            userId: bp.businessId,
-            username: b.name,
-            fullName: b.name,
-            avatar: b.logo,
+        posts.forEach((bp) => {
+          const id = `bizpost-${bp.id}`;
+          if (!existingIds.has(id)) {
+            feedPosts.push({
+              id,
+              userId: bp.businessId,
+              tenantId: TenantService.getCurrentTenantId(),
+              username: b.name,
+              fullName: b.name,
+              avatar: b.logo,
             content: `${bp.title}\n${bp.content}`,
             images: bp.images || [],
             timestamp: bp.createdAt,
@@ -376,6 +379,7 @@ export class PostsService {
           feedPosts.push({
             id,
             userId: prod.businessId,
+            tenantId: TenantService.getCurrentTenantId(),
             username: b.name,
             fullName: b.name,
             avatar: b.logo,
