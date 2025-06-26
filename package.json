@@ -9,10 +9,8 @@
     "build:web": "cross-env EXPO_NO_HMR=1 expo export --platform web",
     "prebuild:pwa": "cross-env node scripts/prepare-pwa.js",
     "build:pwa": "cross-env npm run build:web",
-    "serve": "node gun-server.js",
     "lint": "npx expo lint",
     "test": "jest",
-    "clear-db": "node scripts/clearGunDB.js",
     "sanitize-db": "node scripts/sanitizeUsers.js",
     "prepare": "husky install",
     "lint:ts": "eslint --ext .ts,.tsx .",
@@ -55,7 +53,6 @@
     "expo-updates": "^0.28.15",
     "expo-web-browser": "~14.2.0",
     "express": "^5.1.0",
-    "gun": "^0.2020.1240",
     "i18n-js": "^3.9.2",
     "ipfs-core": "^0.18.1",
     "jszip": "^3.10.1",
@@ -76,6 +73,7 @@
     "react-native-url-polyfill": "^2.0.0",
     "react-native-web": "^0.20.0",
     "react-native-webview": "13.13.5",
+    "tweetnacl": "^1.0.3",
     "web-push": "^3.6.7"
   },
   "devDependencies": {

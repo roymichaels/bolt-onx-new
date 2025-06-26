@@ -1,10 +1,8 @@
-import { gun } from '@/services/gun';
 import { DriverSettings } from '@/types/settings';
 
 export class DriverSettingsService {
   static async getSettings(username: string): Promise<DriverSettings | null> {
     return new Promise(resolve => {
-      gun
         .get('onx_driver_settings')
         .get(username)
         .once(data => {
@@ -22,7 +20,6 @@ export class DriverSettingsService {
   }
 
   static async saveSettings(username: string, settings: DriverSettings): Promise<void> {
-    gun
       .get('onx_driver_settings')
       .get(username)
       .put({

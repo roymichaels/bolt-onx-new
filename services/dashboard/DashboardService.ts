@@ -1,10 +1,8 @@
-import { gun } from '@/services/gun';
 
 export class DashboardService {
   static async countUsers(): Promise<number> {
     return new Promise(resolve => {
       let count = 0;
-      gun
         .get('onx_users')
         .map()
         .once(() => {
@@ -18,7 +16,6 @@ export class DashboardService {
   static async countActiveUsers(): Promise<number> {
     return new Promise(resolve => {
       let count = 0;
-      gun
         .get('onx_users')
         .map()
         .once(userData => {
@@ -34,7 +31,6 @@ export class DashboardService {
   static async countPosts(): Promise<number> {
     return new Promise(resolve => {
       let count = 0;
-      gun
         .get('onx_posts')
         .map()
         .once(() => {
@@ -48,11 +44,9 @@ export class DashboardService {
   static async countMessages(): Promise<number> {
     return new Promise(resolve => {
       let count = 0;
-      gun
         .get('onx_chats')
         .map()
         .once((chatData, chatId) => {
-          gun
             .get('onx_chats')
             .get(chatId)
             .map()
@@ -68,7 +62,6 @@ export class DashboardService {
   static async countBusinesses(): Promise<number> {
     return new Promise(resolve => {
       let count = 0;
-      gun
         .get('onx_businesses')
         .map()
         .once(() => {
@@ -82,7 +75,6 @@ export class DashboardService {
   static async countFlaggedContent(): Promise<number> {
     return new Promise(resolve => {
       let count = 0;
-      gun
         .get('onx_flagged_content')
         .map()
         .once(() => {
@@ -96,7 +88,6 @@ export class DashboardService {
   static async loadFlaggedContent(): Promise<any[]> {
     return new Promise(resolve => {
       const items: any[] = [];
-      gun
         .get('onx_flagged_content')
         .map()
         .once((flaggedData, flaggedId) => {
@@ -126,7 +117,6 @@ export class DashboardService {
   static async loadRecentUsers(): Promise<any[]> {
     return new Promise(resolve => {
       const users: any[] = [];
-      gun
         .get('onx_users')
         .map()
         .once((userData, username) => {

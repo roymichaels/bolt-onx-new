@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import { generateId, isAdminOrAbove } from '@/utils/helpers';
 import { Channel, ChannelPost, UserRole } from '@/types';
 import { eventEmitter } from '@/utils';
@@ -26,13 +25,11 @@ export class ChannelService {
       isBroadcast: data.isBroadcast ?? false,
       unreadCount: 0,
     };
-    gun.get('onx_channels').get(id).put(channel);
     return channel;
   }
 
   static async getChannel(channelId: string): Promise<Channel | null> {
     return new Promise((resolve) => {
-      gun
         .get('onx_channels')
         .get(channelId)
         .once((data) => {
@@ -64,8 +61,6 @@ export class ChannelService {
       senderName: data.userName,
       timestamp: Date.now(),
     };
-    gun.get('onx_channel_posts').get(channelId).get(id).put(post);
-    gun
       .get('onx_channels')
       .get(channelId)
       .get('lastMessage')
@@ -77,7 +72,6 @@ export class ChannelService {
   static async getChannelPosts(channelId: string): Promise<ChannelPost[]> {
     return new Promise((resolve) => {
       const posts: ChannelPost[] = [];
-      gun
         .get('onx_channel_posts')
         .get(channelId)
         .map()
@@ -95,7 +89,6 @@ export class ChannelService {
     channelId: string,
     cb: (post: ChannelPost) => void,
   ): () => void {
-    const listener = gun.get('onx_channel_posts').get(channelId).map();
     listener.on((data, id) => {
       if (data) cb({ ...data, id, channelId });
     });

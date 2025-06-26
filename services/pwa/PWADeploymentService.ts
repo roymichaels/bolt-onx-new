@@ -1,12 +1,9 @@
-import { gun } from '@/services/gun';
 import { TenantService } from '@/services/tenant/TenantService';
-import { putWithAck } from '@/utils/gunHelpers';
 import { generateId } from '@/utils/helpers';
 import type { PWADeployment } from '@/types';
 
 export class PWADeploymentService {
   private static node() {
-    return gun.get(TenantService.dbKey('pwa_deployments'));
   }
 
   static async createDeployment(data: Omit<PWADeployment, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>): Promise<PWADeployment> {
@@ -18,7 +15,6 @@ export class PWADeploymentService {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    await putWithAck(this.node().get(id), record);
     return record;
   }
 

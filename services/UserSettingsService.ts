@@ -1,10 +1,8 @@
-import { gun } from '@/services/gun';
 import { NotificationSettings } from '@/types/settings';
 
 export class UserSettingsService {
   static async getNotificationSettings(username: string): Promise<NotificationSettings | null> {
     return new Promise(resolve => {
-      gun
         .get('onx_user_settings')
         .get(username)
         .get('notifications')
@@ -24,7 +22,6 @@ export class UserSettingsService {
   }
 
   static async saveNotificationSettings(username: string, settings: NotificationSettings): Promise<void> {
-    gun
       .get('onx_user_settings')
       .get(username)
       .get('notifications')

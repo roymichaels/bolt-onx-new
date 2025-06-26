@@ -16,7 +16,6 @@ export { StorageService, STORAGE_KEYS } from './storage';
 export { globalState } from './globalState';
 
 // Gun.js
-export { gun } from './gun';
 
 // Payments
 export { CryptoPaymentService } from './payments/CryptoPaymentService';

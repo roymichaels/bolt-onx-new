@@ -122,9 +122,6 @@ importers:
       express:
         specifier: ^5.1.0
         version: 5.1.0
-      gun:
-        specifier: ^0.2020.1240
-        version: 0.2020.1240
       i18n-js:
         specifier: ^3.9.2
         version: 3.9.2
@@ -185,6 +182,9 @@ importers:
       react-native-webview:
         specifier: 13.13.5
         version: 13.13.5(react-native@0.79.4(@babel/core@7.27.4)(@types/react@19.0.14)(react@19.0.0))(react@19.0.0)
+      tweetnacl:
+        specifier: ^1.0.3
+        version: 1.0.3
       web-push:
         specifier: ^3.6.7
         version: 3.6.7
@@ -2852,6 +2852,9 @@ packages:
   asn1js@3.0.6:
     resolution: {integrity: sha512-UOCGPYbl0tv8+006qks/dTgV9ajs97X2p0FAbyS2iyCRrmLSRolDaHdp+v/CLgnzHc3fVB+CwYiUmei7ndFcgA==}
     engines: {node: '>=12.0.0'}
+  assert-plus@1.0.0:
+    resolution: {integrity: sha512-NfJ4UzBCcQGLDlQq7nHxH+tv3kyZ0hHQqF5BO6J7tNJeP5do1llPr8dZ8zHonfhAu0PHAdMkSo+8o0wxg9lZWw==}
+    engines: {node: '>=0.8'}
 
   assert-plus@1.0.0:
     resolution: {integrity: sha512-NfJ4UzBCcQGLDlQq7nHxH+tv3kyZ0hHQqF5BO6J7tNJeP5do1llPr8dZ8zHonfhAu0PHAdMkSo+8o0wxg9lZWw==}
@@ -4821,9 +4824,24 @@ packages:
   graphemer@1.4.0:
     resolution: {integrity: sha512-EtKwoO6kxCL9WO5xipiHTZlSzBm7WLT627TqC/uVRd0HKmq8NXyebnNYxDoBi7wt8eTWrUrKXCOVaFq9x1kgag==}
 
-  gun@0.2020.1240:
-    resolution: {integrity: sha512-uhnyadZTywn0HHgBjS2DePqpcdwLeVm6nFeSZZBPJRltm9O8MjFPyltaxk2PBKS+O8wSZac9qlbCIriJDgQQog==}
-    engines: {node: '>=0.8.4'}
+  gunzip-maybe@1.4.2:
+    resolution: {integrity: sha512-4haO1M4mLO91PW57BMsDFf75UmwoRX0GkdD+Faw+Lr+r/OZrOCS0pIBwOL1xCKQqnQzbNFGgK2V2CpBUPeFNTw==}
+    hasBin: true
+
+  hamt-sharding@3.0.6:
+    resolution: {integrity: sha512-nZeamxfymIWLpVcAN0CRrb7uVq3hCOGj9IcL6NMA6VVCVWqj+h9Jo/SmaWuS92AEDf1thmHsM5D5c70hM3j2Tg==}
+
+  hapi-pino@8.5.0:
+    resolution: {integrity: sha512-p0phuePalD8965r6mboCBLIMWRO2vQAx+VSnXhTKxnF/4Sf+dk8Uze7109w9QfhlvGMqvBTEF6SxGStObBB/Lw==}
+
+  har-schema@2.0.0:
+    resolution: {integrity: sha512-Oqluz6zhGX8cyRaTQlFMPw80bSJVG2x/cFb8ZPhUILGgHka9SsokCCOQgpveePerqidZOrT14ipqfJb7ILcW5Q==}
+    engines: {node: '>=4'}
+
+  har-validator@5.1.5:
+    resolution: {integrity: sha512-nmT2T0lljbxdQZfspsno9hgrG3Uir6Ks5afism62poxqBM6sDnMEuPmzTq8XN0OEwqKLLdh1jQI3qyE66Nzb3w==}
+    engines: {node: '>=6'}
+    deprecated: this library is no longer supported
 
   gunzip-maybe@1.4.2:
     resolution: {integrity: sha512-4haO1M4mLO91PW57BMsDFf75UmwoRX0GkdD+Faw+Lr+r/OZrOCS0pIBwOL1xCKQqnQzbNFGgK2V2CpBUPeFNTw==}
@@ -6912,6 +6930,112 @@ packages:
     resolution: {integrity: sha512-kqZrNBsD8fUPCpZLYJoHTiONQVrdkA2nKwSsTfIr5h7P8jGpSy+Vzkxu6nVcZcz3c/rSx/Ys3AACd/BkMKvqbw==}
     engines: {node: '>=8'}
 
+  orbit-db-cache@0.5.0:
+    resolution: {integrity: sha512-mLOdnFiPBoi/tWJDhA0i3mp4OMg69NHYPJ9GBTnRsGFvR1LYb16tpsbSyuOoCXmlXLt19zL9yJokEFLykfqXlg==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+  orbit-db-counterstore@2.0.0:
+    resolution: {integrity: sha512-QnQLAOo6MHQ1lqzP7UOnqtChhu1FXZL+MnbSM7doq1e+LIXRxLXr9UJh0x+9RmKGgc4vvaz+3pbhW0NFPaLtFw==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+    peerDependencies:
+      orbit-db-store: '*'
+
+  orbit-db-docstore@2.0.0:
+    resolution: {integrity: sha512-3QWV6n2pwiIq2JE6Qd1CfPwnvq3wspPzAX/HO/CpJ59HeHsET9Qpc4adXq6sK+U5yNoaw63sjdEy7kVS6frO4g==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+    peerDependencies:
+      orbit-db-store: '*'
+
+  orbit-db-eventstore@2.0.0:
+    resolution: {integrity: sha512-jyOu6gB4bG87gm6g+kGGx91czJJYn8d/PDPso++gSNrH78aLfY/hyF9a1XlqxlFOPQ8r/BRg2cEkYjiO+JrC3w==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+    peerDependencies:
+      orbit-db-store: '*'
+
+  orbit-db-feedstore@2.0.0:
+    resolution: {integrity: sha512-+A2YQtBzrNMhgAOHPF+rC57dF8s6UznOX10Lr+CwSBJ7cvG3E1WOVMPMABaHX/uY9ORETskfnhMnJf02qv5nxw==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+  orbit-db-identity-provider@0.5.0:
+    resolution: {integrity: sha512-lgw3RMdVRBFApy6C7PyPlnD4dVVauIyBldT+vXdB4StN+iwCspms+RKELdDGK9VRkNaHoW6lEJ7W+yE3XCfRSQ==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+  orbit-db-io@3.0.0:
+    resolution: {integrity: sha512-62m+vPlLDAPUuHuj3GtsYSho9G5dPVf8qbzhwW+SVvi/vQrPvKkCcszbZ2DoJUiXcw7PXxMpfXw5+DfvK4rTPw==}
+    engines: {node: '>= 14'}
+    peerDependencies:
+      go-ipfs: '*'
+      ipfs: '*'
+      ipfsd-ctl: '*'
+
+  orbit-db-keystore@2.0.0:
+    resolution: {integrity: sha512-PMweBEgYyJ5RejIR5hsFLlGDsRD/I9z8de0Gb1Xs+156lBAmMTNWFpJG7mOaSFxIbQW0IqSMmwopMALA3jZ6jQ==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+  orbit-db-kvstore@2.0.0:
+    resolution: {integrity: sha512-jKjZCJckj/iGvJhUACoZVdnmNHrm9J/2NKxft349qIT/7ROg+SeOm1tqhvFIXyge87jFLE8Ymu3oK+0RaGw4uQ==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+    peerDependencies:
+      orbit-db-store: '*'
+
+  orbit-db-pubsub@0.7.0:
+    resolution: {integrity: sha512-wlZmjX4NCVBqZI5oboiFWGNcGhbtvCSsqKcneGLEE/7OImKsZ86MJ/cFu5WNpDYDEsnl2kkv27SmbuooH7a5eA==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+  orbit-db-storage-adapter@0.9.0:
+    resolution: {integrity: sha512-WFZsJVbdeiDBxkXnpLv8p8MPs+0kyk5XwPu6y+F+hRNwvzZ4h5L0bqjbqtKbs5ljAW3GVe+HPP59bUZdBiESqw==}
+
+  orbit-db-store@5.0.0:
+    resolution: {integrity: sha512-TQPlXke156gwPG5yLgICNHpn8NrnwoBV4YmENLF0w9T8jb/I2HzQu6WFu+HEbBgI/Ee2CGO7kjNGUS1JuA6EGQ==}
+    engines: {node: '>=14.0.0'}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+    peerDependencies:
+      orbit-db-io: '*'
+
+  orbit-db@0.29.0:
+    resolution: {integrity: sha512-qunFhio5FTupZnfHkdWfqZddhKykRNUPvNGIasBr9jNxxH2oItLHS1jUfULZn3hmeEypN2/4OvNcrnElXxpYcg==}
+    engines: {node: '>=16.0.0'}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+
+  own-keys@1.0.1:
+    resolution: {integrity: sha512-qFOyK5PjiWZd+QQIh+1jhdb9LpxTF0qs7Pm8o5QHYZ0M3vKqSqzsZaEB6oWlxZ+q2sJBMI/Ktgd2N5ZwQoRHfg==}
+    engines: {node: '>= 0.4'}
+
+  p-cancelable@2.1.1:
+    resolution: {integrity: sha512-BZOr3nRQHOntUjTrH8+Lh54smKHoHyur8We1V8DSMVrl5A2malOOwuJRnKRDjSnkoeBh4at6BwEnb5I7Jl31wg==}
+    engines: {node: '>=8'}
+
+  p-cancelable@3.0.0:
+    resolution: {integrity: sha512-mlVgR3PGuzlo0MmTdk4cXqXWlwQDLnONTAg6sm62XkMJEiRxN3GL3SffkYvqwonbkJBcrI7Uvv5Zh9yjvn2iUw==}
+    engines: {node: '>=12.20'}
+
+  p-defer@3.0.0:
+    resolution: {integrity: sha512-ugZxsxmtTln604yeYd29EGrNhazN2lywetzpKhfmQjW/VJmhpDmWbiX+h0zL8V91R0UXkhb3KtPmyq9PZw3aYw==}
+    engines: {node: '>=8'}
+
+  p-defer@4.0.1:
+    resolution: {integrity: sha512-Mr5KC5efvAK5VUptYEIopP1bakB85k2IWXaRC0rsh1uwn1L6M0LVml8OIQ4Gudg4oyZakf7FmeRLkMMtZW1i5A==}
+    engines: {node: '>=12'}
+
+  p-do-whilst@2.1.0:
+    resolution: {integrity: sha512-g7yyqXQmjXQ0qx6Khm5jrN5wAJKLr0UGaFNPNKUUcf98XjLwOHqHt3RoURw3NcxhTpuke3Z7NZSaT+mQg/ukqQ==}
+    engines: {node: '>=12'}
+
+  p-each-series@3.0.0:
+    resolution: {integrity: sha512-lastgtAdoH9YaLyDa5i5z64q+kzOcQHsQ5SsZJD3q0VEyI8mq872S3geuNbRUQLVAE9siMfgKrpj7MloKFHruw==}
+    engines: {node: '>=12'}
+
+  p-event@5.0.1:
+    resolution: {integrity: sha512-dd589iCQ7m1L0bmC5NLlVYfy3TbBEsMUfWx9PyAgPeIcFZ/E2yaTZ4Rz4MiBmmJShviiftHVXOqfnfzJ6kyMrQ==}
+    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
+
+  p-fifo@1.0.0:
+    resolution: {integrity: sha512-IjoCxXW48tqdtDFz6fqo5q1UfFVjjVZe8TC1QRflvNUJtNfCUhxOUw6MOVZhDPjqhSzc26xKdugsO17gmzd5+A==}
+
+  p-forever@2.1.0:
+    resolution: {integrity: sha512-kqZrNBsD8fUPCpZLYJoHTiONQVrdkA2nKwSsTfIr5h7P8jGpSy+Vzkxu6nVcZcz3c/rSx/Ys3AACd/BkMKvqbw==}
+    engines: {node: '>=8'}
+
   p-limit@2.3.0:
     resolution: {integrity: sha512-//88mFWSJx8lxCzwdAABTJL2MyWB12+eIY7MDL2SqLmAkeKU9qxRvWuSyTjm3FUmpBEMuFfckAIqEaVGUDxb6w==}
     engines: {node: '>=6'}
@@ -7327,13 +7451,6 @@ packages:
 
   pure-rand@6.1.0:
     resolution: {integrity: sha512-bVWawvoZoBYpp6yIoQtQXHZjmz35RSVHnUOTefl8Vcjr8snTPY1wnpSPMWekcFwbxI6gtmT7rSYPFvz71ldiOA==}
-
-  pvtsutils@1.3.6:
-    resolution: {integrity: sha512-PLgQXQ6H2FWCaeRak8vvk1GW462lMxB5s3Jm673N82zI4vqtVUPuZdffdZbPDFRoU8kAhItWFtPCWiPpp4/EDg==}
-
-  pvutils@1.1.3:
-    resolution: {integrity: sha512-pMpnA0qRdFp32b1sJl1wOJNxZLQ2cbQx+k6tjNtZ8CpvVhNqEPRgivZ2WOUev2YMajecdH7ctUPDvEe87nariQ==}
-    engines: {node: '>=6.0.0'}
 
   qrcode-terminal@0.11.0:
     resolution: {integrity: sha512-Uu7ii+FQy4Qf82G4xu7ShHhjhGahEpCWc3x8UavY3CTcWV+ufmmCtwkr7ZKsX42jdL0kr1B5FKUeqJvAn51jzQ==}
@@ -8468,6 +8585,10 @@ packages:
   tweetnacl@0.14.5:
     resolution: {integrity: sha512-KXXFFdAbFXY4geFIwoyNK+f5Z1b7swfXABfL7HXCmoIWMKU3dmS26672A4EeQtDzLKy7SXmfBu51JolvEKwtGA==}
 
+
+  tweetnacl@1.0.3:
+    resolution: {integrity: sha512-6rt+RN7aOi1nGMyC4Xa5DdYiukl2UWCbcJft7YhxReBGQD7OAM8Pbxw6YMo4r2diNEA8FEmu32YOn9rhaiE5yw==}
+
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
     engines: {node: '>= 0.8.0'}
@@ -8742,9 +8863,6 @@ packages:
     resolution: {integrity: sha512-OpiIUe8cuGjrj3mMBFWY+e4MMIkW3SVT+7vEIjvD9kejGUypv8GPDf84JdPWskK8zMRIJ6xYGm+Kxr8YkPyA0A==}
     engines: {node: '>= 16'}
     hasBin: true
-
-  webcrypto-core@1.8.1:
-    resolution: {integrity: sha512-P+x1MvlNCXlKbLSOY4cYrdreqPG5hbzkmawbcXLKN/mf6DZW0SdNNkZ+sjwsqVkI4A4Ko2sPZmkZtCKY58w83A==}
 
   webidl-conversions@3.0.1:
     resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
@@ -11817,6 +11935,701 @@ snapshots:
       dns-over-http-resolver: 2.1.3
       err-code: 3.0.1
       multiformats: 11.0.2
+  '@js-sdsl/ordered-map@4.4.2': {}
+
+  '@leichtgewicht/ip-codec@2.0.5': {}
+
+  '@libp2p/bootstrap@6.0.3':
+    dependencies:
+      '@libp2p/interface-peer-discovery': 1.1.1
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interface-peer-store': 1.2.9
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      '@libp2p/peer-id': 2.0.4
+      '@multiformats/mafmt': 12.1.6
+      '@multiformats/multiaddr': 12.5.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/crypto@1.0.17':
+    dependencies:
+      '@libp2p/interface-keys': 1.0.8
+      '@libp2p/interfaces': 3.3.2
+      '@noble/ed25519': 1.7.5
+      '@noble/secp256k1': 1.7.2
+      multiformats: 11.0.2
+      node-forge: 1.3.1
+      protons-runtime: 5.6.0
+      uint8arraylist: 2.4.8
+      uint8arrays: 4.0.10
+
+  '@libp2p/crypto@5.1.7':
+    dependencies:
+      '@libp2p/interface': 2.10.5
+      '@noble/curves': 1.9.2
+      '@noble/hashes': 1.8.0
+      multiformats: 13.3.7
+      protons-runtime: 5.6.0
+      uint8arraylist: 2.4.8
+      uint8arrays: 5.1.0
+
+  '@libp2p/delegated-content-routing@4.0.11':
+    dependencies:
+      '@libp2p/interface-content-routing': 2.1.1
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 3.1.0
+      any-signal: 4.1.1
+      err-code: 3.0.1
+      it-drain: 3.0.10
+      multiformats: 12.1.3
+      p-defer: 4.0.1
+      p-queue: 7.4.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/delegated-peer-routing@4.0.14':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interface-peer-routing': 1.1.1
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 3.1.0
+      '@libp2p/peer-id': 3.0.6
+      any-signal: 4.1.1
+      ipfs-core-types: 0.14.1
+      multiformats: 12.1.3
+      p-defer: 4.0.1
+      p-queue: 7.4.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/floodsub@6.0.3':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-pubsub': 3.0.7
+      '@libp2p/logger': 2.1.1
+      '@libp2p/pubsub': 6.0.6
+      protons-runtime: 5.6.0
+      uint8arraylist: 2.4.8
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/interface-address-manager@2.0.5':
+    dependencies:
+      '@libp2p/interfaces': 3.3.2
+      '@multiformats/multiaddr': 12.5.1
+
+  '@libp2p/interface-connection-encrypter@3.0.6':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      it-stream-types: 1.0.5
+      uint8arraylist: 2.4.8
+
+  '@libp2p/interface-connection-manager@1.5.0':
+    dependencies:
+      '@libp2p/interface-connection': 4.0.0
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interfaces': 3.3.2
+      '@multiformats/multiaddr': 12.5.1
+
+  '@libp2p/interface-connection@3.1.1':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interfaces': 3.3.2
+      '@multiformats/multiaddr': 12.5.1
+      it-stream-types: 1.0.5
+      uint8arraylist: 2.4.8
+
+  '@libp2p/interface-connection@4.0.0':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interfaces': 3.3.2
+      '@multiformats/multiaddr': 12.5.1
+      it-stream-types: 1.0.5
+      uint8arraylist: 2.4.8
+
+  '@libp2p/interface-connection@5.1.1':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interfaces': 3.3.2
+      '@multiformats/multiaddr': 12.5.1
+      it-stream-types: 2.0.2
+      uint8arraylist: 2.4.8
+
+  '@libp2p/interface-content-routing@2.1.1':
+    dependencies:
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interfaces': 3.3.2
+      multiformats: 11.0.2
+
+  '@libp2p/interface-dht@2.0.3':
+    dependencies:
+      '@libp2p/interface-peer-discovery': 2.0.0
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interfaces': 3.3.2
+      multiformats: 11.0.2
+
+  '@libp2p/interface-keychain@2.0.5':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      multiformats: 11.0.2
+
+  '@libp2p/interface-keys@1.0.8': {}
+
+  '@libp2p/interface-libp2p@1.3.3':
+    dependencies:
+      '@libp2p/interface-connection': 5.1.1
+      '@libp2p/interface-content-routing': 2.1.1
+      '@libp2p/interface-dht': 2.0.3
+      '@libp2p/interface-keychain': 2.0.5
+      '@libp2p/interface-metrics': 4.0.8
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interface-peer-routing': 1.1.1
+      '@libp2p/interface-peer-store': 1.2.9
+      '@libp2p/interface-pubsub': 4.0.1
+      '@libp2p/interface-registrar': 2.0.12
+      '@libp2p/interfaces': 3.3.2
+      '@multiformats/multiaddr': 12.5.1
+
+  '@libp2p/interface-metrics@4.0.8':
+    dependencies:
+      '@libp2p/interface-connection': 5.1.1
+
+  '@libp2p/interface-peer-discovery@1.1.1':
+    dependencies:
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interfaces': 3.3.2
+
+  '@libp2p/interface-peer-discovery@2.0.0':
+    dependencies:
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interfaces': 3.3.2
+
+  '@libp2p/interface-peer-id@2.0.2':
+    dependencies:
+      multiformats: 11.0.2
+
+  '@libp2p/interface-peer-info@1.0.10':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@multiformats/multiaddr': 12.5.1
+
+  '@libp2p/interface-peer-routing@1.1.1':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interfaces': 3.3.2
+
+  '@libp2p/interface-peer-store@1.2.9':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interface-record': 2.0.7
+      '@libp2p/interfaces': 3.3.2
+      '@multiformats/multiaddr': 12.5.1
+
+  '@libp2p/interface-peer-store@2.0.4':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@multiformats/multiaddr': 12.5.1
+
+  '@libp2p/interface-pubsub@3.0.7':
+    dependencies:
+      '@libp2p/interface-connection': 4.0.0
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interfaces': 3.3.2
+      it-pushable: 3.2.3
+      uint8arraylist: 2.4.8
+
+  '@libp2p/interface-pubsub@4.0.1':
+    dependencies:
+      '@libp2p/interface-connection': 5.1.1
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interfaces': 3.3.2
+      it-pushable: 3.2.3
+      uint8arraylist: 2.4.8
+
+  '@libp2p/interface-record@2.0.7':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      uint8arraylist: 2.4.8
+
+  '@libp2p/interface-registrar@2.0.12':
+    dependencies:
+      '@libp2p/interface-connection': 5.1.1
+      '@libp2p/interface-peer-id': 2.0.2
+
+  '@libp2p/interface-stream-muxer@3.0.6':
+    dependencies:
+      '@libp2p/interface-connection': 4.0.0
+      '@libp2p/interfaces': 3.3.2
+      it-stream-types: 1.0.5
+
+  '@libp2p/interface-transport@2.1.3':
+    dependencies:
+      '@libp2p/interface-connection': 4.0.0
+      '@libp2p/interface-stream-muxer': 3.0.6
+      '@libp2p/interfaces': 3.3.2
+      '@multiformats/multiaddr': 12.5.1
+      it-stream-types: 1.0.5
+
+  '@libp2p/interface@0.1.6':
+    dependencies:
+      '@multiformats/multiaddr': 12.5.1
+      abortable-iterator: 5.1.0
+      it-pushable: 3.2.3
+      it-stream-types: 2.0.2
+      multiformats: 12.1.3
+      p-defer: 4.0.1
+      race-signal: 1.1.3
+      uint8arraylist: 2.4.8
+
+  '@libp2p/interface@2.10.5':
+    dependencies:
+      '@multiformats/dns': 1.0.6
+      '@multiformats/multiaddr': 12.5.1
+      it-pushable: 3.2.3
+      it-stream-types: 2.0.2
+      main-event: 1.0.1
+      multiformats: 13.3.7
+      progress-events: 1.0.1
+      uint8arraylist: 2.4.8
+
+  '@libp2p/interfaces@3.3.2': {}
+
+  '@libp2p/kad-dht@7.0.3':
+    dependencies:
+      '@libp2p/crypto': 1.0.17
+      '@libp2p/interface-address-manager': 2.0.5
+      '@libp2p/interface-connection': 3.1.1
+      '@libp2p/interface-connection-manager': 1.5.0
+      '@libp2p/interface-dht': 2.0.3
+      '@libp2p/interface-metrics': 4.0.8
+      '@libp2p/interface-peer-discovery': 1.1.1
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interface-peer-store': 1.2.9
+      '@libp2p/interface-registrar': 2.0.12
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      '@libp2p/peer-collections': 3.0.2
+      '@libp2p/peer-id': 2.0.4
+      '@libp2p/record': 3.0.4
+      '@libp2p/topology': 4.0.3
+      '@multiformats/multiaddr': 11.6.1
+      abortable-iterator: 4.0.3
+      any-signal: 3.0.1
+      datastore-core: 8.0.4
+      hashlru: 2.3.0
+      interface-datastore: 7.0.4
+      it-all: 2.0.1
+      it-drain: 2.0.1
+      it-first: 2.0.1
+      it-length: 2.0.1
+      it-length-prefixed: 8.0.4
+      it-map: 2.0.1
+      it-merge: 2.0.1
+      it-parallel: 3.0.13
+      it-pipe: 2.0.5
+      it-stream-types: 1.0.5
+      it-take: 2.0.1
+      k-bucket: 5.1.0
+      multiformats: 11.0.2
+      p-defer: 4.0.1
+      p-queue: 7.4.1
+      private-ip: 3.0.2
+      protons-runtime: 5.6.0
+      timeout-abort-controller: 3.0.0
+      uint8arraylist: 2.4.8
+      uint8arrays: 4.0.10
+      varint: 6.0.0
+    transitivePeerDependencies:
+      - supports-color
+
+  '@multiformats/multiaddr@12.5.1':
+    dependencies:
+      '@chainsafe/is-ip': 2.1.0
+      '@chainsafe/netmask': 2.0.0
+      '@multiformats/dns': 1.0.6
+      abort-error: 1.0.1
+      multiformats: 13.3.7
+      uint8-varint: 2.0.4
+      uint8arrays: 5.1.0
+
+  '@multiformats/murmur3@2.1.8':
+    dependencies:
+      multiformats: 13.3.7
+      murmurhash3js-revisited: 3.0.0
+
+  '@multiformats/uri-to-multiaddr@7.0.1':
+    dependencies:
+      '@multiformats/multiaddr': 12.5.1
+      is-ip: 5.0.1
+  '@libp2p/logger@2.1.1':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@multiformats/multiaddr': 12.5.1
+      debug: 4.4.1
+      interface-datastore: 8.3.2
+      multiformats: 11.0.2
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/logger@3.1.0':
+    dependencies:
+      '@libp2p/interface': 0.1.6
+      '@multiformats/multiaddr': 12.5.1
+      debug: 4.4.1
+      interface-datastore: 8.3.2
+      multiformats: 12.1.3
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/logger@5.1.21':
+    dependencies:
+      '@libp2p/interface': 2.10.5
+      '@multiformats/multiaddr': 12.5.1
+      interface-datastore: 8.3.2
+      multiformats: 13.3.7
+      weald: 1.0.4
+
+  '@libp2p/mdns@6.0.0':
+    dependencies:
+      '@libp2p/interface-peer-discovery': 1.1.1
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      '@libp2p/peer-id': 2.0.4
+      '@multiformats/multiaddr': 11.6.1
+      '@types/multicast-dns': 7.2.4
+      multicast-dns: 7.2.5
+      multiformats: 11.0.2
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/mplex@7.1.7':
+    dependencies:
+      '@libp2p/interface-connection': 4.0.0
+      '@libp2p/interface-stream-muxer': 3.0.6
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      abortable-iterator: 4.0.3
+      any-signal: 4.1.1
+      benchmark: 2.1.4
+      it-batched-bytes: 1.0.1
+      it-pushable: 3.2.3
+      it-stream-types: 1.0.5
+      rate-limiter-flexible: 2.4.2
+      uint8arraylist: 2.4.8
+      uint8arrays: 4.0.10
+      varint: 6.0.0
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/multistream-select@3.1.9':
+    dependencies:
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      abortable-iterator: 5.1.0
+      it-first: 3.0.9
+      it-handshake: 4.1.3
+      it-length-prefixed: 9.1.1
+      it-merge: 3.0.12
+      it-pipe: 3.0.1
+      it-pushable: 3.2.3
+      it-reader: 6.0.4
+      it-stream-types: 2.0.2
+      uint8arraylist: 2.4.8
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/peer-collections@3.0.2':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/peer-id': 2.0.4
+
+  '@libp2p/peer-id-factory@2.0.4':
+    dependencies:
+      '@libp2p/crypto': 1.0.17
+      '@libp2p/interface-keys': 1.0.8
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/peer-id': 2.0.4
+      multiformats: 11.0.2
+      protons-runtime: 5.6.0
+      uint8arraylist: 2.4.8
+      uint8arrays: 4.0.10
+
+  '@libp2p/peer-id@2.0.4':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interfaces': 3.3.2
+      multiformats: 11.0.2
+      uint8arrays: 4.0.10
+
+  '@libp2p/peer-id@3.0.6':
+    dependencies:
+      '@libp2p/interface': 0.1.6
+      multiformats: 12.1.3
+      uint8arrays: 4.0.10
+
+  '@libp2p/peer-id@5.1.8':
+    dependencies:
+      '@libp2p/crypto': 5.1.7
+      '@libp2p/interface': 2.10.5
+      multiformats: 13.3.7
+      uint8arrays: 5.1.0
+
+  '@libp2p/peer-record@5.0.4':
+    dependencies:
+      '@libp2p/crypto': 1.0.17
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-record': 2.0.7
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/peer-id': 2.0.4
+      '@libp2p/utils': 3.0.13
+      '@multiformats/multiaddr': 12.5.1
+      protons-runtime: 5.6.0
+      uint8-varint: 1.0.8
+      uint8arraylist: 2.4.8
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/peer-store@6.0.4':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interface-peer-store': 1.2.9
+      '@libp2p/interface-record': 2.0.7
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      '@libp2p/peer-id': 2.0.4
+      '@libp2p/peer-record': 5.0.4
+      '@multiformats/multiaddr': 11.6.1
+      interface-datastore: 7.0.4
+      it-all: 2.0.1
+      it-filter: 2.0.2
+      it-foreach: 1.0.1
+      it-map: 2.0.1
+      mortice: 3.3.1
+      multiformats: 11.0.2
+      protons-runtime: 5.6.0
+      uint8arraylist: 2.4.8
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/prometheus-metrics@1.1.5':
+    dependencies:
+      '@libp2p/interface-connection': 5.1.1
+      '@libp2p/interface-metrics': 4.0.8
+      '@libp2p/logger': 2.1.1
+      it-foreach: 2.1.4
+      it-stream-types: 2.0.2
+      prom-client: 14.2.0
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/pubsub@6.0.6':
+    dependencies:
+      '@libp2p/crypto': 1.0.17
+      '@libp2p/interface-connection': 4.0.0
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-pubsub': 3.0.7
+      '@libp2p/interface-registrar': 2.0.12
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      '@libp2p/peer-collections': 3.0.2
+      '@libp2p/peer-id': 2.0.4
+      '@libp2p/topology': 4.0.3
+      abortable-iterator: 4.0.3
+      it-length-prefixed: 9.1.1
+      it-pipe: 3.0.1
+      it-pushable: 3.2.3
+      multiformats: 11.0.2
+      p-queue: 7.4.1
+      uint8arraylist: 2.4.8
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/record@3.0.4':
+    dependencies:
+      '@libp2p/interface-dht': 2.0.3
+      '@libp2p/interfaces': 3.3.2
+      multiformats: 11.0.2
+      protons-runtime: 5.6.0
+      uint8arraylist: 2.4.8
+      uint8arrays: 4.0.10
+
+  '@libp2p/tcp@6.2.2':
+    dependencies:
+      '@libp2p/interface-connection': 4.0.0
+      '@libp2p/interface-metrics': 4.0.8
+      '@libp2p/interface-transport': 2.1.3
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      '@libp2p/utils': 3.0.13
+      '@multiformats/mafmt': 12.1.6
+      '@multiformats/multiaddr': 12.5.1
+      stream-to-it: 0.2.4
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/topology@4.0.3':
+    dependencies:
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-registrar': 2.0.12
+
+  '@libp2p/tracked-map@3.0.4':
+    dependencies:
+      '@libp2p/interface-metrics': 4.0.8
+
+  '@libp2p/utils@3.0.13':
+    dependencies:
+      '@achingbrain/ip-address': 8.1.0
+      '@libp2p/interface-connection': 5.1.1
+      '@libp2p/interface-peer-store': 2.0.4
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      '@multiformats/multiaddr': 12.5.1
+      abortable-iterator: 5.1.0
+      is-loopback-addr: 2.0.2
+      it-stream-types: 2.0.2
+      private-ip: 3.0.2
+      uint8arraylist: 2.4.8
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/webrtc-peer@2.0.2':
+    dependencies:
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      delay: 5.0.0
+      err-code: 3.0.1
+      iso-random-stream: 2.0.2
+      it-pushable: 3.2.3
+      it-stream-types: 1.0.5
+      p-defer: 4.0.1
+      p-event: 5.0.1
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - supports-color
+
+  '@libp2p/webrtc-star-protocol@3.0.0':
+    dependencies:
+      '@multiformats/multiaddr': 11.6.1
+      socket.io-client: 4.8.1
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
+  '@libp2p/webrtc-star@6.0.0':
+    dependencies:
+      '@libp2p/interface-connection': 3.1.1
+      '@libp2p/interface-peer-discovery': 1.1.1
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-transport': 2.1.3
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      '@libp2p/peer-id': 2.0.4
+      '@libp2p/utils': 3.0.13
+      '@libp2p/webrtc-peer': 2.0.2
+      '@libp2p/webrtc-star-protocol': 3.0.0
+      '@multiformats/mafmt': 11.1.2
+      '@multiformats/multiaddr': 11.6.1
+      abortable-iterator: 4.0.3
+      delay: 5.0.0
+      err-code: 3.0.1
+      iso-random-stream: 2.0.2
+      multiformats: 11.0.2
+      p-defer: 4.0.1
+      socket.io-client: 4.8.1
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
+  '@libp2p/websockets@5.0.10':
+    dependencies:
+      '@libp2p/interface-connection': 4.0.0
+      '@libp2p/interface-transport': 2.1.3
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      '@libp2p/utils': 3.0.13
+      '@multiformats/mafmt': 12.1.6
+      '@multiformats/multiaddr': 12.5.1
+      '@multiformats/multiaddr-to-uri': 9.0.8
+      abortable-iterator: 4.0.3
+      it-ws: 5.0.6
+      p-defer: 4.0.1
+      p-timeout: 6.1.4
+      wherearewe: 2.0.1
+      ws: 8.18.2
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
+  '@lucide/lab@0.1.2': {}
+
+  '@mapbox/node-pre-gyp@1.0.11(encoding@0.1.13)':
+    dependencies:
+      detect-libc: 2.0.4
+      https-proxy-agent: 5.0.1
+      make-dir: 3.1.0
+      node-fetch: 2.7.0(encoding@0.1.13)
+      nopt: 5.0.0
+      npmlog: 5.0.1
+      rimraf: 3.0.2
+      semver: 7.7.2
+      tar: 6.2.1
+    transitivePeerDependencies:
+      - encoding
+      - supports-color
+
+  '@multiformats/dns@1.0.6':
+    dependencies:
+      '@types/dns-packet': 5.6.5
+      buffer: 6.0.3
+      dns-packet: 5.6.1
+      hashlru: 2.3.0
+      p-queue: 8.1.0
+      progress-events: 1.0.1
+      uint8arrays: 5.1.0
+
+  '@multiformats/mafmt@11.1.2':
+    dependencies:
+      '@multiformats/multiaddr': 12.5.1
+
+  '@multiformats/mafmt@12.1.6':
+    dependencies:
+      '@multiformats/multiaddr': 12.5.1
+
+  '@multiformats/multiaddr-to-uri@11.0.0':
+    dependencies:
+      '@multiformats/multiaddr': 12.5.1
+
+  '@multiformats/multiaddr-to-uri@9.0.8':
+    dependencies:
+      '@multiformats/multiaddr': 12.5.1
+
+  '@multiformats/multiaddr@11.6.1':
+    dependencies:
+      '@chainsafe/is-ip': 2.1.0
+      dns-over-http-resolver: 2.1.3
+      err-code: 3.0.1
+      multiformats: 11.0.2
       uint8arrays: 4.0.10
       varint: 6.0.0
     transitivePeerDependencies:
@@ -11882,29 +12695,47 @@ snapshots:
 
   '@peculiar/asn1-schema@2.3.15':
     dependencies:
-      asn1js: 3.0.6
-      pvtsutils: 1.3.6
-      tslib: 2.8.1
-    optional: true
-
-  '@peculiar/json-schema@1.1.12':
-    dependencies:
-      tslib: 2.8.1
-    optional: true
-
-  '@peculiar/webcrypto@1.5.0':
-    dependencies:
-      '@peculiar/asn1-schema': 2.3.15
-      '@peculiar/json-schema': 1.1.12
-      pvtsutils: 1.3.6
-      tslib: 2.8.1
-      webcrypto-core: 1.8.1
-    optional: true
+      '@noble/hashes': 1.8.0
 
   '@pkgjs/parseargs@0.11.0':
     optional: true
 
   '@pkgr/core@0.2.7': {}
+
+  '@pnpm/config.env-replace@1.1.0': {}
+
+  '@pnpm/network.ca-file@1.0.2':
+    dependencies:
+      graceful-fs: 4.2.10
+
+  '@pnpm/npm-conf@2.3.1':
+    dependencies:
+      '@pnpm/config.env-replace': 1.1.0
+      '@pnpm/network.ca-file': 1.0.2
+      config-chain: 1.1.13
+
+  '@protobufjs/aspromise@1.1.2': {}
+
+  '@protobufjs/base64@1.1.2': {}
+
+  '@protobufjs/codegen@2.0.4': {}
+
+  '@protobufjs/eventemitter@1.1.0': {}
+
+  '@protobufjs/fetch@1.1.0':
+    dependencies:
+      '@protobufjs/aspromise': 1.1.2
+      '@protobufjs/inquire': 1.1.0
+
+  '@protobufjs/float@1.0.2': {}
+
+  '@protobufjs/inquire@1.1.0': {}
+
+  '@protobufjs/path@1.1.2': {}
+
+  '@protobufjs/pool@1.1.0': {}
+
+  '@protobufjs/utf8@1.1.0': {}
 
   '@pnpm/config.env-replace@1.1.0': {}
 
@@ -12999,9 +13830,10 @@ snapshots:
 
   asn1js@3.0.6:
     dependencies:
-      pvtsutils: 1.3.6
-      pvutils: 1.1.3
-      tslib: 2.8.1
+      safer-buffer: 2.1.2
+    optional: true
+
+  assert-plus@1.0.0:
     optional: true
 
   assert-plus@1.0.0:
@@ -14215,6 +15047,28 @@ snapshots:
 
   engine.io-parser@5.2.3: {}
 
+  encoding@0.1.13:
+    dependencies:
+      iconv-lite: 0.6.3
+
+  end-of-stream@1.4.5:
+    dependencies:
+      once: 1.4.0
+
+  engine.io-client@6.6.3:
+    dependencies:
+      '@socket.io/component-emitter': 3.1.2
+      debug: 4.3.7
+      engine.io-parser: 5.2.3
+      ws: 8.17.1
+      xmlhttprequest-ssl: 2.1.2
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
+  engine.io-parser@5.2.3: {}
+
   enhanced-resolve@5.18.1:
     dependencies:
       graceful-fs: 4.2.11
@@ -14376,9 +15230,9 @@ snapshots:
       '@typescript-eslint/eslint-plugin': 8.34.1(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint@9.29.0)(typescript@5.8.3)
       '@typescript-eslint/parser': 8.34.1(eslint@9.29.0)(typescript@5.8.3)
       eslint: 9.29.0
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.31.0)(eslint@9.29.0)
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint@9.29.0))(eslint@9.29.0)
       eslint-plugin-expo: 0.1.4(eslint@9.29.0)(typescript@5.8.3)
-      eslint-plugin-import: 2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.29.0)
+      eslint-plugin-import: 2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint@9.29.0))(eslint@9.29.0))(eslint@9.29.0)
       eslint-plugin-react: 7.37.5(eslint@9.29.0)
       eslint-plugin-react-hooks: 5.2.0(eslint@9.29.0)
       globals: 16.2.0
@@ -14398,7 +15252,7 @@ snapshots:
       '@typescript-eslint/parser': 8.34.1(eslint@9.29.0)(typescript@5.8.3)
       eslint: 9.29.0
       eslint-config-prettier: 9.1.0(eslint@9.29.0)
-      eslint-plugin-import: 2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.29.0)
+      eslint-plugin-import: 2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint@9.29.0))(eslint@9.29.0))(eslint@9.29.0)
       eslint-plugin-n: 17.20.0(eslint@9.29.0)(typescript@5.8.3)
       eslint-plugin-node: 11.1.0(eslint@9.29.0)
       eslint-plugin-prettier: 5.5.0(@types/eslint@9.6.1)(eslint-config-prettier@9.1.0(eslint@9.29.0))(eslint@9.29.0)(prettier@3.5.3)
@@ -14422,7 +15276,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.31.0)(eslint@9.29.0):
+  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint@9.29.0))(eslint@9.29.0):
     dependencies:
       '@nolyfill/is-core-module': 1.0.39
       debug: 4.4.1
@@ -14433,18 +15287,18 @@ snapshots:
       tinyglobby: 0.2.14
       unrs-resolver: 1.9.1
     optionalDependencies:
-      eslint-plugin-import: 2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.29.0)
+      eslint-plugin-import: 2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint@9.29.0))(eslint@9.29.0))(eslint@9.29.0)
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.12.1(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.10.1)(eslint@9.29.0):
+  eslint-module-utils@2.12.1(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint@9.29.0))(eslint@9.29.0))(eslint@9.29.0):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
       '@typescript-eslint/parser': 8.34.1(eslint@9.29.0)(typescript@5.8.3)
       eslint: 9.29.0
       eslint-import-resolver-node: 0.3.9
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.31.0)(eslint@9.29.0)
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint@9.29.0))(eslint@9.29.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -14470,7 +15324,7 @@ snapshots:
       - supports-color
       - typescript
 
-  eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.29.0):
+  eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint@9.29.0))(eslint@9.29.0))(eslint@9.29.0):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.1.9
@@ -14481,7 +15335,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 9.29.0
       eslint-import-resolver-node: 0.3.9
-      eslint-module-utils: 2.12.1(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.10.1)(eslint@9.29.0)
+      eslint-module-utils: 2.12.1(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint-import-resolver-node@0.3.9)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.31.0(@typescript-eslint/parser@8.34.1(eslint@9.29.0)(typescript@5.8.3))(eslint@9.29.0))(eslint@9.29.0))(eslint@9.29.0)
       hasown: 2.0.2
       is-core-module: 2.16.1
       is-glob: 4.0.3
@@ -14667,6 +15521,45 @@ snapshots:
       onetime: 5.1.2
       signal-exit: 3.0.7
       strip-final-newline: 2.0.0
+
+  execa@6.1.0:
+    dependencies:
+      cross-spawn: 7.0.6
+      get-stream: 6.0.1
+      human-signals: 3.0.1
+      is-stream: 3.0.0
+      merge-stream: 2.0.0
+      npm-run-path: 5.3.0
+      onetime: 6.0.0
+      signal-exit: 3.0.7
+      strip-final-newline: 3.0.0
+
+  execa@7.2.0:
+    dependencies:
+      cross-spawn: 7.0.6
+      get-stream: 6.0.1
+      human-signals: 4.3.1
+      is-stream: 3.0.0
+      merge-stream: 2.0.0
+      npm-run-path: 5.3.0
+      onetime: 6.0.0
+      signal-exit: 3.0.7
+      strip-final-newline: 3.0.0
+
+  execa@9.6.0:
+    dependencies:
+      '@sindresorhus/merge-streams': 4.0.0
+      cross-spawn: 7.0.6
+      figures: 6.1.0
+      get-stream: 9.0.1
+      human-signals: 8.0.1
+      is-plain-obj: 4.1.0
+      is-stream: 4.0.1
+      npm-run-path: 6.0.0
+      pretty-ms: 9.2.0
+      signal-exit: 4.1.0
+      strip-final-newline: 4.0.0
+      yoctocolors: 2.1.1
 
   execa@6.1.0:
     dependencies:
@@ -15508,14 +16401,35 @@ snapshots:
 
   graphemer@1.4.0: {}
 
-  gun@0.2020.1240:
+  gunzip-maybe@1.4.2:
     dependencies:
-      ws: 7.5.10
-    optionalDependencies:
-      '@peculiar/webcrypto': 1.5.0
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
+      browserify-zlib: 0.1.4
+      is-deflate: 1.0.0
+      is-gzip: 1.0.0
+      peek-stream: 1.1.3
+      pumpify: 1.5.1
+      through2: 2.0.5
+
+  hamt-sharding@3.0.6:
+    dependencies:
+      sparse-array: 1.3.2
+      uint8arrays: 5.1.0
+
+  hapi-pino@8.5.0:
+    dependencies:
+      '@hapi/hoek': 9.3.0
+      abstract-logging: 2.0.1
+      pino: 6.14.0
+      pino-pretty: 4.8.0
+
+  har-schema@2.0.0:
+    optional: true
+
+  har-validator@5.1.5:
+    dependencies:
+      ajv: 6.12.6
+      har-schema: 2.0.0
+    optional: true
 
   gunzip-maybe@1.4.2:
     dependencies:
@@ -16193,6 +17107,534 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  indent-string@5.0.0: {}
+
+  inflight@1.0.6:
+  ipfs-repo@17.0.0:
+    dependencies:
+      '@ipld/dag-pb': 4.1.5
+      bytes: 3.1.2
+      cborg: 1.10.2
+      datastore-core: 8.0.4
+      debug: 4.4.1
+      err-code: 3.0.1
+      interface-blockstore: 4.0.1
+      interface-datastore: 7.0.4
+      ipfs-repo-migrations: 15.0.0
+      it-drain: 2.0.1
+      it-filter: 2.0.2
+      it-first: 2.0.1
+      it-map: 2.0.1
+      it-merge: 2.0.1
+      it-parallel-batch: 2.0.1
+      it-pipe: 2.0.5
+      it-pushable: 3.2.3
+      just-safe-get: 4.2.0
+      just-safe-set: 4.2.1
+      merge-options: 3.0.4
+      mortice: 3.3.1
+      multiformats: 11.0.2
+      p-queue: 7.4.1
+      proper-lockfile: 4.1.2
+      quick-lru: 6.1.2
+      sort-keys: 5.1.0
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - supports-color
+
+  ipfs-unixfs-exporter@10.0.1:
+    dependencies:
+      '@ipld/dag-cbor': 9.2.4
+      '@ipld/dag-pb': 4.1.5
+      '@multiformats/murmur3': 2.1.8
+      err-code: 3.0.1
+      hamt-sharding: 3.0.6
+      interface-blockstore: 4.0.1
+      ipfs-unixfs: 9.0.1
+      it-last: 2.0.1
+      it-map: 2.0.1
+      it-parallel: 3.0.13
+      it-pipe: 2.0.5
+      it-pushable: 3.2.3
+      multiformats: 11.0.2
+      p-queue: 7.4.1
+      uint8arrays: 4.0.10
+
+  ipfs-unixfs-importer@12.0.1(encoding@0.1.13):
+    dependencies:
+      '@ipld/dag-pb': 4.1.5
+      '@multiformats/murmur3': 2.1.8
+      err-code: 3.0.1
+      hamt-sharding: 3.0.6
+      interface-blockstore: 4.0.1
+      ipfs-unixfs: 9.0.1
+      it-all: 2.0.1
+      it-batch: 2.0.1
+      it-first: 2.0.1
+      it-parallel-batch: 2.0.1
+      merge-options: 3.0.4
+      multiformats: 11.0.2
+      rabin-wasm: 0.1.5(encoding@0.1.13)
+      uint8arraylist: 2.4.8
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - encoding
+      - supports-color
+
+  ipfs-unixfs@11.2.5:
+    dependencies:
+      protons-runtime: 5.6.0
+      uint8arraylist: 2.4.8
+
+  ini@2.0.0: {}
+
+  inline-style-prefixer@7.0.1:
+  ipfs-unixfs@9.0.1:
+    dependencies:
+      err-code: 3.0.1
+      protobufjs: 7.5.3
+
+  interface-blockstore@4.0.1:
+    dependencies:
+      interface-store: 3.0.4
+      multiformats: 11.0.2
+
+  interface-datastore@7.0.4:
+    dependencies:
+      interface-store: 3.0.4
+      nanoid: 4.0.2
+      uint8arrays: 4.0.10
+
+  interface-datastore@8.3.2:
+    dependencies:
+      interface-store: 6.0.3
+      uint8arrays: 5.1.0
+
+  interface-store@3.0.4: {}
+
+  interface-store@6.0.3: {}
+
+  internal-slot@1.1.0:
+    dependencies:
+      es-errors: 1.3.0
+      hasown: 2.0.2
+      side-channel: 1.1.0
+
+  invariant@2.2.4:
+    dependencies:
+      loose-envify: 1.4.0
+
+  ip-regex@5.0.0: {}
+
+  ipaddr.js@1.9.1: {}
+
+  ipaddr.js@2.2.0: {}
+
+  ipfs-bitswap@15.0.2:
+    dependencies:
+      '@libp2p/interface-connection': 3.1.1
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-peer-store': 1.2.9
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      '@libp2p/topology': 4.0.3
+      '@libp2p/tracked-map': 3.0.4
+      '@multiformats/multiaddr': 11.6.1
+      '@vascosantos/moving-average': 1.1.0
+      abortable-iterator: 4.0.3
+      any-signal: 3.0.1
+      blockstore-core: 3.0.0
+      interface-blockstore: 4.0.1
+      it-length-prefixed: 8.0.4
+      it-pipe: 2.0.5
+      just-debounce-it: 3.2.0
+      multiformats: 11.0.2
+      protobufjs: 7.5.3
+      readable-stream: 4.7.0
+      timeout-abort-controller: 3.0.0
+      uint8arrays: 4.0.10
+      varint: 6.0.0
+      varint-decoder: 1.0.0
+    transitivePeerDependencies:
+      - supports-color
+
+  ipfs-cli@0.16.1(encoding@0.1.13):
+    dependencies:
+      '@ipld/dag-cbor': 9.2.4
+      '@ipld/dag-json': 10.2.5
+      '@ipld/dag-pb': 4.1.5
+      '@libp2p/logger': 2.1.1
+      '@libp2p/peer-id': 2.0.4
+      '@multiformats/mafmt': 11.1.2
+      '@multiformats/multiaddr': 11.6.1
+      '@multiformats/multiaddr-to-uri': 9.0.8
+      byteman: 1.3.5
+      execa: 6.1.0
+      get-folder-size: 4.0.0
+      ipfs-core: 0.18.1(encoding@0.1.13)
+      ipfs-core-types: 0.14.1
+      ipfs-core-utils: 0.18.1(encoding@0.1.13)
+      ipfs-daemon: 0.16.1(encoding@0.1.13)
+      ipfs-http-client: 60.0.1(encoding@0.1.13)
+      ipfs-utils: 9.0.14(encoding@0.1.13)
+      it-concat: 3.0.3
+      it-merge: 2.0.1
+      it-pipe: 2.0.5
+      it-split: 2.0.2
+      it-tar: 6.0.5
+      jsondiffpatch: 0.4.1
+      multiformats: 11.0.2
+      parse-duration: 1.1.2
+      pretty-bytes: 6.1.1
+      progress: 2.0.3
+      stream-to-it: 0.2.4
+      uint8arrays: 4.0.10
+      yargs: 17.7.2
+    transitivePeerDependencies:
+      - bufferutil
+      - encoding
+      - supports-color
+      - utf-8-validate
+
+  ipfs-core-config@0.7.1(encoding@0.1.13):
+    dependencies:
+      '@chainsafe/libp2p-gossipsub': 6.3.0
+      '@libp2p/floodsub': 6.0.3
+      '@libp2p/logger': 2.1.1
+      '@libp2p/mdns': 6.0.0
+      '@libp2p/prometheus-metrics': 1.1.5
+      '@libp2p/tcp': 6.2.2
+      '@libp2p/webrtc-star': 6.0.0
+      blockstore-datastore-adapter: 5.0.0
+      datastore-core: 8.0.4
+      datastore-fs: 8.0.0
+      datastore-level: 9.0.4
+      err-code: 3.0.1
+      hashlru: 2.3.0
+      interface-datastore: 7.0.4
+      ipfs-repo: 17.0.0
+      ipfs-utils: 9.0.14(encoding@0.1.13)
+      is-ipfs: 8.0.4
+      it-all: 2.0.1
+      it-drain: 2.0.1
+      it-foreach: 1.0.1
+      p-queue: 7.4.1
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - bufferutil
+      - encoding
+      - supports-color
+      - utf-8-validate
+
+  ipfs-core-types@0.14.1:
+    dependencies:
+      '@ipld/dag-pb': 4.1.5
+      '@libp2p/interface-keychain': 2.0.5
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-peer-info': 1.0.10
+      '@libp2p/interface-pubsub': 3.0.7
+      '@multiformats/multiaddr': 11.6.1
+      '@types/node': 18.19.112
+      interface-datastore: 7.0.4
+      ipfs-unixfs: 9.0.1
+      multiformats: 11.0.2
+    transitivePeerDependencies:
+      - supports-color
+
+  ipfs-core-utils@0.18.1(encoding@0.1.13):
+    dependencies:
+      '@libp2p/logger': 2.1.1
+      '@multiformats/multiaddr': 11.6.1
+      '@multiformats/multiaddr-to-uri': 9.0.8
+      any-signal: 3.0.1
+      blob-to-it: 2.0.10
+      browser-readablestream-to-it: 2.0.10
+      err-code: 3.0.1
+      ipfs-core-types: 0.14.1
+      ipfs-unixfs: 9.0.1
+      ipfs-utils: 9.0.14(encoding@0.1.13)
+      it-all: 2.0.1
+      it-map: 2.0.1
+      it-peekable: 2.0.1
+      it-to-stream: 1.0.0
+      merge-options: 3.0.4
+      multiformats: 11.0.2
+      nanoid: 4.0.2
+      parse-duration: 1.1.2
+      timeout-abort-controller: 3.0.0
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - encoding
+      - supports-color
+
+  ipfs-core@0.18.1(encoding@0.1.13):
+    dependencies:
+      '@chainsafe/libp2p-noise': 11.0.4
+      '@ipld/car': 5.4.2
+      '@ipld/dag-cbor': 9.2.4
+      '@ipld/dag-json': 10.2.5
+      '@ipld/dag-pb': 4.1.5
+      '@libp2p/bootstrap': 6.0.3
+      '@libp2p/crypto': 1.0.17
+      '@libp2p/delegated-content-routing': 4.0.11
+      '@libp2p/delegated-peer-routing': 4.0.14
+      '@libp2p/interface-dht': 2.0.3
+      '@libp2p/interface-keys': 1.0.8
+      '@libp2p/interface-peer-id': 2.0.2
+      '@libp2p/interface-transport': 2.1.3
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/kad-dht': 7.0.3
+      '@libp2p/logger': 2.1.1
+      '@libp2p/mplex': 7.1.7
+      '@libp2p/peer-id': 2.0.4
+      '@libp2p/peer-id-factory': 2.0.4
+      '@libp2p/record': 3.0.4
+      '@libp2p/websockets': 5.0.10
+      '@multiformats/mafmt': 11.1.2
+      '@multiformats/multiaddr': 11.6.1
+      '@multiformats/multiaddr-to-uri': 9.0.8
+      '@multiformats/murmur3': 2.1.8
+      any-signal: 3.0.1
+      array-shuffle: 3.0.0
+      blockstore-core: 3.0.0
+      browser-readablestream-to-it: 2.0.10
+      dag-jose: 4.0.0
+      datastore-core: 8.0.4
+      datastore-pubsub: 7.0.0
+      dlv: 1.1.3
+      err-code: 3.0.1
+      hamt-sharding: 3.0.6
+      hashlru: 2.3.0
+      interface-blockstore: 4.0.1
+      interface-datastore: 7.0.4
+      ipfs-bitswap: 15.0.2
+      ipfs-core-config: 0.7.1(encoding@0.1.13)
+      ipfs-core-types: 0.14.1
+      ipfs-core-utils: 0.18.1(encoding@0.1.13)
+      ipfs-http-client: 60.0.1(encoding@0.1.13)
+      ipfs-repo: 17.0.0
+      ipfs-unixfs: 9.0.1
+      ipfs-unixfs-exporter: 10.0.1
+      ipfs-unixfs-importer: 12.0.1(encoding@0.1.13)
+      ipfs-utils: 9.0.14(encoding@0.1.13)
+      ipns: 5.0.2
+      is-domain-name: 1.0.1
+      is-ipfs: 8.0.4
+      it-drain: 2.0.1
+      it-filter: 2.0.2
+      it-first: 2.0.1
+      it-last: 2.0.1
+      it-map: 2.0.1
+      it-merge: 2.0.1
+      it-parallel: 3.0.13
+      it-peekable: 2.0.1
+      it-pipe: 2.0.5
+      it-pushable: 3.2.3
+      it-tar: 6.0.5
+      it-to-buffer: 3.0.1
+      just-safe-set: 4.2.1
+      libp2p: 0.42.2
+      merge-options: 3.0.4
+      mortice: 3.3.1
+      multiformats: 11.0.2
+      pako: 2.1.0
+      parse-duration: 1.1.2
+      timeout-abort-controller: 3.0.0
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - bufferutil
+      - encoding
+      - supports-color
+      - utf-8-validate
+
+  ipfs-daemon@0.16.1(encoding@0.1.13):
+    dependencies:
+      '@libp2p/logger': 2.1.1
+      '@libp2p/webrtc-star': 6.0.0
+      '@mapbox/node-pre-gyp': 1.0.11(encoding@0.1.13)
+      ipfs-core: 0.18.1(encoding@0.1.13)
+      ipfs-core-types: 0.14.1
+      ipfs-grpc-server: 0.12.1
+      ipfs-http-gateway: 0.13.1
+      ipfs-http-server: 0.15.1(encoding@0.1.13)
+      ipfs-utils: 9.0.14(encoding@0.1.13)
+      libp2p: 0.42.2
+    optionalDependencies:
+      electron-webrtc: 0.3.0
+      prom-client: 14.2.0
+      wrtc: 0.4.7
+    transitivePeerDependencies:
+      - bufferutil
+      - encoding
+      - supports-color
+      - utf-8-validate
+
+  ipfs-grpc-protocol@0.8.1: {}
+
+  ipfs-grpc-server@0.12.1:
+    dependencies:
+      '@grpc/grpc-js': 1.13.4
+      '@libp2p/logger': 2.1.1
+      '@libp2p/peer-id': 2.0.4
+      '@multiformats/multiaddr': 11.6.1
+      change-case: 4.1.2
+      coercer: 1.1.2
+      ipfs-core-types: 0.14.1
+      ipfs-grpc-protocol: 0.8.1
+      it-first: 2.0.1
+      it-map: 2.0.1
+      it-peekable: 2.0.1
+      it-pipe: 2.0.5
+      it-pushable: 3.2.3
+      nanoid: 4.0.2
+      protobufjs: 7.5.3
+      uint8arrays: 4.0.10
+      ws: 8.18.2
+    transitivePeerDependencies:
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+
+  ipfs-http-client@60.0.1(encoding@0.1.13):
+    dependencies:
+      '@ipld/dag-cbor': 9.2.4
+      '@ipld/dag-json': 10.2.5
+      '@ipld/dag-pb': 4.1.5
+      '@libp2p/logger': 2.1.1
+      '@libp2p/peer-id': 2.0.4
+      '@multiformats/multiaddr': 11.6.1
+      any-signal: 3.0.1
+      dag-jose: 4.0.0
+      err-code: 3.0.1
+      ipfs-core-types: 0.14.1
+      ipfs-core-utils: 0.18.1(encoding@0.1.13)
+      ipfs-utils: 9.0.14(encoding@0.1.13)
+      it-first: 2.0.1
+      it-last: 2.0.1
+      merge-options: 3.0.4
+      multiformats: 11.0.2
+      parse-duration: 1.1.2
+      stream-to-it: 0.2.4
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - encoding
+      - supports-color
+
+  ipfs-http-gateway@0.13.1:
+    dependencies:
+      '@hapi/ammo': 5.0.1
+      '@hapi/boom': 9.1.4
+      '@hapi/hapi': 20.3.0
+      '@libp2p/logger': 2.1.1
+      '@multiformats/uri-to-multiaddr': 7.0.1
+      hapi-pino: 8.5.0
+      ipfs-core-types: 0.14.1
+      ipfs-http-response: 6.0.1
+      is-ipfs: 8.0.4
+      it-last: 2.0.1
+      it-to-stream: 1.0.0
+      joi: 17.13.3
+      multiformats: 11.0.2
+      uint8arrays: 4.0.10
+    transitivePeerDependencies:
+      - supports-color
+
+  ipfs-http-response@6.0.1:
+    dependencies:
+      '@libp2p/logger': 2.1.1
+      ejs: 3.1.10
+      file-type: 18.7.0
+      filesize: 10.1.6
+      it-map: 2.0.1
+      it-reader: 6.0.4
+      it-to-stream: 1.0.0
+      mime-types: 2.1.35
+      p-try-each: 1.0.1
+    transitivePeerDependencies:
+      - supports-color
+
+  ipfs-http-server@0.15.1(encoding@0.1.13):
+    dependencies:
+      '@hapi/boom': 9.1.4
+      '@hapi/content': 5.0.2
+      '@hapi/hapi': 20.3.0
+      '@ipld/dag-pb': 4.1.5
+      '@libp2p/interface-dht': 2.0.3
+      '@libp2p/interfaces': 3.3.2
+      '@libp2p/logger': 2.1.1
+      '@libp2p/peer-id': 2.0.4
+      '@multiformats/multiaddr': 11.6.1
+      '@multiformats/uri-to-multiaddr': 7.0.1
+      any-signal: 3.0.1
+      dlv: 1.1.3
+      hapi-pino: 8.5.0
+      ipfs-core-types: 0.14.1
+      ipfs-core-utils: 0.18.1(encoding@0.1.13)
+      ipfs-http-gateway: 0.13.1
+      ipfs-unixfs: 9.0.1
+      it-all: 2.0.1
+      it-drain: 2.0.1
+      it-filter: 2.0.2
+      it-last: 2.0.1
+      it-map: 2.0.1
+      it-merge: 2.0.1
+      it-multipart: 3.0.12
+      it-pipe: 2.0.5
+      it-pushable: 3.2.3
+      it-reduce: 2.0.1
+      joi: 17.13.3
+      just-safe-set: 4.2.1
+      multiformats: 11.0.2
+      parse-duration: 1.1.2
+      stream-to-it: 0.2.4
+      timeout-abort-controller: 3.0.0
+      uint8arrays: 4.0.10
+    optionalDependencies:
+      prom-client: 14.2.0
+    transitivePeerDependencies:
+      - encoding
+      - supports-color
+
+  ipfs-log@6.0.0(go-ipfs@0.22.0)(ipfs@0.66.1(encoding@0.1.13))(ipfsd-ctl@15.0.2(undici@5.29.0)):
+    dependencies:
+      json-stringify-deterministic: 1.0.12
+      orbit-db-identity-provider: 0.5.0
+      orbit-db-io: 3.0.0(go-ipfs@0.22.0)(ipfs@0.66.1(encoding@0.1.13))(ipfsd-ctl@15.0.2(undici@5.29.0))
+      p-do-whilst: 2.1.0
+      p-each-series: 3.0.0
+      p-map: 5.5.0
+      p-whilst: 3.2.0
+    transitivePeerDependencies:
+      - go-ipfs
+      - ipfs
+      - ipfsd-ctl
+
+  ipfs-pubsub-1on1@0.1.0:
+    dependencies:
+      safe-buffer: 5.2.1
+
+  ipfs-pubsub-peer-monitor@0.1.0:
+    dependencies:
+      p-forever: 2.1.0
+
+  ipfs-repo-migrations@15.0.0:
+    dependencies:
+      '@ipld/dag-pb': 4.1.5
+      '@multiformats/multiaddr': 11.6.1
+      cborg: 1.10.2
+      datastore-core: 8.0.4
+      debug: 4.4.1
+      fnv1a: 1.1.1
+      interface-blockstore: 4.0.1
+      interface-datastore: 7.0.4
+      it-length: 2.0.1
+      multiformats: 11.0.2
+      protobufjs: 7.5.3
+      uint8arrays: 4.0.10
+      varint: 6.0.0
+    transitivePeerDependencies:
+      - supports-color
+
   ipfs-repo@17.0.0:
     dependencies:
       '@ipld/dag-pb': 4.1.5
@@ -16274,6 +17716,46 @@ snapshots:
       err-code: 3.0.1
       protobufjs: 7.5.3
 
+  ipfs-utils@9.0.14(encoding@0.1.13):
+    dependencies:
+      any-signal: 3.0.1
+      browser-readablestream-to-it: 1.0.3
+      buffer: 6.0.3
+      electron-fetch: 1.9.1
+      err-code: 3.0.1
+      is-electron: 2.2.2
+      iso-url: 1.2.1
+      it-all: 1.0.6
+      it-glob: 1.0.2
+      it-to-stream: 1.0.0
+      merge-options: 3.0.4
+      nanoid: 3.3.11
+      native-fetch: 3.0.0(node-fetch@2.7.0(encoding@0.1.13))
+      node-fetch: 2.7.0(encoding@0.1.13)
+      react-native-fetch-api: 3.0.0
+      stream-to-it: 0.2.4
+    transitivePeerDependencies:
+      - encoding
+
+  ipfs@0.66.1(encoding@0.1.13):
+    dependencies:
+      '@libp2p/logger': 2.1.1
+      ipfs-cli: 0.16.1(encoding@0.1.13)
+      ipfs-core: 0.18.1(encoding@0.1.13)
+      semver: 7.7.2
+      update-notifier: 6.0.2
+    optionalDependencies:
+      electron-webrtc: 0.3.0
+      wrtc: 0.4.7
+    transitivePeerDependencies:
+      - bufferutil
+      - encoding
+      - supports-color
+      - utf-8-validate
+
+  ipfsd-ctl@15.0.2(undici@5.29.0):
+    dependencies:
+=======
   ipfs-utils@9.0.14(encoding@0.1.13):
     dependencies:
       any-signal: 3.0.1
@@ -18102,6 +19584,64 @@ snapshots:
   ms@3.0.0-canary.1: {}
 
   multicast-dns@7.2.5:
+  minipass@3.3.6:
+    dependencies:
+      yallist: 4.0.0
+
+  minipass@4.2.8: {}
+
+  minipass@5.0.0: {}
+
+  minipass@7.1.2: {}
+
+  minizlib@2.1.2:
+    dependencies:
+      minipass: 3.3.6
+      yallist: 4.0.0
+
+  minizlib@3.0.2:
+    dependencies:
+      dns-packet: 5.6.1
+      thunky: 1.1.0
+
+  multiformats@11.0.2: {}
+
+  multiformats@12.1.3: {}
+
+  multiformats@13.1.3: {}
+  mkdirp-classic@0.5.3: {}
+
+  mkdirp@0.5.6:
+    dependencies:
+      minimist: 1.2.8
+
+  mkdirp@1.0.4: {}
+
+  mkdirp@2.1.6: {}
+
+  mkdirp@3.0.1: {}
+
+  module-error@1.0.2: {}
+
+  mortice@3.3.1:
+    dependencies:
+      abort-error: 1.0.1
+      it-queue: 1.1.0
+      main-event: 1.0.1
+
+  mri@1.1.4: {}
+
+  ms@2.0.0: {}
+
+  multiformats@13.3.7: {}
+
+  multiformats@9.9.0: {}
+
+  murmurhash3js-revisited@3.0.0: {}
+
+  ms@3.0.0-canary.1: {}
+
+  multicast-dns@7.2.5:
     dependencies:
       dns-packet: 5.6.1
       thunky: 1.1.0
@@ -18933,13 +20473,25 @@ snapshots:
 
   pure-rand@6.1.0: {}
 
-  pvtsutils@1.3.6:
-    dependencies:
-      tslib: 2.8.1
-    optional: true
 
-  pvutils@1.1.3:
-    optional: true
+  pump@3.0.3:
+    dependencies:
+      end-of-stream: 1.4.5
+      once: 1.4.0
+
+  pumpify@1.5.1:
+    dependencies:
+      duplexify: 3.7.1
+      inherits: 2.0.4
+      pump: 2.0.1
+
+  punycode@2.3.1: {}
+
+  pupa@3.1.0:
+    dependencies:
+      escape-goat: 4.0.0
+
+  pure-rand@6.1.0: {}
 
   qrcode-terminal@0.11.0: {}
 
@@ -19226,6 +20778,31 @@ snapshots:
       safe-buffer: 5.1.2
       string_decoder: 1.1.1
       util-deprecate: 1.0.2
+
+  readable-stream@3.6.2:
+    dependencies:
+      inherits: 2.0.4
+      string_decoder: 1.1.1
+      util-deprecate: 1.0.2
+
+  readable-stream@4.3.0:
+    dependencies:
+      abort-controller: 3.0.0
+      buffer: 6.0.3
+      events: 3.3.0
+      process: 0.11.10
+
+  readable-stream@4.7.0:
+    dependencies:
+      abort-controller: 3.0.0
+      buffer: 6.0.3
+      events: 3.3.0
+      process: 0.11.10
+      string_decoder: 1.3.0
+
+  readable-web-to-node-stream@3.0.4:
+    dependencies:
+      readable-stream: 4.7.0
 
   readable-stream@3.6.2:
     dependencies:
@@ -20300,6 +21877,8 @@ snapshots:
   tweetnacl@0.14.5:
     optional: true
 
+  tweetnacl@1.0.3: {}
+
   type-check@0.4.0:
     dependencies:
       prelude-ls: 1.2.1
@@ -20608,15 +22187,6 @@ snapshots:
       minimist: 1.2.8
     transitivePeerDependencies:
       - supports-color
-
-  webcrypto-core@1.8.1:
-    dependencies:
-      '@peculiar/asn1-schema': 2.3.15
-      '@peculiar/json-schema': 1.1.12
-      asn1js: 3.0.6
-      pvtsutils: 1.3.6
-      tslib: 2.8.1
-    optional: true
 
   webidl-conversions@3.0.1: {}
 
