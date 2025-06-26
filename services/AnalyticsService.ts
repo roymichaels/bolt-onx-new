@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 
 export interface ActivityPoint {
   date: string;
@@ -11,7 +10,6 @@ export class AnalyticsService {
     const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
     return new Promise(resolve => {
-      gun.get('onx_users').map().once(userData => {
         if (userData && userData.createdAt) {
           const dateStr = userData.createdAt.slice(0, 10);
           const date = new Date(dateStr);
@@ -38,7 +36,6 @@ export class AnalyticsService {
     const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
     return new Promise(resolve => {
-      gun.get('onx_posts').map().once(postData => {
         if (postData && postData.createdAt) {
           const dateStr = postData.createdAt.slice(0, 10);
           const date = new Date(dateStr);
@@ -65,7 +62,6 @@ export class AnalyticsService {
     const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
     return new Promise(resolve => {
-      gun.get('onx_users').map().once((userData, username) => {
         if (!username || !userData) return;
         const activity = userData.lastActivity || userData.lastSeen;
         if (activity) {
@@ -95,9 +91,7 @@ export class AnalyticsService {
     const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
     return new Promise(resolve => {
-      gun.get('onx_chats').map().once((chatData, chatId) => {
         if (!chatId) return;
-        gun
           .get('onx_chats')
           .get(chatId)
           .map()

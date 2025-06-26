@@ -4,8 +4,6 @@ import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { validateUsername, generateId, isAdminOrAbove } from '@/utils/helpers';
 import { isVendorOrAbove } from '@/utils/roles';
-// password hashing no longer used with gun.user()
-import { gun } from './gun';
 import { databaseService } from './database/DatabaseService';
 import { globalState } from './globalState';
 import { NotificationService } from './notifications/NotificationService';
@@ -17,7 +15,6 @@ import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 import { TenantService } from './tenant/TenantService';
 import { isFeatureEnabled } from '@/config/features';
-import { onceWithTimeout } from '@/utils/gunHelpers';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
@@ -124,7 +121,6 @@ export class AuthService {
       return 'superadmin';
     }
 
-    const roleData = await onceWithTimeout<any>(gun.user().get('role'), 5000);
 
     if (roleData) {
       const role = roleData || fallbackRole;
@@ -183,11 +179,9 @@ export class AuthService {
         };
       }
 
-      const userRef = gun.get('onx_users').get(username);
 
       // Clean up any legacy password field
       await databaseService.sanitizeLegacyPassword(username);
-      const authRef = gun.get('onx_auth').get(username);
 
       return new Promise((resolve) => {
         let hasResolved = false;
@@ -221,7 +215,6 @@ export class AuthService {
           }
 
           const ack: any = await new Promise((res) =>
-            gun.user().auth(username, password, res),
           );
           if (ack.err) {
             resolve({ success: false, error: 'Invalid username or password' });
@@ -232,9 +225,7 @@ export class AuthService {
             hasResolved = true;
 
             // Store public key for encrypted messaging
-            const pub = gun.user().is?.pub;
             if (pub) {
-              gun.get('onx_public_keys').get(username).put(pub);
             }
 
             await this.ensureSuperAdmin(username);
@@ -373,20 +364,15 @@ export class AuthService {
       await databaseService.sanitizeLegacyPassword(username);
 
       const createAck: any = await new Promise((res) =>
-        gun.user().create(username, password, res),
       );
       if (createAck.err) {
         return { success: false, error: 'Username already exists' };
       }
 
-      await gun.user().auth(username, password);
-      const pub = gun.user().is?.pub;
       if (pub) {
-        gun.get('onx_public_keys').get(username).put(pub);
       }
 
       const now = new Date().toISOString();
-      const userRef = gun.get('onx_users').get(username);
       const newUserData = {
         id: generateId(),
         username,
@@ -401,7 +387,6 @@ export class AuthService {
       userRef.put(newUserData);
 
       const initialRole = username === 'roymichaels12' ? 'superadmin' : 'user';
-      gun.user().get('role').put(initialRole);
       await this.ensureSuperAdmin(username);
 
       const kyc = await this.loadKycStatus(username);
@@ -459,12 +444,10 @@ export class AuthService {
 
       if (this.currentUser) {
         loggingService.info('Auth: Setting user offline in Gun.js');
-        gun
           .get('onx_users')
           .get(this.currentUser.username)
           .get('isOnline')
           .put(false);
-        gun
           .get('onx_users')
           .get(this.currentUser.username)
           .get('lastSeen')
@@ -475,7 +458,6 @@ export class AuthService {
         await StorageService.remove(STORAGE_KEYS.DEVICE_ID);
 
         // Clear SEA session and Gun user state
-        gun.user().leave();
 
         // Clear stored password
         try {
@@ -531,7 +513,6 @@ export class AuthService {
       this.isInitialized = false;
       this.initPromise = null;
       this.stopPresenceTracking();
-      gun.user().leave();
 
       try {
         await StorageService.clear();
@@ -558,7 +539,6 @@ export class AuthService {
   static async isAuthenticated(): Promise<boolean> {
     await this.initialize();
 
-    const isAuth = !!gun.user().is;
     loggingService.info(
       'Auth: isAuthenticated check - user:',
       this.currentUser?.username || 'null',
@@ -611,7 +591,6 @@ export class AuthService {
         }
       }, 5000);
 
-      gun
         .user()
         .get('role')
         .once(async (roleData) => {
@@ -620,7 +599,6 @@ export class AuthService {
           clearTimeout(timeout);
 
           if (roleData !== 'superadmin') {
-            gun.user().get('role').put('superadmin');
           }
           if (
             AuthService.currentUser &&
@@ -637,7 +615,6 @@ export class AuthService {
     if (!this.currentUser) return;
 
     const username = this.currentUser.username;
-    gun.user().get('role').put('vendor_role');
     await this.updateUserRole('vendor_role');
   }
 
@@ -646,7 +623,6 @@ export class AuthService {
     if (this.currentUser.username === 'roymichaels12') return 'superadmin';
 
     return new Promise((resolve) => {
-      gun
         .user()
         .get('role')
         .once((roleData) => {
@@ -681,12 +657,10 @@ export class AuthService {
       this.currentUser.username,
     );
 
-    gun
       .get('onx_users')
       .get(this.currentUser.username)
       .get('isOnline')
       .put(true);
-    gun
       .get('onx_users')
       .get(this.currentUser.username)
       .get('lastSeen')
@@ -695,17 +669,14 @@ export class AuthService {
     this.userPresenceInterval = setInterval(async () => {
       if (this.currentUser) {
         const now = new Date().toISOString();
-        gun
           .get('onx_users')
           .get(this.currentUser.username)
           .get('isOnline')
           .put(true);
-        gun
           .get('onx_users')
           .get(this.currentUser.username)
           .get('lastSeen')
           .put(now);
-        gun
           .get('onx_users')
           .get(this.currentUser.username)
           .get('lastActivity')

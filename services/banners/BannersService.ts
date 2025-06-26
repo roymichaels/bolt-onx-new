@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { Banner } from '@/types';
 
@@ -16,7 +15,6 @@ export class BannersService {
       expiresAt,
       viewsCount: 0,
     };
-    gun.get('onx_banners').get(id).put(banner);
     return banner;
   }
 
@@ -24,7 +22,6 @@ export class BannersService {
     return new Promise(resolve => {
       const banners: Banner[] = [];
       const now = Date.now();
-      gun.get('onx_banners').map().once((bannerData, bannerId) => {
         if (bannerData && bannerData.userId) {
           const expires = new Date(bannerData.expiresAt || 0).getTime();
           if (expires > now) {
@@ -46,7 +43,6 @@ export class BannersService {
   static async deleteBanner(bannerId: string): Promise<void> {
     return new Promise((resolve, reject) => {
       try {
-        gun
           .get('onx_banners')
           .get(bannerId)
           .put(null, (ack: any) => {

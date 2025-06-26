@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { Story } from '@/types';
 
@@ -16,7 +15,6 @@ export class StoriesService {
       expiresAt,
       viewsCount: 0,
     };
-    gun.get('onx_stories').get(id).put(story);
     return story;
   }
 
@@ -24,7 +22,6 @@ export class StoriesService {
     return new Promise(resolve => {
       const stories: Story[] = [];
       const now = Date.now();
-      gun.get('onx_stories').map().once((storyData, storyId) => {
         if (storyData && storyData.userId) {
           const expires = new Date(storyData.expiresAt || 0).getTime();
           if (expires > now) {
@@ -46,7 +43,6 @@ export class StoriesService {
   static async deleteStory(storyId: string): Promise<void> {
     return new Promise((resolve, reject) => {
       try {
-        gun
           .get('onx_stories')
           .get(storyId)
           .put(null, (ack: any) => {

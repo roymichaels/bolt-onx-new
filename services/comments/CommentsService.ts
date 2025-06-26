@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { NotificationService } from '@/services/notifications/NotificationService';
 import { TenantService } from '@/services/tenant/TenantService';
@@ -40,7 +39,6 @@ export class CommentsService {
     loggingService.info('CommentsService: Creating comment with ID:', commentId);
     
     return new Promise((resolve, reject) => {
-      gun.get(TenantService.dbKey('comments')).get(commentId).put(comment, (ack) => {
         if (ack.err) {
           loggingService.error('CommentsService: Error creating comment:', ack.err);
           reject(new Error(ack.err));
@@ -50,11 +48,8 @@ export class CommentsService {
         loggingService.info('CommentsService: Comment created successfully');
 
         // Update post comment count
-        gun.get(TenantService.dbKey('posts')).get(comment.postId).get('comments').once((count) => {
-          gun.get(TenantService.dbKey('posts')).get(comment.postId).get('comments').put((count || 0) + 1);
         });
 
-        gun
           .get(TenantService.dbKey('posts'))
           .get(comment.postId)
           .once((postData) => {
@@ -92,7 +87,6 @@ export class CommentsService {
     return new Promise((resolve) => {
       const comments: Comment[] = [];
       
-      gun.get(TenantService.dbKey('comments')).map().once((commentData, commentId) => {
         if (commentData && commentData.postId === postId) {
           loggingService.info('CommentsService: Found comment:', commentId);
           comments.push({
@@ -122,7 +116,6 @@ export class CommentsService {
         updatedAt: new Date().toISOString(),
       };
       
-      gun.get(TenantService.dbKey('comments')).get(commentId).put(cleanUpdates, (ack) => {
         if (ack.err) {
           loggingService.error('CommentsService: Error updating comment:', ack.err);
           reject(new Error(ack.err));
@@ -140,7 +133,6 @@ export class CommentsService {
     
     return new Promise((resolve, reject) => {
       // First get the comment to get the postId
-      gun.get(TenantService.dbKey('comments')).get(commentId).once((commentData) => {
         if (!commentData) {
           reject(new Error('Comment not found'));
           return;
@@ -149,7 +141,6 @@ export class CommentsService {
         const postId = commentData.postId;
         
         // Delete the comment
-        gun.get(TenantService.dbKey('comments')).get(commentId).put(null, (ack) => {
           if (ack.err) {
             loggingService.error('CommentsService: Error deleting comment:', ack.err);
             reject(new Error(ack.err));
@@ -159,8 +150,6 @@ export class CommentsService {
           loggingService.info('CommentsService: Comment deleted successfully');
           
           // Update post comment count
-          gun.get(TenantService.dbKey('posts')).get(postId).get('comments').once((count) => {
-            gun.get(TenantService.dbKey('posts')).get(postId).get('comments').put(Math.max(0, (count || 0) - 1));
           });
           
           resolve(true);
@@ -174,11 +163,9 @@ export class CommentsService {
     
     return new Promise((resolve, reject) => {
       // Check if user already liked the comment
-      gun.get(TenantService.dbKey('comment_likes')).get(commentId).get(userId).once((likeData) => {
         if (likeData) {
           loggingService.info('CommentsService: User already liked comment, removing like');
           // Unlike the comment
-          gun.get(TenantService.dbKey('comment_likes')).get(commentId).get(userId).put(null, (ack) => {
             if (ack.err) {
               loggingService.error('CommentsService: Error removing like:', ack.err);
               reject(new Error(ack.err));
@@ -186,16 +173,13 @@ export class CommentsService {
             }
             
             // Decrement like count
-            gun.get(TenantService.dbKey('comments')).get(commentId).get('likesCount').once((likes) => {
               const newCount = Math.max(0, (likes || 0) - 1);
-              gun.get(TenantService.dbKey('comments')).get(commentId).get('likesCount').put(newCount);
               resolve();
             });
           });
         } else {
           loggingService.info('CommentsService: User has not liked comment, adding like');
           // Like the comment
-          gun.get(TenantService.dbKey('comment_likes')).get(commentId).get(userId).put({
             userId,
             timestamp: new Date().toISOString(),
           }, (ack) => {
@@ -206,8 +190,6 @@ export class CommentsService {
             }
             
             // Increment like count
-            gun.get(TenantService.dbKey('comments')).get(commentId).get('likesCount').once((likes) => {
-              gun.get(TenantService.dbKey('comments')).get(commentId).get('likesCount').put((likes || 0) + 1);
               resolve();
             });
           });
@@ -219,7 +201,6 @@ export class CommentsService {
   static onCommentsUpdate(postId: string, callback: (comment: Comment) => void): () => void {
     loggingService.info('CommentsService: Setting up real-time comment listener for post:', postId);
     
-    const listener = gun.get(TenantService.dbKey('comments')).map().on((commentData, commentId) => {
       if (commentData && commentData.postId === postId) {
         loggingService.info('CommentsService: Real-time update for comment:', commentId);
         callback({

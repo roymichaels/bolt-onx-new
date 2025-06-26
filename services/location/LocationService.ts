@@ -1,5 +1,4 @@
 import * as Location from 'expo-location';
-import { gun } from '@/services/gun';
 import { LocationCoordinates } from '@/types/delivery';
 import eventEmitter from '@/utils/eventEmitter';
 
@@ -26,7 +25,6 @@ export class LocationService {
           latitude: loc.coords.latitude,
           longitude: loc.coords.longitude,
         };
-        gun
           .get('onx_user_locations')
           .get(username)
           .put({ ...coords, updatedAt: new Date().toISOString() });
