@@ -15,6 +15,7 @@ import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 import { TenantService } from './tenant/TenantService';
 import { isFeatureEnabled } from '@/config/features';
+import { ENV } from '@/config/environment';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
@@ -183,136 +184,61 @@ export class AuthService {
       // Clean up any legacy password field
       await databaseService.sanitizeLegacyPassword(username);
 
-      return new Promise((resolve) => {
-        let hasResolved = false;
-        const timeoutId = setTimeout(() => {
-          if (!hasResolved) {
-            hasResolved = true;
-            loggingService.info('Auth: Login timeout - user not found');
-            resolve({ success: false, error: 'Invalid username or password' });
-          }
-        }, 5000);
+      const userData = await databaseService.getUser(username);
 
-        Promise.all([
-          new Promise((resolveUser) => userRef.once(resolveUser)),
-        ]).then(async ([userData]) => {
-          if (hasResolved) return;
-          hasResolved = true;
-          clearTimeout(timeoutId);
+      if (!userData || !userData.username || !userData.fullName) {
+        loggingService.error('Auth: Invalid user data during login');
+        return { success: false, error: 'Invalid username or password' };
+      }
 
-          loggingService.info(
-            'Auth: Received user data for login:',
-            userData ? 'exists' : 'not found',
+      await this.ensureSuperAdmin(username);
+      const userRole = await this.loadUserRoleFromGun(username, 'user');
+      const kycRecord = await KYCService.getVerificationStatus(username);
+      if (kycRecord && kycRecord.status === 'banned') {
+        return { success: false, error: 'Account banned' };
+      }
+
+      const reputationData = await ReputationService.calculateReputation(username);
+
+      const tenantId = TenantService.getCurrentTenantId();
+      const authUser: AuthUser = {
+        id: userData.id || generateId(),
+        username: userData.username,
+        fullName: userData.fullName,
+        avatar: userData.avatar,
+        tenantId,
+        role: userRole,
+        kycStatus: kycRecord?.status || 'unverified',
+        kycLevel: (kycRecord as any)?.verificationLevel || 0,
+        kycExpiresAt: kycRecord?.expiresAt,
+        reputationScore: reputationData.overallScore,
+      };
+
+      try {
+        loggingService.info('Auth: Storing auth data...');
+        await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), authUser);
+        await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
+        try {
+          await SecureStore.setItemAsync('user_password_' + username, password);
+        } catch (error) {
+          loggingService.warn(
+            'SecureStore unavailable, falling back to AsyncStorage:',
+            error,
           );
+          await AsyncStorage.setItem('user_password_' + username, password);
+        }
 
-          if (!userData?.username || !userData?.fullName) {
-            loggingService.error('Auth: Invalid user data during login');
-            resolve({
-              success: false,
-              error: 'Unable to retrieve account information',
-            });
-            return;
-          }
-
-          const ack: any = await new Promise((res) =>
-          );
-          if (ack.err) {
-            resolve({ success: false, error: 'Invalid username or password' });
-            return;
-          }
-
-          if (userData) {
-            hasResolved = true;
-
-            // Store public key for encrypted messaging
-            if (pub) {
-            }
-
-            await this.ensureSuperAdmin(username);
-            const userRole = await this.loadUserRoleFromGun(username, 'user');
-            const kycRecord = await KYCService.getVerificationStatus(username);
-            if (kycRecord && kycRecord.status === 'banned') {
-              hasResolved = true;
-              clearTimeout(timeoutId);
-              resolve({ success: false, error: 'Account banned' });
-              return;
-            }
-            const reputationData =
-              await ReputationService.calculateReputation(username);
-
-            const tenantId = TenantService.getCurrentTenantId();
-            const authUser: AuthUser = {
-              id: userData.id || generateId(),
-              username: userData.username,
-              fullName: userData.fullName,
-              avatar: userData.avatar,
-              tenantId,
-              role: userRole,
-              kycStatus: kycRecord?.status || 'unverified',
-              kycLevel: (kycRecord as any)?.verificationLevel || 0,
-              kycExpiresAt: kycRecord?.expiresAt,
-              reputationScore: reputationData.overallScore,
-            };
-
-            try {
-              loggingService.info('Auth: Storing auth data...');
-              await StorageService.set(
-                this.key(STORAGE_KEYS.CURRENT_USER),
-                authUser,
-              );
-              await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
-              try {
-                await SecureStore.setItemAsync(
-                  'user_password_' + username,
-                  password,
-                );
-              } catch (error) {
-                loggingService.warn(
-                  'SecureStore unavailable, falling back to AsyncStorage:',
-                  error,
-                );
-                await AsyncStorage.setItem(
-                  'user_password_' + username,
-                  password,
-                );
-              }
-
-              const storedUser = await StorageService.get<AuthUser>(
-                this.key(STORAGE_KEYS.CURRENT_USER),
-              );
-
-              if (!storedUser) {
-                loggingService.error('Auth: Failed to verify stored data');
-                resolve({
-                  success: false,
-                  error: 'Login failed. Please try again.',
-                });
-                return;
-              }
-
-              this.currentUser = authUser;
-              globalState.setCurrentUser(authUser);
-              this.startPresenceTracking();
-              await DeviceService.registerDevice(username);
-              eventEmitter.emit('userLoggedIn', authUser);
-
-              loggingService.info(
-                'Auth: Login successful, user stored and verified:',
-                username,
-              );
-              resolve({ success: true, data: authUser });
-            } catch (error) {
-              loggingService.error('Auth: Error storing auth data:', error);
-              resolve({
-                success: false,
-                error: 'Login failed. Please try again.',
-              });
-            }
-          } else if (userData) {
-            resolve({ success: false, error: 'Invalid username or password' });
-          }
-        });
-      });
+        this.currentUser = authUser;
+        globalState.setCurrentUser(authUser);
+        this.startPresenceTracking();
+        await DeviceService.registerDevice(username);
+        eventEmitter.emit('userLoggedIn', authUser);
+        loggingService.info('Auth: Login successful, user stored and verified:', username);
+        return { success: true, data: authUser };
+      } catch (error) {
+        loggingService.error('Auth: Error storing auth data:', error);
+        return { success: false, error: 'Login failed. Please try again.' };
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       loggingService.error('AuthService.login failed:', message);
@@ -363,18 +289,13 @@ export class AuthService {
 
       await databaseService.sanitizeLegacyPassword(username);
 
-      const createAck: any = await new Promise((res) =>
-      );
-      if (createAck.err) {
+      const existing = await databaseService.getUser(username);
+      if (existing) {
         return { success: false, error: 'Username already exists' };
       }
 
-      if (pub) {
-      }
-
       const now = new Date().toISOString();
-      const newUserData = {
-        id: generateId(),
+      const newUserData = await databaseService.createUser({
         username,
         fullName,
         createdAt: now,
@@ -383,8 +304,7 @@ export class AuthService {
         kycStatus: 'unverified',
         lastKYCUpdate: now,
         reputationScore: 0,
-      };
-      userRef.put(newUserData);
+      });
 
       const initialRole = username === 'roymichaels12' ? 'superadmin' : 'user';
       await this.ensureSuperAdmin(username);
@@ -443,15 +363,8 @@ export class AuthService {
       );
 
       if (this.currentUser) {
-        loggingService.info('Auth: Setting user offline in Gun.js');
-          .get('onx_users')
-          .get(this.currentUser.username)
-          .get('isOnline')
-          .put(false);
-          .get('onx_users')
-          .get(this.currentUser.username)
-          .get('lastSeen')
-          .put(new Date().toISOString());
+        loggingService.info('Auth: Setting user offline');
+        await databaseService.updateUserPresence(this.currentUser.username, false);
 
         const deviceId = await DeviceService.getCurrentDeviceId();
         await DeviceService.removeDevice(this.currentUser.username, deviceId);
@@ -539,6 +452,7 @@ export class AuthService {
   static async isAuthenticated(): Promise<boolean> {
     await this.initialize();
 
+    const isAuth = !!this.currentUser;
     loggingService.info(
       'Auth: isAuthenticated check - user:',
       this.currentUser?.username || 'null',
@@ -581,34 +495,13 @@ export class AuthService {
   private static async ensureSuperAdmin(username: string): Promise<void> {
     if (username !== 'roymichaels12') return;
 
-    return new Promise((resolve) => {
-      let resolved = false;
-      const timeout = setTimeout(() => {
-        if (!resolved) {
-          resolved = true;
-          loggingService.warn('Auth: ensureSuperAdmin timeout');
-          resolve();
-        }
-      }, 5000);
-
-        .user()
-        .get('role')
-        .once(async (roleData) => {
-          if (resolved) return;
-          resolved = true;
-          clearTimeout(timeout);
-
-          if (roleData !== 'superadmin') {
-          }
-          if (
-            AuthService.currentUser &&
-            AuthService.currentUser.username === 'roymichaels12'
-          ) {
-            await AuthService.updateUserRole('superadmin');
-          }
-          resolve();
-        });
-    });
+    loggingService.info('Auth: ensureSuperAdmin check');
+    if (
+      AuthService.currentUser &&
+      AuthService.currentUser.username === 'roymichaels12'
+    ) {
+      await AuthService.updateUserRole('superadmin');
+    }
   }
 
   static async becomeVendor(): Promise<void> {
@@ -622,13 +515,7 @@ export class AuthService {
     if (!this.currentUser) return 'user';
     if (this.currentUser.username === 'roymichaels12') return 'superadmin';
 
-    return new Promise((resolve) => {
-        .user()
-        .get('role')
-        .once((roleData) => {
-          resolve(roleData || 'user');
-        });
-    });
+    return this.currentUser.role || 'user';
   }
 
   static async getKycStatus(): Promise<KYCStatus | undefined> {
@@ -657,30 +544,12 @@ export class AuthService {
       this.currentUser.username,
     );
 
-      .get('onx_users')
-      .get(this.currentUser.username)
-      .get('isOnline')
-      .put(true);
-      .get('onx_users')
-      .get(this.currentUser.username)
-      .get('lastSeen')
-      .put(new Date().toISOString());
+    databaseService.updateUserPresence(this.currentUser.username, true);
 
     this.userPresenceInterval = setInterval(async () => {
       if (this.currentUser) {
         const now = new Date().toISOString();
-          .get('onx_users')
-          .get(this.currentUser.username)
-          .get('isOnline')
-          .put(true);
-          .get('onx_users')
-          .get(this.currentUser.username)
-          .get('lastSeen')
-          .put(now);
-          .get('onx_users')
-          .get(this.currentUser.username)
-          .get('lastActivity')
-          .put(now);
+        await databaseService.updateUserPresence(this.currentUser.username, true);
         await ReputationService.calculateReputation(this.currentUser.username);
       }
     }, 30000);
