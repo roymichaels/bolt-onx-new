@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useGlobalState } from './useGlobalState';
-import { gun } from '@/services/gun';
+import { orbitdbService } from '@/services/orbitdb';
 import { AuthService } from '@/services/auth';
 import { globalState } from '@/services/globalState';
 
@@ -31,18 +31,15 @@ export function useGlobalUserData() {
     loadUserRole();
   }, [currentUser]);
 
-  const loadUsers = () => {
+  const loadUsers = async () => {
     if (!currentUser) return;
 
-    usersListenerRef.current = gun
-      .get('onx_users')
-      .map()
-      .on((userData, username) => {
-        if (
-          userData &&
-          username !== currentUser.username &&
-          isMounted.current
-        ) {
+    const db = await orbitdbService.openDoc('users');
+    const handler = () => {
+      const entries = db.all();
+      entries.forEach((userData: any) => {
+        const username = userData._id;
+        if (username !== currentUser.username && isMounted.current) {
           const userInfo = {
             username,
             fullName: userData.fullName || username,
@@ -52,17 +49,17 @@ export function useGlobalUserData() {
             joinedAt: userData.createdAt || new Date().toISOString(),
             role: userData.adminRole || 'user',
           };
-
           addUser(userInfo as any);
-          console.log(
-            'useGlobalUserData: allUsers after addUser',
-            globalState.getAllUsers().length,
-          );
         }
       });
+    };
+    db.events.on('replicated', handler);
+    db.events.on('write', handler);
+    handler();
+    usersListenerRef.current = db.events;
   };
 
-  const loadUserRole = () => {
+  const loadUserRole = async () => {
     if (!currentUser) return;
 
     if (roleListenerRef.current) {
@@ -70,45 +67,17 @@ export function useGlobalUserData() {
       roleListenerRef.current = null;
     }
 
-    gun
-      .user()
-      .get('role')
-      .once(async (roleData) => {
-        if (roleData && isMounted.current) {
-          const decrypted = await gun.SEA.decrypt(
-            roleData,
-            currentUser.username + 'onx_system_salt_2024',
-          );
-          const role = (decrypted as string) || roleData;
-
-          if (role !== lastRoleRef.current) {
-            lastRoleRef.current = role;
-            AuthService.updateUserRole(role);
-          }
-        }
-      });
-
-    let updateTimeout: NodeJS.Timeout;
-    roleListenerRef.current = gun.user().get('role');
-
-    roleListenerRef.current.on((roleData: any) => {
-      if (updateTimeout) {
-        clearTimeout(updateTimeout);
+    const kv = await orbitdbService.openKeyValue('user_roles');
+    const handler = () => {
+      const role = kv.get(currentUser.username) || 'user';
+      if (role !== lastRoleRef.current) {
+        lastRoleRef.current = role;
+        AuthService.updateUserRole(role);
       }
-
-      updateTimeout = setTimeout(async () => {
-        if (roleData && isMounted.current) {
-          const decrypted = await gun.SEA.decrypt(
-            roleData,
-            currentUser.username + 'onx_system_salt_2024',
-          );
-          const role = (decrypted as string) || roleData;
-          if (role !== lastRoleRef.current) {
-            lastRoleRef.current = role;
-            AuthService.updateUserRole(role);
-          }
-        }
-      }, 500);
-    });
+    };
+    kv.events.on('replicated', handler);
+    kv.events.on('write', handler);
+    handler();
+    roleListenerRef.current = kv.events;
   };
 }

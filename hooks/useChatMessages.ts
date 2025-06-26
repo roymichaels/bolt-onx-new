@@ -3,7 +3,8 @@ import { messageService } from '@/services/messageService';
 import { ChannelService } from '@/services/channels/ChannelService';
 import { GroupChatService } from '@/services/groupChats/GroupChatService';
 import { MessageService } from '@/services/messages/MessageService';
-import { gun } from '@/services/gun';
+import { orbitdbService } from '@/services/orbitdb';
+import { encrypt } from '@/services/encryption';
 import { useGlobalState } from './useGlobalState';
 import { getChatId } from '@/utils/messageUtils';
 import { generateId } from '@/utils/helpers';
@@ -91,14 +92,9 @@ export function useChatMessages(
     if (selectedChatType === 'direct') {
       const chatId = getChatId(currentUser.username, selectedChat);
       let msgText = text;
-      const recipientKey = await new Promise<string | null>((resolve) => {
-        gun.get('onx_public_keys').get(selectedChat).once((data) => {
-          resolve((data as string) || null);
-        });
-      });
+      const recipientKey = await orbitdbService.getPublicKey(selectedChat);
       if (recipientKey) {
-        const encrypted = await gun.SEA.encrypt(text, recipientKey);
-        if (encrypted) msgText = encrypted as string;
+        msgText = await encrypt(recipientKey, text);
       }
       const message = {
         text: msgText,
