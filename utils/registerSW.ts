@@ -17,16 +17,20 @@ export async function registerSW(username?: string, businessSlug?: string) {
   }
 
   try {
-    const swPath = businessSlug
-      ? `/sw.js?slug=${businessSlug}`
-      : '/sw.js';
+    const swPath = businessSlug ? `/sw.js?slug=${businessSlug}` : '/sw.js';
     const scope = businessSlug ? `/${businessSlug}/` : undefined;
     const reg = await navigator.serviceWorker.register(swPath, { scope });
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
+      if (!ENV.WEB_PUSH_PUBLIC_KEY) {
+        console.warn(
+          'SW: WEB_PUSH_PUBLIC_KEY not set, skipping push subscription',
+        );
+        return;
+      }
       try {
         const applicationServerKey = urlBase64ToUint8Array(
-          ENV.WEB_PUSH_PUBLIC_KEY
+          ENV.WEB_PUSH_PUBLIC_KEY,
         );
         sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
@@ -37,7 +41,9 @@ export async function registerSW(username?: string, businessSlug?: string) {
       }
     }
     if (sub && username) {
-      const { PushNotificationService } = await import('@/services/notifications/PushNotificationService');
+      const { PushNotificationService } = await import(
+        '@/services/notifications/PushNotificationService'
+      );
       await PushNotificationService.saveSubscription(username, sub.toJSON());
     }
     if (username) {
