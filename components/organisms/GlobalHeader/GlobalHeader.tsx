@@ -114,7 +114,7 @@ export function GlobalHeader({
         />
       )}
       <LinearGradient
-        colors={[COLORS.neutral[100], COLORS.neutral[50]]}
+        colors={[COLORS.neutral[100], COLORS.neutral[50]] as const}
         style={StyleSheet.absoluteFill}
       />
       <BlurView tint="dark" intensity={25} style={StyleSheet.absoluteFill} />

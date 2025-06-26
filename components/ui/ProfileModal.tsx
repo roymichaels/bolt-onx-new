@@ -36,11 +36,11 @@ import {
 import { formatNumber, formatTimeAgo } from '@/utils/helpers';
 import i18n from '@/i18n';
 
-const HEADER_GRADIENT: [string, string, string] = [
+const HEADER_GRADIENT = [
   COLORS.profile[500],
   COLORS.profile[600],
   COLORS.profile[700],
-];
+] as const;
 
 interface ProfileModalProps {
   visible: boolean;

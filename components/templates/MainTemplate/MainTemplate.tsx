@@ -15,7 +15,7 @@ export function MainTemplate({
 }: MainTemplateProps) {
   return (
     <LinearGradient
-      colors={['transparent', COLORS.neutral[100]]}
+      colors={['transparent', COLORS.neutral[100]] as const}
       style={styles.gradient}
     >
       <SafeAreaView style={[styles.container, { backgroundColor }]}>

@@ -44,37 +44,37 @@ export default function BusinessProfileScreen() {
     {
       id: 'all',
       title: 'All Products',
-      colors: ['#3b82f6', '#06b6d4'],
+      colors: ['#3b82f6', '#06b6d4'] as const,
       icon: Box,
     },
     {
       id: 'new',
       title: 'New Arrivals',
-      colors: ['#f97316', '#fdba74'],
+      colors: ['#f97316', '#fdba74'] as const,
       icon: Star,
     },
     {
       id: 'reviews',
       title: 'Reviews',
-      colors: ['#facc15', '#fcd34d'],
+      colors: ['#facc15', '#fcd34d'] as const,
       icon: Star,
     },
     {
       id: 'contact',
       title: 'Contact Info',
-      colors: ['#3b82f6', '#06b6d4'],
+      colors: ['#3b82f6', '#06b6d4'] as const,
       icon: Phone,
     },
     {
       id: 'hours',
       title: 'Business Hours',
-      colors: ['#f97316', '#fdba74'],
+      colors: ['#f97316', '#fdba74'] as const,
       icon: Clock,
     },
     {
       id: 'about',
       title: 'About Us',
-      colors: ['#a855f7', '#c084fc'],
+      colors: ['#a855f7', '#c084fc'] as const,
       icon: Info,
     },
   ];
