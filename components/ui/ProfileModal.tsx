@@ -25,8 +25,7 @@ import Button from './Button';
 import EditProfileModal from './EditProfileModal';
 import PushNotificationSettings from '@/components/organisms/Settings/PushNotificationSettings';
 import { AuthService } from '@/services/auth';
-import { gun } from '@/services/gun';
-import { encrypt as seaEncrypt, decrypt as seaDecrypt } from '@/services/sea';
+
 import { useGlobalState } from '@/hooks/useGlobalState';
 import {
   COLORS,
@@ -38,7 +37,7 @@ import {
 import { formatNumber, formatTimeAgo } from '@/utils/helpers';
 import i18n from '@/i18n';
 
-const HEADER_GRADIENT = [
+const HEADER_GRADIENT: [string, string, string] = [
   COLORS.profile[500],
   COLORS.profile[600],
   COLORS.profile[700],
@@ -84,167 +83,41 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
   const loadUserProfile = () => {
     if (!currentUser) return;
 
-    gun
-      .get('onx_users')
-      .get(currentUser.username)
-      .on(async (userData) => {
-        if (userData && isMounted.current) {
-          let bio = userData.bio;
-          let location = userData.location;
-          let interests: any = userData.interests;
-
-          if (bio) {
-            try {
-              const decrypted = await seaDecrypt(bio, gun.user().is?.pub);
-              bio = typeof decrypted === 'string' ? decrypted : bio;
-            } catch {}
-          }
-
-          if (location) {
-            try {
-              const decrypted = await seaDecrypt(location, gun.user().is?.pub);
-              location = typeof decrypted === 'string' ? decrypted : location;
-            } catch {}
-          }
-
-          if (interests) {
-            try {
-              const decrypted = await seaDecrypt(interests, gun.user().is?.pub);
-              if (typeof decrypted === 'string') {
-                try {
-                  interests = JSON.parse(decrypted);
-                } catch {
-                  interests = [];
-                }
-              }
-            } catch {}
-          }
-
-          setUserProfile({
-            ...userData,
-            bio,
-            location,
-            interests,
-            joinedAt: userData.createdAt || new Date().toISOString(),
-          });
-
-          setPrivateProfile(userData.isPrivate === true);
-        }
-        if (isMounted.current) {
-          setLoading(false);
-        }
-      });
+    setUserProfile({
+      username: currentUser.username,
+      fullName: currentUser.fullName,
+      avatar: currentUser.avatar,
+      bio: currentUser.bio,
+      location: undefined,
+      interests: [],
+      joinedAt: new Date().toISOString(),
+    });
+    setPrivateProfile(false);
+    setLoading(false);
   };
 
   const loadUserStats = () => {
     if (!currentUser) return;
-
-    let stats = {
+    setUserStats({
       followersCount: 0,
       followingCount: 0,
       postsCount: 0,
       communitiesCount: 0,
-    };
-
-    gun
-      .get('onx_followers')
-      .get(currentUser.username)
-      .map()
-      .once((followerData, followerId) => {
-        if (
-          followerData &&
-          followerData.status === 'follower' &&
-          isMounted.current
-        ) {
-          stats.followersCount++;
-          setUserStats({ ...stats });
-        }
-      });
-
-    gun
-      .get('onx_connections')
-      .get(currentUser.username)
-      .map()
-      .once((connectionData, targetUserId) => {
-        if (
-          connectionData &&
-          connectionData.status === 'following' &&
-          isMounted.current
-        ) {
-          stats.followingCount++;
-          setUserStats({ ...stats });
-        }
-      });
-
-    gun
-      .get('onx_posts')
-      .map()
-      .once((postData, postId) => {
-        if (
-          postData &&
-          postData.userId === currentUser.username &&
-          isMounted.current
-        ) {
-          stats.postsCount++;
-          setUserStats({ ...stats });
-        }
-      });
-
-    gun
-      .get('onx_community_members')
-      .map()
-      .once((communityData, communityId) => {
-        if (communityData && isMounted.current) {
-          gun
-            .get('onx_community_members')
-            .get(communityId)
-            .get(currentUser.username)
-            .once((memberData) => {
-              if (memberData && memberData.role && isMounted.current) {
-                stats.communitiesCount++;
-                setUserStats({ ...stats });
-              }
-            });
-        }
-      });
+    });
   };
 
   const handleSaveProfile = async (profileData: any) => {
     if (!currentUser || !isMounted.current) return;
 
     try {
-      const encryptedBio = profileData.bio
-        ? await seaEncrypt(profileData.bio, gun.user().is?.pub)
-        : null;
-      const encryptedLocation = profileData.location
-        ? await seaEncrypt(profileData.location, gun.user().is?.pub)
-        : null;
-      const encryptedInterests = profileData.interests
-        ? await seaEncrypt(
-            JSON.stringify(profileData.interests),
-            gun.user().is?.pub,
-          )
-        : null;
-
       const updatedData = {
         ...userProfile,
         ...profileData,
-        bio: encryptedBio || null,
-        location: encryptedLocation || null,
-        interests: encryptedInterests || null,
         updatedAt: new Date().toISOString(),
       };
 
-      // Save encrypted data to Gun.js
-      gun.get('onx_users').get(currentUser.username).put(updatedData);
-
-      // Update local state with decrypted data to keep UI consistent
       if (isMounted.current) {
-        setUserProfile({
-          ...userProfile,
-          ...profileData,
-          updatedAt: updatedData.updatedAt,
-        });
+        setUserProfile(updatedData);
       }
 
       if (profileData.avatar !== currentUser.avatar) {
@@ -270,13 +143,7 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
     if (!isMounted.current) return;
 
     setPrivateProfile(value);
-    if (currentUser) {
-      gun
-        .get('onx_users')
-        .get(currentUser.username)
-        .get('isPrivate')
-        .put(value);
-    }
+    // persistence removed
   };
 
   const handleLogout = async () => {
