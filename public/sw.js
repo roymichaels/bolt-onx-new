@@ -1,20 +1,31 @@
 try {
-  importScripts('/gun.js');
+  importScripts('https://unpkg.com/ipfs-core/dist/index.min.js');
+  importScripts('https://unpkg.com/orbit-db/dist/orbitdb.min.js');
 } catch (err) {
-  console.error('Failed to load Gun library in Service Worker', err);
+  console.error('Failed to load IPFS/OrbitDB libraries in Service Worker', err);
 }
 
-const peers = [
-  'https://gun-manhattan.herokuapp.com/gun',
-  'https://relay.129.153.59.37.nip.io/gun',
-  'https://relay.peer.ooo/gun',
-  'https://peer.wallie.io/gun',
-  'https://www-dweb-gun.dev.archive.org/gun',
-];
-
-const gun = typeof Gun !== 'undefined' ? Gun({ peers }) : null;
+let ipfs = null;
+let orbitdb = null;
+let notifFeed = null;
 let subscribedUser = null;
 let notificationListener = null;
+
+async function initOrbit(username) {
+  if (!ipfs) {
+    ipfs = await self.Ipfs.create();
+    orbitdb = await self.OrbitDB.createInstance(ipfs);
+  }
+  if (!notifFeed || notifFeed.dbname !== `onx_notifications_${username}`) {
+    if (notifFeed) {
+      await notifFeed.close();
+    }
+    notifFeed = await orbitdb.feed(`onx_notifications_${username}`, {
+      create: true,
+    });
+    await notifFeed.load();
+  }
+}
 
 const CORE_CACHE_NAME = 'core-cache-v2';
 const RUNTIME_CACHE_NAME = 'runtime-cache-v1';
@@ -24,7 +35,6 @@ const CORE_ASSETS = [
   '/manifest.json',
   '/assets/images/icon-192.png',
   '/assets/images/icon-512.png',
-  '/gun.js',
   '/sw.js',
 ];
 
@@ -74,31 +84,30 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'subscribe') {
     subscribedUser = event.data.username;
-    if (gun) {
-      notificationListener = gun
-        .get('onx_notifications')
-        .get(subscribedUser)
-        .map()
-        .on((data) => {
-          if (data && !data.isRead) {
-            self.registration.showNotification(data.title || 'UNDERGROUND', {
-              body: data.content,
-              icon: '/assets/images/icon-192.png',
-            });
-          }
-        });
-    }
+    initOrbit(subscribedUser).then(() => {
+      const handleReplication = () => {
+        notifFeed
+          .iterator({ limit: -1 })
+          .collect()
+          .forEach((entry) => {
+            const data = entry.payload.value;
+            if (data && !data.isRead) {
+              self.registration.showNotification(data.title || 'UNDERGROUND', {
+                body: data.content,
+                icon: '/assets/images/icon-192.png',
+              });
+            }
+          });
+      };
+      notificationListener = handleReplication;
+      notifFeed.events.on('replicated', handleReplication);
+      handleReplication();
+    });
   }
   if (event.data && event.data.type === 'unsubscribe') {
-    if (
-      notificationListener &&
-      typeof notificationListener.off === 'function'
-    ) {
-      notificationListener.off();
+    if (notificationListener && notifFeed) {
+      notifFeed.events.removeListener('replicated', notificationListener);
       notificationListener = null;
-    }
-    if (gun && subscribedUser) {
-      gun.get('onx_push_subscriptions').get(subscribedUser).put(null);
     }
     subscribedUser = null;
   }
