@@ -38,7 +38,7 @@ static async updateUserRole(newRole: string): Promise<void>
 static async updateUserProfile(updatedUser: AuthUser): Promise<void>
 
 // Get the user's role
-static async getUserRole(): Promise<string>
+static async getUserRole(): Promise<UserRole>
 ```
 
 #### Usage Example

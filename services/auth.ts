@@ -494,11 +494,24 @@ export class AuthService {
     await this.updateUserRole('vendor_role');
   }
 
-  static async getUserRole(): Promise<string> {
-    if (!this.currentUser) return 'user';
-    if (this.currentUser.username === 'roymichaels12') return 'superadmin';
+  static async getUserRole(): Promise<UserRole> {
+    if (!this.currentUser) return UserRole.Client;
 
-    return this.currentUser.role || 'user';
+    let role = this.currentUser.role || 'user';
+    if (this.currentUser.username === 'roymichaels12') {
+      role = 'superadmin';
+    }
+
+    switch (role) {
+      case 'superadmin':
+        return UserRole.SuperAdmin;
+      case 'internal_admin':
+        return UserRole.InternalAdmin;
+      case 'vendor_role':
+        return UserRole.Vendor;
+      default:
+        return UserRole.Client;
+    }
   }
 
   static async getKycStatus(): Promise<KYCStatus | undefined> {

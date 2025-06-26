@@ -115,7 +115,7 @@ export default function DashboardScreen() {
     try {
       const role = await AuthService.getUserRole();
       if (isMounted.current) {
-        setUserRole(role as UserRole);
+        setUserRole(role);
         console.log('Dashboard: User role loaded:', role);
       }
     } catch (error) {
