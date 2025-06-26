@@ -82,7 +82,7 @@ export default function LoginScreen() {
             )}
 
             {Platform.OS === 'web' ? (
-              <form onSubmit={handleFormSubmit} style={styles.webForm}>
+              <form onSubmit={handleFormSubmit} style={{ display: 'flex', width: '100%' }}>
                 <Input
                   label={i18n.t('login.username')}
                   value={username}
