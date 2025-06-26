@@ -1,3 +1,5 @@
+import { orbitdbService, __getFeeds, __resetFeeds } from './mockOrbitDb';
+
 const store: Record<string, any> = {};
 const users: Record<string, { pass: string; data: Record<string, any>; pub: string }> = {};
 let currentUser: string | null = null;
@@ -6,39 +8,52 @@ function getValue(path: string[]): any {
   return path.reduce((obj: any, key) => (obj ? obj[key] : undefined), store);
 }
 
-function setValue(path: string[], value: any): void {
+function setValue(segments: string[], value: any): void {
   let obj = store;
-  for (let i = 0; i < path.length - 1; i++) {
-    obj[path[i]] = obj[path[i]] || {};
-    obj = obj[path[i]];
+  for (let i = 0; i < segments.length - 1; i++) {
+    obj[segments[i]] = obj[segments[i]] || {};
+    obj = obj[segments[i]];
   }
   if (typeof value === 'object' && value !== null) {
-    obj[path[path.length - 1]] = {
-      ...(obj[path[path.length - 1]] || {}),
+    obj[segments[segments.length - 1]] = {
+      ...(obj[segments[segments.length - 1]] || {}),
       ...value,
     };
   } else {
-    obj[path[path.length - 1]] = value;
+    obj[segments[segments.length - 1]] = value;
   }
+  const feedName = segments.join('_');
+  const feed = orbitdbService.openFeed(feedName);
+  feed.add(value);
 }
 
-function createNode(path: string[]) {
+function createNode(segments: string[]) {
   return {
     get(key: string) {
-      return createNode([...path, key]);
+      return createNode([...segments, key]);
     },
     put(value: any, cb?: (ack: any) => void) {
-      setValue(path, value);
+      setValue(segments, value);
       cb && cb({ ok: true });
     },
     once(cb: (data: any) => void) {
-      cb(getValue(path));
+      const feedName = segments.join('_');
+      const feed = orbitdbService.openFeed(feedName);
+      const entries = feed.iterator().collect();
+      cb(entries.length ? entries[entries.length - 1].payload.value : undefined);
     },
     map() {
       return {
         once(cb: (data: any, key: string) => void) {
-          const obj = getValue(path) || {};
-          Object.keys(obj).forEach((k) => cb(obj[k], k));
+          const base = segments.join('_');
+          const feeds = __getFeeds();
+          Object.keys(feeds)
+            .filter((k) => k.startsWith(base))
+            .forEach((k) => {
+              const items = feeds[k];
+              const key = k.slice(base.length + 1);
+              if (items.length) cb(items[items.length - 1], key);
+            });
         },
       };
     },
@@ -93,8 +108,11 @@ export function __resetStore() {
   Object.keys(store).forEach((k) => delete store[k]);
   Object.keys(users).forEach((k) => delete users[k]);
   currentUser = null;
+  __resetFeeds();
 }
 
 export function __getStore() {
   return store;
 }
+
+export { __getFeeds };

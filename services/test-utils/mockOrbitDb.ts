@@ -3,11 +3,11 @@ const docs: Record<string, Record<string, any>> = {};
 const keyvalues: Record<string, Record<string, any>> = {};
 
 export const orbitdbService = {
-  openFeed: jest.fn(async (name: string) => {
+  openFeed: jest.fn((name: string) => {
     feeds[name] = feeds[name] || [];
     const callbacks: Record<string, Function[]> = {};
     return {
-      add: async (data: any) => {
+      add: (data: any) => {
         feeds[name].push(data);
         (callbacks['write'] || []).forEach((fn) => fn());
       },
@@ -20,7 +20,7 @@ export const orbitdbService = {
           callbacks[event].push(cb as any);
         },
       },
-      load: async () => {
+      load: () => {
         (callbacks['ready'] || []).forEach((fn) => fn());
       },
     };
