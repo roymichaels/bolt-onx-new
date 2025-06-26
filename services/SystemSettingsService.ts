@@ -1,10 +1,8 @@
-import { gun } from '@/services/gun';
 import { SystemSettings } from '@/types/settings';
 
 export class SystemSettingsService {
   static async getSettings(): Promise<SystemSettings | null> {
     return new Promise(resolve => {
-      gun.get('onx_system_settings').once(data => {
         if (!data) {
           resolve(null);
         } else {
@@ -30,7 +28,6 @@ export class SystemSettingsService {
   }
 
   static async saveSettings(settings: SystemSettings): Promise<void> {
-    gun.get('onx_system_settings').put({
       ...settings,
       updatedAt: new Date().toISOString(),
     });

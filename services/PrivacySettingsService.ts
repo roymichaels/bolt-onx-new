@@ -1,10 +1,8 @@
-import { gun } from '@/services/gun';
 import { PrivacySettings } from '@/types/settings';
 
 export class PrivacySettingsService {
   static async getSettings(username: string): Promise<PrivacySettings | null> {
     return new Promise(resolve => {
-      gun
         .get('onx_privacy_settings')
         .get(username)
         .once(data => {
@@ -23,7 +21,6 @@ export class PrivacySettingsService {
   }
 
   static async saveSettings(username: string, settings: PrivacySettings): Promise<void> {
-    gun
       .get('onx_privacy_settings')
       .get(username)
       .put({

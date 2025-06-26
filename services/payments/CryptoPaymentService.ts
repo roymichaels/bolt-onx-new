@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 
 export interface CryptoSettings {
   address: string;
@@ -9,7 +8,6 @@ export interface CryptoSettings {
 
 export class CryptoPaymentService {
   static async saveSettings(settings: CryptoSettings): Promise<void> {
-    gun.get('onx_crypto_settings').put({
       address: settings.address,
       network: settings.network,
       qrCode: settings.qrCode || null,
@@ -19,7 +17,6 @@ export class CryptoPaymentService {
 
   static async getSettings(): Promise<CryptoSettings | null> {
     return new Promise((resolve) => {
-      gun.get('onx_crypto_settings').once((data) => {
         if (!data) {
           resolve(null);
         } else {

@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { Business } from '@/types/business';
 import { BusinessService } from './BusinessService';
@@ -17,7 +16,6 @@ export class CrossPromotionService {
     };
 
     await new Promise<void>((resolve, reject) => {
-      gun
         .get('onx_business_promotions')
         .get(promo.id)
         .put(promo, ack => {
@@ -32,7 +30,6 @@ export class CrossPromotionService {
   static async getPromotedBusinesses(): Promise<Business[]> {
     return new Promise(resolve => {
       const promos: BusinessCrossPromotion[] = [];
-      gun
         .get('onx_business_promotions')
         .map()
         .once((data, id) => {

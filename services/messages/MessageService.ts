@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import { StorageService, STORAGE_KEYS } from '@/services/storage';
 import { databaseService } from '@/services/database/DatabaseService';
 import { LocationCoordinates } from '@/types/delivery';
@@ -29,7 +28,6 @@ export class MessageService {
     archived: boolean,
   ): Promise<void> {
     return new Promise(resolve => {
-      gun
         .get('onx_archived_chats')
         .get(username)
         .get(chatId)
@@ -104,50 +102,40 @@ export class MessageService {
   // --- Pin / Star Messages ---
 
   static async pinMessage(chatId: string, messageId: string): Promise<void> {
-    gun.get('onx_pinned_messages').get(chatId).get(messageId).put(true);
   }
 
   static async unpinMessage(chatId: string, messageId: string): Promise<void> {
-    gun.get('onx_pinned_messages').get(chatId).get(messageId).put(null);
   }
 
   static async isMessagePinned(chatId: string, messageId: string): Promise<boolean> {
     return new Promise(resolve => {
-      gun.get('onx_pinned_messages').get(chatId).get(messageId).once(data => resolve(!!data));
     });
   }
 
   static async starMessage(userId: string, messageId: string): Promise<void> {
-    gun.get('onx_starred_messages').get(userId).get(messageId).put(true);
   }
 
   static async unstarMessage(userId: string, messageId: string): Promise<void> {
-    gun.get('onx_starred_messages').get(userId).get(messageId).put(null);
   }
 
   static async isMessageStarred(userId: string, messageId: string): Promise<boolean> {
     return new Promise(resolve => {
-      gun.get('onx_starred_messages').get(userId).get(messageId).once(data => resolve(!!data));
     });
   }
 
   // --- Reactions ---
 
   static async addReaction(messageId: string, userId: string, reaction: string): Promise<void> {
-    gun.get('onx_message_reactions').get(messageId).get(reaction).get(userId).put(true);
   }
 
   static async removeReaction(messageId: string, userId: string, reaction: string): Promise<void> {
-    gun.get('onx_message_reactions').get(messageId).get(reaction).get(userId).put(null as any);
   }
 
   static async getReactions(messageId: string): Promise<Record<string, string[]>> {
     return new Promise((resolve) => {
       const result: Record<string, string[]> = {};
-      gun.get('onx_message_reactions').get(messageId).map().once((emojiData, emoji) => {
         if (emojiData) {
           const users: string[] = [];
-          gun.get('onx_message_reactions').get(messageId).get(emoji).map().once((v, user) => {
             if (v) users.push(user);
           });
           setTimeout(() => {
@@ -165,7 +153,6 @@ export class MessageService {
     return new Promise((resolve) => {
       const messages: Message[] = [];
       const path = isGroup ? 'onx_group_messages' : 'onx_chats';
-      gun.get(path).get(chatKey).map().once((data, id) => {
         if (
           data &&
           (id === threadId ||

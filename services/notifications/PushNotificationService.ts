@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import { isFeatureEnabled } from '@/config/features';
 
 export class PushNotificationService {
@@ -45,7 +44,6 @@ export class PushNotificationService {
       });
     }
 
-    gun
       .get('onx_push_subscriptions')
       .get(username)
       .put(subscription.toJSON());
@@ -57,14 +55,12 @@ export class PushNotificationService {
     if (!isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
       return;
     }
-    gun.get('onx_push_subscriptions').get(username).put(sub);
   }
 
   static async removeSubscription(username: string): Promise<void> {
     if (!isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')) {
       return;
     }
-    gun.get('onx_push_subscriptions').get(username).put(null);
   }
 
   private static urlBase64ToUint8Array(base64String: string): Uint8Array {

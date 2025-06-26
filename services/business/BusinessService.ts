@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import {
   generateId,
   generateSlug,
@@ -19,7 +18,6 @@ import { TenantService } from '@/services/tenant/TenantService';
 import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 import { isFeatureEnabled } from '@/config/features';
-import { putWithAck } from '@/utils/gunHelpers';
 import { NotificationService } from '@/services/notifications/NotificationService';
 
 // Remove keys with undefined values using helper if available
@@ -122,15 +120,12 @@ export class BusinessService {
       'BusinessService: Storing business in Gun.js:',
       business.id,
     );
-    await putWithAck(
-      gun.get(TenantService.dbKey('businesses')).get(business.id),
       businessRecord,
     );
 
     // Store tags individually
     if (tags && tags.length > 0) {
       tags.forEach((tag: string, index: number) => {
-        gun
           .get(TenantService.dbKey('businesses'))
           .get(business.id)
           .get('tags')
@@ -142,7 +137,6 @@ export class BusinessService {
     // Store chat representatives individually
     if (chatRepresentatives && chatRepresentatives.length > 0) {
       chatRepresentatives.forEach((rep: string, index: number) => {
-        gun
           .get(TenantService.dbKey('businesses'))
           .get(business.id)
           .get('chatRepresentatives')
@@ -152,7 +146,6 @@ export class BusinessService {
     }
 
     // Map slug to business ID for quick lookups
-    gun
       .get(TenantService.dbKey('business_slugs'))
       .get(business.slug)
       .put(business.id);
@@ -162,8 +155,6 @@ export class BusinessService {
       'BusinessService: Adding business to owner list:',
       business.ownerId,
     );
-    await putWithAck(
-      gun
         .get(TenantService.dbKey('user_businesses'))
         .get(business.ownerId)
         .get(business.id),
@@ -175,12 +166,10 @@ export class BusinessService {
     );
 
     // Update business count for category
-    gun
       .get('onx_business_categories')
       .get(sanitizedBusiness.category)
       .once((categoryData) => {
         const count = (categoryData?.count || 0) + 1;
-        gun.get('onx_business_categories').get(sanitizedBusiness.category).put({
           name: sanitizedBusiness.category,
           count,
           updatedAt: new Date().toISOString(),
@@ -201,14 +190,12 @@ export class BusinessService {
       // If identifier is not an ID, try lookup via slug mapping
       let id = identifier;
       const idNode = await new Promise<string | null>((res) => {
-        gun
           .get(TenantService.dbKey('business_slugs'))
           .get(identifier)
           .once((val) => res(val || null));
       });
       if (idNode) id = idNode;
 
-      gun
         .get(TenantService.dbKey('businesses'))
         .get(id)
         .once((businessData) => {
@@ -229,7 +216,6 @@ export class BusinessService {
             chatRepresentatives: [],
           } as Business;
 
-          gun
             .get(TenantService.dbKey('businesses'))
             .get(id)
             .get('tags')
@@ -240,7 +226,6 @@ export class BusinessService {
               }
             });
 
-          gun
             .get(TenantService.dbKey('businesses'))
             .get(id)
             .get('chatRepresentatives')
@@ -266,8 +251,6 @@ export class BusinessService {
     };
     const sanitizedUpdates: Partial<Business> = removeUndefined(updatedData);
 
-    await putWithAck(
-      gun.get(TenantService.dbKey('businesses')).get(businessId),
       sanitizedUpdates,
     );
   }
@@ -276,7 +259,6 @@ export class BusinessService {
     return new Promise((resolve) => {
       const businesses: Business[] = [];
 
-      gun
         .get(TenantService.dbKey('businesses'))
         .map()
         .once((businessData, businessId) => {
@@ -288,7 +270,6 @@ export class BusinessService {
               chatRepresentatives: [],
             } as Business;
 
-            gun
               .get(TenantService.dbKey('businesses'))
               .get(businessId)
               .get('tags')
@@ -299,7 +280,6 @@ export class BusinessService {
                 }
               });
 
-            gun
               .get(TenantService.dbKey('businesses'))
               .get(businessId)
               .get('chatRepresentatives')
@@ -328,7 +308,6 @@ export class BusinessService {
   static async getChatRepresentatives(businessId: string): Promise<string[]> {
     return new Promise((resolve) => {
       const reps: string[] = [];
-      gun
         .get(TenantService.dbKey('businesses'))
         .get(businessId)
         .get('chatRepresentatives')
@@ -354,7 +333,6 @@ export class BusinessService {
       const businessIds = new Set<string>();
 
       // First get all business IDs owned by the user
-      gun
         .get(TenantService.dbKey('user_businesses'))
         .get(userId)
         .map()
@@ -380,7 +358,6 @@ export class BusinessService {
         // For each business ID, get the business data
         let loadedCount = 0;
         businessIds.forEach((businessId) => {
-          gun
             .get(TenantService.dbKey('businesses'))
             .get(businessId)
             .once((businessData) => {
@@ -394,7 +371,6 @@ export class BusinessService {
                   chatRepresentatives: [],
                 } as Business;
 
-                gun
                   .get(TenantService.dbKey('businesses'))
                   .get(businessId)
                   .get('tags')
@@ -405,7 +381,6 @@ export class BusinessService {
                     }
                   });
 
-                gun
                   .get(TenantService.dbKey('businesses'))
                   .get(businessId)
                   .get('chatRepresentatives')
@@ -461,11 +436,9 @@ export class BusinessService {
   ): Promise<Business[]> {
     return new Promise((resolve) => {
       const businessIds = new Set<string>();
-      gun
         .get('onx_business_followers')
         .map()
         .once((_, bizId) => {
-          gun
             .get('onx_business_followers')
             .get(bizId)
             .get(userId)
@@ -485,7 +458,6 @@ export class BusinessService {
         const businesses: Business[] = [];
         let loaded = 0;
         businessIds.forEach((bizId) => {
-          gun
             .get(TenantService.dbKey('businesses'))
             .get(bizId)
             .once((bizData) => {
@@ -557,13 +529,11 @@ export class BusinessService {
     for (const biz of all) {
       if (!biz.ownerId) continue;
       const roleData = await new Promise<any>((resolve) => {
-        gun.get('onx_admin_roles').get(biz.ownerId!).once(resolve);
       });
       if (!roleData || !roleData.role) continue;
 
       let role: string | null = null;
       try {
-        role = (await gun.SEA.decrypt(
           roleData.role,
           biz.ownerId! + 'onx_system_salt_2024',
         )) as string;
@@ -610,13 +580,10 @@ export class BusinessService {
 
     const { images = [], tags = [], ...postRecord } = post;
 
-    await putWithAck(
-      gun.get('onx_business_posts').get(post.businessId).get(post.id),
       postRecord,
     );
 
     images.forEach((img, index) => {
-      gun
         .get('onx_business_posts')
         .get(post.businessId)
         .get(post.id)
@@ -626,7 +593,6 @@ export class BusinessService {
     });
 
     tags.forEach((tag: string, index: number) => {
-      gun
         .get('onx_business_posts')
         .get(post.businessId)
         .get(post.id)
@@ -635,12 +601,10 @@ export class BusinessService {
         .put(tag);
     });
 
-    gun
       .get('onx_businesses')
       .get(post.businessId)
       .get('postsCount')
       .once((count) => {
-        gun
           .get('onx_businesses')
           .get(post.businessId)
           .get('postsCount')
@@ -654,7 +618,6 @@ export class BusinessService {
     return new Promise((resolve) => {
       const posts: BusinessPost[] = [];
 
-      gun
         .get('onx_business_posts')
         .get(businessId)
         .map()
@@ -667,7 +630,6 @@ export class BusinessService {
               tags: [],
             };
 
-            gun
               .get('onx_business_posts')
               .get(businessId)
               .get(postId)
@@ -679,7 +641,6 @@ export class BusinessService {
                 }
               });
 
-            gun
               .get('onx_business_posts')
               .get(businessId)
               .get(postId)
@@ -712,14 +673,12 @@ export class BusinessService {
   ): Promise<void> {
     return new Promise((resolve, reject) => {
       try {
-        gun
           .get('onx_business_posts')
           .get(businessId)
           .get(postId)
           .once(async () => {
             try {
               await new Promise<void>((res, rej) => {
-                gun
                   .get('onx_business_posts')
                   .get(businessId)
                   .get(postId)
@@ -729,7 +688,6 @@ export class BusinessService {
               });
 
               await new Promise<void>((res, rej) => {
-                gun
                   .get('onx_business_posts')
                   .get(businessId)
                   .get(postId)
@@ -740,7 +698,6 @@ export class BusinessService {
               });
 
               await new Promise<void>((res, rej) => {
-                gun
                   .get('onx_business_posts')
                   .get(businessId)
                   .get(postId)
@@ -750,12 +707,10 @@ export class BusinessService {
                   });
               });
 
-              gun
                 .get('onx_businesses')
                 .get(businessId)
                 .get('postsCount')
                 .once((count) => {
-                  gun
                     .get('onx_businesses')
                     .get(businessId)
                     .get('postsCount')
@@ -787,8 +742,6 @@ export class BusinessService {
       createdAt: new Date().toISOString(),
     });
 
-    await putWithAck(
-      gun.get('onx_business_categories').get(businessId).get(category.id),
       category,
     );
 
@@ -798,7 +751,6 @@ export class BusinessService {
   static async getCategories(businessId: string): Promise<BusinessCategory[]> {
     return new Promise((resolve) => {
       const cats: BusinessCategory[] = [];
-      gun
         .get('onx_business_categories')
         .get(businessId)
         .map()
@@ -826,7 +778,6 @@ export class BusinessService {
     businessId: string,
     categoryId: string,
   ): Promise<void> {
-    gun
       .get('onx_business_categories')
       .get(businessId)
       .get(categoryId)
@@ -869,13 +820,10 @@ export class BusinessService {
     // Store products under a consistent businessId key similar to posts
     const businessId = product.businessId;
 
-    await putWithAck(
-      gun.get('onx_business_products').get(businessId).get(product.id),
       productRecord,
     );
 
     images.forEach((img: string, index: number) => {
-      gun
         .get('onx_business_products')
         .get(businessId)
         .get(product.id)
@@ -885,7 +833,6 @@ export class BusinessService {
     });
 
     tags.forEach((tag: string, index: number) => {
-      gun
         .get('onx_business_products')
         .get(businessId)
         .get(product.id)
@@ -894,12 +841,10 @@ export class BusinessService {
         .put(tag);
     });
 
-    gun
       .get('onx_businesses')
       .get(product.businessId)
       .get('productsCount')
       .once((count) => {
-        gun
           .get('onx_businesses')
           .get(product.businessId)
           .get('productsCount')
@@ -920,7 +865,6 @@ export class BusinessService {
         currentUser?.kycStatus || '',
       );
       const products: BusinessProduct[] = [];
-      gun
         .get('onx_business_products')
         .get(businessId)
         .map()
@@ -933,7 +877,6 @@ export class BusinessService {
               tags: [],
             };
 
-            gun
               .get('onx_business_products')
               .get(businessId)
               .get(prodId)
@@ -945,7 +888,6 @@ export class BusinessService {
                 }
               });
 
-            gun
               .get('onx_business_products')
               .get(businessId)
               .get(prodId)
@@ -983,7 +925,6 @@ export class BusinessService {
       const isVerified = ['verified', 'premium'].includes(
         currentUser?.kycStatus || '',
       );
-      gun
         .get('onx_business_products')
         .get(businessId)
         .get(productId)
@@ -1000,7 +941,6 @@ export class BusinessService {
             tags: [],
           };
 
-          gun
             .get('onx_business_products')
             .get(businessId)
             .get(productId)
@@ -1012,7 +952,6 @@ export class BusinessService {
               }
             });
 
-          gun
             .get('onx_business_products')
             .get(businessId)
             .get(productId)
@@ -1050,15 +989,12 @@ export class BusinessService {
     };
 
     if (Object.keys(record).length > 0) {
-      await putWithAck(
-        gun.get('onx_business_products').get(businessId).get(productId),
         record,
       );
     }
 
     if (images) {
       await new Promise<void>((res, rej) => {
-        gun
           .get('onx_business_products')
           .get(businessId)
           .get(productId)
@@ -1068,7 +1004,6 @@ export class BusinessService {
           });
       });
       images.forEach((img, idx) => {
-        gun
           .get('onx_business_products')
           .get(businessId)
           .get(productId)
@@ -1080,7 +1015,6 @@ export class BusinessService {
 
     if (tags) {
       await new Promise<void>((res, rej) => {
-        gun
           .get('onx_business_products')
           .get(businessId)
           .get(productId)
@@ -1090,7 +1024,6 @@ export class BusinessService {
           });
       });
       tags.forEach((tag, idx) => {
-        gun
           .get('onx_business_products')
           .get(businessId)
           .get(productId)
@@ -1107,14 +1040,12 @@ export class BusinessService {
   ): Promise<void> {
     return new Promise((resolve, reject) => {
       try {
-        gun
           .get('onx_business_products')
           .get(businessId)
           .get(productId)
           .once(async () => {
             try {
               await new Promise<void>((res, rej) => {
-                gun
                   .get('onx_business_products')
                   .get(businessId)
                   .get(productId)
@@ -1124,7 +1055,6 @@ export class BusinessService {
               });
 
               await new Promise<void>((res, rej) => {
-                gun
                   .get('onx_business_products')
                   .get(businessId)
                   .get(productId)
@@ -1135,7 +1065,6 @@ export class BusinessService {
               });
 
               await new Promise<void>((res, rej) => {
-                gun
                   .get('onx_business_products')
                   .get(businessId)
                   .get(productId)
@@ -1145,12 +1074,10 @@ export class BusinessService {
                   });
               });
 
-              gun
                 .get('onx_businesses')
                 .get(businessId)
                 .get('productsCount')
                 .once((count) => {
-                  gun
                     .get('onx_businesses')
                     .get(businessId)
                     .get('productsCount')
@@ -1195,13 +1122,10 @@ export class BusinessService {
 
     const { images, ...reviewRecord } = review;
 
-    await putWithAck(
-      gun.get('onx_business_reviews').get(review.businessId).get(review.id),
       reviewRecord,
     );
 
     images.forEach((img, index) => {
-      gun
         .get('onx_business_reviews')
         .get(review.businessId)
         .get(review.id)
@@ -1213,7 +1137,6 @@ export class BusinessService {
     // Update business review stats
     this.updateBusinessReviewStats(review.businessId);
 
-    gun
       .get('onx_businesses')
       .get(review.businessId)
       .once((biz) => {
@@ -1249,7 +1172,6 @@ export class BusinessService {
     return new Promise((resolve) => {
       const reviews: BusinessReview[] = [];
 
-      gun
         .get('onx_business_reviews')
         .get(businessId)
         .map()
@@ -1261,7 +1183,6 @@ export class BusinessService {
               images: [],
             };
 
-            gun
               .get('onx_business_reviews')
               .get(businessId)
               .get(reviewId)
@@ -1300,29 +1221,24 @@ export class BusinessService {
       isNotificationsEnabled: true,
     };
 
-    gun.get('onx_business_followers').get(businessId).get(userId).put(follower);
 
     KYCService.logBusinessActivity(userId, businessId, 'follow');
 
     // Update follower count
-    gun
       .get('onx_businesses')
       .get(businessId)
       .get('followersCount')
       .once((count) => {
-        gun
           .get('onx_businesses')
           .get(businessId)
           .get('followersCount')
           .put((count || 0) + 1);
       });
 
-    gun
       .get('onx_businesses')
       .get(businessId)
       .once((biz) => {
         if (biz && biz.ownerId && biz.ownerId !== userId) {
-          gun
             .get('onx_users')
             .get(userId)
             .once((u) => {
@@ -1351,17 +1267,14 @@ export class BusinessService {
     businessId: string,
     userId: string,
   ): Promise<void> {
-    gun.get('onx_business_followers').get(businessId).get(userId).put(null);
 
     KYCService.logBusinessActivity(userId, businessId, 'unfollow');
 
     // Update follower count
-    gun
       .get('onx_businesses')
       .get(businessId)
       .get('followersCount')
       .once((count) => {
-        gun
           .get('onx_businesses')
           .get(businessId)
           .get('followersCount')
@@ -1374,7 +1287,6 @@ export class BusinessService {
     userId: string,
   ): Promise<boolean> {
     return new Promise((resolve) => {
-      gun
         .get('onx_business_followers')
         .get(businessId)
         .get(userId)
@@ -1407,7 +1319,6 @@ export class BusinessService {
     businessId: string,
   ): Promise<string | null> {
     return new Promise((resolve) => {
-      gun
         .get(TenantService.dbKey('businesses'))
         .get(businessId)
         .get('slug')
@@ -1425,7 +1336,6 @@ export class BusinessService {
         ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviewsCount
         : 0;
 
-    gun
       .get('onx_businesses')
       .get(businessId)
       .put({
@@ -1440,7 +1350,6 @@ export class BusinessService {
     businessId: string,
     callback: (business: Business) => void,
   ): () => void {
-    const listener = gun.get('onx_businesses').get(businessId).on(callback);
     return () => listener.off();
   }
 
@@ -1448,7 +1357,6 @@ export class BusinessService {
     businessId: string,
     callback: (postId: string, post: BusinessPost | null) => void,
   ): () => void {
-    const listener = gun
       .get('onx_business_posts')
       .get(businessId)
       .map()
@@ -1461,7 +1369,6 @@ export class BusinessService {
             tags: [],
           };
 
-          gun
             .get('onx_business_posts')
             .get(businessId)
             .get(postId)
@@ -1473,7 +1380,6 @@ export class BusinessService {
               }
             });
 
-          gun
             .get('onx_business_posts')
             .get(businessId)
             .get(postId)
@@ -1501,7 +1407,6 @@ export class BusinessService {
     const isVerifiedPromise = AuthService.getCurrentUser().then((u) =>
       ['verified', 'premium'].includes(u?.kycStatus || ''),
     );
-    const listener = gun
       .get('onx_business_products')
       .get(businessId)
       .map()
@@ -1514,7 +1419,6 @@ export class BusinessService {
             tags: [],
           };
 
-          gun
             .get('onx_business_products')
             .get(businessId)
             .get(prodId)
@@ -1526,7 +1430,6 @@ export class BusinessService {
               }
             });
 
-          gun
             .get('onx_business_products')
             .get(businessId)
             .get(prodId)
@@ -1557,7 +1460,6 @@ export class BusinessService {
     businessId: string,
     callback: (category: BusinessCategory) => void,
   ): () => void {
-    const listener = gun
       .get('onx_business_categories')
       .get(businessId)
       .map()
@@ -1573,14 +1475,12 @@ export class BusinessService {
     userId: string,
     callback: (businessId: string, data: Business | null) => void,
   ): () => void {
-    const userNode = gun
       .get(TenantService.dbKey('user_businesses'))
       .get(userId);
     const handlers: (() => void)[] = [];
 
     const userListener = userNode.map().on((ref, bizId) => {
       if (ref) {
-        const bizListener = gun
           .get(TenantService.dbKey('businesses'))
           .get(bizId)
           .on((bizData) => {
@@ -1603,7 +1503,6 @@ export class BusinessService {
     businessId: string,
   ): Promise<{ status: 'active' | 'banned'; reason?: string } | null> {
     return new Promise((resolve) => {
-      gun
         .get('onx_business_status')
         .get(businessId)
         .once((data) => {
@@ -1624,8 +1523,6 @@ export class BusinessService {
       actionBy,
       actionAt: new Date().toISOString(),
     };
-    gun.get('onx_business_status').get(businessId).put(statusData);
-    gun
       .get(TenantService.dbKey('businesses'))
       .get(businessId)
       .put({ isActive: status === 'active' });
@@ -1633,17 +1530,13 @@ export class BusinessService {
 
   static async deleteBusiness(businessId: string): Promise<void> {
     const biz = await this.getBusiness(businessId);
-    await putWithAck(
-      gun.get(TenantService.dbKey('businesses')).get(businessId),
       null,
     );
     if (biz?.ownerId) {
-      gun
         .get(TenantService.dbKey('user_businesses'))
         .get(biz.ownerId)
         .get(businessId)
         .put(null);
     }
-    gun.get('onx_business_status').get(businessId).put(null);
   }
 }

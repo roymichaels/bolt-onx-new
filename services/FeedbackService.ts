@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 
 export interface Feedback {
@@ -19,14 +18,12 @@ export class FeedbackService {
       message,
       createdAt: new Date().toISOString(),
     };
-    gun.get('onx_feedback').get(feedback.id).put(feedback);
     return feedback;
   }
 
   static async listFeedback(): Promise<Feedback[]> {
     return new Promise((resolve) => {
       const feedbackList: Feedback[] = [];
-      gun
         .get('onx_feedback')
         .map()
         .once((data, key) => {
