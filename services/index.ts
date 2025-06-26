@@ -64,3 +64,6 @@ export { LocationService } from './location/LocationService';
 export { GroupChatService } from './groupChats/GroupChatService';
 export { GenerationService } from './GenerationService';
 export { PWADeploymentService } from './pwa/PWADeploymentService';
+
+// Encryption
+export { encrypt, decrypt } from './encryption';
