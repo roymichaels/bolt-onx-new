@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import '@/utils/cryptoPolyfill';
-import 'gun/sea';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
