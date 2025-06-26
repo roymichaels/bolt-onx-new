@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useGlobalState } from './useGlobalState';
 import { Notification } from '@/types';
 import { NotificationService } from '@/services/notifications/NotificationService';
-import { gun } from '@/services/gun';
+import { orbitdbService } from '@/services/orbitdb';
 import { UserSettingsService } from '@/services/UserSettingsService';
 import { NotificationSettings } from '@/types/settings';
 
@@ -36,25 +36,32 @@ export function useNotifications() {
 
   useEffect(() => {
     if (!currentUser) return;
-    load();
-    const listener = gun
-      .get('onx_notifications')
-      .get(currentUser.username)
-      .map()
-      .on((data, id) => {
-        if (!data) return;
-        setNotifications(prev => {
-          const filtered = prev.filter(n => n.id !== id);
-          return [{ ...data, id }, ...filtered].sort((a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          );
-        });
-        if (!data.isRead) {
-          setUnreadCount(prev => prev + 1);
-        }
-      });
+    let feed: any;
+    let handler: any;
+    const setup = async () => {
+      feed = await orbitdbService.openFeed(
+        `notifications_${currentUser.username}`,
+      );
+      handler = () => {
+        const entries = feed.iterator({ limit: -1 }).collect();
+        const data = entries.map((e: any) => ({ id: e.hash, ...e.payload.value }));
+        setNotifications(
+          data.sort((a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+          ),
+        );
+        setUnreadCount(data.filter((n: any) => !n.isRead).length);
+      };
+      feed.events.on('replicated', handler);
+      feed.events.on('write', handler);
+      handler();
+    };
+    setup();
     return () => {
-      listener.off();
+      if (feed && handler) {
+        feed.events.off('replicated', handler);
+        feed.events.off('write', handler);
+      }
     };
   }, [currentUser]);
 

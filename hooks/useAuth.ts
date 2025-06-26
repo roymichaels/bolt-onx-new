@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 import { AuthService } from '@/services/auth';
 import { AuthUser, ApiResponse } from '@/types';
 import { useGlobalState } from './useGlobalState';
-import { gun } from '@/services/gun';
+
 
 export function useAuth() {
   const { currentUser, setCurrentUser } = useGlobalState();
   const [isLoading, setIsLoading] = useState(true);
-  const isAuthenticated = !!gun.user().is;
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     initializeAuth();
@@ -16,25 +16,18 @@ export function useAuth() {
   const initializeAuth = async () => {
     try {
       setIsLoading(true);
-
-      if (gun.user().is) {
-        const userData: any = await new Promise((res) => gun.user().once(res));
-
-        const authUser: AuthUser = {
-          id: userData?.id || '',
-          username: gun.user().is.alias,
-          fullName: userData?.fullName || gun.user().is.alias,
-          avatar: userData?.avatar,
-          token: '',
-          role: userData?.role,
-        };
-        setCurrentUser(authUser);
+      const user = await AuthService.getCurrentUser();
+      if (user) {
+        setCurrentUser(user);
+        setIsAuthenticated(true);
       } else {
         setCurrentUser(null);
+        setIsAuthenticated(false);
       }
     } catch (error) {
       console.error('useAuth: Error initializing auth:', error);
       setCurrentUser(null);
+      setIsAuthenticated(false);
     } finally {
       setIsLoading(false);
     }
@@ -46,25 +39,12 @@ export function useAuth() {
   ): Promise<ApiResponse<AuthUser>> => {
     setIsLoading(true);
     try {
-      const ack: any = await new Promise((res) =>
-        gun.user().auth(username, password, res),
-      );
-
-      if (ack.err) {
-        return { success: false, error: ack.err };
+      const res = await AuthService.login(username, password);
+      if (res.success && res.data) {
+        setCurrentUser(res.data);
+        setIsAuthenticated(true);
       }
-
-      const data: any = await new Promise((res) => gun.user().once(res));
-      const authUser: AuthUser = {
-        id: data?.id || '',
-        username,
-        fullName: data?.fullName || username,
-        avatar: data?.avatar,
-        token: '',
-        role: data?.role,
-      };
-      setCurrentUser(authUser);
-      return { success: true, data: authUser };
+      return res;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       return { success: false, error: message };
@@ -80,28 +60,12 @@ export function useAuth() {
   ): Promise<ApiResponse<AuthUser>> => {
     setIsLoading(true);
     try {
-      const createAck: any = await new Promise((res) =>
-        gun.user().create(username, password, res),
-      );
-
-      if (createAck.err) {
-        return { success: false, error: createAck.err };
+      const res = await AuthService.signup(username, password, fullName);
+      if (res.success && res.data) {
+        setCurrentUser(res.data);
+        setIsAuthenticated(true);
       }
-
-      await gun.user().auth(username, password);
-      gun.user().get('fullName').put(fullName);
-
-      const data: any = await new Promise((res) => gun.user().once(res));
-      const authUser: AuthUser = {
-        id: data?.id || '',
-        username,
-        fullName,
-        avatar: data?.avatar,
-        token: '',
-        role: data?.role,
-      };
-      setCurrentUser(authUser);
-      return { success: true, data: authUser };
+      return res;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       return { success: false, error: message };
@@ -113,8 +77,9 @@ export function useAuth() {
   const logout = async (): Promise<void> => {
     setIsLoading(true);
     try {
-      gun.user().leave();
+      await AuthService.logout();
       setCurrentUser(null);
+      setIsAuthenticated(false);
     } finally {
       setIsLoading(false);
     }

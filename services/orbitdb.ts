@@ -8,6 +8,7 @@ class OrbitDBService {
   private ipfs: any | null = null;
   private orbitdb: any | null = null;
   private initPromise: Promise<void> | null = null;
+  private caches: Record<string, any> = {};
 
   async initialize(): Promise<void> {
     if (this.initPromise) {
@@ -29,9 +30,45 @@ class OrbitDBService {
     loggingService.info('OrbitDB: initialized');
   }
 
-  async openFeed(name: string, options?: any) {
+  private async open<T extends 'feed' | 'doc' | 'keyvalue'>(
+    type: T,
+    name: string,
+    options: any = {},
+  ) {
     await this.initialize();
-    return this.orbitdb.feed(name, options);
+    if (!this.caches[name]) {
+      const defaults = {
+        accessController: { write: [this.orbitdb.identity.id] },
+      };
+      this.caches[name] = await (this.orbitdb as any)[type](
+        name,
+        Object.assign({}, defaults, options),
+      );
+      await this.caches[name].load();
+    }
+    return this.caches[name];
+  }
+
+  async openFeed(name: string, options?: any) {
+    return this.open('feed', name, options);
+  }
+
+  async openDoc(name: string, options?: any) {
+    return this.open('doc', name, options);
+  }
+
+  async openKeyValue(name: string, options?: any) {
+    return this.open('keyvalue', name, options);
+  }
+
+  async getPublicKey(id: string): Promise<Uint8Array | null> {
+    await this.initialize();
+    try {
+      const key = await this.orbitdb.identity.provider.keystore.getKey(id);
+      return key?.publicKey || null;
+    } catch {
+      return null;
+    }
   }
 }
 

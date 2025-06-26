@@ -22,7 +22,6 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, isAdminOrAbove } from '@/utils/helpers';
 import { UserRole } from '@/types';
 import { eventEmitter } from '@/utils';
-import { gun } from '@/services/gun';
 import i18n from '@/i18n';
 
 interface DiscoveryUser {
