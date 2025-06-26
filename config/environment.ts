@@ -1,12 +1,9 @@
-const defaultPeers = [
-  'https://gun-manhattan.herokuapp.com/gun',
-  'https://relay.129.153.59.37.nip.io/gun',
-  'https://relay.peer.ooo/gun',
-  'https://peer.wallie.io/gun',
+const defaultIpfsSwarm = [
+  '/dns4/wrtc-star1.par.dwebops.pub/tcp/443/wss/p2p-webrtc-star',
 ];
 
-const envPeers =
-  process.env.EXPO_PUBLIC_GUN_PEERS || process.env.GUN_PEERS || '';
+const envIpfsSwarm =
+  process.env.EXPO_PUBLIC_IPFS_SWARM_ADDRESSES || process.env.IPFS_SWARM_ADDRESSES || '';
 
 export const ENV = {
   // App configuration
@@ -15,13 +12,13 @@ export const ENV = {
 
   // API configuration
   API_TIMEOUT: 10000,
-  // Gun.js configuration
-  GUN_PEERS: envPeers
-    ? envPeers
+  // IPFS configuration
+  IPFS_SWARM_ADDRESSES: envIpfsSwarm
+    ? envIpfsSwarm
         .split(',')
         .map((p) => p.trim())
         .filter(Boolean)
-    : defaultPeers,
+    : defaultIpfsSwarm,
 
   // Storage configuration
   STORAGE_PREFIX: 'app_',
