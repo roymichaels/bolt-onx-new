@@ -67,3 +67,4 @@ export { PWADeploymentService } from './pwa/PWADeploymentService';
 
 // Encryption
 export { encrypt, decrypt } from './encryption';
+export { orbitdbService } from './orbitdb';
