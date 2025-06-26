@@ -65,7 +65,7 @@ class DatabaseService {
   }
 
   async getUser(username: string): Promise<DatabaseUser | null> {
-    return new Promise((resolve) => {
+    return new Promise<DatabaseUser | null>((resolve) => {
         .get('onx_users')
         .get(username)
         .once((userData) => {

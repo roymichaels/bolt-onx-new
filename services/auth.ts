@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { validateUsername, generateId, isAdminOrAbove } from '@/utils/helpers';
 import { isVendorOrAbove } from '@/utils/roles';
 import { databaseService } from './database/DatabaseService';
+import type { DatabaseUser } from './database/DatabaseService';
 import { globalState } from './globalState';
 import { NotificationService } from './notifications/NotificationService';
 import { DeviceService } from './DeviceService';
@@ -169,9 +170,14 @@ export class AuthService {
       // Clean up any legacy password field
       await databaseService.sanitizeLegacyPassword(username);
 
-      const userData = await databaseService.getUser(username);
+      const userData: DatabaseUser | null = await databaseService.getUser(username);
 
-      if (!userData || !userData.username || !userData.fullName) {
+      if (!userData) {
+        loggingService.error('Auth: Invalid user data during login');
+        return { success: false, error: 'Invalid username or password' };
+      }
+
+      if (!userData.username || !userData.fullName) {
         loggingService.error('Auth: Invalid user data during login');
         return { success: false, error: 'Invalid username or password' };
       }
@@ -274,7 +280,7 @@ export class AuthService {
 
       await databaseService.sanitizeLegacyPassword(username);
 
-      const existing = await databaseService.getUser(username);
+      const existing: DatabaseUser | null = await databaseService.getUser(username);
       if (existing) {
         return { success: false, error: 'Username already exists' };
       }
