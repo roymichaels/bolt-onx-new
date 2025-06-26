@@ -65,6 +65,13 @@ This is a React Native Expo app built with Expo Router for social networking fun
 
 Web push notifications are enabled through `public/sw.js` and require `WEB_PUSH_PUBLIC_KEY` to be defined in your `.env.*` files.
 
+To generate a VAPID key pair run:
+
+```bash
+npx web-push generate-vapid-keys
+```
+Set `WEB_PUSH_PUBLIC_KEY` to the `publicKey` output. Missing or invalid keys will trigger the browser error **"Push subscription failed InvalidAccessError"**.
+
 ### Cache Versions
 
 The service worker caches assets using versioned names. Update these values when
