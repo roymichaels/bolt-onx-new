@@ -220,11 +220,6 @@ const styles = StyleSheet.create({
     color: COLORS.error,
     textAlign: 'center',
   },
-  webForm: {
-    display: 'flex',
-    flexDirection: 'column',
-    width: '100%',
-  },
   loginButton: {
     marginTop: SPACING.md,
     backgroundColor: COLORS.primary[500],
