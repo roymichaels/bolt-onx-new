@@ -45,7 +45,7 @@ export default function BusinessBottomTabs({
     <View style={styles.wrapper}>
       <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill}>
         <LinearGradient
-          colors={[COLORS.neutral[300], COLORS.neutral[100]]}
+          colors={[COLORS.neutral[300], COLORS.neutral[100]] as const}
           style={StyleSheet.absoluteFill}
         />
       </BlurView>

@@ -192,7 +192,7 @@ export default function BusinessScreen() {
 
   return (
     <LinearGradient
-      colors={[COLORS.neutral[900], COLORS.neutral[800]]}
+      colors={[COLORS.neutral[900], COLORS.neutral[800]] as const}
       style={styles.bg}
     >
       <SafeAreaView style={{ flex: 1 }}>
