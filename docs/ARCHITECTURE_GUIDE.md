@@ -121,33 +121,24 @@ export class AuthService extends BaseService {
 }
 ```
 
-### Gun.js Database Architecture
+### OrbitDB + IPFS Architecture
 
-UNDERGROUND uses Gun.js for decentralized, real-time data storage:
+UNDERGROUND now uses OrbitDB backed by IPFS for decentralized, real-time data storage:
 
 ```typescript
-// services/gun.ts
-import Gun from 'gun';
-import 'gun/sea';
+// services/orbitdb.ts
+import { create } from 'ipfs-core'
+import { createOrbitDB } from '@orbitdb/core'
 
-// Use community relay peers for all environments
-const peers = [
-  'https://gun-manhattan.herokuapp.com/gun',
-  'https://relay.129.153.59.37.nip.io/gun',
-  'https://relay.peer.ooo/gun',
-  'https://peer.wallie.io/gun',
-];
+const ipfs = await create({ repo: './ipfs' })
+const orbitdb = await createOrbitDB({ ipfs })
 
-const gun = Gun({
-  peers,
-});
-
-export { gun };
+export { orbitdb }
 ```
 
 ### Data Schema
 
-UNDERGROUND uses a carefully designed Gun.js schema:
+UNDERGROUND uses a carefully designed OrbitDB collection layout:
 
 ```
 onx_users/            # User profiles
@@ -247,11 +238,11 @@ const sendMessage = async (text: string) => {
   return message;
 };
 
-// 4. Database (Gun.js)
-gun.get('onx_chats').get(chatId).get(messageId).put(message);
+// 4. Database (OrbitDB log)
+await orbitdb.messages.add(message);
 
-// 5. Real-time Update (Gun.js listener)
-gun.get('onx_chats').get(chatId).map().on((messageData, messageId) => {
+// 5. Real-time Update (OrbitDB replication event)
+orbitdb.messages.events.on('write', (address, entry) => {
   // Update local state
 });
 

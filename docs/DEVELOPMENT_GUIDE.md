@@ -450,8 +450,8 @@ useEffect(() => {
 ```typescript
 // In development, enable debugging
 if (__DEV__) {
-  // Gun.js debug
-  window.gun = gun;
+  // OrbitDB debug
+  window.orbitdb = orbitdb;
   
   // Global state debug
   window.globalState = globalState;
@@ -590,7 +590,7 @@ git commit -m "refactor(hooks): simplify useAuth implementation"
 
 ### Security
 1. **Validate inputs**: Never trust user input
-2. **Encrypt sensitive data**: Use Gun.js SEA for encryption
+2. **Encrypt sensitive data**: Use OrbitDB's keystore or AES for encryption
 3. **Sanitize outputs**: Prevent XSS attacks
 4. **Use HTTPS**: Always use secure connections
 

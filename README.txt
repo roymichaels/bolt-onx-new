@@ -11,7 +11,7 @@ This is a React Native Expo app built with Expo Router for social networking fun
 - KYC verification for vendors and high-trust users
 - Reputation scoring for community interactions
 - Admin workflow for reviewing KYC and adjusting reputation
-- In-app and push notifications via Gun.js and Service Workers (enabled by default)
+- In-app and push notifications via OrbitDB and Service Workers (enabled by default)
 - Modern component architecture
 - KYC verification with document uploads
 - Reputation scoring for users and businesses
@@ -23,7 +23,7 @@ This is a React Native Expo app built with Expo Router for social networking fun
 - React Native with Expo
 - Expo Router for navigation
 - TypeScript
-- Gun.js for real-time data
+- OrbitDB (IPFS) for real-time data
 - Lucide React Native for icons
 
 ## Getting Started
@@ -31,7 +31,7 @@ This is a React Native Expo app built with Expo Router for social networking fun
 1. Install dependencies: npm install
 2. Start the development server: npm start (HMR is disabled by default)
 3. Use Expo Go app to scan QR code or run on simulator
-4. (Optional) Clear old Gun DB data (users, roles, keys, auth): `npm run clear-db`
+4. (Optional) Clear old OrbitDB data (users, roles, keys, auth): `npm run clear-db`
 5. (Optional) Remove any plaintext passwords from user records: `npm run sanitize-db`
 6. (Optional) Disable push notifications by editing `config/features.ts`
 
