@@ -25,7 +25,6 @@ import Button from './Button';
 import EditProfileModal from './EditProfileModal';
 import PushNotificationSettings from '@/components/organisms/Settings/PushNotificationSettings';
 import { AuthService } from '@/services/auth';
-
 import { useGlobalState } from '@/hooks/useGlobalState';
 import {
   COLORS,
