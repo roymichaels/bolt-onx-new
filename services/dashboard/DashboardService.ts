@@ -44,7 +44,7 @@ export class DashboardService {
     }));
     return items
       .sort(
-        (a, b) =>
+        (a: any, b: any) =>
           new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
       )
       .slice(0, 5);
@@ -61,7 +61,7 @@ export class DashboardService {
     }));
     return users
       .sort(
-        (a, b) =>
+        (a: any, b: any) =>
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       )
       .slice(0, 5);

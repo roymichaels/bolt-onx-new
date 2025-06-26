@@ -19,7 +19,7 @@ import { ENV } from '@/config/environment';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
-  private static userPresenceInterval: NodeJS.Timeout | null = null;
+  private static userPresenceInterval: ReturnType<typeof setInterval> | null = null;
   private static isInitialized = false;
   private static initPromise: Promise<void> | null = null;
   private static loginLimiter = new RateLimitService(3, 60_000);
@@ -122,22 +122,7 @@ export class AuthService {
       return 'superadmin';
     }
 
-
-    if (roleData) {
-      const role = roleData || fallbackRole;
-      loggingService.info(
-        'Auth: Loaded role from Gun for',
-        username,
-        ':',
-        role,
-      );
-      return role;
-    }
-
-    loggingService.warn(
-      'Auth: loadUserRoleFromGun timeout, using fallback:',
-      fallbackRole,
-    );
+    loggingService.info('Auth: using fallback role for', username);
     return fallbackRole;
   }
 
@@ -207,7 +192,7 @@ export class AuthService {
         fullName: userData.fullName,
         avatar: userData.avatar,
         tenantId,
-        role: userRole,
+        role: userRole as UserRole,
         kycStatus: kycRecord?.status || 'unverified',
         kycLevel: (kycRecord as any)?.verificationLevel || 0,
         kycExpiresAt: kycRecord?.expiresAt,
@@ -301,12 +286,10 @@ export class AuthService {
         createdAt: now,
         isOnline: true,
         lastSeen: now,
-        kycStatus: 'unverified',
-        lastKYCUpdate: now,
-        reputationScore: 0,
       });
 
-      const initialRole = username === 'roymichaels12' ? 'superadmin' : 'user';
+      const initialRole: UserRole =
+        username === 'roymichaels12' ? UserRole.SuperAdmin : UserRole.Client;
       await this.ensureSuperAdmin(username);
 
       const kyc = await this.loadKycStatus(username);
@@ -465,7 +448,7 @@ export class AuthService {
 
   static async updateUserRole(newRole: string): Promise<void> {
     if (this.currentUser) {
-      const updatedUser = { ...this.currentUser, role: newRole };
+      const updatedUser = { ...this.currentUser, role: newRole as UserRole };
       this.currentUser = updatedUser;
       globalState.setCurrentUser(updatedUser);
 

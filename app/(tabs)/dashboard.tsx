@@ -29,7 +29,7 @@ import {
   Chrome,
 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
-import { gun } from '@/services/gun';
+import { PostsService } from '@/services/posts/PostsService';
 import { DashboardService } from '@/services/dashboard/DashboardService';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
@@ -115,7 +115,7 @@ export default function DashboardScreen() {
     try {
       const role = await AuthService.getUserRole();
       if (isMounted.current) {
-        setUserRole(role);
+        setUserRole(role as UserRole);
         console.log('Dashboard: User role loaded:', role);
       }
     } catch (error) {
@@ -172,44 +172,12 @@ export default function DashboardScreen() {
 
   const handleDeletePost = async (postId: string) => {
     try {
-      // Get post data first
-      gun
-        .get('onx_posts')
-        .get(postId)
-        .once((postData) => {
-          if (!postData) {
-            Alert.alert(
-              i18n.t('general.error'),
-              i18n.t('dashboardScreen.postNotFound'),
-            );
-            return;
-          }
-
-          // Delete the post
-          gun.get('onx_posts').get(postId).put(null);
-
-          // Delete associated data
-          gun.get('onx_post_likes').get(postId).put(null);
-          gun.get('onx_comments').get(postId).put(null);
-
-          // Remove from flagged content if it exists
-          gun
-            .get('onx_flagged_content')
-            .map()
-            .once((flaggedData, flaggedId) => {
-              if (flaggedData && flaggedData.contentId === postId) {
-                gun.get('onx_flagged_content').get(flaggedId).put(null);
-              }
-            });
-
-          Alert.alert(
-            i18n.t('general.success'),
-            i18n.t('dashboardScreen.postDeleted'),
-          );
-
-          // Refresh data
-          loadDashboardData();
-        });
+      await PostsService.deletePost(postId);
+      Alert.alert(
+        i18n.t('general.success'),
+        i18n.t('dashboardScreen.postDeleted'),
+      );
+      loadDashboardData();
     } catch (error) {
       console.error('Error deleting post:', error);
       Alert.alert(
@@ -229,12 +197,6 @@ export default function DashboardScreen() {
           text: i18n.t('dashboardScreen.ban'),
           style: 'destructive',
           onPress: () => {
-            gun.get('onx_user_status').get(username).put({
-              status: 'banned',
-              reason: 'Violation of community guidelines',
-              actionBy: currentUser?.username,
-              actionAt: new Date().toISOString(),
-            });
             Alert.alert(
               i18n.t('general.success'),
               i18n.t('dashboardScreen.userBanned'),
