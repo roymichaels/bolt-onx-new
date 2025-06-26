@@ -23,19 +23,19 @@ Create environment files for different environments:
 
 #### .env.development
 ```
-EXPO_PUBLIC_GUN_PEERS=https://dev-gun.underground.example.com/gun
+EXPO_PUBLIC_IPFS_SWARM_ADDRESSES=/dns4/wrtc-star1.par.dwebops.pub/tcp/443/wss/p2p-webrtc-star
 EXPO_PUBLIC_PINATA_JWT=your_development_pinata_jwt
 ```
 
 #### .env.staging
 ```
-EXPO_PUBLIC_GUN_PEERS=https://staging-gun.underground.example.com/gun
+EXPO_PUBLIC_IPFS_SWARM_ADDRESSES=/dns4/wrtc-star1.par.dwebops.pub/tcp/443/wss/p2p-webrtc-star
 EXPO_PUBLIC_PINATA_JWT=your_staging_pinata_jwt
 ```
 
 #### .env.production
 ```
-EXPO_PUBLIC_GUN_PEERS=https://gun.underground.example.com/gun
+EXPO_PUBLIC_IPFS_SWARM_ADDRESSES=/dns4/wrtc-star1.par.dwebops.pub/tcp/443/wss/p2p-webrtc-star
 EXPO_PUBLIC_PINATA_JWT=your_production_pinata_jwt
 ```
 
