@@ -242,22 +242,6 @@ describe('AuthService', () => {
     expect(res.success).toBe(false);
   });
 
-  it('uses default reputation score when data is corrupted', async () => {
-    gunMock
-      .get('onx_users')
-      .get('corrupt')
-      .put({ id: '99', username: 'corrupt', fullName: 'Corrupt' });
-    gunMock
-      .get('onx_reputation')
-      .get('corrupt')
-      .put('bad-data');
-    gunMock.user().create('corrupt', 'secret', () => {});
-
-    const res = await AuthService.login('corrupt', 'secret');
-    expect(res.success).toBe(true);
-    expect(res.data?.reputationScore).toBe(0);
-  });
-
   it('restores session from storage on initialize', async () => {
     const user = { id: '10', username: 'erin', fullName: 'Erin' };
     await StorageService.set(
