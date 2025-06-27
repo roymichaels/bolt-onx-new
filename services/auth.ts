@@ -189,7 +189,13 @@ export class AuthService {
         return { success: false, error: 'Account banned' };
       }
 
-      const reputationData = await ReputationService.calculateReputation(username);
+      let reputationScore = 0;
+      try {
+        const rep = await ReputationService.calculateReputation(username);
+        reputationScore = rep.overallScore;
+      } catch (err) {
+        loggingService.warn('Auth: reputation calculation failed during login', err);
+      }
 
       const tenantId = TenantService.getCurrentTenantId();
       const authUser: AuthUser = {
@@ -202,7 +208,7 @@ export class AuthService {
         kycStatus: kycRecord?.status || 'unverified',
         kycLevel: (kycRecord as any)?.verificationLevel || 0,
         kycExpiresAt: kycRecord?.expiresAt,
-        reputationScore: reputationData.overallScore,
+        reputationScore,
       };
 
       try {
@@ -299,8 +305,13 @@ export class AuthService {
       await this.ensureSuperAdmin(username);
 
       const kyc = await this.loadKycStatus(username);
-      const reputationInit =
-        await ReputationService.calculateReputation(username);
+      let reputationScore = 0;
+      try {
+        const rep = await ReputationService.calculateReputation(username);
+        reputationScore = rep.overallScore;
+      } catch (err) {
+        loggingService.warn('Auth: reputation calculation failed during signup', err);
+      }
 
       const tenantId = TenantService.getCurrentTenantId();
       const authUser: AuthUser = {
@@ -312,7 +323,7 @@ export class AuthService {
         kycStatus: kyc.status || undefined,
         kycVerificationId: kyc.verificationId,
         kycExpiresAt: kyc.expiresAt,
-        reputationScore: reputationInit.overallScore,
+        reputationScore,
       };
 
       await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), authUser);
