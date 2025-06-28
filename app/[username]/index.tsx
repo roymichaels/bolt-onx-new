@@ -1,5 +1,6 @@
 // app/[username]/index.tsx
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+
 import {
   View,
   Text,
@@ -159,7 +160,10 @@ export default function BusinessScreen() {
   const productData = useMemo(
     () =>
       isOwner
-        ? ([{ id: '_add' } as any, ...filteredProducts] as (BusinessProduct | any)[])
+        ? ([{ id: '_add' } as any, ...filteredProducts] as (
+            | BusinessProduct
+            | any
+          )[])
         : filteredProducts,
     [filteredProducts, isOwner],
   );
@@ -260,29 +264,8 @@ export default function BusinessScreen() {
               columnWrapperStyle={styles.row}
               renderItem={({ item }) => (
                 <View style={styles.gridItem}>
-                  <ProductCard
-                    product={item}
-                    onPress={() => {
-                      setSelectedProduct(item);
-                      setShowProductModal(true);
-                    }}
-                  />
-                  <Button
-                    title={i18n.t('businessScreen.addToCart')}
-                    onPress={() => addToCart(item.id)}
-                    size="sm"
-                    style={styles.addButton}
-                    variant="ghost"
-                  />
-                  {cart[item.id] > 0 && (
-                    <Button
-                      title={i18n.t('businessScreen.removeFromCart')}
-                      onPress={() => removeFromCart(item.id)}
-                      size="sm"
-                      style={styles.addButton}
-                      variant="ghost"
-                    />
                   {item.id === '_add' ? (
+                    // “Add new product” card
                     <TouchableOpacity
                       style={styles.addProductCard}
                       onPress={() => setShowCreateProductModal(true)}
@@ -293,6 +276,7 @@ export default function BusinessScreen() {
                       </Text>
                     </TouchableOpacity>
                   ) : (
+                    // Normal product card + buttons
                     <>
                       <ProductCard
                         product={item}
@@ -308,6 +292,15 @@ export default function BusinessScreen() {
                         style={styles.addButton}
                         variant="ghost"
                       />
+                      {cart[item.id] > 0 && (
+                        <Button
+                          title={i18n.t('businessScreen.removeFromCart')}
+                          onPress={() => removeFromCart(item.id)}
+                          size="sm"
+                          style={styles.addButton}
+                          variant="ghost"
+                        />
+                      )}
                     </>
                   )}
                 </View>
@@ -378,9 +371,7 @@ export default function BusinessScreen() {
           onClose={() => setShowInfoModal(false)}
           onEdit={() => Alert.alert('Edit info pressed')}
         />
-        {isVendorOrAboveFlag && (
-          <BusinessBottomTabs showCreate={isOwner} />
-        )}
+        {isVendorOrAboveFlag && <BusinessBottomTabs showCreate={isOwner} />}
         {isVendorOrAboveFlag && <BusinessBottomTabs showCreate={isOwner} />}
       </SafeAreaView>
     </LinearGradient>

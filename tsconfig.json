@@ -1,20 +1,27 @@
+// tsconfig.json
 {
-  "extends": "expo/tsconfig.base",
+  "extends": "expo/tsconfig.base.json",
+
   "compilerOptions": {
     "strict": true,
     "baseUrl": ".",
-    "types": ["node", "jest"],
-    "typeRoots": [
-      "./types",
-      "./node_modules/@types"
-    ],
     "jsx": "react-native",
+
+    // 2) Enable ES-module interop so you can do `import React from 'react'`
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+
+    "types": ["node", "jest"],
+    "typeRoots": ["./types", "./node_modules/@types"],
+
+    // 3) Make your `@/...` aliases work
     "paths": {
       "@/*": ["./*"],
       "@organisms/*": ["components/organisms/*"],
       "@/organisms/*": ["components/organisms/*"]
     }
   },
+
   "include": [
     "**/*.ts",
     "**/*.tsx",

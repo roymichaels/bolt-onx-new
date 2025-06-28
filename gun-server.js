@@ -22,8 +22,13 @@ app.post('/bots/auth', (req, res) => {
   const { token } = req.body || {};
   if (!token) return res.status(401).json({ success: false });
   bots.get(token).once((data) => {
-    if (!data || data.token !== token) return res.status(401).json({ success: false });
-    res.json({ success: true, name: data.name, permissions: data.permissions || [] });
+    if (!data || data.token !== token)
+      return res.status(401).json({ success: false });
+    res.json({
+      success: true,
+      name: data.name,
+      permissions: data.permissions || [],
+    });
   });
 });
 
@@ -48,7 +53,7 @@ app.post('/bots/post', (req, res) => {
   });
 });
 
-const webBuildPath = path.join(__dirname, 'web-build');
+const webBuildPath = path.join(__dirname, 'dist');
 app.use(express.static(webBuildPath));
 
 app.use((req, res) => {

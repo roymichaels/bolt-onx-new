@@ -1,19 +1,21 @@
-module.exports = function(api) {
+// babel.config.js
+export default function (api) {
   api.cache(true);
   return {
     presets: ['babel-preset-expo'],
     plugins: [
-      // Enable Expo Router support
-      'expo-router/babel',
       [
-        require.resolve('babel-plugin-module-resolver'),
+        'module-resolver',
         {
           root: ['./'],
           alias: {
-            '@': './'
-          }
-        }
-      ]
-    ]
+            '@': './',
+            '@organisms': './components/organisms',
+            '@/organisms': './components/organisms',
+          },
+          extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
+        },
+      ],
+    ],
   };
-};
+}
