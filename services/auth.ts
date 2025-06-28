@@ -59,19 +59,19 @@ export class AuthService {
 
       // restore last-tenant
       const lastTenant = await StorageService.get<string>(
-        STORAGE_KEYS.LAST_TENANT,
+        STORAGE_KEYS.LAST_TENANT
       );
       if (lastTenant) TenantService.setCurrentTenantId(lastTenant);
 
       // restore user + token
       const storedUser = await StorageService.get<AuthUser>(
-        this.key(STORAGE_KEYS.CURRENT_USER),
+        this.key(STORAGE_KEYS.CURRENT_USER)
       );
       const storedToken = await StorageService.get<string>(
-        this.key(STORAGE_KEYS.AUTH_TOKEN),
+        this.key(STORAGE_KEYS.AUTH_TOKEN)
       );
       const storedExpiry = await StorageService.get<string>(
-        this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
+        this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT)
       );
 
       if (storedUser && storedToken) {
@@ -79,11 +79,11 @@ export class AuthService {
         let pw: string | null = null;
         try {
           pw = await SecureStore.getItemAsync(
-            'user_password_' + storedUser.username,
+            'user_password_' + storedUser.username
           );
         } catch {
           pw = await AsyncStorage.getItem(
-            'user_password_' + storedUser.username,
+            'user_password_' + storedUser.username
           );
         }
         if (pw) await seaService.authenticateUser(storedUser.username, pw);
@@ -93,7 +93,7 @@ export class AuthService {
         const role = await this.loadUserRoleFromGun(storedUser.username);
         const kyc = await this.loadKycStatus(storedUser.username);
         const rep = await ReputationService.calculateReputation(
-          storedUser.username,
+          storedUser.username
         );
 
         const userWithRole: AuthUser = {
@@ -119,7 +119,7 @@ export class AuthService {
 
         loggingService.info(
           'Auth: Session restored for',
-          userWithRole.username,
+          userWithRole.username
         );
       } else {
         this.currentUser = null;
@@ -140,19 +140,19 @@ export class AuthService {
    * Load a true `UserRole` from Gun, with a fallback superadmin hack
    */
   private static async loadUserRoleFromGun(
-    username: string,
+    username: string
   ): Promise<UserRole> {
     if (username === 'roymichaels12') {
       return 'superadmin';
     }
     const roleData = await onceWithTimeout<any>(
       gun.get('onx_admin_roles').get(username),
-      5000,
+      5000
     );
     if (roleData?.role) {
       const dec = await seaService.decryptSensitiveUserData(
         roleData.role,
-        username,
+        username
       );
       return (dec || roleData.role) as UserRole;
     }
@@ -177,7 +177,7 @@ export class AuthService {
    */
   static async login(
     username: string,
-    password: string,
+    password: string
   ): Promise<ApiResponse<AuthUser>> {
     try {
       loggingService.info('Auth: Attempting login for:', username);
@@ -246,9 +246,11 @@ export class AuthService {
           await seaService.authenticateUser(username, password);
           await seaService.storePublicKey(username);
 
-          await this.ensureSuperAdmin(username);
-          const role = await this.loadUserRoleFromGun(username);
-          const kyc = await this.loadKycStatus(username);
+          const [_, role, kyc] = await Promise.all([
+            this.ensureSuperAdmin(username),
+            this.loadUserRoleFromGun(username),
+            this.loadKycStatus(username),
+          ]);
           if (kyc.status === 'banned') {
             return resolve({ success: false, error: 'Account banned' });
           }
@@ -256,7 +258,7 @@ export class AuthService {
 
           const tenantId = TenantService.getCurrentTenantId();
           const expiresAt = new Date(
-            Date.now() + this.TOKEN_TTL_MS,
+            Date.now() + this.TOKEN_TTL_MS
           ).toISOString();
 
           const authUser: AuthUser = {
@@ -277,21 +279,21 @@ export class AuthService {
           // persist to storage
           await StorageService.set(
             this.key(STORAGE_KEYS.AUTH_TOKEN),
-            authUser.token,
+            authUser.token
           );
           await StorageService.set(
             this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
-            expiresAt,
+            expiresAt
           );
           await StorageService.set(
             this.key(STORAGE_KEYS.CURRENT_USER),
-            authUser,
+            authUser
           );
           await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
           try {
             await SecureStore.setItemAsync(
               'user_password_' + username,
-              password,
+              password
             );
           } catch {
             await AsyncStorage.setItem('user_password_' + username, password);
@@ -324,7 +326,7 @@ export class AuthService {
   static async signup(
     username: string,
     password: string,
-    fullName: string,
+    fullName: string
   ): Promise<ApiResponse<AuthUser>> {
     try {
       loggingService.info('Auth: Attempting signup for:', username);
@@ -414,7 +416,7 @@ export class AuthService {
             username === 'roymichaels12' ? 'superadmin' : 'user';
           const encRole = await seaService.encryptSensitiveUserData(
             initialRole,
-            username,
+            username
           );
           const defaultRoleData = {
             role: encRole || initialRole,
@@ -433,7 +435,7 @@ export class AuthService {
 
           const tenantId = TenantService.getCurrentTenantId();
           const expiresAt = new Date(
-            Date.now() + this.TOKEN_TTL_MS,
+            Date.now() + this.TOKEN_TTL_MS
           ).toISOString();
 
           const authUser: AuthUser = {
@@ -454,22 +456,22 @@ export class AuthService {
           // persist
           await StorageService.set(
             this.key(STORAGE_KEYS.AUTH_TOKEN),
-            authUser.token,
+            authUser.token
           );
           await StorageService.set(
             this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
-            expiresAt,
+            expiresAt
           );
           await StorageService.set(
             this.key(STORAGE_KEYS.CURRENT_USER),
-            authUser,
+            authUser
           );
           await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
 
           try {
             await SecureStore.setItemAsync(
               'user_password_' + username,
-              password,
+              password
             );
           } catch {
             await AsyncStorage.setItem('user_password_' + username, password);
@@ -489,7 +491,7 @@ export class AuthService {
               if (rd?.role) {
                 const dec = await seaService.decryptSensitiveUserData(
                   rd.role,
-                  adminUser,
+                  adminUser
                 );
                 if (
                   (dec as UserRole) !== 'user' &&
@@ -541,11 +543,11 @@ export class AuthService {
         seaService.clearSession();
         try {
           await SecureStore.deleteItemAsync(
-            'user_password_' + this.currentUser.username,
+            'user_password_' + this.currentUser.username
           );
         } catch {
           await AsyncStorage.removeItem(
-            'user_password_' + this.currentUser.username,
+            'user_password_' + this.currentUser.username
           );
         }
       }
@@ -579,10 +581,10 @@ export class AuthService {
     await this.initialize();
     const user = this.currentUser;
     const token = await StorageService.get<string>(
-      this.key(STORAGE_KEYS.AUTH_TOKEN),
+      this.key(STORAGE_KEYS.AUTH_TOKEN)
     );
     const exp = await StorageService.get<string>(
-      this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
+      this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT)
     );
     return !!user && !!token && !!exp && new Date(exp).getTime() > Date.now();
   }
@@ -594,7 +596,7 @@ export class AuthService {
     globalState.setCurrentUser(this.currentUser);
     await StorageService.set(
       this.key(STORAGE_KEYS.CURRENT_USER),
-      this.currentUser,
+      this.currentUser
     );
     loggingService.info('Auth: User role updated to', newRole);
   }
@@ -610,7 +612,7 @@ export class AuthService {
           loggingService.warn('Auth: ensureSuperAdmin timed out');
           res();
         }
-      }, 5000);
+      }, 2000);
 
       gun
         .get('onx_admin_roles')
@@ -626,7 +628,7 @@ export class AuthService {
           if (dec !== 'superadmin') {
             const enc = await seaService.encryptSensitiveUserData(
               'superadmin',
-              username,
+              username
             );
             gun
               .get('onx_admin_roles')
@@ -668,14 +670,11 @@ export class AuthService {
 
   private static startTokenRefresh() {
     if (!this.currentUser || this.tokenRefreshInterval) return;
-    this.tokenRefreshInterval = setInterval(
-      () => {
-        this.refreshToken().catch((e) =>
-          loggingService.error('Auth: Token refresh error', e),
-        );
-      },
-      this.TOKEN_TTL_MS - 5 * 60_000,
-    );
+    this.tokenRefreshInterval = setInterval(() => {
+      this.refreshToken().catch((e) =>
+        loggingService.error('Auth: Token refresh error', e)
+      );
+    }, this.TOKEN_TTL_MS - 5 * 60_000);
   }
 
   private static stopTokenRefresh() {
