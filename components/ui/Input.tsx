@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { View, TextInput, Text, StyleSheet, TextInputProps } from 'react-native';
+import {
+  View,
+  TextInput,
+  Text,
+  StyleSheet,
+  TextInputProps,
+} from 'react-native';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 
 interface InputProps extends TextInputProps {
@@ -8,29 +14,38 @@ interface InputProps extends TextInputProps {
   helperText?: string;
 }
 
-export default function Input({ label, error, helperText, style, ...props }: InputProps) {
-  const [isFocused, setIsFocused] = useState(false);
+const Input = React.forwardRef<TextInput, InputProps>(
+  ({ label, error, helperText, style, ...props }, ref) => {
+    const [isFocused, setIsFocused] = useState(false);
 
-  return (
-    <View style={styles.container}>
-      {label && <Text style={styles.label}>{label}</Text>}
-      <TextInput
-        style={[
-          styles.input,
-          isFocused && styles.inputFocused,
-          error && styles.inputError,
-          style,
-        ]}
-        onFocus={() => setIsFocused(true)}
-        onBlur={() => setIsFocused(false)}
-        placeholderTextColor={COLORS.neutral[300]}
-        {...props}
-      />
-      {error && <Text style={styles.errorText}>{error}</Text>}
-      {helperText && !error && <Text style={styles.helperText}>{helperText}</Text>}
-    </View>
-  );
-}
+    return (
+      <View style={styles.container}>
+        {label && <Text style={styles.label}>{label}</Text>}
+        <TextInput
+          ref={ref}
+          style={[
+            styles.input,
+            isFocused && styles.inputFocused,
+            error && styles.inputError,
+            style,
+          ]}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          placeholderTextColor={COLORS.neutral[300]}
+          {...props}
+        />
+        {error && <Text style={styles.errorText}>{error}</Text>}
+        {helperText && !error && (
+          <Text style={styles.helperText}>{helperText}</Text>
+        )}
+      </View>
+    );
+  },
+);
+
+Input.displayName = 'Input';
+
+export default Input;
 
 const styles = StyleSheet.create({
   container: {

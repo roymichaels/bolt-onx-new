@@ -1,5 +1,13 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Image } from 'react-native';
+import React, { useState, useRef } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  TextInput,
+} from 'react-native';
 import { Link, router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Input from '@/components/ui/Input';
@@ -13,8 +21,13 @@ import { useLanguage } from '@/contexts/LanguageContext';
 export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const passwordRef = useRef<TextInput | null>(null);
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<{ username?: string; password?: string; general?: string }>({});
+  const [errors, setErrors] = useState<{
+    username?: string;
+    password?: string;
+    general?: string;
+  }>({});
   // Use language from context so this screen re-renders on language change
   useLanguage();
 
@@ -41,13 +54,13 @@ export default function LoginScreen() {
 
     try {
       const result = await AuthService.login(username.trim(), password);
-      
+
       if (result.success) {
         router.replace('/(tabs)');
       } else {
         setErrors({ general: result.error });
       }
-    } catch (error) {
+    } catch {
       setErrors({ general: i18n.t('errors.unexpected') });
     } finally {
       setLoading(false);
@@ -60,7 +73,10 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
-        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.header}>
             <Text style={styles.logo}>{i18n.t('appName')}</Text>
             <Text style={styles.subtitle}>{i18n.t('login.connect')}</Text>
@@ -68,7 +84,9 @@ export default function LoginScreen() {
 
           <View style={styles.form}>
             <Text style={styles.title}>{i18n.t('login.welcome')}</Text>
-            <Text style={styles.description}>{i18n.t('login.description')}</Text>
+            <Text style={styles.description}>
+              {i18n.t('login.description')}
+            </Text>
 
             {errors.general && (
               <View style={styles.errorContainer}>
@@ -82,15 +100,21 @@ export default function LoginScreen() {
               onChangeText={setUsername}
               placeholder={i18n.t('login.username')}
               autoCapitalize="none"
+              returnKeyType="next"
+              onSubmitEditing={() => passwordRef.current?.focus()}
+              blurOnSubmit={false}
               error={errors.username}
             />
 
             <Input
+              ref={passwordRef}
               label={i18n.t('login.password')}
               value={password}
               onChangeText={setPassword}
               placeholder={i18n.t('login.password')}
               secureTextEntry
+              returnKeyType="done"
+              onSubmitEditing={handleLogin}
               error={errors.password}
             />
 
@@ -102,7 +126,9 @@ export default function LoginScreen() {
             />
 
             <View style={styles.footer}>
-              <Text style={styles.footerText}>{i18n.t('login.noAccount')} </Text>
+              <Text style={styles.footerText}>
+                {i18n.t('login.noAccount')}{' '}
+              </Text>
               <Link href="/(auth)/signup" style={styles.link}>
                 <Text style={styles.linkText}>{i18n.t('login.signUp')}</Text>
               </Link>
