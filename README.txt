@@ -49,7 +49,10 @@ This is a React Native Expo app built with Expo Router for social networking fun
 
 ## Build and Deployment
 
-1. Copy `.env.example` to `.env.development`, `.env.staging`, or `.env.production` and update the values for your environment.
+1. Copy `.env.example` to `.env.development`, `.env.staging`, or `.env.production` and update the values for your environment. The main variables are:
+   - `EXPO_PUBLIC_GUN_PEERS` – comma-separated Gun peer URLs
+   - `MATRIX_HOMESERVER` – base URL for a Matrix homeserver
+   - `USE_MATRIX_AUTH` – set to `true` to enable Matrix authentication
 
 2. Build the Progressive Web App:
    ```bash

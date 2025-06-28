@@ -17,6 +17,7 @@ export { globalState } from './globalState';
 
 // Gun.js
 export { gun } from './gun';
+export { MatrixAuthService } from './matrixAuth';
 
 // Payments
 export { CryptoPaymentService } from './payments/CryptoPaymentService';

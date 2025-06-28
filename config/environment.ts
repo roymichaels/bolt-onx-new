@@ -39,6 +39,15 @@ export const ENV = {
   // Web Push configuration
   WEB_PUSH_PUBLIC_KEY: process.env.WEB_PUSH_PUBLIC_KEY || '',
 
+  // Matrix configuration
+  MATRIX_HOMESERVER:
+    process.env.EXPO_PUBLIC_MATRIX_HOMESERVER ||
+    process.env.MATRIX_HOMESERVER ||
+    '',
+  USE_MATRIX_AUTH:
+    (process.env.EXPO_PUBLIC_USE_MATRIX_AUTH || process.env.USE_MATRIX_AUTH) ===
+    'true',
+
   // Development flags
   DEBUG_MODE: DEV,
   ENABLE_LOGGING: DEV,
