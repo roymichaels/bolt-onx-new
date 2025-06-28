@@ -27,13 +27,8 @@ export default function BannerList({ userId, userRole }: BannerListProps) {
   const { allUsers, currentUser } = useGlobalState();
   const [activeBanner, setActiveBanner] = useState<Banner | null>(null);
 
-  const canPost =
-    !!currentUser &&
-    (!userId ||
-      currentUser.username === userId ||
-      isAdminOrAbove(currentUser.role as UserRole));
-
-  const getUser = (id: string) => allUsers.find(u => u.username === id);
+  const canPost = !!currentUser && currentUser.username === userId;
+  const getUser = (id: string) => allUsers.find((u) => u.username === id);
 
   return (
     <View style={styles.container}>
@@ -49,7 +44,7 @@ export default function BannerList({ userId, userRole }: BannerListProps) {
             <Text style={styles.bannerUsername}>Add Banner</Text>
           </TouchableOpacity>
         )}
-        {banners.map(banner => {
+        {banners.map((banner) => {
           const user = getUser(banner.userId);
           return (
             <TouchableOpacity
@@ -83,8 +78,12 @@ export default function BannerList({ userId, userRole }: BannerListProps) {
         visible={!!activeBanner}
         story={activeBanner as any}
         onClose={() => setActiveBanner(null)}
-        userAvatar={activeBanner ? getUser(activeBanner.userId)?.avatar : undefined}
-        userName={activeBanner ? getUser(activeBanner.userId)?.fullName : undefined}
+        userAvatar={
+          activeBanner ? getUser(activeBanner.userId)?.avatar : undefined
+        }
+        userName={
+          activeBanner ? getUser(activeBanner.userId)?.fullName : undefined
+        }
         canDelete={
           !!activeBanner &&
           !!currentUser &&
@@ -105,7 +104,6 @@ export default function BannerList({ userId, userRole }: BannerListProps) {
 const styles = StyleSheet.create({
   container: {
     paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
     borderBottomColor: COLORS.neutral[200],
     width: '100%',
   },

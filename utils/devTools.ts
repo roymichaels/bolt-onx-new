@@ -1,7 +1,7 @@
 // Development Tools - Debug utilities for development
 
 import React from 'react';
-import { gun } from '@/services/gun';
+import { orbitdbService } from '@/services/orbitdb';
 import { globalState } from '@/services/globalState';
 import { AuthService } from '@/services/auth';
 import { StorageService } from '@/services/storage';
@@ -11,7 +11,7 @@ export const enableDebugMode = () => {
   if (!__DEV__) return;
 
   // Attach services to window for debugging
-  (window as any).gun = gun;
+  (window as any).orbitdbService = orbitdbService;
   (window as any).globalState = globalState;
   (window as any).AuthService = AuthService;
   (window as any).StorageService = StorageService;
@@ -19,27 +19,27 @@ export const enableDebugMode = () => {
   // Add debug utilities
   (window as any).debugUtils = {
     // Gun.js utilities
-    listAllUsers: () => {
-      gun.get('onx_users').map().once((data, key) => {
-        console.log('User:', key, data);
+    listAllUsers: async () => {
+      const db = await orbitdbService.openDoc('users');
+      db.all().forEach((doc: any) => {
+        console.log('User:', doc._id, doc);
       });
     },
 
-    listAllMessages: () => {
-      gun.get('onx_chats').map().once((chatData, chatId) => {
-        console.log('Chat:', chatId);
-        gun.get('onx_chats').get(chatId).map().once((messageData, messageId) => {
-          console.log('  Message:', messageId, messageData);
-        });
+    listAllMessages: async () => {
+      const db = await orbitdbService.openFeed('messages_global');
+      const entries = db.iterator({ limit: -1 }).collect();
+      entries.forEach((e: any) => {
+        console.log('Message:', e.hash, e.payload.value);
       });
     },
 
-    clearAllData: () => {
+    clearAllData: async () => {
       if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
-        gun.get('onx_users').put(null);
-        gun.get('onx_chats').put(null);
-        gun.get('onx_posts').put(null);
-        gun.get('onx_notifications').put(null);
+        const users = await orbitdbService.openDoc('users');
+        const chats = await orbitdbService.openFeed('messages_global');
+        await users.drop();
+        await chats.drop();
         StorageService.clear();
         console.log('All data cleared');
       }
@@ -72,12 +72,11 @@ export const enableDebugMode = () => {
     },
 
     // Test data generators
-    createTestUser: (username: string) => {
-      gun.get('onx_users').get(username).put({
-        id: `test_${username}`,
-        username,
+    createTestUser: async (username: string) => {
+      const db = await orbitdbService.openDoc('users');
+      await db.put({
+        _id: username,
         fullName: `Test ${username}`,
-        password: 'password123',
         createdAt: new Date().toISOString(),
         isOnline: Math.random() > 0.5,
         lastSeen: new Date().toISOString(),
@@ -87,20 +86,18 @@ export const enableDebugMode = () => {
       console.log(`Created test user: ${username}`);
     },
 
-    createTestMessage: (fromUser: string, toUser: string, text: string) => {
+    createTestMessage: async (fromUser: string, toUser: string, text: string) => {
       const chatId = [fromUser, toUser].sort().join('_');
-      const messageId = `msg_${Date.now()}`;
-      
-      gun.get('onx_chats').get(chatId).get(messageId).put({
-        id: messageId,
-        text,
-        sender: fromUser,
+      const feed = await orbitdbService.openFeed(`messages_${chatId}`);
+      await feed.add({
+        id: `msg_${Date.now()}`,
+        content: text,
+        senderId: fromUser,
         senderName: `Test ${fromUser}`,
-        timestamp: Date.now(),
+        receiverId: toUser,
+        timestamp: new Date().toISOString(),
         chatId,
         type: 'text',
-        isDelivered: true,
-        isRead: false,
       });
       console.log(`Created test message from ${fromUser} to ${toUser}: ${text}`);
     },
@@ -121,15 +118,7 @@ export const enableDebugMode = () => {
 
     // Network monitoring
     monitorNetwork: () => {
-      gun.on('hi', (peer) => {
-        console.log('🟢 Connected to peer:', peer);
-      });
-
-      gun.on('bye', (peer) => {
-        console.log('🔴 Disconnected from peer:', peer);
-      });
-
-      console.log('Network monitoring enabled');
+      console.log('Network monitoring not supported in mock');
     },
   };
 

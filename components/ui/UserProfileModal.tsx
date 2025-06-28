@@ -29,9 +29,9 @@ import Avatar from './Avatar';
 import Button from './Button';
 import EditProfileModal from './EditProfileModal';
 import { gun } from '@/services/gun';
+import { encrypt as seaEncrypt } from '@/services/sea';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { AuthService } from '@/services/auth';
-import { seaService } from '@/services/sea';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { formatTimeAgo, formatNumber } from '@/utils/helpers';
 import { UserRole } from '@/types';
@@ -425,9 +425,18 @@ export default function UserProfileModal({ visible, onClose, user }: UserProfile
     if (!currentUser || !userProfile || userProfile.username !== currentUser.username || !isMounted.current) return;
 
     try {
-      const encryptedBio = profileData.bio ? await seaService.encryptData(profileData.bio) : null;
-      const encryptedLocation = profileData.location ? await seaService.encryptData(profileData.location) : null;
-      const encryptedInterests = profileData.interests ? await seaService.encryptData(JSON.stringify(profileData.interests)) : null;
+      const encryptedBio = profileData.bio
+        ? await seaEncrypt(profileData.bio, gun.user().is?.pub)
+        : null;
+      const encryptedLocation = profileData.location
+        ? await seaEncrypt(profileData.location, gun.user().is?.pub)
+        : null;
+      const encryptedInterests = profileData.interests
+        ? await seaEncrypt(
+            JSON.stringify(profileData.interests),
+            gun.user().is?.pub,
+          )
+        : null;
 
       const updatedData = {
         ...userProfile,

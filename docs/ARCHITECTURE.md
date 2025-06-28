@@ -174,8 +174,8 @@ export interface DatabaseInterface {
 ### Service Implementation
 
 ```typescript
-// services/database/GunDatabaseService.ts
-export class GunDatabaseService implements DatabaseInterface {
+// services/database/OrbitDbService.ts
+export class OrbitDbService implements DatabaseInterface {
   async createUser(userData: Partial<DatabaseUser>): Promise<DatabaseUser> {
     const user: DatabaseUser = {
       id: generateId(),
@@ -183,12 +183,14 @@ export class GunDatabaseService implements DatabaseInterface {
       createdAt: new Date().toISOString(),
     };
     
-    gun.get('onx_users').get(user.username).put(user);
+    await orbitdb.users.put(user.username, user);
     return user;
   }
   
   onUserUpdate(username: string, callback: (user: DatabaseUser) => void): () => void {
-    const listener = gun.get('onx_users').get(username).on(callback);
+    const listener = orbitdb.users.events.on('replicated', () => {
+      orbitdb.users.get(username).then(callback);
+    });
     return () => listener.off();
   }
 }
@@ -278,11 +280,11 @@ const sendMessage = async (text: string) => {
   return message;
 };
 
-// 4. Database (Gun.js)
-gun.get('onx_chats').get(chatId).get(messageId).put(message);
+// 4. Database (OrbitDB log)
+await orbitdb.messages.add(message);
 
-// 5. Real-time Update (Gun.js listener)
-gun.get('onx_chats').get(chatId).map().on((messageData, messageId) => {
+// 5. Real-time Update (OrbitDB replication event)
+orbitdb.messages.events.on('write', (address, entry) => {
   // Update local state
 });
 

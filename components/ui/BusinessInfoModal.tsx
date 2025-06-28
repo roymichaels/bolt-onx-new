@@ -20,7 +20,12 @@ interface BusinessInfoModalProps {
   onEdit?: () => void;
 }
 
-export default function BusinessInfoModal({ visible, business, onClose, onEdit }: BusinessInfoModalProps) {
+export default function BusinessInfoModal({
+  visible,
+  business,
+  onClose,
+  onEdit,
+}: BusinessInfoModalProps) {
   if (!business) return null;
 
   const address = business.address
@@ -52,7 +57,9 @@ export default function BusinessInfoModal({ visible, business, onClose, onEdit }
           contentContainerStyle={styles.body}
           showsVerticalScrollIndicator={false}
         >
-          {business.logo && <Avatar source={business.logo} size="xl" style={styles.logo} />}
+          {business.logo && (
+            <Avatar source={business.logo} size="xl" style={styles.logo} />
+          )}
           <View style={styles.section}>
             <Text style={styles.sectionHeader}>🕒 HOURS</Text>
             <Text style={styles.info}>• Mon–Fri: 10 AM–8 PM</Text>
@@ -62,13 +69,19 @@ export default function BusinessInfoModal({ visible, business, onClose, onEdit }
           </View>
           <View style={styles.section}>
             <Text style={styles.sectionHeader}>📍 LOCATION</Text>
-            <Text style={styles.info}>{address || '123 Main St, Springfield'}</Text>
+            <Text style={styles.info}>
+              {address || '123 Main St, Springfield'}
+            </Text>
             <Text style={styles.link}>Open in Maps →</Text>
           </View>
           <View style={styles.section}>
             <Text style={styles.sectionHeader}>📞 CONTACT</Text>
-            <Text style={styles.info}>{business.phone || '(555) 123-4567'}</Text>
-            <Text style={styles.info}>{business.ownerId || 'hello@greenleaf.com'}</Text>
+            <Text style={styles.info}>
+              {business.phone || '(555) 123-4567'}
+            </Text>
+            <Text style={styles.info}>
+              {business.ownerId || 'hello@greenleaf.com'}
+            </Text>
           </View>
           <View style={styles.section}>
             <Text style={styles.sectionHeader}>🌐 WEB & SOCIAL</Text>

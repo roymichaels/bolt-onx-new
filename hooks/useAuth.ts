@@ -3,10 +3,11 @@ import { AuthService } from '@/services/auth';
 import { AuthUser, ApiResponse } from '@/types';
 import { useGlobalState } from './useGlobalState';
 
+
 export function useAuth() {
   const { currentUser, setCurrentUser } = useGlobalState();
   const [isLoading, setIsLoading] = useState(true);
-  const isAuthenticated = !!currentUser;
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     initializeAuth();
@@ -15,28 +16,38 @@ export function useAuth() {
   const initializeAuth = async () => {
     try {
       setIsLoading(true);
-      await AuthService.initialize();
-
       const user = await AuthService.getCurrentUser();
-      setCurrentUser(user);
+      if (user) {
+        setCurrentUser(user);
+        setIsAuthenticated(true);
+      } else {
+        setCurrentUser(null);
+        setIsAuthenticated(false);
+      }
     } catch (error) {
       console.error('useAuth: Error initializing auth:', error);
       setCurrentUser(null);
+      setIsAuthenticated(false);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const login = async (username: string, password: string): Promise<ApiResponse<AuthUser>> => {
+  const login = async (
+    username: string,
+    password: string,
+  ): Promise<ApiResponse<AuthUser>> => {
     setIsLoading(true);
     try {
-      const result = await AuthService.login(username, password);
-      
-      if (result.success && result.data) {
-        setCurrentUser(result.data);
+      const res = await AuthService.login(username, password);
+      if (res.success && res.data) {
+        setCurrentUser(res.data);
+        setIsAuthenticated(true);
       }
-      
-      return result;
+      return res;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { success: false, error: message };
     } finally {
       setIsLoading(false);
     }
@@ -45,17 +56,19 @@ export function useAuth() {
   const signup = async (
     username: string,
     password: string,
-    fullName: string
+    fullName: string,
   ): Promise<ApiResponse<AuthUser>> => {
     setIsLoading(true);
     try {
-      const result = await AuthService.signup(username, password, fullName);
-      
-      if (result.success && result.data) {
-        setCurrentUser(result.data);
+      const res = await AuthService.signup(username, password, fullName);
+      if (res.success && res.data) {
+        setCurrentUser(res.data);
+        setIsAuthenticated(true);
       }
-      
-      return result;
+      return res;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return { success: false, error: message };
     } finally {
       setIsLoading(false);
     }
@@ -66,6 +79,7 @@ export function useAuth() {
     try {
       await AuthService.logout();
       setCurrentUser(null);
+      setIsAuthenticated(false);
     } finally {
       setIsLoading(false);
     }

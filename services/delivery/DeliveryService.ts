@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { eventEmitter } from '@/utils';
 import {
@@ -8,6 +7,7 @@ import {
 } from '@/types/delivery';
 
 export class DeliveryService {
+  private static locations: Record<string, LocationCoordinates> = {};
   static async registerDriver(userId: string, vehicleType: string): Promise<DriverInfo> {
     const driver: DriverInfo = {
       id: userId,
@@ -16,15 +16,11 @@ export class DeliveryService {
       isAvailable: true,
       createdAt: new Date().toISOString(),
     };
-    await gun.get('onx_drivers').get(userId).put(driver);
     return driver;
   }
 
   static async updateDriverLocation(driverId: string, location: LocationCoordinates) {
-    gun
-      .get('onx_driver_locations')
-      .get(driverId)
-      .put({ ...location, updatedAt: new Date().toISOString() });
+    this.locations[driverId] = { ...location };
     eventEmitter.emit('driver_location_changed', { driverId, location });
   }
 
@@ -34,7 +30,6 @@ export class DeliveryService {
       driverId,
       assignedAt: new Date().toISOString(),
     };
-    await gun.get('onx_delivery_assignments').get(orderId).put(assignment);
     return assignment;
   }
 
@@ -42,12 +37,12 @@ export class DeliveryService {
     driverId: string,
     callback: (location: LocationCoordinates) => void,
   ) {
-    const ref = gun.get('onx_driver_locations').get(driverId);
-    const listener = ref.on((data: any) => {
-      if (data && data.latitude && data.longitude) {
-        callback({ latitude: data.latitude, longitude: data.longitude });
+    const handler = (data: { driverId: string; location: LocationCoordinates }) => {
+      if (data.driverId === driverId) {
+        callback(data.location);
       }
-    });
-    return () => listener.off();
+    };
+    const off = eventEmitter.on('driver_location_changed', handler);
+    return off;
   }
 }

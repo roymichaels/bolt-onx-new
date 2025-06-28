@@ -1,6 +1,6 @@
 # UNDERGROUND Technical Reference
 
-## Gun.js Schema Architecture
+## OrbitDB Collection Architecture
 
 ### Core Data Structures
 

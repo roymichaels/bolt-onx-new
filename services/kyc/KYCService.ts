@@ -1,10 +1,8 @@
-import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { uploadImageToPinata } from '@/services/pinata';
 import { KYCVerification } from '@/types/kyc';
 import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
-import { onceWithTimeout } from '@/utils/gunHelpers';
 
 export type KYCStatus = KYCVerification['status'];
 
@@ -35,7 +33,6 @@ export class KYCService {
     const { documents: docs, ...recordWithoutDocs } = record;
 
     await new Promise<void>((resolve, reject) => {
-      gun
         .get('onx_kyc_verifications')
         .get(record.id)
         .put(recordWithoutDocs, (ack: any) => {
@@ -45,16 +42,12 @@ export class KYCService {
     });
 
     docs.forEach((doc, index) => {
-      gun
         .get('onx_kyc_verifications')
         .get(record.id)
         .get('documents')
         .get(index.toString())
         .put(doc);
     });
-    gun.get('onx_users').get(userId).get('verificationHistory').get(record.id).put(record.id);
-    gun.get('onx_users').get(userId).get('lastKYCUpdate').put(record.submittedAt);
-    gun.get('onx_users').get(userId).get('kycStatus').put('pending');
     return record;
   }
 
@@ -67,7 +60,6 @@ export class KYCService {
       rejectionReason: status === 'banned' ? 'banned' : undefined,
     };
     await new Promise<void>((resolve, reject) => {
-      gun
         .get('onx_kyc_verifications')
         .get(verificationId)
         .put(updates, (ack: any) => {
@@ -77,8 +69,6 @@ export class KYCService {
     });
     const record = await this._getById(verificationId);
     if (record) {
-      gun.get('onx_users').get(record.userId).get('kycStatus').put(status);
-      gun.get('onx_users').get(record.userId).get('lastKYCUpdate').put(new Date().toISOString());
       eventEmitter.emit('kycStatusUpdated', record);
     }
   }
@@ -86,7 +76,6 @@ export class KYCService {
   static async getVerificationStatus(userId: string): Promise<KYCVerification | null> {
     const ids: string[] = [];
     await new Promise<void>(resolve => {
-      gun.get('onx_kyc_verifications').map().once((data: any, key: string) => {
         if (data && data.userId === userId) {
           ids.push(key);
         }
@@ -107,7 +96,6 @@ export class KYCService {
   static async getAllPendingVerifications(): Promise<KYCVerification[]> {
     const ids: string[] = [];
     await new Promise<void>(resolve => {
-      gun.get('onx_kyc_verifications').map().once((data: any, key: string) => {
         if (data && data.status === 'pending') {
           ids.push(key);
         }
@@ -129,11 +117,9 @@ export class KYCService {
   }
 
   private static async _getById(id: string): Promise<KYCVerification | null> {
-    const base: any = await onceWithTimeout<any>(gun.get('onx_kyc_verifications').get(id));
     if (!base) return null;
     const docs: KYCVerification['documents'] = [];
     await new Promise<void>(resolve => {
-      gun.get('onx_kyc_verifications').get(id).get('documents').map().once((doc) => {
         if (doc) docs.push(doc);
       });
       setTimeout(resolve, 100);

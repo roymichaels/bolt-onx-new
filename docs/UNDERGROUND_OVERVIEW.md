@@ -16,10 +16,10 @@ UNDERGROUND is a community-focused social platform designed for cannabis and psy
 
 ### Technical Architecture
 - **Frontend**: React Native with Expo for cross-platform compatibility
-- **Database**: Decentralized data storage using Gun.js
+- **Database**: Decentralized data storage using OrbitDB on IPFS
 - **Real-time**: All interactions sync instantly across devices
 - **Offline Support**: Works without internet connection, syncs when reconnected
-- **End-to-End Encryption**: Sensitive data is encrypted using Gun.js SEA
+- **End-to-End Encryption**: Sensitive data is encrypted using OrbitDB's keystore
 
 ## User Roles
 
@@ -66,7 +66,7 @@ UNDERGROUND operates with a hierarchical role system:
 ## Technical Implementation
 
 ### Data Structure
-UNDERGROUND uses Gun.js for decentralized data storage with the following key collections:
+UNDERGROUND uses OrbitDB on IPFS for decentralized data storage with the following key collections:
 
 - `onx_users`: User profiles and authentication data
 - `onx_posts`: Social posts and engagement metrics
@@ -133,7 +133,7 @@ UNDERGROUND can be deployed as:
 To begin working with UNDERGROUND:
 
 1. Review the codebase structure in `/app`, `/components`, and `/services`
-2. Understand the data flow between Gun.js, services, hooks, and components
+2. Understand the data flow between OrbitDB, services, hooks, and components
 3. Familiarize yourself with the authentication system and role-based access
 4. Test the real-time capabilities with multiple connected clients
 

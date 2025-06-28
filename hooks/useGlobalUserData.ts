@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useGlobalState } from './useGlobalState';
-import { gun } from '@/services/gun';
-import { seaService } from '@/services/sea';
+import { orbitdbService } from '@/services/orbitdb';
 import { AuthService } from '@/services/auth';
 import { globalState } from '@/services/globalState';
 
@@ -32,34 +31,35 @@ export function useGlobalUserData() {
     loadUserRole();
   }, [currentUser]);
 
-  const loadUsers = () => {
+  const loadUsers = async () => {
     if (!currentUser) return;
 
-    usersListenerRef.current = gun
-      .get('onx_users')
-      .map()
-      .on((userData, username) => {
-      if (userData && username !== currentUser.username && isMounted.current) {
-        const userInfo = {
-          username,
-          fullName: userData.fullName || username,
-          avatar: userData.avatar,
-          lastSeen: userData.lastSeen || new Date().toISOString(),
-          isOnline: userData.isOnline || false,
-          joinedAt: userData.createdAt || new Date().toISOString(),
-          role: userData.adminRole || 'user',
-        };
-
-        addUser(userInfo as any);
-        console.log(
-          'useGlobalUserData: allUsers after addUser',
-          globalState.getAllUsers().length
-        );
-      }
-    });
+    const db = await orbitdbService.openDoc('users');
+    const handler = () => {
+      const entries = db.all();
+      entries.forEach((userData: any) => {
+        const username = userData._id;
+        if (username !== currentUser.username && isMounted.current) {
+          const userInfo = {
+            username,
+            fullName: userData.fullName || username,
+            avatar: userData.avatar,
+            lastSeen: userData.lastSeen || new Date().toISOString(),
+            isOnline: userData.isOnline || false,
+            joinedAt: userData.createdAt || new Date().toISOString(),
+            role: userData.adminRole || 'user',
+          };
+          addUser(userInfo as any);
+        }
+      });
+    };
+    db.events.on('replicated', handler);
+    db.events.on('write', handler);
+    handler();
+    usersListenerRef.current = db.events;
   };
 
-  const loadUserRole = () => {
+  const loadUserRole = async () => {
     if (!currentUser) return;
 
     if (roleListenerRef.current) {
@@ -67,43 +67,17 @@ export function useGlobalUserData() {
       roleListenerRef.current = null;
     }
 
-    gun.get('onx_admin_roles').get(currentUser.username).once(async (roleData) => {
-      if (roleData && roleData.role && isMounted.current) {
-        const decrypted = await seaService.decryptSensitiveUserData(
-          roleData.role,
-          currentUser.username
-        );
-        const role = decrypted || roleData.role;
-
-        if (role !== lastRoleRef.current) {
-          lastRoleRef.current = role;
-          AuthService.updateUserRole(role);
-        }
+    const kv = await orbitdbService.openKeyValue('user_roles');
+    const handler = () => {
+      const role = kv.get(currentUser.username) || 'user';
+      if (role !== lastRoleRef.current) {
+        lastRoleRef.current = role;
+        AuthService.updateUserRole(role);
       }
-    });
-
-    let updateTimeout: NodeJS.Timeout;
-    roleListenerRef.current = gun.get('onx_admin_roles').get(currentUser.username);
-
-    roleListenerRef.current.on((roleData: any) => {
-      if (updateTimeout) {
-        clearTimeout(updateTimeout);
-      }
-
-      updateTimeout = setTimeout(async () => {
-        if (roleData && roleData.role && isMounted.current) {
-          const decrypted = await seaService.decryptSensitiveUserData(
-            roleData.role,
-            currentUser.username
-          );
-          const role = decrypted || roleData.role;
-          if (role !== lastRoleRef.current) {
-            lastRoleRef.current = role;
-            AuthService.updateUserRole(role);
-          }
-        }
-      }, 500);
-    });
+    };
+    kv.events.on('replicated', handler);
+    kv.events.on('write', handler);
+    handler();
+    roleListenerRef.current = kv.events;
   };
 }
-

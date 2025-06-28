@@ -22,3 +22,5 @@ export { useFrameworkReady } from './useFrameworkReady';
 export { useNetwork } from '../contexts/NetworkContext';
 export { useInstallPrompt } from './useInstallPrompt';
 export { useChatMessages } from './useChatMessages';
+export { usePWABuilder } from './pwa-builder';
+export { useTenantPWAs } from './useTenantPWAs';

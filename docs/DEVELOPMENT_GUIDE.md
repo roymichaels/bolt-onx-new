@@ -450,8 +450,8 @@ useEffect(() => {
 ```typescript
 // In development, enable debugging
 if (__DEV__) {
-  // Gun.js debug
-  window.gun = gun;
+  // OrbitDB debug
+  window.orbitdb = orbitdb;
   
   // Global state debug
   window.globalState = globalState;
@@ -512,6 +512,40 @@ npm install package-name
 npm install @types/package-name --save-dev
 ```
 
+## 🏗️ PWA Builder
+
+UNDERGROUND includes a small tool for generating Progressive Web App (PWA)
+packages for a tenant. You can find the source under
+`app/screens/dashboard/pwa-builder/`:
+
+```text
+pwa-builder/
+├── index.tsx                # Entry screen rendered inside the dashboard
+├── PWAManagementScreen.tsx  # View for previously built PWAs
+components/pwa-builder/      # Form and preview components
+hooks/pwa-builder/           # usePWABuilder hook
+services/pwa-builder/        # Template and builder services
+```
+
+### Launching the Builder
+
+1. Start the Expo development server:
+   ```bash
+   npm run dev
+   ```
+2. Open the app in the simulator or Expo Go and navigate to **Dashboard → PWA
+   Builder**. Only vendor administrators can access this tab.
+
+### Running Tests
+
+Tests for builder services and hooks live alongside the rest of the project.
+Run Jest with the path to the builder folder to execute them:
+
+```bash
+npm test app/screens/dashboard/pwa-builder
+```
+You can also run `npm test` without arguments to execute the entire suite.
+
 ## 🔄 Git Workflow
 
 ### Branch Naming
@@ -556,7 +590,7 @@ git commit -m "refactor(hooks): simplify useAuth implementation"
 
 ### Security
 1. **Validate inputs**: Never trust user input
-2. **Encrypt sensitive data**: Use Gun.js SEA for encryption
+2. **Encrypt sensitive data**: Use OrbitDB's keystore or AES for encryption
 3. **Sanitize outputs**: Prevent XSS attacks
 4. **Use HTTPS**: Always use secure connections
 

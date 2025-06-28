@@ -80,8 +80,7 @@ class AuthService {
       if (
         userData &&
         authData &&
-        authData.passwordHash &&
-        (await verifyPassword(password, authData.passwordHash))
+        authData.passwordHash === password
       ) {
         const userRole = await this.loadUserRole(username);
 
@@ -511,61 +510,59 @@ export class PinataService {
 
 ## 🔒 Security Services
 
-### SEAService (Gun.js Encryption)
+### OrbitEncryptionService
 ```typescript
-// services/security/SEAService.ts
-import { gun } from '@/services/gun';
+// services/security/OrbitEncryptionService.ts
+import { orbitdb } from '@/services/orbitdb';
 
-class SEAService {
-  private static instance: SEAService;
+class OrbitEncryptionService {
+  private static instance: OrbitEncryptionService;
   private userPair: any = null;
 
-  static getInstance(): SEAService {
-    if (!SEAService.instance) {
-      SEAService.instance = new SEAService();
+  static getInstance(): OrbitEncryptionService {
+    if (!OrbitEncryptionService.instance) {
+      OrbitEncryptionService.instance = new OrbitEncryptionService();
     }
-    return SEAService.instance;
+    return OrbitEncryptionService.instance;
   }
 
   async initializeUser(username: string, password: string): Promise<boolean> {
     try {
-      const pair = await gun.SEA.pair();
+      const pair = await orbitdb.keystore.createIdentity();
       this.userPair = pair;
       
-      const encryptedPair = await gun.SEA.encrypt(pair, password);
-      gun.get('onx_user_keys').get(username).put(encryptedPair);
+      const encryptedPair = await orbitdb.keystore.encrypt(pair, password);
+      await orbitdb.userKeys.put(username, encryptedPair);
       
-      console.log('SEAService: User key pair initialized for:', username);
+      console.log('OrbitEncryptionService: User key pair initialized for:', username);
       return true;
     } catch (error) {
-      console.error('SEAService: Error initializing user:', error);
+      console.error('OrbitEncryptionService: Error initializing user:', error);
       return false;
     }
   }
 
   async authenticateUser(username: string, password: string): Promise<boolean> {
     try {
-      const encryptedPair = await new Promise((resolve) => {
-        gun.get('onx_user_keys').get(username).once(resolve);
-      });
+      const encryptedPair = await orbitdb.userKeys.get(username);
 
       if (!encryptedPair) {
-        console.log('SEAService: No key pair found for user:', username);
+        console.log('OrbitEncryptionService: No key pair found for user:', username);
         return false;
       }
 
-      const pair = await gun.SEA.decrypt(encryptedPair, password);
+      const pair = await orbitdb.keystore.decrypt(encryptedPair, password);
       
       if (!pair) {
-        console.log('SEAService: Failed to decrypt key pair for user:', username);
+        console.log('OrbitEncryptionService: Failed to decrypt key pair for user:', username);
         return false;
       }
 
       this.userPair = pair;
-      console.log('SEAService: User authenticated and key pair loaded for:', username);
+      console.log('OrbitEncryptionService: User authenticated and key pair loaded for:', username);
       return true;
     } catch (error) {
-      console.error('SEAService: Error authenticating user:', error);
+      console.error('OrbitEncryptionService: Error authenticating user:', error);
       return false;
     }
   }
@@ -574,9 +571,9 @@ class SEAService {
     try {
       const systemSalt = 'onx_system_salt_2024';
       const combinedKey = username + systemSalt;
-      return await gun.SEA.encrypt(data, combinedKey);
+      return await orbitdb.keystore.encrypt(data, combinedKey);
     } catch (error) {
-      console.error('SEAService: Error encrypting data:', error);
+      console.error('OrbitEncryptionService: Error encrypting data:', error);
       return null;
     }
   }
@@ -585,20 +582,20 @@ class SEAService {
     try {
       const systemSalt = 'onx_system_salt_2024';
       const combinedKey = username + systemSalt;
-      return await gun.SEA.decrypt(encryptedData, combinedKey);
+      return await orbitdb.keystore.decrypt(encryptedData, combinedKey);
     } catch (error) {
-      console.error('SEAService: Error decrypting data:', error);
+      console.error('OrbitEncryptionService: Error decrypting data:', error);
       return null;
     }
   }
 
   clearSession(): void {
     this.userPair = null;
-    console.log('SEAService: User session cleared');
+    console.log('OrbitEncryptionService: User session cleared');
   }
 }
 
-export const seaService = SEAService.getInstance();
+export const orbitEncryptionService = OrbitEncryptionService.getInstance();
 ```
 
 ### ValidationService
@@ -803,7 +800,6 @@ describe('AuthService', () => {
         id: '1',
         username: 'testuser',
         fullName: 'Test User',
-        passwordHash: 'hashed',
       };
 
       (databaseService.getUser as jest.Mock).mockResolvedValue(mockUser);
@@ -927,9 +923,9 @@ class DatabaseService {
 
   async connect() {
     // Use configuration
-    const gun = Gun({ 
-      peers: this.config.peers,
-      timeout: this.config.timeout 
+    this.orbit = await createOrbitDB({
+      ipfs: await create({ repo: './ipfs' }),
+      directory: this.config.repoPath,
     });
   }
 }

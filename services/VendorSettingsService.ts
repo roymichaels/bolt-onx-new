@@ -1,10 +1,8 @@
-import { gun } from '@/services/gun';
 import { VendorSettings } from '@/types/settings';
 
 export class VendorSettingsService {
   static async getSettings(username: string): Promise<VendorSettings | null> {
     return new Promise(resolve => {
-      gun
         .get('onx_vendor_settings')
         .get(username)
         .once(data => {
@@ -22,7 +20,6 @@ export class VendorSettingsService {
   }
 
   static async saveSettings(username: string, settings: VendorSettings): Promise<void> {
-    gun
       .get('onx_vendor_settings')
       .get(username)
       .put({

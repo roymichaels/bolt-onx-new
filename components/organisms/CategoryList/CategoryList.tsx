@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   ScrollView,
@@ -7,11 +7,12 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Plus } from 'lucide-react-native';
-import { useBusinessCategories } from '@/hooks/useBusinessCategories';
+import { BusinessService } from '@/services/business/BusinessService';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { isAdminOrAbove } from '@/utils/helpers';
 import { UserRole } from '@/types';
+import { BusinessCategory } from '@/types/business';
 
 interface CategoryListProps {
   businessId: string;
@@ -32,84 +33,93 @@ export default function CategoryList({
   ownerId,
   themeColor = '#B99C5A',
 }: CategoryListProps) {
-  const { categories } = useBusinessCategories(businessId);
+  const [cats, setCats] = useState<BusinessCategory[]>([]);
   const { currentUser } = useGlobalState();
 
-  const subCategories = useMemo(
-    () => categories.filter((c) => c.parentId === parentId),
-    [categories, parentId],
+  useEffect(() => {
+    if (!businessId) return;
+    BusinessService.getCategories(businessId).then((data) =>
+      setCats(
+        data.sort(
+          (a, b) =>
+            new Date(b.createdAt || 0).getTime() -
+            new Date(a.createdAt || 0).getTime(),
+        ),
+      ),
+    );
+  }, [businessId]);
+
+  const isParentRow = !parentId;
+  const rowCats = useMemo(
+    () =>
+      isParentRow
+        ? cats.filter((c) => !c.parentId)
+        : cats.filter((c) => c.parentId === parentId),
+    [cats, parentId, isParentRow],
   );
 
-  const canAdd =
-    !!currentUser &&
-    (currentUser.username === ownerId ||
-      isAdminOrAbove(currentUser.role as UserRole));
+  const canAdd = !!currentUser && currentUser.username === ownerId;
+
+  const bgDefault = isParentRow ? COLORS.neutral[900] : themeColor;
+  const txtDefault = isParentRow ? themeColor : COLORS.neutral[900];
 
   return (
     <View style={styles.wrapper}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.categoryList}
+        contentContainerStyle={styles.list}
       >
         {canAdd && (
           <TouchableOpacity
-            style={[styles.categoryItem, styles.addCategoryItem, { borderColor: themeColor }]}
             onPress={onAddCategory}
+            style={[
+              styles.pill,
+              { backgroundColor: bgDefault, borderColor: themeColor },
+            ]}
           >
-            <Plus size={16} color={themeColor} />
-            <Text style={[styles.addCategoryText, { color: themeColor }]}>Add Category</Text>
-
+            <Plus size={16} color={txtDefault} />
+            <Text style={[styles.text, { color: txtDefault }]}>Add</Text>
           </TouchableOpacity>
         )}
+
         <TouchableOpacity
-          style={[
-            styles.categoryItem,
-            { borderColor: themeColor },
-            selectedCategory === 'All' && [
-              styles.categoryActive,
-              { borderColor: themeColor },
-            ],
-          ]}
           onPress={() => onSelectCategory('All')}
+          style={[
+            styles.pill,
+            { backgroundColor: bgDefault, borderColor: themeColor },
+            selectedCategory === 'All' && styles.active,
+          ]}
         >
           <Text
             style={[
-              styles.categoryText,
-              { color: themeColor },
-              selectedCategory === 'All' && [
-                styles.categoryTextActive,
-                { color: themeColor },
-              ],
+              styles.text,
+              { color: txtDefault },
+              selectedCategory === 'All' && styles.activeText,
             ]}
           >
             All
           </Text>
         </TouchableOpacity>
-        {subCategories.map((cat) => (
+
+        {rowCats.map((c) => (
           <TouchableOpacity
-            key={cat.id}
+            key={c.id}
+            onPress={() => onSelectCategory(c.id)}
             style={[
-              styles.categoryItem,
-              { borderColor: themeColor },
-              selectedCategory === cat.id && [
-                styles.categoryActive,
-                { borderColor: themeColor },
-              ],
+              styles.pill,
+              { backgroundColor: bgDefault, borderColor: themeColor },
+              selectedCategory === c.id && styles.active,
             ]}
-            onPress={() => onSelectCategory(cat.id)}
           >
             <Text
               style={[
-                styles.categoryText,
-                { color: themeColor },
-                selectedCategory === cat.id && [
-                  styles.categoryTextActive,
-                  { color: themeColor },
-                ],
+                styles.text,
+                { color: txtDefault },
+                selectedCategory === c.id && styles.activeText,
               ]}
             >
-              {cat.name}
+              {c.name}
             </Text>
           </TouchableOpacity>
         ))}
@@ -119,42 +129,26 @@ export default function CategoryList({
 }
 
 const styles = StyleSheet.create({
-  wrapper: { paddingBottom: SPACING.md },
-  categoryList: { paddingHorizontal: SPACING.md, paddingVertical: SPACING.md },
-  categoryItem: {
+  wrapper: { marginBottom: SPACING.md },
+  list: { paddingHorizontal: SPACING.md, alignItems: 'center' },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.xs,
     borderRadius: BORDER_RADIUS.full,
-    backgroundColor: 'transparent',
     borderWidth: 1,
     marginRight: SPACING.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
-  addCategoryItem: {
-    alignItems: 'center',
-    marginRight: SPACING.sm,
-  },
-  addCategoryButton: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: COLORS.neutral[200],
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: SPACING.xs,
-  },
-  addCategoryText: {
-    fontSize: FONT_SIZES.xs,
-    fontFamily: 'Inter-Medium',
-    color: COLORS.neutral[300],
-  },
-  categoryActive: {
-    backgroundColor: COLORS.neutral[100],
-  },
-  categoryText: {
+  text: {
+    marginLeft: SPACING.xs,
     fontSize: FONT_SIZES.sm,
+    fontFamily: 'Inter-Medium',
   },
-  categoryTextActive: {},
+  active: {
+    opacity: 0.8,
+  },
+  activeText: {
+    fontWeight: '700',
+  },
 });

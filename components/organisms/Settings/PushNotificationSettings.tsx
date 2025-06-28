@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { PushNotificationService } from '@/services/notifications/PushNotificationService';
 import { Bell, BellOff } from 'lucide-react-native';
-import { gun } from '@/services/gun';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS, SHADOWS } from '@/utils/constants';
 
@@ -20,15 +19,7 @@ export default function PushNotificationSettings() {
 
   useEffect(() => {
     if (currentUser) {
-      gun
-        .get('onx_users')
-        .get(currentUser.username)
-        .get('notificationsEnabled')
-        .once(value => {
-          if (value !== undefined) {
-            setEnabled(value !== false);
-          }
-        });
+      // load setting from storage here if needed
     }
     checkPermission();
   }, [currentUser]);
@@ -60,11 +51,7 @@ export default function PushNotificationSettings() {
   const toggle = async (value: boolean) => {
     setEnabled(value);
     if (currentUser) {
-      gun
-        .get('onx_users')
-        .get(currentUser.username)
-        .get('notificationsEnabled')
-        .put(value);
+      // persist setting here if needed
     }
     if (value) {
       const status = await requestPermission();

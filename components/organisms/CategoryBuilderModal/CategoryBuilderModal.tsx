@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+// components/organisms/CategoryBuilderModal.tsx
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -16,12 +17,12 @@ import { COLORS, SPACING, FONT_SIZES, BORDER_RADIUS } from '@/utils/constants';
 import { BusinessCategory } from '@/types/business';
 import { BusinessService } from '@/services/business/BusinessService';
 
-interface CategoryBuilderModalProps {
+export interface CategoryBuilderModalProps {
   visible: boolean;
   businessId?: string;
-  parentId?: string;
+  parentId?: string; // if set, we manage *children* of this parent
   onClose: () => void;
-  onCategoryAdded?: () => void;
+  onCategoryAdded?: () => void; // a callback so parent screen can re-fetch its own list
 }
 
 export default function CategoryBuilderModal({
@@ -35,36 +36,50 @@ export default function CategoryBuilderModal({
   const [name, setName] = useState('');
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const load = async () => {
-      if (!businessId) return;
-      const data = await BusinessService.getCategories(businessId);
+  // a reusable load function
+  const loadCategories = useCallback(async () => {
+    if (!businessId) return;
+    try {
+      const all = await BusinessService.getCategories(businessId);
+      // filter for parents vs children
       const filtered = parentId
-        ? data.filter((c) => c.parentId === parentId)
-        : data.filter((c) => !c.parentId);
+        ? all.filter((c) => c.parentId === parentId)
+        : all.filter((c) => !c.parentId);
+      // sort newest first
+      filtered.sort(
+        (a, b) =>
+          new Date(b.createdAt || 0).getTime() -
+          new Date(a.createdAt || 0).getTime(),
+      );
       setCategories(filtered);
-    };
-    if (visible) {
-      load();
+    } catch (err: any) {
+      Alert.alert(i18n.t('general.error'), err.message);
     }
-  }, [businessId, parentId, visible]);
+  }, [businessId, parentId]);
+
+  // load when modal opens or parentId changes
+  useEffect(() => {
+    if (visible) {
+      loadCategories();
+    }
+  }, [visible, loadCategories]);
 
   const handleAdd = async () => {
     if (!businessId || !name.trim()) return;
     setLoading(true);
     try {
-      const cat = await BusinessService.createCategory(
+      await BusinessService.createCategory(
         businessId,
         name.trim(),
-        parentId
+        parentId || undefined,
       );
-      setCategories((prev) => [...prev, cat]);
-      onCategoryAdded?.();
       setName('');
+      onCategoryAdded?.(); // tell the list outside to refresh
+      await loadCategories(); // reload here too
     } catch (err: any) {
       Alert.alert(
         i18n.t('general.error'),
-        err.message || i18n.t('categoryBuilderModal.createFailed')
+        err.message || i18n.t('categoryBuilderModal.createFailed'),
       );
     } finally {
       setLoading(false);
@@ -73,9 +88,13 @@ export default function CategoryBuilderModal({
 
   const handleDelete = async (id: string) => {
     if (!businessId) return;
-    await BusinessService.deleteCategory(businessId, id);
-    setCategories((prev) => prev.filter((c) => c.id !== id));
-    onCategoryAdded?.();
+    try {
+      await BusinessService.deleteCategory(businessId, id);
+      onCategoryAdded?.(); // let parent screen refresh
+      await loadCategories(); // and reload our own list
+    } catch (err: any) {
+      Alert.alert(i18n.t('general.error'), err.message);
+    }
   };
 
   const handleClose = () => {
@@ -95,9 +114,14 @@ export default function CategoryBuilderModal({
           <TouchableOpacity onPress={handleClose}>
             <X size={24} color={COLORS.neutral[600]} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Manage Categories</Text>
+          <Text style={styles.headerTitle}>
+            {parentId
+              ? 'Manage Children Categories'
+              : 'Manage Parent Categories'}
+          </Text>
           <View style={{ width: 24 }} />
         </View>
+
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
@@ -118,6 +142,7 @@ export default function CategoryBuilderModal({
               style={styles.addButton}
             />
           </View>
+
           {categories.map((cat) => (
             <View key={cat.id} style={styles.categoryItem}>
               <Text style={styles.categoryName}>{cat.name}</Text>

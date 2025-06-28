@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import '@/utils/cryptoPolyfill';
-import 'gun/sea';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -43,7 +42,8 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 // Import debug tools in development
 if (__DEV__) {
-  import('../utils/devTools');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  require('../utils/devTools');
 }
 
 SplashScreen.preventAutoHideAsync();

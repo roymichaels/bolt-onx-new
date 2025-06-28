@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { CrossBusinessActivity, UserReputation } from '@/types/kyc';
 import { loggingService } from '@/services/logging';
@@ -15,37 +14,56 @@ export class ReputationService {
   private static _deserializeFlags(data: any): string[] {
     if (!data) return [];
     if (Array.isArray(data)) return data;
-    return Object.keys(data)
-      .sort()
-      .map(key => data[key]);
+    if (typeof data === 'object') {
+      return Object.keys(data)
+        .sort()
+        .map(key => data[key]);
+    }
+    return [];
   }
   private static async _get(userId: string): Promise<UserReputation> {
     return new Promise(resolve => {
-      gun.get('onx_user_reputation').get(userId).once((data: any) => {
-        if (data) {
-          const flags = this._deserializeFlags(data.flags);
-          const rep: UserReputation = {
-            ...data,
-            flags,
-            userId,
-          };
-          resolve(rep);
-        } else {
-          const now = new Date().toISOString();
-          resolve({
-            userId,
-            overallScore: 0,
-            businessScores: {},
-            totalTransactions: 0,
-            successfulTransactions: 0,
-            disputeCount: 0,
-            flags: [],
-            lastActivity: now,
-            createdAt: now,
-            updatedAt: now,
+      const done = (rep: UserReputation) => resolve(rep);
+      const now = new Date().toISOString();
+      const defaultRep: UserReputation = {
+        userId,
+        overallScore: 0,
+        businessScores: {},
+        totalTransactions: 0,
+        successfulTransactions: 0,
+        disputeCount: 0,
+        flags: [],
+        lastActivity: now,
+        createdAt: now,
+        updatedAt: now,
+      };
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+        gun
+          .get('onx_reputation')
+          .get(userId)
+          .once((data: any) => {
+            if (data && typeof data === 'object') {
+              const flags =
+                data.flags &&
+                (Array.isArray(data.flags) || typeof data.flags === 'object')
+                  ? this._deserializeFlags(data.flags)
+                  : [];
+              const rep: UserReputation = {
+                ...data,
+                flags,
+                userId,
+              };
+              done(rep);
+            } else {
+              loggingService.warn('ReputationService: invalid record', userId, data);
+              done(defaultRep);
+            }
           });
-        }
-      });
+      } catch (err) {
+        loggingService.warn('ReputationService: failed to fetch reputation', err);
+        done(defaultRep);
+      }
     });
   }
 
@@ -57,12 +75,19 @@ export class ReputationService {
     rep.overallScore = Math.min(100, Math.max(0, Math.round(successRate * 100 - rep.disputeCount * 5)));
     rep.updatedAt = new Date().toISOString();
     const storeRep = { ...rep, flags: this._serializeFlags(rep.flags) };
-    await new Promise<void>((resolve, reject) => {
-      gun.get('onx_user_reputation').get(userId).put(storeRep, (ack: any) => {
-        if (ack.err) reject(new Error(ack.err));
-        else resolve();
+    try {
+      await new Promise<void>((resolve, reject) => {
+          gun
+            .get('onx_reputation')
+            .get(userId)
+            .put(storeRep, (ack: any) => {
+              if (ack.err) reject(new Error(ack.err));
+              else resolve();
+            });
       });
-    });
+    } catch (error) {
+      loggingService.warn('ReputationService: failed to store reputation', error);
+    }
     return rep;
   }
 
@@ -74,7 +99,6 @@ export class ReputationService {
     rep.updatedAt = new Date().toISOString();
     const storeRep = { ...rep, flags: this._serializeFlags(rep.flags) };
     await new Promise<void>((resolve, reject) => {
-      gun.get('onx_user_reputation').get(userId).put(storeRep, (ack: any) => {
         if (ack.err) reject(new Error(ack.err));
         else resolve();
       });
@@ -90,7 +114,6 @@ export class ReputationService {
     loggingService.info('ReputationService: add activity', userId, businessId, activity.activityType);
     const act = { ...activity, id: generateId(), userId, businessId };
     await new Promise<void>((resolve, reject) => {
-      gun
         .get('onx_cross_business_activity')
         .get(userId)
         .get(act.id)

@@ -2,9 +2,6 @@ import { BusinessService } from '../business/BusinessService';
 import { __resetStore } from '../test-utils/mockGun';
 
 jest.mock('../gun', () => require('../test-utils/mockGun'));
-jest.mock('../sea', () => ({
-  seaService: { decryptSensitiveUserData: jest.fn(async (d: any) => d) },
-}));
 
 beforeEach(() => {
   __resetStore();

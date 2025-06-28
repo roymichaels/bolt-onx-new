@@ -56,7 +56,6 @@ import {
   isAdminOrAbove,
 } from '@/utils/helpers';
 import i18n from '@/i18n';
-import { seaService } from '@/services/sea';
 import { Business } from '@/types/business';
 import { eventEmitter } from '@/utils';
 import { Post, UserRole } from '@/types';

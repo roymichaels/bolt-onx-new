@@ -112,10 +112,10 @@ export const SHADOWS = {
   },
 };
 
-export const HEADER_GRADIENT: [ColorValue, ColorValue] = [
+export const HEADER_GRADIENT = [
   '#000000aa',
   '#00000000',
-];
+] as const;
 
 export const MOCK_INTERESTS = [
   'Cannabis',

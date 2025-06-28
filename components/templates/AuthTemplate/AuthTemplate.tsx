@@ -16,7 +16,7 @@ interface AuthTemplateProps {
 export function AuthTemplate({ children, title, subtitle }: AuthTemplateProps) {
   return (
     <LinearGradient
-      colors={['transparent', COLORS.neutral[100]]}
+      colors={['transparent', COLORS.neutral[100]] as const}
       style={styles.gradient}
     >
       <SafeAreaView style={styles.container}>

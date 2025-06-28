@@ -1,3 +1,5 @@
+import { User } from './user';
+
 // Re-export all types
 export type { ApiResponse, PaginatedResponse, ApiError } from './api';
 export type { User, AuthUser, UserProfile } from './user';
@@ -97,3 +99,5 @@ export type {
   DeliveryAssignment,
 } from './delivery';
 export type { Channel, ChannelPost } from './channel';
+export type { PWAConfig } from './PWAConfig';
+export type { PWADeployment } from './PWADeployment';

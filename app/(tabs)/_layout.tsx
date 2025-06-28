@@ -61,7 +61,7 @@ export default function TabLayout() {
               style={StyleSheet.absoluteFill}
             >
               <LinearGradient
-                colors={[COLORS.neutral[100], COLORS.neutral[50]]}
+                colors={[COLORS.neutral[100], COLORS.neutral[50]] as const}
                 style={StyleSheet.absoluteFill}
               />
             </BlurView>
