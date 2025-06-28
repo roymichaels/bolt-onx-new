@@ -1,158 +1,69 @@
-import { gun } from '@/services/gun';
+import { orbitdbService } from '@/services/orbitdb';
 
 export class DashboardService {
   static async countUsers(): Promise<number> {
-    return new Promise(resolve => {
-      let count = 0;
-      gun
-        .get('onx_users')
-        .map()
-        .once(() => {
-          count++;
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
+    const db = await orbitdbService.openDoc('users');
+    return db.all().length;
   }
 
   static async countActiveUsers(): Promise<number> {
-    return new Promise(resolve => {
-      let count = 0;
-      gun
-        .get('onx_users')
-        .map()
-        .once(userData => {
-          if (userData && userData.isOnline) {
-            count++;
-          }
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
+    const db = await orbitdbService.openDoc('users');
+    return db
+      .all()
+      .filter((u: any) => u && u.isOnline)
+      .length;
   }
 
   static async countPosts(): Promise<number> {
-    return new Promise(resolve => {
-      let count = 0;
-      gun
-        .get('onx_posts')
-        .map()
-        .once(() => {
-          count++;
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
+    const db = await orbitdbService.openDoc('posts');
+    return db.all().length;
   }
 
   static async countMessages(): Promise<number> {
-    return new Promise(resolve => {
-      let count = 0;
-      gun
-        .get('onx_chats')
-        .map()
-        .once((chatData, chatId) => {
-          gun
-            .get('onx_chats')
-            .get(chatId)
-            .map()
-            .once(() => {
-              count++;
-            });
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
+    const feed = await orbitdbService.openFeed('messages_global');
+    const entries = feed.iterator({ limit: -1 }).collect();
+    return entries.length;
   }
 
   static async countBusinesses(): Promise<number> {
-    return new Promise(resolve => {
-      let count = 0;
-      gun
-        .get('onx_businesses')
-        .map()
-        .once(() => {
-          count++;
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
+    const db = await orbitdbService.openDoc('businesses');
+    return db.all().length;
   }
 
   static async countFlaggedContent(): Promise<number> {
-    return new Promise(resolve => {
-      let count = 0;
-      gun
-        .get('onx_flagged_content')
-        .map()
-        .once(() => {
-          count++;
-        });
-
-      setTimeout(() => resolve(count), 500);
-    });
+    const db = await orbitdbService.openDoc('flagged_content');
+    return db.all().length;
   }
 
   static async loadFlaggedContent(): Promise<any[]> {
-    return new Promise(resolve => {
-      const items: any[] = [];
-      gun
-        .get('onx_flagged_content')
-        .map()
-        .once((flaggedData, flaggedId) => {
-          if (flaggedData) {
-            items.push({
-              id: flaggedId,
-              ...flaggedData,
-              timestamp: flaggedData.timestamp || new Date().toISOString(),
-            });
-          }
-        });
-
-      setTimeout(() => {
-        resolve(
-          items
-            .sort(
-              (a, b) =>
-                new Date(b.timestamp).getTime() -
-                new Date(a.timestamp).getTime(),
-            )
-            .slice(0, 5),
-        );
-      }, 500);
-    });
+    const db = await orbitdbService.openDoc('flagged_content');
+    const items = db.all().map((d: any) => ({
+      id: d._id,
+      ...d,
+      timestamp: d.timestamp || new Date().toISOString(),
+    }));
+    return items
+      .sort(
+        (a: any, b: any) =>
+          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+      )
+      .slice(0, 5);
   }
 
   static async loadRecentUsers(): Promise<any[]> {
-    return new Promise(resolve => {
-      const users: any[] = [];
-      gun
-        .get('onx_users')
-        .map()
-        .once((userData, username) => {
-          if (userData) {
-            users.push({
-              username,
-              fullName: userData.fullName || username,
-              avatar: userData.avatar,
-              createdAt: userData.createdAt || new Date().toISOString(),
-              isOnline: userData.isOnline || false,
-            });
-          }
-        });
-
-      setTimeout(() => {
-        resolve(
-          users
-            .sort(
-              (a, b) =>
-                new Date(b.createdAt).getTime() -
-                new Date(a.createdAt).getTime(),
-            )
-            .slice(0, 5),
-        );
-      }, 500);
-    });
+    const db = await orbitdbService.openDoc('users');
+    const users = db.all().map((u: any) => ({
+      username: u._id,
+      fullName: u.fullName || u._id,
+      avatar: u.avatar,
+      createdAt: u.createdAt || new Date().toISOString(),
+      isOnline: u.isOnline || false,
+    }));
+    return users
+      .sort(
+        (a: any, b: any) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      )
+      .slice(0, 5);
   }
 }
-

@@ -8,7 +8,7 @@ Security is a core value of UNDERGROUND. As a platform serving the cannabis and 
 
 ### Decentralized Data Storage
 
-UNDERGROUND uses Gun.js for decentralized, peer-to-peer data storage:
+UNDERGROUND uses **OrbitDB** on top of **IPFS** for decentralized, peer-to-peer data storage:
 
 1. **No Central Server**: Data is distributed across peers
 2. **Local-First**: Data is stored locally and synced with peers
@@ -16,22 +16,17 @@ UNDERGROUND uses Gun.js for decentralized, peer-to-peer data storage:
 4. **Censorship-Resistant**: Difficult to block or take down
 
 ```javascript
-// Gun.js initialization with multiple peers for redundancy
-const peers = [
-  'https://gun-manhattan.herokuapp.com/gun',
-  'https://relay.129.153.59.37.nip.io/gun',
-  'https://relay.peer.ooo/gun',
-  'https://peer.wallie.io/gun',
-];
+// OrbitDB initialization with IPFS
+import { create } from 'ipfs-core'
+import { createOrbitDB } from '@orbitdb/core'
 
-const gun = Gun({
-  peers,
-});
+const ipfs = await create({ repo: './ipfs' })
+const orbitdb = await createOrbitDB({ ipfs })
 ```
 
 ### End-to-End Encryption
 
-UNDERGROUND uses Gun.js SEA (Security, Encryption, Authorization) for end-to-end encryption. If SEA is not available, the app falls back to AES encryption with the `crypto-js` library:
+UNDERGROUND secures data using OrbitDB's identity-based encryption. If encryption keys are unavailable, the app falls back to AES encryption with the `crypto-js` library:
 
 ```javascript
 // Encrypt sensitive data
@@ -60,7 +55,7 @@ UNDERGROUND implements a secure authentication system:
 ```javascript
 // User registration with key pair generation
 async function registerUser(username, password, fullName) {
-  // Create user in Gun.js
+  // Create user entry in OrbitDB
   const user = {
     id: generateId(),
     username,
@@ -68,8 +63,8 @@ async function registerUser(username, password, fullName) {
     createdAt: new Date().toISOString(),
   };
 
-  gun.get('onx_users').get(username).put(user);
-  gun.get('onx_auth').get(username).put({ passwordHash: await hashPassword(password) });
+  await orbitdbService.users.put(username, user);
+  await orbitdbService.auth.put(username, { passwordHash: password });
   
   // Generate cryptographic key pair
   await seaService.initializeUser(username, password);
@@ -80,13 +75,13 @@ async function registerUser(username, password, fullName) {
 
 // Secure login
 async function loginUser(username, password) {
-  // Authenticate with Gun.js
+  // Authenticate with OrbitDB
   const [userData, authData] = await Promise.all([
-    new Promise(resolve => gun.get('onx_users').get(username).once(resolve)),
-    new Promise(resolve => gun.get('onx_auth').get(username).once(resolve))
+    orbitdbService.users.get(username),
+    orbitdbService.auth.get(username)
   ]);
 
-  if (!userData || !authData || !(await verifyPassword(password, authData.passwordHash))) {
+  if (!userData || !authData || authData.passwordHash !== password) {
     throw new Error('Invalid credentials');
   }
   
@@ -127,7 +122,7 @@ async function storeUserPreferences(username, preferences) {
   );
   
   // Store encrypted data
-  gun.get('onx_user_preferences').get(username).put({
+  await orbitdbService.userPreferences.put(username, {
     data: encryptedPreferences,
     updatedAt: new Date().toISOString(),
   });
@@ -137,8 +132,8 @@ async function storeUserPreferences(username, preferences) {
 async function getUserPreferences(username) {
   // Get encrypted data
   const encryptedData = await new Promise(resolve => {
-    gun.get('onx_user_preferences').get(username).once(data => {
-      resolve(data?.data);
+    orbitdbService.userPreferences.get(username).then(record => {
+      resolve(record?.data);
     });
   });
   

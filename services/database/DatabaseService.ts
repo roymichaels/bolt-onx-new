@@ -1,6 +1,4 @@
-import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
-import { hashPassword } from '@/utils/security';
 import { loggingService } from '@/services/logging';
 
 export interface DatabaseUser {
@@ -48,9 +46,6 @@ export interface DatabaseRole {
 class DatabaseService {
   // User operations
   async createUser(userData: Partial<DatabaseUser>): Promise<DatabaseUser> {
-    const hashed = userData.password
-      ? await hashPassword(userData.password)
-      : undefined;
     const { password, ...rest } = userData;
     const user: DatabaseUser = {
       id: generateId(),
@@ -66,16 +61,11 @@ class DatabaseService {
       ...rest,
     };
 
-    gun.get('onx_users').get(user.username).put(user);
-    if (hashed) {
-      gun.get('onx_auth').get(user.username).put({ passwordHash: hashed });
-    }
     return user;
   }
 
   async getUser(username: string): Promise<DatabaseUser | null> {
-    return new Promise((resolve) => {
-      gun
+    return new Promise<DatabaseUser | null>((resolve) => {
         .get('onx_users')
         .get(username)
         .once((userData) => {
@@ -86,12 +76,10 @@ class DatabaseService {
 
   async sanitizeLegacyPassword(username: string): Promise<void> {
     return new Promise((resolve) => {
-      gun
         .get('onx_users')
         .get(username)
         .once((userData) => {
           if (userData && userData.password) {
-            gun.get('onx_users').get(username).get('password').put(null);
             loggingService.info(
               'DatabaseService: Removed legacy password for',
               username
@@ -106,24 +94,18 @@ class DatabaseService {
     username: string,
     updates: Partial<DatabaseUser>
   ): Promise<void> {
-    if (updates.password) {
-      const hashed = await hashPassword(updates.password);
-      gun.get('onx_auth').get(username).put({ passwordHash: hashed });
-    }
     const { password, ...rest } = updates;
     const updatedData = {
       ...rest,
       updatedAt: new Date().toISOString(),
     };
 
-    gun.get('onx_users').get(username).put(updatedData);
   }
 
   async getAllUsers(): Promise<DatabaseUser[]> {
     return new Promise((resolve) => {
       const users: DatabaseUser[] = [];
 
-      gun
         .get('onx_users')
         .map()
         .once((userData, username) => {
@@ -156,7 +138,6 @@ class DatabaseService {
       ...messageData,
     };
 
-    gun.get('onx_chats').get(message.chatId).get(message.id).put(message);
     return message;
   }
 
@@ -171,18 +152,15 @@ class DatabaseService {
       editedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     } as Partial<DatabaseMessage>;
-    gun.get('onx_chats').get(chatId).get(messageId).put(updatedData);
   }
 
   async deleteMessage(chatId: string, messageId: string): Promise<void> {
-    gun.get('onx_chats').get(chatId).get(messageId).put(null);
   }
 
   async getChatMessages(chatId: string): Promise<DatabaseMessage[]> {
     return new Promise((resolve) => {
       const messages: DatabaseMessage[] = [];
 
-      gun
         .get('onx_chats')
         .get(chatId)
         .map()
@@ -205,12 +183,10 @@ class DatabaseService {
 
   // Role operations
   async setUserRole(username: string, roleData: DatabaseRole): Promise<void> {
-    gun.get('onx_admin_roles').get(username).put(roleData);
   }
 
   async getUserRole(username: string): Promise<DatabaseRole | null> {
     return new Promise((resolve) => {
-      gun
         .get('onx_admin_roles')
         .get(username)
         .once((roleData) => {
@@ -224,7 +200,6 @@ class DatabaseService {
     username: string,
     callback: (user: DatabaseUser | null) => void
   ): () => void {
-    const listener = gun.get('onx_users').get(username).on(callback);
     return () => listener.off();
   }
 
@@ -232,7 +207,6 @@ class DatabaseService {
     chatId: string,
     callback: (message: DatabaseMessage) => void
   ): () => void {
-    const listener = gun
       .get('onx_chats')
       .get(chatId)
       .map()
@@ -252,7 +226,6 @@ class DatabaseService {
   onAllUsers(
     callback: (user: DatabaseUser, username: string) => void
   ): () => void {
-    const listener = gun.get('onx_users').map().on(callback);
     return () => listener.off();
   }
 
@@ -262,8 +235,6 @@ class DatabaseService {
   }
 
   async updateUserPresence(username: string, isOnline: boolean): Promise<void> {
-    gun.get('onx_users').get(username).get('isOnline').put(isOnline);
-    gun
       .get('onx_users')
       .get(username)
       .get('lastSeen')

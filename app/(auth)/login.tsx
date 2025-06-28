@@ -18,6 +18,11 @@ export default function LoginScreen() {
   // Use language from context so this screen re-renders on language change
   useLanguage();
 
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    handleLogin();
+  };
+
   const validateForm = () => {
     const newErrors: { username?: string; password?: string } = {};
 
@@ -76,30 +81,61 @@ export default function LoginScreen() {
               </View>
             )}
 
-            <Input
-              label={i18n.t('login.username')}
-              value={username}
-              onChangeText={setUsername}
-              placeholder={i18n.t('login.username')}
-              autoCapitalize="none"
-              error={errors.username}
-            />
+            {Platform.OS === 'web' ? (
+              <form onSubmit={handleFormSubmit} style={{ display: 'flex', width: '100%' }}>
+                <Input
+                  label={i18n.t('login.username')}
+                  value={username}
+                  onChangeText={setUsername}
+                  placeholder={i18n.t('login.username')}
+                  autoCapitalize="none"
+                  error={errors.username}
+                />
 
-            <Input
-              label={i18n.t('login.password')}
-              value={password}
-              onChangeText={setPassword}
-              placeholder={i18n.t('login.password')}
-              secureTextEntry
-              error={errors.password}
-            />
+                <Input
+                  label={i18n.t('login.password')}
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder={i18n.t('login.password')}
+                  secureTextEntry
+                  error={errors.password}
+                />
 
-            <Button
-              title={i18n.t('login.signIn')}
-              onPress={handleLogin}
-              loading={loading}
-              style={styles.loginButton}
-            />
+                <Button
+                  title={i18n.t('login.signIn')}
+                  onPress={handleLogin}
+                  loading={loading}
+                  style={styles.loginButton}
+                />
+              </form>
+            ) : (
+              <>
+                <Input
+                  label={i18n.t('login.username')}
+                  value={username}
+                  onChangeText={setUsername}
+                  placeholder={i18n.t('login.username')}
+                  autoCapitalize="none"
+                  error={errors.username}
+                />
+
+                <Input
+                  label={i18n.t('login.password')}
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder={i18n.t('login.password')}
+                  secureTextEntry
+                  error={errors.password}
+                />
+
+                <Button
+                  title={i18n.t('login.signIn')}
+                  onPress={handleLogin}
+                  loading={loading}
+                  style={styles.loginButton}
+                />
+              </>
+            )}
 
             <View style={styles.footer}>
               <Text style={styles.footerText}>{i18n.t('login.noAccount')} </Text>

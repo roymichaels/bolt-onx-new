@@ -23,19 +23,19 @@ Create environment files for different environments:
 
 #### .env.development
 ```
-EXPO_PUBLIC_GUN_PEERS=https://dev-gun.underground.example.com/gun
+EXPO_PUBLIC_IPFS_SWARM_ADDRESSES=/dns4/wrtc-star1.par.dwebops.pub/tcp/443/wss/p2p-webrtc-star
 EXPO_PUBLIC_PINATA_JWT=your_development_pinata_jwt
 ```
 
 #### .env.staging
 ```
-EXPO_PUBLIC_GUN_PEERS=https://staging-gun.underground.example.com/gun
+EXPO_PUBLIC_IPFS_SWARM_ADDRESSES=/dns4/wrtc-star1.par.dwebops.pub/tcp/443/wss/p2p-webrtc-star
 EXPO_PUBLIC_PINATA_JWT=your_staging_pinata_jwt
 ```
 
 #### .env.production
 ```
-EXPO_PUBLIC_GUN_PEERS=https://gun.underground.example.com/gun
+EXPO_PUBLIC_IPFS_SWARM_ADDRESSES=/dns4/wrtc-star1.par.dwebops.pub/tcp/443/wss/p2p-webrtc-star
 EXPO_PUBLIC_PINATA_JWT=your_production_pinata_jwt
 ```
 
@@ -271,27 +271,22 @@ UNDERGROUND uses Expo's OTA updates to deliver new features without requiring ap
 2. **Configure error reporting** with a service of your choice
 3. **Set up performance monitoring** for critical paths
 
-## Gun.js Relay Server
+## IPFS Node Setup
 
-For optimal performance and reliability, deploy your own Gun.js relay server:
+For optimal performance and reliability, run your own IPFS node used by OrbitDB:
 
-1. **Create a simple Node.js server**:
+1. **Create a simple Node.js IPFS node**:
    ```javascript
-   // server.js
-   const express = require('express');
-   const Gun = require('gun');
-   const cors = require('cors');
-   
-   const app = express();
-   app.use(cors());
-   
-   app.use(Gun.serve);
-   
-   const server = app.listen(8765, () => {
-     console.log('Gun relay server running on port 8765');
-   });
-   
-   const gun = Gun({ web: server });
+   // ipfs-node.js
+   const { create } = require('ipfs-core')
+
+   async function start() {
+     const ipfs = await create({ repo: './ipfs' })
+     console.log('IPFS node running')
+     await ipfs.start()
+   }
+
+   start()
    ```
 
 2. **Deploy to a VPS or serverless platform**:
@@ -300,16 +295,13 @@ For optimal performance and reliability, deploy your own Gun.js relay server:
    - Heroku
    - Render
 
-3. **Update Gun.js peers in your app**:
-   ```javascript
-   const peers = [
-     'https://your-relay-server.example.com/gun',
-     // Backup community relays
-     'https://gun-manhattan.herokuapp.com/gun',
-     'https://relay.peer.ooo/gun',
-   ];
-   
-   const gun = Gun({ peers });
+3. **Update OrbitDB connection settings in your app**:
+   ```typescript
+   import { create } from 'ipfs-core'
+   import { createOrbitDB } from '@orbitdb/core'
+
+   const ipfs = await create({ repo: './ipfs' })
+   const orbitdb = await createOrbitDB({ ipfs })
    ```
 
 ## Security Considerations
@@ -320,7 +312,7 @@ Ensure all endpoints use HTTPS:
 
 1. **Configure SSL certificates** for your domains
 2. **Force HTTPS redirects** on your web server
-3. **Use secure WebSocket connections** (wss://) for Gun.js
+3. **Expose your IPFS API securely** (https and wss)
 
 ### Content Security Policy
 
@@ -340,7 +332,7 @@ Never expose sensitive keys in client code:
 
 ## Scaling Considerations
 
-### Gun.js Scaling
+### OrbitDB Scaling
 
 For larger deployments:
 
@@ -399,7 +391,7 @@ For larger deployments:
 
 1. **Document recovery procedures** for different scenarios
 2. **Test recovery process** regularly
-3. **Maintain backup relay servers** for Gun.js
+3. **Maintain backup IPFS nodes** for OrbitDB
 
 ## Compliance
 
@@ -458,7 +450,7 @@ const verifyAge = (birthdate) => {
 - [ ] Monitor error rates
 - [ ] Watch user feedback
 - [ ] Check analytics for unusual patterns
-- [ ] Verify Gun.js synchronization
+- [ ] Verify OrbitDB replication
 - [ ] Test critical user flows
 - [ ] Create backup of production data
 

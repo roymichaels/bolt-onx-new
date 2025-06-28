@@ -5,9 +5,6 @@ import { eventEmitter } from '../../utils';
 
 jest.mock('../gun', () => require('../test-utils/mockGun'));
 jest.mock("../logging/LoggingService", () => ({ loggingService: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), debug: jest.fn() } }));
-jest.mock('../sea', () => ({
-  seaService: { decryptSensitiveUserData: jest.fn(async (d: any) => d) },
-}));
 
 beforeEach(() => {
   __resetStore();

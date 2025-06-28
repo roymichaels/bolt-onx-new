@@ -21,23 +21,32 @@ export class TenantService {
   }
 
   static resolveByDomain(domain: string): Tenant | null {
-    return TENANTS.find(t => t.domain === domain) || null;
+    return TENANTS.find((t) => t.domain === domain) || null;
   }
 
   static resolveBySlug(slug: string): Tenant | null {
-    return TENANTS.find(t => t.slug === slug) || null;
+    return TENANTS.find((t) => t.slug === slug) || null;
   }
 
   static resolve(domainOrSlug: string): Tenant | null {
-    return this.resolveByDomain(domainOrSlug) || this.resolveBySlug(domainOrSlug);
+    return (
+      this.resolveByDomain(domainOrSlug) || this.resolveBySlug(domainOrSlug)
+    );
   }
 
-  static dbKey(base: string, tenantId: string = TenantService.currentTenantId): string {
-    return `onx_${tenantId}_${base}`;
+  static dbKey(base: string): string {
+    return `onx_${base}`;
   }
 
   static businessKey(businessSlug: string, base: string): string {
     return `onx_${businessSlug}_${base}`;
+  }
+
+  static namespacedPath(
+    key: string,
+    tenantId: string = TenantService.currentTenantId
+  ): string {
+    return `tenant:${tenantId}/${key}`;
   }
 }
 
@@ -50,4 +59,3 @@ export const tenantMiddleware = (req: any, res: any, next: any) => {
   }
   next();
 };
-

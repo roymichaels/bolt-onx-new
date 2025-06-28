@@ -17,9 +17,9 @@
    ```javascript
    await StorageService.clear();
    ```
-3. **Check Gun.js connection**:
+3. **Check OrbitDB connection**:
    ```javascript
-   console.log('Gun peers:', gun._.opt.peers);
+   console.log('OrbitDB address:', orbitdb.id);
    ```
 4. **Reinitialize auth service**:
    ```javascript
@@ -44,7 +44,7 @@
    console.log('Stored user:', user);
    ```
 
-### Gun.js Issues
+### OrbitDB Issues
 
 #### Problem: Data Not Syncing
 
@@ -94,9 +94,9 @@
      }
    });
    ```
-3. **Use Gun.js conflict resolution**:
+3. **Use OrbitDB conflict resolution**:
    ```javascript
-   // Let Gun.js handle conflicts with timestamps
+   // Let OrbitDB handle conflicts with lamport timestamps
    const data = {
      ...newData,
      _timestamp: Date.now()
@@ -354,13 +354,13 @@ if (__DEV__) {
 ### Network Debugging
 
 ```javascript
-// Monitor Gun.js network activity
-gun.on('hi', peer => console.log('Connected to peer:', peer));
-gun.on('bye', peer => console.log('Disconnected from peer:', peer));
+// Monitor OrbitDB network activity
+orbitdb.events.on('peer', peer => console.log('Connected to peer:', peer));
+orbitdb.events.on('peer:disconnect', peer => console.log('Disconnected from peer:', peer));
 
 // Check data sync
-gun.get('onx_users').get(username).on((data, key) => {
-  console.log('User data updated:', key, data);
+orbitdb.users.events.on('write', () => {
+  console.log('User data updated');
 });
 
 // Monitor API calls
@@ -376,12 +376,12 @@ window.fetch = (...args) => {
 
 ## Advanced Troubleshooting
 
-### Gun.js Data Exploration
+### OrbitDB Data Exploration
 
 ```javascript
 // List all users
-gun.get('onx_users').map().once((userData, username) => {
-  console.log('User:', username, userData);
+orbitdb.users.all().then(users => {
+  console.log('Users:', users);
 });
 
 // List all posts
@@ -603,7 +603,7 @@ const Profiler = ({ id, children }) => {
 
 **Symptoms:**
 - API requests failing
-- Gun.js peer connection issues
+ - OrbitDB peer connection issues
 - Console errors about CORS
 
 **Solutions:**
@@ -619,7 +619,7 @@ const Profiler = ({ id, children }) => {
      },
    };
    ```
-3. **Use same-origin Gun.js peers when possible**
+3. **Use local IPFS nodes when possible**
 
 ### Mobile
 
@@ -687,18 +687,18 @@ const Profiler = ({ id, children }) => {
 
 ### Data Corruption
 
-If you suspect data corruption in Gun.js:
+If you suspect data corruption in OrbitDB:
 
 1. **Backup current data**:
    ```javascript
    const backup = {};
-   gun.get('onx_users').map().once((data, key) => {
-     backup[`users_${key}`] = data;
+   orbitdb.users.all().then(users => {
+     backup['users'] = users;
    });
    localStorage.setItem('gun_backup', JSON.stringify(backup));
    ```
 
-2. **Clear Gun.js storage**:
+2. **Clear OrbitDB storage**:
    ```javascript
    localStorage.clear(); // Warning: This clears all localStorage
    ```
@@ -724,10 +724,10 @@ If a user is completely locked out:
    await StorageService.remove(STORAGE_KEYS.CURRENT_USER);
    ```
 
-2. **Reset Gun.js user data** (admin only):
+2. **Reset OrbitDB user data** (admin only):
    ```javascript
    // Reset user password (admin operation)
-   gun.get('onx_users').get(username).get('password').put('newpassword');
+   orbitdb.users.put(username, { password: 'newpassword' });
    
    // Reset user role (superadmin operation)
    gun.get('onx_admin_roles').get(username).put({
@@ -802,8 +802,8 @@ AuthService.login = async (username, password) => {
   }
 };
 
-// Monitor Gun.js connectivity
-gun.on('hi', peer => {
+// Monitor OrbitDB connectivity
+orbitdb.events.on('peer', peer => {
   console.log(`Connected to peer: ${peer} at ${new Date().toISOString()}`);
 });
 
@@ -834,19 +834,19 @@ const checkSystemHealth = async () => {
     console.error('Health check: Auth service error:', error);
   }
   
-  // Check Gun.js
+  // Check OrbitDB
   try {
-    let gunResponded = false;
-    gun.get('health_check').put({ timestamp: Date.now() });
-    gun.get('health_check').once(() => {
-      gunResponded = true;
+    let responded = false;
+    await orbitdb.health.put('check', Date.now());
+    orbitdb.health.events.once('write', () => {
+      responded = true;
     });
     
     // Wait for response
     await new Promise(resolve => setTimeout(resolve, 1000));
-    health.database = gunResponded;
+    health.database = responded;
   } catch (error) {
-    console.error('Health check: Gun.js error:', error);
+    console.error('Health check: OrbitDB error:', error);
   }
   
   // Check storage

@@ -19,11 +19,11 @@ export interface CartItem {
   quantity: number;
 }
 
-interface CartModalProps {
+export interface CartModalProps {
   visible: boolean;
   items: CartItem[];
   onClose: () => void;
-  onRemoveItem?: (id: string) => void;
+  onRemoveItem?: (id: string) => void; // <— add this
 }
 
 export default function CartModal({

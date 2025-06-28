@@ -26,9 +26,10 @@ import {
   ShieldCheck,
   TriangleAlert as AlertTriangle,
   Ban,
+  Chrome,
 } from 'lucide-react-native';
 import { AuthService } from '@/services/auth';
-import { gun } from '@/services/gun';
+import { PostsService } from '@/services/posts/PostsService';
 import { DashboardService } from '@/services/dashboard/DashboardService';
 import { useGlobalState } from '@/hooks/useGlobalState';
 import { GlobalHeader } from '@/components/organisms/GlobalHeader/GlobalHeader';
@@ -60,6 +61,7 @@ import AnalyticsPanel from '@/components/organisms/Dashboard/AnalyticsPanel';
 import RoleSettings from '@/components/organisms/Dashboard/RoleSettings';
 import FeedbackTab from '@/components/organisms/Dashboard/FeedbackTab';
 import DashboardOverview from '@/components/organisms/Dashboard/DashboardOverview';
+import PWABuilderScreen from '../screens/dashboard/pwa-builder';
 
 export default function DashboardScreen() {
   const isMounted = useRef(true);
@@ -79,6 +81,7 @@ export default function DashboardScreen() {
   const [recentUsers, setRecentUsers] = useState<any[]>([]);
   const [showKycModal, setShowKycModal] = useState(false);
   const [kycLoading, setKycLoading] = useState(false);
+  const [canAccessPwa, setCanAccessPwa] = useState(false);
 
   useEffect(() => {
     checkAuthAndLoadData();
@@ -93,6 +96,10 @@ export default function DashboardScreen() {
       loadUserRole();
     }
   }, [currentUser]);
+
+  useEffect(() => {
+    AuthService.isAuthorized('vendor-admin').then(setCanAccessPwa);
+  }, [userRole]);
 
   const checkAuthAndLoadData = async () => {
     const isAuthenticated = await AuthService.isAuthenticated();
@@ -165,44 +172,12 @@ export default function DashboardScreen() {
 
   const handleDeletePost = async (postId: string) => {
     try {
-      // Get post data first
-      gun
-        .get('onx_posts')
-        .get(postId)
-        .once((postData) => {
-          if (!postData) {
-            Alert.alert(
-              i18n.t('general.error'),
-              i18n.t('dashboardScreen.postNotFound'),
-            );
-            return;
-          }
-
-          // Delete the post
-          gun.get('onx_posts').get(postId).put(null);
-
-          // Delete associated data
-          gun.get('onx_post_likes').get(postId).put(null);
-          gun.get('onx_comments').get(postId).put(null);
-
-          // Remove from flagged content if it exists
-          gun
-            .get('onx_flagged_content')
-            .map()
-            .once((flaggedData, flaggedId) => {
-              if (flaggedData && flaggedData.contentId === postId) {
-                gun.get('onx_flagged_content').get(flaggedId).put(null);
-              }
-            });
-
-          Alert.alert(
-            i18n.t('general.success'),
-            i18n.t('dashboardScreen.postDeleted'),
-          );
-
-          // Refresh data
-          loadDashboardData();
-        });
+      await PostsService.deletePost(postId);
+      Alert.alert(
+        i18n.t('general.success'),
+        i18n.t('dashboardScreen.postDeleted'),
+      );
+      loadDashboardData();
     } catch (error) {
       console.error('Error deleting post:', error);
       Alert.alert(
@@ -222,12 +197,6 @@ export default function DashboardScreen() {
           text: i18n.t('dashboardScreen.ban'),
           style: 'destructive',
           onPress: () => {
-            gun.get('onx_user_status').get(username).put({
-              status: 'banned',
-              reason: 'Violation of community guidelines',
-              actionBy: currentUser?.username,
-              actionAt: new Date().toISOString(),
-            });
             Alert.alert(
               i18n.t('general.success'),
               i18n.t('dashboardScreen.userBanned'),
@@ -264,7 +233,10 @@ export default function DashboardScreen() {
     try {
       await KYCService.startVerification(currentUser.username);
       setCurrentUser({ ...currentUser, kycStatus: 'pending' });
-      Alert.alert(i18n.t('general.success'), i18n.t('dashboardScreen.kycStarted'));
+      Alert.alert(
+        i18n.t('general.success'),
+        i18n.t('dashboardScreen.kycStarted'),
+      );
       setShowKycModal(false);
     } catch (error: any) {
       Alert.alert(
@@ -288,6 +260,14 @@ export default function DashboardScreen() {
       return <FeedbackTab />;
     } else if (activeView === 'analytics') {
       return <AnalyticsPanel stats={stats} />;
+    } else if (activeView === 'pwa_builder') {
+      return canAccessPwa ? (
+        <PWABuilderScreen />
+      ) : (
+        <View style={styles.accessDenied}>
+          <Text>{i18n.t('dashboardScreen.accessDeniedText')}</Text>
+        </View>
+      );
     } else if (activeView === 'business') {
       if (
         userRole === UserRole.Vendor ||
@@ -414,6 +394,14 @@ export default function DashboardScreen() {
         },
       ]);
     }
+    if (canAccessPwa) {
+      items.push({
+        id: 'pwa_builder',
+        label: i18n.t('dashboardScreen.menuPwaBuilder'),
+        icon: Chrome,
+      });
+    }
+
     items.push(settingsItem, feedbackItem);
     return items;
   };
@@ -433,7 +421,20 @@ export default function DashboardScreen() {
             styles.topTabItem,
             activeView === item.id && styles.activeTopTabItem,
           ]}
-          onPress={() => setActiveView(item.id)}
+          onPress={async () => {
+            if (item.id === 'pwa_builder') {
+              if (await AuthService.isAuthorized('vendor-admin')) {
+                setActiveView(item.id);
+              } else {
+                Alert.alert(
+                  i18n.t('dashboardScreen.accessDeniedTitle'),
+                  i18n.t('dashboardScreen.accessDeniedText'),
+                );
+              }
+            } else {
+              setActiveView(item.id);
+            }
+          }}
         >
           <item.icon
             size={18}
@@ -462,14 +463,25 @@ export default function DashboardScreen() {
     <SafeAreaView style={styles.container}>
       <GlobalHeader title={i18n.t('tabs.dashboard')} showSearch={false} />
       <View style={styles.kycContainer}>
-        {currentUser.kycStatus === 'verified' || currentUser.kycStatus === 'premium' ? (
-          <Text style={styles.kycText}>{i18n.t('dashboardScreen.kycVerified')}</Text>
+        {currentUser.kycStatus === 'verified' ||
+        currentUser.kycStatus === 'premium' ? (
+          <Text style={styles.kycText}>
+            {i18n.t('dashboardScreen.kycVerified')}
+          </Text>
         ) : currentUser.kycStatus === 'pending' ? (
-          <Text style={styles.kycText}>{i18n.t('dashboardScreen.kycPending')}</Text>
+          <Text style={styles.kycText}>
+            {i18n.t('dashboardScreen.kycPending')}
+          </Text>
         ) : (
           <View style={styles.kycPrompt}>
-            <Text style={styles.kycText}>{i18n.t('dashboardScreen.kycUnverified')}</Text>
-            <Button title={i18n.t('dashboardScreen.kycStart')} onPress={() => setShowKycModal(true)} size="sm" />
+            <Text style={styles.kycText}>
+              {i18n.t('dashboardScreen.kycUnverified')}
+            </Text>
+            <Button
+              title={i18n.t('dashboardScreen.kycStart')}
+              onPress={() => setShowKycModal(true)}
+              size="sm"
+            />
           </View>
         )}
       </View>
@@ -520,4 +532,10 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   kycText: { color: COLORS.neutral[700] },
+  accessDenied: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: SPACING.lg,
+  },
 });

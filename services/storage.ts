@@ -1,6 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { loggingService } from '@/services/logging/LoggingService';
+
+const isWeb = Platform.OS === 'web';
 
 // Storage keys
 export const STORAGE_KEYS = {
@@ -25,7 +28,7 @@ export class StorageService {
   static async set(key: string, value: any): Promise<void> {
     try {
       const jsonValue = JSON.stringify(value);
-      if (SECURE_KEYS.has(key)) {
+      if (SECURE_KEYS.has(key) && !isWeb) {
         try {
           await SecureStore.setItemAsync(key, jsonValue);
         } catch (error) {
@@ -47,7 +50,7 @@ export class StorageService {
   static async get<T>(key: string): Promise<T | null> {
     try {
       let jsonValue: string | null = null;
-      if (SECURE_KEYS.has(key)) {
+      if (SECURE_KEYS.has(key) && !isWeb) {
         try {
           jsonValue = await SecureStore.getItemAsync(key);
         } catch (error) {
@@ -69,7 +72,7 @@ export class StorageService {
 
   static async remove(key: string): Promise<void> {
     try {
-      if (SECURE_KEYS.has(key)) {
+      if (SECURE_KEYS.has(key) && !isWeb) {
         try {
           await SecureStore.deleteItemAsync(key);
         } catch (error) {
@@ -91,15 +94,17 @@ export class StorageService {
   static async clear(): Promise<void> {
     try {
       await AsyncStorage.clear();
-      for (const key of SECURE_KEYS) {
-        try {
-          await SecureStore.deleteItemAsync(key);
-        } catch (error) {
-          loggingService.warn(
-            'SecureStore unavailable, falling back to AsyncStorage:',
-            error,
-          );
-          await AsyncStorage.removeItem(key);
+      if (!isWeb) {
+        for (const key of SECURE_KEYS) {
+          try {
+            await SecureStore.deleteItemAsync(key);
+          } catch (error) {
+            loggingService.warn(
+              'SecureStore unavailable, falling back to AsyncStorage:',
+              error,
+            );
+            await AsyncStorage.removeItem(key);
+          }
         }
       }
     } catch (error) {

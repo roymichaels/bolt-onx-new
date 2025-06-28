@@ -1,4 +1,3 @@
-import { gun } from '@/services/gun';
 import { generateId } from '@/utils/helpers';
 import { PostsService } from '@/services/posts/PostsService';
 import { loggingService } from '@/services/logging';
@@ -16,13 +15,11 @@ export class BotService {
   ): Promise<BotToken> {
     const token = generateId();
     const record: BotToken = { token, name, permissions };
-    gun.get('onx_bot_tokens').get(token).put(record);
     return record;
   }
 
   static async authenticate(token: string): Promise<BotToken | null> {
     return new Promise((resolve) => {
-      gun
         .get('onx_bot_tokens')
         .get(token)
         .once((data) => {

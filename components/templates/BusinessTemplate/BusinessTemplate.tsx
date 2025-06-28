@@ -52,7 +52,7 @@ export function BusinessTemplate({
 
   return (
     <LinearGradient
-      colors={['transparent', background]}
+      colors={['transparent', background] as const}
       style={styles.gradient}
     >
       <SafeAreaView style={[styles.container, { backgroundColor: background }]}>

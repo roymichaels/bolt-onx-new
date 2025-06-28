@@ -1,4 +1,3 @@
-import { gun } from './gun';
 import { GroupChatService } from './groupChats/GroupChatService';
 
 export class messageService {
@@ -6,7 +5,6 @@ export class messageService {
     chatId: string,
     cb: (data: any, id: string) => void,
   ) {
-    return gun.get('onx_chats').get(chatId).map().on(cb);
   }
 
   static listenForGroupMessages(
@@ -17,7 +15,6 @@ export class messageService {
   }
 
   static sendDirectMessage(chatId: string, messageId: string, message: any) {
-    gun.get('onx_chats').get(chatId).get(messageId).put(message);
   }
 
   static sendGroupMessage(groupId: string, messageId: string, message: any) {

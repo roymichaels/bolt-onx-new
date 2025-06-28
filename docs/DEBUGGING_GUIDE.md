@@ -18,16 +18,16 @@ if (!data) return <EmptyState />;
 
 ### 🔄 Real-time Updates Not Working?
 ```typescript
-// 1. Verify Gun.js connection
-console.log('Gun peers:', gun._.opt.peers);
+// 1. Verify OrbitDB connection
+console.log('OrbitDB address:', orbitdb.id);
 
 // 2. Check listener setup
 useEffect(() => {
-  const unsubscribe = gun.get('onx_users').map().on((data, key) => {
-    console.log('Real-time update:', { key, data });
+  const handler = orbitdb.users.events.on('replicated', () => {
+    console.log('Real-time update');
   });
-  
-  return unsubscribe; // Don't forget cleanup!
+
+  return handler.off; // Don't forget cleanup!
 }, []);
 
 // 3. Verify data structure
@@ -59,8 +59,8 @@ AuthService.initialize().then(() => {
 ```typescript
 // Add to your app's entry point
 if (__DEV__) {
-  // Gun.js debug
-  window.gun = gun;
+  // OrbitDB debug
+  window.orbitdb = orbitdb;
   
   // Global state debug
   window.globalState = globalState;
@@ -75,8 +75,8 @@ if (__DEV__) {
 
 ### Browser Console Commands
 ```javascript
-// Check Gun.js data
-gun.get('onx_users').map().once((data, key) => console.log(key, data));
+// Check OrbitDB data
+orbitdb.users.all().then(console.log);
 
 // Check global state
 globalState.getCurrentUser();
@@ -172,17 +172,17 @@ useEffect(() => {
 }, []);
 ```
 
-### Issue: Gun.js Data Not Syncing
+### Issue: OrbitDB Data Not Syncing
 ```typescript
 // Check if data is being written correctly
-gun.get('onx_users').get('testuser').put({
+await orbitdb.users.put('testuser', {
   username: 'testuser',
   fullName: 'Test User',
   createdAt: new Date().toISOString()
 });
 
 // Verify data was written
-gun.get('onx_users').get('testuser').once((data) => {
+orbitdb.users.get('testuser').then((data) => {
   console.log('Written data:', data);
 });
 
@@ -221,12 +221,12 @@ console.log(`Component rendered ${renderCount.current} times`);
 
 ### Network Debugging
 ```typescript
-// Monitor Gun.js network activity
-gun.on('hi', (peer) => {
+// Monitor OrbitDB network activity
+orbitdb.events.on('peer', (peer) => {
   console.log('Connected to peer:', peer);
 });
 
-gun.on('bye', (peer) => {
+orbitdb.events.on('peer:disconnect', (peer) => {
   console.log('Disconnected from peer:', peer);
 });
 
@@ -285,7 +285,7 @@ test('should update user state', () => {
 ### Browser Extensions
 - React Developer Tools
 - Redux DevTools (if using Redux)
-- Gun.js DevTools (community extension)
+- OrbitDB Debugger (community extension)
 
 ### Debugging Commands
 ```bash

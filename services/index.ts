@@ -16,7 +16,6 @@ export { StorageService, STORAGE_KEYS } from './storage';
 export { globalState } from './globalState';
 
 // Gun.js
-export { gun } from './gun';
 
 // Payments
 export { CryptoPaymentService } from './payments/CryptoPaymentService';
@@ -47,7 +46,10 @@ export {
 } from './pinata';
 
 // Tenancy
-export { TenantService, tenantMiddleware } from './tenant/TenantService';
+export {
+  TenantService,
+  tenantMiddleware,
+} from './tenant/TenantService';
 export { tenantDomainMiddleware } from './tenant/TenantMiddleware';
 
 // Logging
@@ -60,3 +62,10 @@ export { ChannelService } from './channels/ChannelService';
 export { LocationService } from './location/LocationService';
 
 export { GroupChatService } from './groupChats/GroupChatService';
+export { GenerationService } from './GenerationService';
+export { PWADeploymentService } from './pwa/PWADeploymentService';
+
+// Encryption
+export { encrypt, decrypt } from './encryption';
+export { encrypt as seaEncrypt, decrypt as seaDecrypt } from './sea';
+export { orbitdbService } from './orbitdb';
