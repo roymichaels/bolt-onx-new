@@ -70,7 +70,10 @@ export class ReputationService {
     rep.updatedAt = new Date().toISOString();
     const storeRep = { ...rep, flags: this._serializeFlags(rep.flags) };
     const userRef = gun.get('onx_user_reputation').get(userId);
-    userRef.get('flags').put(null as any);
+    await new Promise<void>((resolve) =>
+      userRef.get('flags').put(null as any, () => resolve())
+    );
+
     await new Promise<void>((resolve, reject) => {
       userRef.put(storeRep, (ack: any) => {
         if (ack.err) reject(new Error(ack.err));
@@ -98,7 +101,10 @@ export class ReputationService {
     rep.updatedAt = new Date().toISOString();
     const storeRep = { ...rep, flags: this._serializeFlags(rep.flags) };
     const userRef = gun.get('onx_user_reputation').get(userId);
-    userRef.get('flags').put(null as any);
+    await new Promise<void>((resolve) =>
+      userRef.get('flags').put(null as any, () => resolve())
+    );
+
     await new Promise<void>((resolve, reject) => {
       userRef.put(storeRep, (ack: any) => {
         if (ack.err) reject(new Error(ack.err));
