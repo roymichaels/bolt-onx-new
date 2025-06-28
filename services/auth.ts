@@ -231,113 +231,93 @@ export class AuthService {
       await databaseService.sanitizeLegacyPassword(username);
       const authRef = gun.get('onx_auth').get(username);
 
-      return new Promise<ApiResponse<AuthUser>>((resolve) => {
-        let done = false;
-        const to = setTimeout(() => {
-          if (!done) {
-            done = true;
-            resolve({
-              success: false,
-              error: 'Invalid username or password',
-            });
-          }
-        }, 5000);
+      const [userData, authData] = await Promise.all([
+        onceWithTimeout<any>(userRef, 5000),
+        onceWithTimeout<any>(authRef, 5000),
+      ]);
 
-        Promise.all<[any, any]>([
-          new Promise<any>((res) => userRef.once((d: any) => res(d))),
-          new Promise<any>((res) => authRef.once((d: any) => res(d))),
-        ]).then(async ([userData, authData]) => {
-          if (done) return;
-          done = true;
-          clearTimeout(to);
+      if (!userData || !authData) {
+        return {
+          success: false,
+          error: 'Invalid username or password',
+        };
+      }
 
-          if (
-            !userData?.username ||
-            !userData?.fullName ||
-            !authData?.passwordHash
-          ) {
-            return resolve({
-              success: false,
-              error: 'Invalid username or password',
-            });
-          }
+      if (
+        !userData?.username ||
+        !userData?.fullName ||
+        !authData?.passwordHash
+      ) {
+        return {
+          success: false,
+          error: 'Invalid username or password',
+        };
+      }
 
-          const ok = await verifyPassword(password, authData.passwordHash);
-          if (!ok) {
-            return resolve({
-              success: false,
-              error: 'Invalid username or password',
-            });
-          }
+      const ok = await verifyPassword(password, authData.passwordHash);
+      if (!ok) {
+        return {
+          success: false,
+          error: 'Invalid username or password',
+        };
+      }
 
-          // credentials valid ⇒ initialize SEA
-          await seaService.authenticateUser(username, password);
-          await seaService.storePublicKey(username);
+      await seaService.authenticateUser(username, password);
+      await seaService.storePublicKey(username);
 
-          const [_, role, kyc] = await Promise.all([
-            this.ensureSuperAdmin(username),
-            this.loadUserRoleFromGun(username),
-            this.loadKycStatus(username),
-          ]);
-          if (kyc.status === 'banned') {
-            return resolve({ success: false, error: 'Account banned' });
-          }
-          const rep = await ReputationService.calculateReputation(username);
+      const [_, role, kyc] = await Promise.all([
+        this.ensureSuperAdmin(username),
+        this.loadUserRoleFromGun(username),
+        this.loadKycStatus(username),
+      ]);
+      if (kyc.status === 'banned') {
+        return { success: false, error: 'Account banned' };
+      }
+      const rep = await ReputationService.calculateReputation(username);
 
-          const tenantId = TenantService.getCurrentTenantId();
-          const expiresAt = new Date(
-            Date.now() + this.TOKEN_TTL_MS,
-          ).toISOString();
+      const tenantId = TenantService.getCurrentTenantId();
+      const expiresAt = new Date(Date.now() + this.TOKEN_TTL_MS).toISOString();
 
-          const authUser: AuthUser = {
-            id: userData.id || generateId(),
-            username: userData.username,
-            fullName: userData.fullName,
-            avatar: userData.avatar,
-            token: `token_${generateId()}`,
-            tokenExpiresAt: expiresAt,
-            tenantId,
-            role,
-            kycStatus: kyc.status || 'unverified',
-            kycLevel: (kyc as any).verificationLevel || 0,
-            kycExpiresAt: kyc.expiresAt,
-            reputationScore: rep.overallScore,
-          };
+      const authUser: AuthUser = {
+        id: userData.id || generateId(),
+        username: userData.username,
+        fullName: userData.fullName,
+        avatar: userData.avatar,
+        token: `token_${generateId()}`,
+        tokenExpiresAt: expiresAt,
+        tenantId,
+        role,
+        kycStatus: kyc.status || 'unverified',
+        kycLevel: (kyc as any).verificationLevel || 0,
+        kycExpiresAt: kyc.expiresAt,
+        reputationScore: rep.overallScore,
+      };
 
-          // persist to storage
-          await StorageService.set(
-            this.key(STORAGE_KEYS.AUTH_TOKEN),
-            authUser.token,
-          );
-          await StorageService.set(
-            this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
-            expiresAt,
-          );
-          await StorageService.set(
-            this.key(STORAGE_KEYS.CURRENT_USER),
-            authUser,
-          );
-          await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
-          try {
-            await SecureStore.setItemAsync(
-              'user_password_' + username,
-              password,
-            );
-          } catch {
-            await AsyncStorage.setItem('user_password_' + username, password);
-          }
+      await StorageService.set(
+        this.key(STORAGE_KEYS.AUTH_TOKEN),
+        authUser.token,
+      );
+      await StorageService.set(
+        this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
+        expiresAt,
+      );
+      await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), authUser);
+      await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
+      try {
+        await SecureStore.setItemAsync('user_password_' + username, password);
+      } catch {
+        await AsyncStorage.setItem('user_password_' + username, password);
+      }
 
-          this.currentUser = authUser;
-          globalState.setCurrentUser(authUser);
-          this.startPresenceTracking();
-          this.startTokenRefresh();
-          await DeviceService.registerDevice(username);
-          eventEmitter.emit('userLoggedIn', authUser);
+      this.currentUser = authUser;
+      globalState.setCurrentUser(authUser);
+      this.startPresenceTracking();
+      this.startTokenRefresh();
+      await DeviceService.registerDevice(username);
+      eventEmitter.emit('userLoggedIn', authUser);
 
-          loggingService.info('Auth: Login successful for', username);
-          resolve({ success: true, data: authUser });
-        });
-      });
+      loggingService.info('Auth: Login successful for', username);
+      return { success: true, data: authUser };
     } catch (err) {
       loggingService.error('AuthService.login failed:', err);
       return {
