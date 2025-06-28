@@ -73,6 +73,7 @@ export class ReputationService {
     await new Promise<void>((resolve) =>
       userRef.get('flags').put(null as any, () => resolve())
     );
+
     await new Promise<void>((resolve, reject) => {
       userRef.put(storeRep, (ack: any) => {
         if (ack.err) reject(new Error(ack.err));
@@ -103,6 +104,7 @@ export class ReputationService {
     await new Promise<void>((resolve) =>
       userRef.get('flags').put(null as any, () => resolve())
     );
+
     await new Promise<void>((resolve, reject) => {
       userRef.put(storeRep, (ack: any) => {
         if (ack.err) reject(new Error(ack.err));
