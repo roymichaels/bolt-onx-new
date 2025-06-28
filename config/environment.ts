@@ -8,6 +8,11 @@ const defaultPeers = [
 const envPeers =
   process.env.EXPO_PUBLIC_GUN_PEERS || process.env.GUN_PEERS || '';
 
+const DEV =
+  typeof __DEV__ !== 'undefined'
+    ? __DEV__
+    : process.env.NODE_ENV !== 'production';
+
 export const ENV = {
   // App configuration
   APP_NAME: 'UNDERGROUND',
@@ -35,8 +40,8 @@ export const ENV = {
   WEB_PUSH_PUBLIC_KEY: process.env.WEB_PUSH_PUBLIC_KEY || '',
 
   // Development flags
-  DEBUG_MODE: __DEV__,
-  ENABLE_LOGGING: __DEV__,
+  DEBUG_MODE: DEV,
+  ENABLE_LOGGING: DEV,
   ENABLE_PERFORMANCE_MONITORING: false,
 };
 
