@@ -1181,6 +1181,7 @@ export class BusinessService {
 
       helpfulCount: 0,
       isHelpful: false,
+      tenantId: '',
     };
 
     const { images, ...reviewRecord } = review;
@@ -1288,6 +1289,7 @@ export class BusinessService {
       userId,
       followedAt: new Date().toISOString(),
       isNotificationsEnabled: true,
+      tenantId: '',
     };
 
     gun.get('onx_business_followers').get(businessId).get(userId).put(follower);
