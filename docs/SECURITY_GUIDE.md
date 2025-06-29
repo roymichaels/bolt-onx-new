@@ -83,7 +83,7 @@ async function loginUser(username, password) {
 
 ### Matrix Configuration
 
-Set `MATRIX_HOMESERVER` to the base URL of your Matrix server and enable `USE_MATRIX_AUTH` in `.env.*` files. The app registers and logs in via `MatrixAuthService` and then `MatrixMessageService` exchanges messages in rooms using the obtained access token.
+Set `MATRIX_HOMESERVER` to the base URL of your Matrix server. The app registers and logs in via `MatrixAuthService` and then `MatrixMessageService` exchanges messages in rooms using the obtained access token.
 You may use `https://matrix.org` or run your own Synapse instance with Docker as shown in the Deployment Guide.
 
 ## Data Protection

@@ -52,7 +52,6 @@ This is a React Native Expo app built with Expo Router for social networking fun
 1. Copy `.env.example` to `.env.development`, `.env.staging`, or `.env.production` and update the values for your environment. The main variables are:
    - `EXPO_PUBLIC_GUN_PEERS` – comma-separated Gun peer URLs
    - `MATRIX_HOMESERVER` – base URL for a Matrix homeserver (default uses `https://matrix.org`)
-   - `USE_MATRIX_AUTH` – set to `true` to enable Matrix authentication
    - Matrix is used for real-time chat events while Gun.js stores message metadata
 
 2. Build the Progressive Web App:
@@ -81,7 +80,7 @@ docker run -d --name synapse -p 8008:8008 -p 8448:8448 \
   -v "$PWD/data:/data" matrixdotorg/synapse:latest
 ```
 
-Update `MATRIX_HOMESERVER=http://localhost:8008` in your `.env.*` and enable `USE_MATRIX_AUTH=true`. The app registers and logs in via `MatrixAuthService` and sends messages through `MatrixMessageService` using the returned access token.
+Update `MATRIX_HOMESERVER=http://localhost:8008` in your `.env.*`. The app registers and logs in via `MatrixAuthService` and sends messages through `MatrixMessageService` using the returned access token.
 
 ### Cache Versions
 
