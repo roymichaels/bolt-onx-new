@@ -22,6 +22,7 @@ UNDERGROUND is a social networking application built with React Native and Expo,
 - **Framework**: React Native with Expo
 - **Navigation**: Expo Router
 - **Database**: Gun.js (decentralized, real-time, peer-to-peer)
+- **Real-time Messaging**: Matrix via `matrix-js-sdk`
 - **UI Components**: Custom component library with dark mode design
 - **Icons**: Lucide React Native
 - **Fonts**: Expo Google Fonts (Inter)

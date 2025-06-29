@@ -53,6 +53,7 @@ This is a React Native Expo app built with Expo Router for social networking fun
    - `EXPO_PUBLIC_GUN_PEERS` – comma-separated Gun peer URLs
    - `MATRIX_HOMESERVER` – base URL for a Matrix homeserver
    - `USE_MATRIX_AUTH` – set to `true` to enable Matrix authentication
+   - Matrix is used for real-time chat events while Gun.js stores message metadata
 
 2. Build the Progressive Web App:
    ```bash
