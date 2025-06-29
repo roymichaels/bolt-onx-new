@@ -57,6 +57,7 @@ export { DashboardService } from './dashboard/DashboardService';
 export { DeviceService } from './DeviceService';
 
 export { MessageService } from './messages/MessageService';
+export { MatrixMessageService } from './messages/MatrixMessageService';
 export { ChannelService } from './channels/ChannelService';
 export { LocationService } from './location/LocationService';
 

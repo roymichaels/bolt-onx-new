@@ -281,8 +281,15 @@ const sendMessage = async (text: string) => {
 // 4. Database (Gun.js)
 gun.get('onx_chats').get(chatId).get(messageId).put(message);
 
-// 5. Real-time Update (Gun.js listener)
-gun.get('onx_chats').get(chatId).map().on((messageData, messageId) => {
+// 5. Real-time Update (Matrix room)
+MatrixMessageService.listenForMessages(chatId, (msg) => {
+  // Optionally persist to Gun.js for offline cache
+  gun.get('onx_chats').get(chatId).get(msg.id).put({
+    text: msg.text,
+    sender: msg.sender,
+    timestamp: msg.timestamp,
+    chatId,
+  });
   // Update local state
 });
 

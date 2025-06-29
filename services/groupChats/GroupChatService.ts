@@ -2,6 +2,7 @@ import { gun } from '@/services/gun';
 import { generateId, isAdminOrAbove } from '@/utils/helpers';
 import { loggingService } from '@/services/logging';
 import { UserRole } from '@/types';
+import { MatrixMessageService } from '../messages/MatrixMessageService';
 
 export interface GroupChat {
   id: string;
@@ -147,7 +148,27 @@ export class GroupChatService {
   }
 
   static listenForMessages(groupId: string, cb: (msg: any, id: string) => void) {
-    return gun.get('onx_group_messages').get(groupId).map().on(cb);
+    MatrixMessageService.joinRoom(groupId);
+    return MatrixMessageService.listenForMessages(groupId, msg => {
+      gun
+        .get('onx_group_messages')
+        .get(groupId)
+        .get(msg.id)
+        .put({
+          text: msg.text,
+          sender: msg.sender,
+          timestamp: msg.timestamp,
+          groupId,
+          type: 'text',
+        });
+      cb({
+        text: msg.text,
+        sender: msg.sender,
+        timestamp: msg.timestamp,
+        groupId,
+        type: 'text',
+      }, msg.id);
+    });
   }
 
   static sendMessage(groupId: string, messageId: string, message: any) {
@@ -161,5 +182,6 @@ export class GroupChatService {
       .get(groupId)
       .get('lastMessage')
       .put({ text: message.text, sender: message.sender, timestamp: message.timestamp });
+    MatrixMessageService.sendMessage(groupId, message.text);
   }
 }
