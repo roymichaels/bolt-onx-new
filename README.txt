@@ -51,7 +51,7 @@ This is a React Native Expo app built with Expo Router for social networking fun
 
 1. Copy `.env.example` to `.env.development`, `.env.staging`, or `.env.production` and update the values for your environment. The main variables are:
    - `EXPO_PUBLIC_GUN_PEERS` – comma-separated Gun peer URLs
-   - `MATRIX_HOMESERVER` – base URL for a Matrix homeserver
+   - `MATRIX_HOMESERVER` – base URL for a Matrix homeserver (default uses `https://matrix.org`)
    - `USE_MATRIX_AUTH` – set to `true` to enable Matrix authentication
    - Matrix is used for real-time chat events while Gun.js stores message metadata
 
@@ -68,6 +68,20 @@ This is a React Native Expo app built with Expo Router for social networking fun
    This uses EAS Build to create a production APK or AAB.
 
 Web push notifications are enabled through `public/sw.js` and require `WEB_PUSH_PUBLIC_KEY` to be defined in your `.env.*` files.
+
+## Matrix Configuration
+
+UNDERGROUND relies on a Matrix homeserver for authentication and real-time chat messages. Set `MATRIX_HOMESERVER` in your environment files to point at your homeserver. You can use the public `https://matrix.org` server for testing or run your own Synapse instance:
+
+```bash
+# Quick start a local Synapse server
+docker run -it --rm -p 8008:8008 -p 8448:8448 \ 
+  -v "$PWD/data:/data" matrixdotorg/synapse:latest generate
+docker run -d --name synapse -p 8008:8008 -p 8448:8448 \ 
+  -v "$PWD/data:/data" matrixdotorg/synapse:latest
+```
+
+Update `MATRIX_HOMESERVER=http://localhost:8008` in your `.env.*` and enable `USE_MATRIX_AUTH=true`. The app registers and logs in via `MatrixAuthService` and sends messages through `MatrixMessageService` using the returned access token.
 
 ### Cache Versions
 

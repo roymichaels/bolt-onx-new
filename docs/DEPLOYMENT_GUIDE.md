@@ -25,19 +25,40 @@ Create environment files for different environments:
 ```
 EXPO_PUBLIC_GUN_PEERS=https://dev-gun.underground.example.com/gun
 EXPO_PUBLIC_PINATA_JWT=your_development_pinata_jwt
+MATRIX_HOMESERVER=http://localhost:8008
+USE_MATRIX_AUTH=true
 ```
 
 #### .env.staging
 ```
 EXPO_PUBLIC_GUN_PEERS=https://staging-gun.underground.example.com/gun
 EXPO_PUBLIC_PINATA_JWT=your_staging_pinata_jwt
+MATRIX_HOMESERVER=https://matrix.example.com
+USE_MATRIX_AUTH=true
 ```
+
 
 #### .env.production
 ```
 EXPO_PUBLIC_GUN_PEERS=https://gun.underground.example.com/gun
 EXPO_PUBLIC_PINATA_JWT=your_production_pinata_jwt
+MATRIX_HOMESERVER=https://matrix.example.com
+USE_MATRIX_AUTH=true
 ```
+
+### Matrix Homeserver Setup
+
+UNDERGROUND communicates with a Matrix homeserver for authentication and chat events.
+For local development you can start a Synapse server with Docker:
+
+```bash
+docker run -it --rm -p 8008:8008 -p 8448:8448 \
+  -v "$PWD/data:/data" matrixdotorg/synapse:latest generate
+docker run -d --name synapse -p 8008:8008 -p 8448:8448 \
+  -v "$PWD/data:/data" matrixdotorg/synapse:latest
+```
+
+Set `MATRIX_HOMESERVER=http://localhost:8008` and `USE_MATRIX_AUTH=true` in your `.env.*` files or point the variables at an existing homeserver such as `https://matrix.org`.
 
 ### Configure app.json
 
