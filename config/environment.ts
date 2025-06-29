@@ -44,9 +44,6 @@ export const ENV = {
     process.env.EXPO_PUBLIC_MATRIX_HOMESERVER ||
     process.env.MATRIX_HOMESERVER ||
     '',
-  USE_MATRIX_AUTH:
-    (process.env.EXPO_PUBLIC_USE_MATRIX_AUTH || process.env.USE_MATRIX_AUTH) ===
-    'true',
 
   // Development flags
   DEBUG_MODE: DEV,
