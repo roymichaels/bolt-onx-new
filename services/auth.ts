@@ -2,15 +2,10 @@
 
 import { AuthUser, ApiResponse, UserRole } from '@/types';
 import { StorageService, STORAGE_KEYS } from './storage';
-import * as SecureStore from 'expo-secure-store';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { validateUsername, generateId } from '@/utils/helpers';
-import { hashPassword, verifyPassword } from '@/utils/security';
 import { gun } from './gun';
-import { databaseService } from './database/DatabaseService';
 import { seaService } from './sea';
 import { globalState } from './globalState';
-import { NotificationService } from './notifications/NotificationService';
 import { DeviceService } from './DeviceService';
 import { KYCService, KYCStatus } from './kyc/KYCService';
 import { ReputationService } from './reputation/ReputationService';
@@ -18,10 +13,8 @@ import { RateLimitService } from './security/RateLimitService';
 import { loggingService } from '@/services/logging';
 import { eventEmitter } from '@/utils';
 import { TenantService } from './tenant/TenantService';
-import { isFeatureEnabled } from '@/config/features';
 import { onceWithTimeout } from '@/utils/gunHelpers';
 import { MatrixAuthService } from './matrixAuth';
-import { ENV } from '@/config/environment';
 
 export class AuthService {
   private static currentUser: AuthUser | null = null;
@@ -77,18 +70,6 @@ export class AuthService {
       );
 
       if (storedUser && storedToken) {
-        // re-authenticate SEA if we have saved password
-        let pw: string | null = null;
-        try {
-          pw = await SecureStore.getItemAsync(
-            'user_password_' + storedUser.username,
-          );
-        } catch {
-          pw = await AsyncStorage.getItem(
-            'user_password_' + storedUser.username,
-          );
-        }
-        if (pw) await seaService.authenticateUser(storedUser.username, pw);
 
         // ensure superadmin, then load role, kyc, reputation
         await this.ensureSuperAdmin(storedUser.username);
@@ -201,123 +182,65 @@ export class AuthService {
         };
       }
 
-      if (ENV.USE_MATRIX_AUTH) {
-        try {
-          const resp = await MatrixAuthService.login(username, password);
-          const authUser: AuthUser = {
-            id: resp.user_id,
-            username: resp.user_id,
-            fullName: username,
-            token: resp.access_token,
-          };
-          await StorageService.set(
-            this.key(STORAGE_KEYS.AUTH_TOKEN),
-            authUser.token,
-          );
-          await StorageService.set(
-            this.key(STORAGE_KEYS.CURRENT_USER),
-            authUser,
-          );
-          this.currentUser = authUser;
-          globalState.setCurrentUser(authUser);
-          return { success: true, data: authUser };
-        } catch (err) {
-          loggingService.error('Matrix login failed:', err);
-          return { success: false, error: 'Login failed' };
-        }
-      }
-
-      const userRef = gun.get('onx_users').get(username);
-      await databaseService.sanitizeLegacyPassword(username);
-      const authRef = gun.get('onx_auth').get(username);
-
-      const [userData, authData] = await Promise.all([
-        onceWithTimeout<any>(userRef, 5000),
-        onceWithTimeout<any>(authRef, 5000),
-      ]);
-
-      if (!userData || !authData) {
-        return {
-          success: false,
-          error: 'Invalid username or password',
-        };
-      }
-
-      if (
-        !userData?.username ||
-        !userData?.fullName ||
-        !authData?.passwordHash
-      ) {
-        return {
-          success: false,
-          error: 'Invalid username or password',
-        };
-      }
-
-      const ok = await verifyPassword(password, authData.passwordHash);
-      if (!ok) {
-        return {
-          success: false,
-          error: 'Invalid username or password',
-        };
-      }
-
-      await seaService.authenticateUser(username, password);
-      await seaService.storePublicKey(username);
-
-      const [_, role, kyc] = await Promise.all([
-        this.ensureSuperAdmin(username),
-        this.loadUserRoleFromGun(username),
-        this.loadKycStatus(username),
-      ]);
-      if (kyc.status === 'banned') {
-        return { success: false, error: 'Account banned' };
-      }
-      const rep = await ReputationService.calculateReputation(username);
-
-      const tenantId = TenantService.getCurrentTenantId();
-      const expiresAt = new Date(Date.now() + this.TOKEN_TTL_MS).toISOString();
-
-      const authUser: AuthUser = {
-        id: userData.id || generateId(),
-        username: userData.username,
-        fullName: userData.fullName,
-        avatar: userData.avatar,
-        token: `token_${generateId()}`,
-        tokenExpiresAt: expiresAt,
-        tenantId,
-        role,
-        kycStatus: kyc.status || 'unverified',
-        kycLevel: (kyc as any).verificationLevel || 0,
-        kycExpiresAt: kyc.expiresAt,
-        reputationScore: rep.overallScore,
-      };
-
-      await StorageService.set(
-        this.key(STORAGE_KEYS.AUTH_TOKEN),
-        authUser.token,
-      );
-      await StorageService.set(
-        this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
-        expiresAt,
-      );
-      await StorageService.set(this.key(STORAGE_KEYS.CURRENT_USER), authUser);
-      await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
       try {
-        await SecureStore.setItemAsync('user_password_' + username, password);
-      } catch {
-        await AsyncStorage.setItem('user_password_' + username, password);
+        const resp = await MatrixAuthService.login(username, password);
+
+        const [_, role, kyc] = await Promise.all([
+          this.ensureSuperAdmin(username),
+          this.loadUserRoleFromGun(username),
+          this.loadKycStatus(username),
+        ]);
+        if (kyc.status === 'banned') {
+          return { success: false, error: 'Account banned' };
+        }
+        const rep = await ReputationService.calculateReputation(username);
+
+        const tenantId = TenantService.getCurrentTenantId();
+        const expiresAt = new Date(
+          Date.now() + this.TOKEN_TTL_MS,
+        ).toISOString();
+
+        const authUser: AuthUser = {
+          id: resp.user_id,
+          username: resp.user_id,
+          fullName: username,
+          token: resp.access_token,
+          tokenExpiresAt: expiresAt,
+          tenantId,
+          role,
+          kycStatus: kyc.status || 'unverified',
+          kycLevel: (kyc as any).verificationLevel || 0,
+          kycExpiresAt: kyc.expiresAt,
+          reputationScore: rep.overallScore,
+        };
+
+        await StorageService.set(
+          this.key(STORAGE_KEYS.AUTH_TOKEN),
+          authUser.token,
+        );
+        await StorageService.set(
+          this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
+          expiresAt,
+        );
+        await StorageService.set(
+          this.key(STORAGE_KEYS.CURRENT_USER),
+          authUser,
+        );
+        await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
+
+        this.currentUser = authUser;
+        globalState.setCurrentUser(authUser);
+        this.startPresenceTracking();
+        this.startTokenRefresh();
+        await DeviceService.registerDevice(username);
+        eventEmitter.emit('userLoggedIn', authUser);
+
+        loggingService.info('Auth: Login successful for', username);
+        return { success: true, data: authUser };
+      } catch (err) {
+        loggingService.error('Matrix login failed:', err);
+        return { success: false, error: 'Login failed' };
       }
-
-      this.currentUser = authUser;
-      globalState.setCurrentUser(authUser);
-      this.startPresenceTracking();
-      this.startTokenRefresh();
-      await DeviceService.registerDevice(username);
-      eventEmitter.emit('userLoggedIn', authUser);
-
-      loggingService.info('Auth: Login successful for', username);
-      return { success: true, data: authUser };
     } catch (err) {
       loggingService.error('AuthService.login failed:', err);
       return {
@@ -365,190 +288,61 @@ export class AuthService {
         };
       }
 
-      if (ENV.USE_MATRIX_AUTH) {
-        try {
-          const resp = await MatrixAuthService.register(username, password);
-          const authUser: AuthUser = {
-            id: resp.user_id,
-            username: resp.user_id,
-            fullName,
-            token: resp.access_token,
-          };
-          await StorageService.set(
-            this.key(STORAGE_KEYS.AUTH_TOKEN),
-            authUser.token,
-          );
-          await StorageService.set(
-            this.key(STORAGE_KEYS.CURRENT_USER),
-            authUser,
-          );
-          this.currentUser = authUser;
-          globalState.setCurrentUser(authUser);
-          return { success: true, data: authUser };
-        } catch (err) {
-          loggingService.error('Matrix signup failed:', err);
-          return { success: false, error: 'Signup failed. Please try again.' };
-        }
-      }
+      try {
+        const resp = await MatrixAuthService.register(username, password);
 
-      const userRef = gun.get('onx_users').get(username);
-      const authRef = gun.get('onx_auth').get(username);
-      await databaseService.sanitizeLegacyPassword(username);
+        const [_, role, kyc] = await Promise.all([
+          this.ensureSuperAdmin(username),
+          this.loadUserRoleFromGun(username),
+          this.loadKycStatus(username),
+        ]);
+        const repInit = await ReputationService.calculateReputation(username);
 
-      return new Promise<ApiResponse<AuthUser>>((resolve) => {
-        let done = false;
-        let to: NodeJS.Timeout;
+        const tenantId = TenantService.getCurrentTenantId();
+        const expiresAt = new Date(
+          Date.now() + this.TOKEN_TTL_MS,
+        ).toISOString();
 
-        const finish = (resp: ApiResponse<AuthUser>) => {
-          if (!done) {
-            done = true;
-            clearTimeout(to);
-            resolve(resp);
-          }
+        const authUser: AuthUser = {
+          id: resp.user_id,
+          username: resp.user_id,
+          fullName,
+          token: resp.access_token,
+          tokenExpiresAt: expiresAt,
+          tenantId,
+          role,
+          kycStatus: kyc.status || 'unverified',
+          kycLevel: (kyc as any).verificationLevel || 0,
+          kycExpiresAt: kyc.expiresAt,
+          reputationScore: repInit.overallScore,
         };
 
-        to = setTimeout(() => {
-          finish({ success: false, error: 'Signup timed out. Try again.' });
-        }, 8000);
+        await StorageService.set(
+          this.key(STORAGE_KEYS.AUTH_TOKEN),
+          authUser.token,
+        );
+        await StorageService.set(
+          this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
+          expiresAt,
+        );
+        await StorageService.set(
+          this.key(STORAGE_KEYS.CURRENT_USER),
+          authUser,
+        );
+        await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
 
-        Promise.all<[any, any]>([
-          new Promise<any>((res) => userRef.once((d: any) => res(d))),
-          new Promise<any>((res) => authRef.once((d: any) => res(d))),
-        ]).then(async ([existingUser, existingAuth]) => {
-          if (done) return;
+        this.currentUser = authUser;
+        globalState.setCurrentUser(authUser);
+        this.startPresenceTracking();
+        this.startTokenRefresh();
+        await DeviceService.registerDevice(username);
+        eventEmitter.emit('userLoggedIn', authUser);
 
-          if (existingUser?.username && existingAuth?.passwordHash) {
-            return finish({
-              success: false,
-              error: 'Username already exists',
-            });
-          }
-
-          // create new user
-          await seaService.initializeUser(username, password);
-          await seaService.storePublicKey(username);
-
-          const hashed = await hashPassword(password);
-          const now = new Date().toISOString();
-          const newUserData = {
-            id: generateId(),
-            username,
-            fullName,
-            createdAt: now,
-            isOnline: true,
-            lastSeen: now,
-            kycStatus: 'unverified',
-            lastKYCUpdate: now,
-            reputationScore: 0,
-          };
-
-          userRef.put(newUserData);
-          authRef.put({ passwordHash: hashed });
-
-          // decide initial role
-          const initialRole: UserRole =
-            username === 'roymichaels12' ? 'superadmin' : 'user';
-          const encRole = await seaService.encryptSensitiveUserData(
-            initialRole,
-            username,
-          );
-          const defaultRoleData = {
-            role: encRole || initialRole,
-            status: 'active',
-            grantedAt: new Date().toISOString(),
-            grantedBy: 'system',
-            perm_basic_access: true,
-            roleId: `role_${username}_${Date.now()}`,
-            version: 1,
-          };
-          gun.get('onx_admin_roles').get(username).put(defaultRoleData);
-
-          await this.ensureSuperAdmin(username);
-          const kyc = await this.loadKycStatus(username);
-          const repInit = await ReputationService.calculateReputation(username);
-
-          const tenantId = TenantService.getCurrentTenantId();
-          const expiresAt = new Date(
-            Date.now() + this.TOKEN_TTL_MS,
-          ).toISOString();
-
-          const authUser: AuthUser = {
-            id: newUserData.id,
-            username,
-            fullName,
-            avatar: undefined,
-            token: `token_${generateId()}`,
-            tokenExpiresAt: expiresAt,
-            tenantId,
-            role: initialRole,
-            kycStatus: kyc.status || 'unverified',
-            kycLevel: (kyc as any).verificationLevel || 0,
-            kycExpiresAt: kyc.expiresAt,
-            reputationScore: repInit.overallScore,
-          };
-
-          // persist
-          await StorageService.set(
-            this.key(STORAGE_KEYS.AUTH_TOKEN),
-            authUser.token,
-          );
-          await StorageService.set(
-            this.key(STORAGE_KEYS.TOKEN_EXPIRES_AT),
-            expiresAt,
-          );
-          await StorageService.set(
-            this.key(STORAGE_KEYS.CURRENT_USER),
-            authUser,
-          );
-          await StorageService.set(STORAGE_KEYS.LAST_TENANT, tenantId);
-
-          try {
-            await SecureStore.setItemAsync(
-              'user_password_' + username,
-              password,
-            );
-          } catch {
-            await AsyncStorage.setItem('user_password_' + username, password);
-          }
-
-          this.currentUser = authUser;
-          globalState.setCurrentUser(authUser);
-          this.startPresenceTracking();
-          this.startTokenRefresh();
-          await DeviceService.registerDevice(username);
-
-          // notify admins
-          gun
-            .get('onx_admin_roles')
-            .map()
-            .once(async (rd: any, adminUser: string) => {
-              if (rd?.role) {
-                const dec = await seaService.decryptSensitiveUserData(
-                  rd.role,
-                  adminUser,
-                );
-                if (
-                  (dec as UserRole) !== 'user' &&
-                  isFeatureEnabled('NOTIFICATIONS.PUSH_NOTIFICATIONS')
-                ) {
-                  await NotificationService.create(adminUser, {
-                    type: 'signup',
-                    title: 'New user signup',
-                    content: `${username} joined the network`,
-                    relatedId: username,
-                    fromUser: {
-                      username,
-                      fullName,
-                      avatar: null,
-                    },
-                  });
-                }
-              }
-            });
-
-          finish({ success: true, data: authUser });
-        });
-      });
+        return { success: true, data: authUser };
+      } catch (err) {
+        loggingService.error('Matrix signup failed:', err);
+        return { success: false, error: 'Signup failed. Please try again.' };
+      }
     } catch (err) {
       loggingService.error('Auth: Signup error:', err);
       return { success: false, error: 'Signup failed. Please try again.' };
@@ -559,36 +353,22 @@ export class AuthService {
   static async logout(): Promise<void> {
     const prev = this.currentUser;
     try {
-      if (ENV.USE_MATRIX_AUTH) {
-        await MatrixAuthService.logout();
-      }
+      await MatrixAuthService.logout();
       if (this.currentUser) {
         loggingService.info('Auth: Logging out', this.currentUser.username);
-        if (!ENV.USE_MATRIX_AUTH) {
-          gun
-            .get('onx_users')
-            .get(this.currentUser.username)
-            .get('isOnline')
-            .put(false);
-          gun
-            .get('onx_users')
-            .get(this.currentUser.username)
-            .get('lastSeen')
-            .put(new Date().toISOString());
-          const deviceId = await DeviceService.getCurrentDeviceId();
-          await DeviceService.removeDevice(this.currentUser.username, deviceId);
-          await StorageService.remove(STORAGE_KEYS.DEVICE_ID);
-          seaService.clearSession();
-          try {
-            await SecureStore.deleteItemAsync(
-              'user_password_' + this.currentUser.username,
-            );
-          } catch {
-            await AsyncStorage.removeItem(
-              'user_password_' + this.currentUser.username,
-            );
-          }
-        }
+        gun
+          .get('onx_users')
+          .get(this.currentUser.username)
+          .get('isOnline')
+          .put(false);
+        gun
+          .get('onx_users')
+          .get(this.currentUser.username)
+          .get('lastSeen')
+          .put(new Date().toISOString());
+        const deviceId = await DeviceService.getCurrentDeviceId();
+        await DeviceService.removeDevice(this.currentUser.username, deviceId);
+        await StorageService.remove(STORAGE_KEYS.DEVICE_ID);
       }
 
       this.stopPresenceTracking();

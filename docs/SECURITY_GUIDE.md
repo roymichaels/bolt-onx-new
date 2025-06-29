@@ -55,58 +55,28 @@ async function decryptMessage(encryptedMessage, senderPublicKey) {
 
 ### Authentication System
 
-UNDERGROUND implements a secure authentication system:
+UNDERGROUND now uses Matrix for authentication:
 
 ```javascript
-// User registration with key pair generation
 async function registerUser(username, password, fullName) {
-  // Create user in Gun.js
-  const user = {
-    id: generateId(),
-    username,
+  const resp = await MatrixAuthService.register(username, password);
+  await StorageService.set('auth_token', resp.access_token);
+  await StorageService.set('current_user', {
+    id: resp.user_id,
+    username: resp.user_id,
     fullName,
-    createdAt: new Date().toISOString(),
-  };
-
-  gun.get('onx_users').get(username).put(user);
-  gun.get('onx_auth').get(username).put({ passwordHash: await hashPassword(password) });
-  
-  // Generate cryptographic key pair
-  await seaService.initializeUser(username, password);
-  
-  // Store public key for others to find
-  await seaService.storePublicKey(username);
+    token: resp.access_token,
+  });
 }
 
-// Secure login
 async function loginUser(username, password) {
-  // Authenticate with Gun.js
-  const [userData, authData] = await Promise.all([
-    new Promise(resolve => gun.get('onx_users').get(username).once(resolve)),
-    new Promise(resolve => gun.get('onx_auth').get(username).once(resolve))
-  ]);
-
-  if (!userData || !authData || !(await verifyPassword(password, authData.passwordHash))) {
-    throw new Error('Invalid credentials');
-  }
-  
-  // Load cryptographic key pair
-  const authenticated = await seaService.authenticateUser(username, password);
-  
-  if (!authenticated) {
-    throw new Error('Authentication failed');
-  }
-  
-  // Generate session token
-  const token = `token_${generateId()}`;
-  
-  // Store in secure storage
-  await StorageService.set('auth_token', token);
+  const resp = await MatrixAuthService.login(username, password);
+  await StorageService.set('auth_token', resp.access_token);
   await StorageService.set('current_user', {
-    id: userData.id,
-    username,
-    fullName: userData.fullName,
-    token,
+    id: resp.user_id,
+    username: resp.user_id,
+    fullName: username,
+    token: resp.access_token,
   });
 }
 ```
