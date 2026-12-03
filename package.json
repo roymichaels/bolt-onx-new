@@ -58,7 +58,7 @@
     "gun": "^0.2020.1240",
     "i18n-js": "^3.9.2",
     "lucide-react-native": "^0.517.0",
-    "matrix-js-sdk": "^37.9.0",
+    "matrix-js-sdk": "^38.2.0",
     "pretty-format": "29.7.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",
